@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "c <= b", "note": "without the order of the two parts the larger part is the one not bounded: 3 is not at most twice 1", "rows": [
+ {"a": 3, "b": 1, "c": 2}
+]}

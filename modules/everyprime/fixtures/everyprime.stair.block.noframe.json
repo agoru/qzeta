@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "T + x_T = 1", "note": "a mass x_T off the frame of T does not close the block", "rows": [
+ {"k": "2", "c": "1", "T": "1/2", "x_T": "1/3"}
+]}

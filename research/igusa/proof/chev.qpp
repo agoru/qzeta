@@ -1,0 +1,40 @@
+-- Q++ 0.2
+paper chev
+uses tube
+
+section sec:chev The classes of zeros of a form at a prime
+
+-- Chevalley and Warning: a form of degree \(\delta\) in \(n>\delta\) variables over \(\mathbb F_p\) has a number of zeros
+-- that \(p\) divides. Read on the classes of points: a list of \(N\) representatives of the classes on the form, no two
+-- congruent modulo \(p\) and every point on the form congruent to one of them, has \(N=pq\).
+cit fact:chevalley [Chevalley and Warning: p divides the number of zeros of a form in more variables than its degree]
+  mathlib: char_dvd_card_solutions (Mathlib.FieldTheory.ChevalleyWarning)
+  core: r, n, delta, N in NN>=1, p in NN>=2, (forall a, b in NN>=1 : a * b = p => a = 1 or b = 1), cp, cm in Coeffs(r), W in Words(r, n), X in Reps(N, n), (forall l : (sum i in W_(l), 1) = delta), delta < n, (forall iota : exists q, s in NN>=1 : (sum l, cp_(l) * (prod i in W_(l), X_(iota)_(i))) + q * p = (sum l, cm_(l) * (prod i in W_(l), X_(iota)_(i))) + s * p), (forall iota, kappa : (forall i : exists q, s in NN>=1 : X_(iota)_(i) + q * p = X_(kappa)_(i) + s * p) => iota = kappa), (forall x in Class(n) : (exists q, s in NN>=1 : (sum l, cp_(l) * (prod i in W_(l), x_(i))) + q * p = (sum l, cm_(l) * (prod i in W_(l), x_(i))) + s * p) => (exists iota : forall i : exists q, s in NN>=1 : x_(i) + q * p = X_(iota)_(i) + s * p)) : exists q in NN>=1 : N = p * q
+
+-- A tie modulo \(m\) is its two multiples; a point on a polynomial is the tie of its two sides; two points are
+-- congruent when their coordinates tie.
+lemma lem:chevread [the relations of the statement as their ties]
+  tie: a, b, m in NN>=1, (a #tie b #mod m) : exists q, s in NN>=1 : a + q * m = b + s * m
+  untie: a, b, m, q, s in NN>=1, a + q * m = b + s * m : (a #tie b #mod m)
+  on: r, n, m in NN>=1, P in ZPoly(r, n), x in Class(n), (x #on P #mod m) : exists q, s in NN>=1 : (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) + q * m = (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) + s * m
+  unon: r, n, m, q, s in NN>=1, P in ZPoly(r, n), x in Class(n), (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) + q * m = (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) + s * m : (x #on P #mod m)
+  cong: n, m in NN>=1, x, y in Class(n), (forall i : exists q, s in NN>=1 : x_(i) + q * m = y_(i) + s * m) : (x #cong y #mod m)
+  uncong: n, m in NN>=1, x, y in Class(n), (x #cong y #mod m) : forall i : exists q, s in NN>=1 : x_(i) + q * m = y_(i) + s * m
+
+-- The classes on a form of degree \(\delta<n\) modulo a prime are a multiple of \(p\), so at least two: with the self
+-- copy \(p\mathbf 1\), the form has a point of \(\mathbb P^{n-1}(\mathbb F_p)\).
+lemma lem:chev [a form in more variables than its degree has two classes of zeros modulo a prime]
+  mult: r, n, delta, S1 in NN>=1, p in NN>=2, (p #prime), h in ZPoly(r, n), (h #form delta), delta < n, (S1 #classes h #mod p) : exists q in NN>=1 : S1 = p * q
+  two: r, n, delta, S1 in NN>=1, p in NN>=2, (p #prime), h in ZPoly(r, n), (h #form delta), delta < n, (S1 #classes h #mod p) : 2 <= S1
+
+proof lem:chevread
+  "tie" logic
+  "untie" logic[take[q := q, s := s; V]]
+  "on" with[((sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) #tie (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) #mod m) by logic; lem:chevread(tie)[a := (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))), b := (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))), m := m]]
+  "unon" with[1 <= sum l, P.cp_(l) * (prod i in P.W_(l), x_(i)) by lem:conv(pos)[r := r, n := n, c := P.cp, W := P.W, x := x]; with[1 <= sum l, P.cm_(l) * (prod i in P.W_(l), x_(i)) by lem:conv(pos)[r := r, n := n, c := P.cm, W := P.W, x := x]; with[((sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) #tie (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) #mod m) by lem:chevread(untie)[a := (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))), b := (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))), m := m, q := q, s := s]; logic]]]
+  "cong" with[forall i : (x_(i) #tie y_(i) #mod m) by logic[take[q := q, s := s; V]]; logic]
+  "uncong" with[(x_(i) #tie y_(i) #mod m) by logic; lem:chevread(tie)[a := x_(i), b := y_(i), m := m]]
+
+proof lem:chev
+  "mult" logic[fact:chevalley(core)[r := r, n := n, delta := delta, N := S1, p := p, cp := h.cp, cm := h.cm, W := h.W, X := X; (forall iota : exists q, s in NN>=1 : (sum l, h.cp_(l) * (prod i in h.W_(l), X_(iota)_(i))) + q * p = (sum l, h.cm_(l) * (prod i in h.W_(l), X_(iota)_(i))) + s * p) by lem:chevread(on)[r := r, n := n, m := p, P := h, x := X_(iota)]; (forall iota, kappa : (forall i : exists q, s in NN>=1 : X_(iota)_(i) + q * p = X_(kappa)_(i) + s * p) => iota = kappa) by with[(X_(iota) #cong X_(kappa) #mod p) by lem:chevread(cong)[n := n, m := p, x := X_(iota), y := X_(kappa)]; logic]; (forall x in Class(n) : (exists q, s in NN>=1 : (sum l, h.cp_(l) * (prod i in h.W_(l), x_(i))) + q * p = (sum l, h.cm_(l) * (prod i in h.W_(l), x_(i))) + s * p) => (exists iota : forall i : exists q, s in NN>=1 : x_(i) + q * p = X_(iota)_(i) + s * p)) by logic[with[(x #on h #mod p) by lem:chevread(unon)[r := r, n := n, m := p, q := q, s := s, P := h, x := x]; with[exists iota : (x #cong X_(iota) #mod p) by logic; logic[take[iota := iota; lem:chevread(uncong)[n := n, m := p, x := x, y := X_(iota)]]]]]]]]
+  "two" with[exists q in NN>=1 : S1 = p * q by lem:chev(mult)[r := r, n := n, delta := delta, S1 := S1, p := p, h := h]; logic[with[p * 1 <= p * q by V; V]]]

@@ -1,0 +1,1 @@
+{"kind": "witness", "note": "the curve (4, 3) of x^5 = y^2 between (10, 7) and (2, 2), at k0 = 2 and s = 1/2; the curve (3, 3) of the node (x + y^3)(x^2 + y) between (4, 4) and (2, 2)", "rows": [{"kappa": 3, "k": 2, "N": 4, "Na": 10, "Nb": 2, "nu": 3, "nua": 7, "nub": 2, "s": "1/2"}, {"kappa": 2, "k": 1, "N": 3, "Na": 4, "Nb": 2, "nu": 3, "nua": 4, "nub": 2, "s": "1"}]}

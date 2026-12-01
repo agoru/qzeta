@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "(u + 1) * x + 2 <= z + u + 1", "note": "the bound of the cyclic cover dropped", "rows": [{"u": "2", "p": "1", "x": "3", "z": "1"}]}

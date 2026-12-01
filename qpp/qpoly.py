@@ -1,6 +1,6 @@
-"""Exact polynomials over Q in a fixed number of variables (fact:res): arithmetic, derivatives, substitution,
-exact division, greatest common divisors, squarefree parts, gcd-free bases (con:coprime) and Sylvester resultants
-with their cofactors (eq:resbezout). No floating point anywhere.
+"""Exact polynomials over Q in a fixed number of variables: arithmetic, derivatives, substitution,
+exact division, greatest common divisors, squarefree parts, gcd-free bases and Sylvester resultants
+with their cofactors (the Bezout identity of the resultant). No floating point anywhere.
 
 A polynomial is a Poly: `nv` variables and a dict {exponent tuple: Fraction} without zero coefficients. The
 variables of the algorithm are w_1, ..., w_n (indices 0..n-1), then t (index n, the eliminants N in t) and delta
@@ -349,7 +349,7 @@ def zero(nv):
     return Poly(nv)
 
 
-# ---------------------------------------------------------------- exact division (fact:res (3))
+# ---------------------------------------------------------------- exact division
 
 def divexact(a, b):
     """a / b if b divides a in Q[x], else None (division by leading terms in lex order)"""
@@ -574,7 +574,7 @@ def squarefree_part(p):
 
 
 def gcd_free_basis(polys, var=None):
-    """a gcd-free basis (fact:res (5), con:coprime): pairwise coprime squarefree integer-primitive polynomials, none
+    """a gcd-free basis: pairwise coprime squarefree integer-primitive polynomials, none
     constant, such that each input is a rational times a product of their powers. With var given, polynomials of
     degree 0 in var are dropped (the kinds, as primitive parts in var); else only constants are dropped. Computed
     by the gcd and squarefree moves, added one polynomial at a time; no factorization."""
@@ -634,7 +634,7 @@ def factor_over(p, basis):
     return q.const_value(), m
 
 
-# ---------------------------------------------------------------- determinants and resultants (eq:resbezout)
+# ---------------------------------------------------------------- determinants and resultants (U A + V B = Res)
 
 def _imul(a, b):
     out = {}
@@ -745,7 +745,7 @@ def sylvester(a, b, i):
 
 
 def resultant(a, b, i, cofactors=False):
-    """Res_v(a, b) for v the variable i (fact:res), deg_v a >= 1; with cofactors, also (U, V) with
+    """Res_v(a, b) for v the variable i, deg_v a >= 1; with cofactors, also (U, V) with
     Res = U a + V b, deg_v U <= deg b - 1, deg_v V <= deg a - 1, from the last column of the adjugate"""
     r, m = a.deg(i), b.deg(i)
     nv = a.nv
@@ -774,7 +774,7 @@ def resultant(a, b, i, cofactors=False):
 
 
 def cofactor_bound(a, b, i, ranges):
-    """a bound on |U| and |V| of eq:resbezout on the box prod [-ranges, ranges], without computing them:
+    """a bound on |U| and |V| of U A + V B = Res on the box prod [-ranges, ranges], without computing them:
     each entry of the adjugate is a minor of the Sylvester matrix, at most the product of the l1 norms of its rows
     (Hadamard), and U = sum_r cof_r v^(m-1-r)"""
     S = sylvester(a, b, i)

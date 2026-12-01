@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "m <= v + 1", "note": "the negative definite lattice of the Milnor fibres dropped", "rows": [{"m": "22", "v": "19", "p": "3", "g": "1", "x": "22"}]}

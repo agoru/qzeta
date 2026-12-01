@@ -1,0 +1,4 @@
+{"kind": "witness", "note": "equal masses 2/3 and 5 at the powers 3 and 1", "rows": [
+ {"r": 3, "y": "2/3", "z": "2/3"},
+ {"r": 1, "y": 5, "z": 5}
+]}

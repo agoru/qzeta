@@ -12,7 +12,7 @@ has no concrete instance. The model gives it instances whose pair is computed ex
   weight, the content); a pair is "top" or [l, m];
 - the pair of a loss on a box, at the corner where the variables that can be 0 (lo_i = 0) are 0, with b_j the
   exponents of its monomials there: top if some b_j = 0 (a monomial with no zero on the box), else the program of
-  fact:readout(1), lambda = min <omega, v> over D = {v >= 0 : <b_j, v> >= 1} and m - 1 the dimension of the face of
+  the readout, lambda = min <omega, v> over D = {v >= 0 : <b_j, v> >= 1} and m - 1 the dimension of the face of
   optimal v (Lin 2017, Theorems 4.8 and 4.10 with tau = omega - 1, by blocking duality); on a union of boxes the
   least (smaller l, at equal l larger m; Propositions 2.5 and 3.3), on the empty region top. For blocks of one
   monomial in separate variables this is (min omega_i / a_i, #argmin) per block, added.
@@ -40,9 +40,7 @@ top, over B for the weight q, and the rule it checks is read on the model whatev
 module). The name is refused unless the relation's parameters are a loss, a rational, a natural number, a tuple of
 natural numbers and a region, in this order. Other relations keep their definition ((K #bdd B) by the least value of K
 on B), so a row on top compares two computations. This tests the wording of a row, not the definition of the
-coefficient: the definition is tied to the model's pair by lem:readoutlists(1), (2) and the rows unique and unique tie
-of lem:pair, for a sum of monomials on a region between two cubes at the origin; on a box with a positive corner and on
-a union of boxes the values are the classical ones cited above.
+coefficient: the values of the model are the classical ones cited above.
 
 The rules on the coordinates of tuples and the lattice points of boxes are read on the model too: a tuple is a
 list of rationals (of natural numbers for NN^n), `sum i, t` runs over its coordinates, `sum u <= b, t` over the points
@@ -361,7 +359,7 @@ def local_exps(K, box):
 
 
 def pair_box(K, box, omega):
-    """the pair of K on a box, by the program of fact:readout(1) at the corner where the variables that can be 0 are 0:
+    """the pair of K on a box, by the program of the readout at the corner where the variables that can be 0 are 0:
     lambda = min <omega, v> over D = {v >= 0 : <a, v> >= 1 for the exponents a of K there}, m - 1 the dimension of
     the face of D where it is attained (Lin 2017, Theorems 4.8 and 4.10, Proposition 4.12); top when a monomial has
     no zero on the box (D empty)"""
@@ -513,7 +511,7 @@ class Model:
     def graph_relation(self, name):
         """the relation that a fixture names by \"graph\": the one whose first word is name, refused unless its
         parameters are, in their order, a loss, a rational, a natural number, a tuple of natural numbers and a region
-        (the coefficient of def:coef, (K #coefficient lambda #multiplicity m #weight q #over B)), so that no other
+        (the coefficient, (K #coefficient lambda #multiplicity m #weight q #over B)), so that no other
         relation is read as the graph of the pair by accident"""
         keys = [k for k in self.relations if k[0] == name]
         if len(keys) != 1:
@@ -2888,8 +2886,7 @@ def has_prog(item):
 
 def states_prog(item):
     """a rule with a typed row, core rows included, that states the pair of a program: the checker of the paper does
-    not read prog in a term, so the rule is read on the model, with its other rows (lem:surplus, whose rows are core
-    rows, and thm:chain, whose row (loud) is a program)"""
+    not read prog in a term, so the rule is read on the model, with its other rows"""
     import re
     return any(re.search(r"(?<![\w.'])prog\(", r.text) for r in item.stmt_rows()
                if r.key not in ("given", "origin", "names") and "?{" not in r.text)

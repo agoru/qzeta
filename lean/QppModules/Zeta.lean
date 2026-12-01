@@ -34,22 +34,22 @@ set_option linter.unnecessarySimpa false
 
 namespace QppMathlib
 
-/-- The statement of lem:zeta(glue), modules/zeta/zeta.qpp:9: A cluster is glued along a spoke from its strata off the spoke and its strata on the spoke, each a cluster of fewer spokes or a single stratum. A cluster ties the even part \(E\) of its Euler characteristics \(\chi(E_J)\) at the \(y_i\) to the odd part \(O\) and its stratum sum \(Z=\sum_I\chi(E_I^\circ)x^I\) at the \(x_i=1-y_i\), \(E=O+Z\); a single stratum of count \(b\) enters as the self-dual block \(2b=b+b\): of the ties \(b+s=s+b\) that carry it, the one whose odd part \(s\) is its zeta \(b\). On the spoke its \(y\) and \(x\) form the block \(1=y+x\): the part on the spoke enters the zeta function through \(x\) and changes the parity of its \(\chi(E_J)\) through \(y\) (\cref{lem:parity}), and an Euler characteristic off the spoke adds its counts in the two parts. So two clusters glue to a cluster (glue), and a cluster and a single stratum on either side (onstratum, offstratum), or two single strata (spoke), glue by (glue) with the stratum entered as the self-dual block, which adds the same count to the two sides. Read on the strata of all the gluings, this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) with \(x_i+y_i=1\), where \(E_J\) is the intersection of the cells of \(J\) and \(E_I^\circ\) the set of the points on the cells of \(I\) and on no other, each Euler characteristic entering by two positive halves. -/
+/-- The statement of lem:zeta(glue), modules/zeta/zeta.qpp:20: Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\), \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\) (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\) (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single strata (spoke), glue by (glue). By induction on the number of components this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two positive counts. -/
 def lem_zeta_glue.statement : Prop :=
   ∀ (x y Z_1 E_1 O_1 Z_2 E_2 O_2 : ℚ), (0 < x) → (0 < y) → (0 < Z_1) → (0 < E_1) → (0 < O_1) → (0 < Z_2) → (0 < E_2) → (0 < O_2) → ((1 : ℚ) = y + x) → (E_1 = O_1 + Z_1) → (E_2 = O_2 + Z_2) → E_1 + E_2 + y * O_2 = O_1 + O_2 + y * E_2 + (Z_1 + x * Z_2)
 
-/-- [qpp:lem:zeta] (glue) (generated) modules/zeta/zeta.qpp:28 -/
+/-- [qpp:lem:zeta] (glue) (generated) modules/zeta/zeta.qpp:39 -/
 theorem lem_zeta_glue : lem_zeta_glue.statement := by
   intro x y Z_1 E_1 O_1 Z_2 E_2 O_2 hp_x hp_y hp_Z_1 hp_E_1 hp_O_1 hp_Z_2 hp_E_2 hp_O_2 h_1 h_2 h_3
   have hw1 : E_2 * (1 : ℚ) + O_2 * y = E_2 * y + O_2 * (1 : ℚ) + Z_2 * x := by
     first | exact lem_parity_product E_2 O_2 Z_2 (1 : ℚ) y x (by first | exact hp_E_2 ) (by first | exact hp_O_2 ) (by first | exact hp_Z_2 ) (by first | exact (by norm_num) ) (by first | exact hp_y ) (by first | exact hp_x ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_1 ) 
   linear_combination h_2 + hw1
 
-/-- The statement of lem:zeta(spoke), modules/zeta/zeta.qpp:14: A cluster is glued along a spoke from its strata off the spoke and its strata on the spoke, each a cluster of fewer spokes or a single stratum. A cluster ties the even part \(E\) of its Euler characteristics \(\chi(E_J)\) at the \(y_i\) to the odd part \(O\) and its stratum sum \(Z=\sum_I\chi(E_I^\circ)x^I\) at the \(x_i=1-y_i\), \(E=O+Z\); a single stratum of count \(b\) enters as the self-dual block \(2b=b+b\): of the ties \(b+s=s+b\) that carry it, the one whose odd part \(s\) is its zeta \(b\). On the spoke its \(y\) and \(x\) form the block \(1=y+x\): the part on the spoke enters the zeta function through \(x\) and changes the parity of its \(\chi(E_J)\) through \(y\) (\cref{lem:parity}), and an Euler characteristic off the spoke adds its counts in the two parts. So two clusters glue to a cluster (glue), and a cluster and a single stratum on either side (onstratum, offstratum), or two single strata (spoke), glue by (glue) with the stratum entered as the self-dual block, which adds the same count to the two sides. Read on the strata of all the gluings, this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) with \(x_i+y_i=1\), where \(E_J\) is the intersection of the cells of \(J\) and \(E_I^\circ\) the set of the points on the cells of \(I\) and on no other, each Euler characteristic entering by two positive halves. -/
+/-- The statement of lem:zeta(spoke), modules/zeta/zeta.qpp:25: Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\), \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\) (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\) (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single strata (spoke), glue by (glue). By induction on the number of components this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two positive counts. -/
 def lem_zeta_spoke.statement : Prop :=
   ∀ (a b x y : ℚ), (0 < a) → (0 < b) → (0 < x) → (0 < y) → ((1 : ℚ) = y + x) → a + b = y * b + (a + x * b)
 
-/-- [qpp:lem:zeta] (spoke) (generated) modules/zeta/zeta.qpp:29 -/
+/-- [qpp:lem:zeta] (spoke) (generated) modules/zeta/zeta.qpp:40 -/
 theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
   intro a b x y hp_a hp_b hp_x hp_y h_1
   have hw1 : (2 : ℚ) * a + (2 : ℚ) * b + y * b = a + b + y * ((2 : ℚ) * b) + (a + x * b) := by
@@ -60,11 +60,11 @@ theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
     exact (lem_zeta_glue x y a ((2 : ℚ) * a) a b ((2 : ℚ) * b) b (by first | exact hp_x ) (by first | exact hp_y ) (by first | exact hp_a ) (by first | exact (mul_pos (by norm_num) hp_a) ) (by first | exact hp_a ) (by first | exact hp_b ) (by first | exact (mul_pos (by norm_num) hp_b) ) (by first | exact hp_b ) (by first | exact_mod_cast h_1 ) side_1 side_2)
   linear_combination hw1
 
-/-- The statement of lem:zeta(onstratum), modules/zeta/zeta.qpp:17: A cluster is glued along a spoke from its strata off the spoke and its strata on the spoke, each a cluster of fewer spokes or a single stratum. A cluster ties the even part \(E\) of its Euler characteristics \(\chi(E_J)\) at the \(y_i\) to the odd part \(O\) and its stratum sum \(Z=\sum_I\chi(E_I^\circ)x^I\) at the \(x_i=1-y_i\), \(E=O+Z\); a single stratum of count \(b\) enters as the self-dual block \(2b=b+b\): of the ties \(b+s=s+b\) that carry it, the one whose odd part \(s\) is its zeta \(b\). On the spoke its \(y\) and \(x\) form the block \(1=y+x\): the part on the spoke enters the zeta function through \(x\) and changes the parity of its \(\chi(E_J)\) through \(y\) (\cref{lem:parity}), and an Euler characteristic off the spoke adds its counts in the two parts. So two clusters glue to a cluster (glue), and a cluster and a single stratum on either side (onstratum, offstratum), or two single strata (spoke), glue by (glue) with the stratum entered as the self-dual block, which adds the same count to the two sides. Read on the strata of all the gluings, this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) with \(x_i+y_i=1\), where \(E_J\) is the intersection of the cells of \(J\) and \(E_I^\circ\) the set of the points on the cells of \(I\) and on no other, each Euler characteristic entering by two positive halves. -/
+/-- The statement of lem:zeta(onstratum), modules/zeta/zeta.qpp:28: Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\), \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\) (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\) (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single strata (spoke), glue by (glue). By induction on the number of components this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two positive counts. -/
 def lem_zeta_onstratum.statement : Prop :=
   ∀ (b x y Z E O : ℚ), (0 < b) → (0 < x) → (0 < y) → (0 < Z) → (0 < E) → (0 < O) → ((1 : ℚ) = y + x) → (E = O + Z) → E + b = O + y * b + (Z + x * b)
 
-/-- [qpp:lem:zeta] (onstratum) (generated) modules/zeta/zeta.qpp:30 -/
+/-- [qpp:lem:zeta] (onstratum) (generated) modules/zeta/zeta.qpp:41 -/
 theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
   intro b x y Z E O hp_b hp_x hp_y hp_Z hp_E hp_O h_1 h_2
   have hw1 : E + (2 : ℚ) * b + y * b = O + b + y * ((2 : ℚ) * b) + (Z + x * b) := by
@@ -73,11 +73,11 @@ theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
     exact (lem_zeta_glue x y Z E O b ((2 : ℚ) * b) b (by first | exact hp_x ) (by first | exact hp_y ) (by first | exact hp_Z ) (by first | exact hp_E ) (by first | exact hp_O ) (by first | exact hp_b ) (by first | exact (mul_pos (by norm_num) hp_b) ) (by first | exact hp_b ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) side_1)
   linear_combination hw1
 
-/-- The statement of lem:zeta(offstratum), modules/zeta/zeta.qpp:21: A cluster is glued along a spoke from its strata off the spoke and its strata on the spoke, each a cluster of fewer spokes or a single stratum. A cluster ties the even part \(E\) of its Euler characteristics \(\chi(E_J)\) at the \(y_i\) to the odd part \(O\) and its stratum sum \(Z=\sum_I\chi(E_I^\circ)x^I\) at the \(x_i=1-y_i\), \(E=O+Z\); a single stratum of count \(b\) enters as the self-dual block \(2b=b+b\): of the ties \(b+s=s+b\) that carry it, the one whose odd part \(s\) is its zeta \(b\). On the spoke its \(y\) and \(x\) form the block \(1=y+x\): the part on the spoke enters the zeta function through \(x\) and changes the parity of its \(\chi(E_J)\) through \(y\) (\cref{lem:parity}), and an Euler characteristic off the spoke adds its counts in the two parts. So two clusters glue to a cluster (glue), and a cluster and a single stratum on either side (onstratum, offstratum), or two single strata (spoke), glue by (glue) with the stratum entered as the self-dual block, which adds the same count to the two sides. Read on the strata of all the gluings, this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) with \(x_i+y_i=1\), where \(E_J\) is the intersection of the cells of \(J\) and \(E_I^\circ\) the set of the points on the cells of \(I\) and on no other, each Euler characteristic entering by two positive halves. -/
+/-- The statement of lem:zeta(offstratum), modules/zeta/zeta.qpp:32: Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\), \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\) (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\) (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single strata (spoke), glue by (glue). By induction on the number of components this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two positive counts. -/
 def lem_zeta_offstratum.statement : Prop :=
   ∀ (a x y Z E O : ℚ), (0 < a) → (0 < x) → (0 < y) → (0 < Z) → (0 < E) → (0 < O) → ((1 : ℚ) = y + x) → (E = O + Z) → a + E + y * O = O + y * E + (a + x * Z)
 
-/-- [qpp:lem:zeta] (offstratum) (generated) modules/zeta/zeta.qpp:31 -/
+/-- [qpp:lem:zeta] (offstratum) (generated) modules/zeta/zeta.qpp:42 -/
 theorem lem_zeta_offstratum : lem_zeta_offstratum.statement := by
   intro a x y Z E O hp_a hp_x hp_y hp_Z hp_E hp_O h_1 h_2
   have hw1 : (2 : ℚ) * a + E + y * O = a + O + y * E + (a + x * Z) := by
@@ -90,44 +90,44 @@ end QppMathlib
 
 namespace Qpp.Modules
 
-/-- The statement of lem:zeta(glue) over the kernel, modules/zeta/zeta.qpp:9 -/
+/-- The statement of lem:zeta(glue) over the kernel, modules/zeta/zeta.qpp:20 -/
 def lem_zeta_glue.statement : Prop :=
   ∀ (x y Z_1 E_1 O_1 Z_2 E_2 O_2 : Mass), ((1 : Mass) = y + x) → (E_1 = O_1 + Z_1) → (E_2 = O_2 + Z_2) → E_1 + E_2 + y * O_2 = O_1 + O_2 + y * E_2 + (Z_1 + x * Z_2)
 
-/-- [qpp:lem:zeta] (glue) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_glue through the bridge (generated) modules/zeta/zeta.qpp:28 -/
+/-- [qpp:lem:zeta] (glue) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_glue through the bridge (generated) modules/zeta/zeta.qpp:39 -/
 theorem lem_zeta_glue : lem_zeta_glue.statement := by
   intro x y Z_1 E_1 O_1 Z_2 E_2 O_2
   have hM := QppMathlib.lem_zeta_glue x.toRat y.toRat Z_1.toRat E_1.toRat O_1.toRat Z_2.toRat E_2.toRat O_2.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:zeta(spoke) over the kernel, modules/zeta/zeta.qpp:14 -/
+/-- The statement of lem:zeta(spoke) over the kernel, modules/zeta/zeta.qpp:25 -/
 def lem_zeta_spoke.statement : Prop :=
   ∀ (a b x y : Mass), ((1 : Mass) = y + x) → a + b = y * b + (a + x * b)
 
-/-- [qpp:lem:zeta] (spoke) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_spoke through the bridge (generated) modules/zeta/zeta.qpp:29 -/
+/-- [qpp:lem:zeta] (spoke) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_spoke through the bridge (generated) modules/zeta/zeta.qpp:40 -/
 theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
   intro a b x y
   have hM := QppMathlib.lem_zeta_spoke a.toRat b.toRat x.toRat y.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:zeta(onstratum) over the kernel, modules/zeta/zeta.qpp:17 -/
+/-- The statement of lem:zeta(onstratum) over the kernel, modules/zeta/zeta.qpp:28 -/
 def lem_zeta_onstratum.statement : Prop :=
   ∀ (b x y Z E O : Mass), ((1 : Mass) = y + x) → (E = O + Z) → E + b = O + y * b + (Z + x * b)
 
-/-- [qpp:lem:zeta] (onstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_onstratum through the bridge (generated) modules/zeta/zeta.qpp:30 -/
+/-- [qpp:lem:zeta] (onstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_onstratum through the bridge (generated) modules/zeta/zeta.qpp:41 -/
 theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
   intro b x y Z E O
   have hM := QppMathlib.lem_zeta_onstratum b.toRat x.toRat y.toRat Z.toRat E.toRat O.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:zeta(offstratum) over the kernel, modules/zeta/zeta.qpp:21 -/
+/-- The statement of lem:zeta(offstratum) over the kernel, modules/zeta/zeta.qpp:32 -/
 def lem_zeta_offstratum.statement : Prop :=
   ∀ (a x y Z E O : Mass), ((1 : Mass) = y + x) → (E = O + Z) → a + E + y * O = O + y * E + (a + x * Z)
 
-/-- [qpp:lem:zeta] (offstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_offstratum through the bridge (generated) modules/zeta/zeta.qpp:31 -/
+/-- [qpp:lem:zeta] (offstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_offstratum through the bridge (generated) modules/zeta/zeta.qpp:42 -/
 theorem lem_zeta_offstratum : lem_zeta_offstratum.statement := by
   intro a x y Z E O
   have hM := QppMathlib.lem_zeta_offstratum a.toRat x.toRat y.toRat Z.toRat E.toRat O.toRat

@@ -1,3 +1,0 @@
-{"kind": "counterexample", "drop": "k * x = j", "note": "2 steps of a third make no whole turn", "rows": [
- {"k": 2, "N": 3, "j": 1, "x": "1/3"}
-]}

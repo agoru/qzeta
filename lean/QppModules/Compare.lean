@@ -47,7 +47,9 @@ structure Terms (k r : ℕ) where
   E : IntForms k r
   A : Exponent k
 
-/-- relation (Y #sizes S #cap B #box b) := n, r in NN, Y in Moduli(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)) => forall y in Point(r) : Y(u) = y => forall s in Exponent(r) : S(u) = s => (y #sized s #cap B)) (modules/compare/compare.qpp:9) -/
+/-- Members read on a box by their sizes, capped at \(B\); a potential is at least each of its terms (atleast), or at most their sum (atmost).
+
+relation (Y #sizes S #cap B #box b) := n, r in NN, Y in Moduli(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)) => forall y in Point(r) : Y(u) = y => forall s in Exponent(r) : S(u) = s => (y #sized s #cap B)) (modules/compare/compare.qpp:9) -/
 structure sizes_cap_box {n r : ℕ} (Y : Moduli n r) (S : Sizes n r) (B : Exponent r) (b : Exponent n) : Prop where
   h1 : ∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point r, (Y u = y) → (∀ s : Exponent r, (S u = s) → (sized_cap y s B)))
 
@@ -601,7 +603,9 @@ theorem Terms.ofMath_toMath {k r : Count0} (x : Terms k r) : Terms.ofMath (Terms
     (∃ x, P x) ↔ ∃ y : QppMathlib.Terms k.toNat r.toNat, P (Terms.ofMath y) :=
   ⟨fun ⟨x, h⟩ => ⟨Terms.toMath x, by rw [Terms.ofMath_toMath]; exact h⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
 
-/-- relation (Y #sizes S #cap B #box b) := n, r in NN, Y in Moduli(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)) => forall y in Point(r) : Y(u) = y => forall s in Exponent(r) : S(u) = s => (y #sized s #cap B)) (modules/compare/compare.qpp:9), over the kernel -/
+/-- Members read on a box by their sizes, capped at \(B\); a potential is at least each of its terms (atleast), or at most their sum (atmost).
+
+relation (Y #sizes S #cap B #box b) := n, r in NN, Y in Moduli(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)) => forall y in Point(r) : Y(u) = y => forall s in Exponent(r) : S(u) = s => (y #sized s #cap B)) (modules/compare/compare.qpp:9), over the kernel -/
 structure sizes_cap_box {n r : Count0} (Y : Moduli n r) (S : Sizes n r) (B : Exponent r) (b : Exponent n) : Prop where
   h1 : ∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Point r, (Y u = y) → (∀ s : Exponent r, (S u = s) → (sized_cap y s B)))
 

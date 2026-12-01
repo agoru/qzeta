@@ -1,0 +1,166 @@
+-- Q++ 0.2
+module pencil
+uses theory
+
+subsection sec:pencil A pencil with one base point
+
+-- A homogeneous polynomial \(f\) in three variables is the cone over its curve \(\mathcal C=\{f=0\}\) in the projective
+-- plane. The exceptional plane of the blowing-up of the origin has the multiplicity \(\deg f\) and the log discrepancy
+-- \(3\), whence the candidate pole \(-3/\deg f\) of the zeta functions of \(f\). The zeta function of the monodromy of
+-- \(f\) at the origin is \((1-t^{\deg f})^{\chi(\mathbb P^2\setminus\mathcal C)}\) \cite{ACampo1975}, as quoted in
+-- \cite[p.~633]{ArtalCassouNoguesLuengoMelle2002}; so when \(\chi(\mathbb P^2\setminus\mathcal C)\ne0\) a primitive
+-- root of unity of order \(\deg f/\gcd(3,\deg f)\) is a root of the characteristic polynomial of the monodromy at the
+-- origin. This section reads the candidate on the curves made of \(k\ge2\) members of the pencil
+-- \(y^{m-1}z-x^m=c\,y^m\), which all pass through one point and meet nowhere else, so that
+-- \(\chi(\mathbb P^2\setminus\mathcal C)=2-k\): the zeta function of Igusa of their product, with any character
+-- \(\omega\) trivial on \(1+p\Z_p\), is that of one member in the variable \(T^k\) plus a correction carried by one cone, and the candidate is
+-- a pole exactly when the members are conics and \(\omega^{2k}=1\). For two conics, \(k=m=2\), the exceptional plane
+-- and a component over the point of contact both give \(-3/4\), a pole of the motivic zeta function
+-- \cite[Example~5.15]{BathVeys2026} and a root of the Bernstein--Sato polynomial by \cite[Theorem~A]{BathVeys2026}, as
+-- the singular point of the curve is quasi-homogeneous; for \(k\ge3\), where
+-- \(\chi(\mathbb P^2\setminus\mathcal C)\ne0\), the monodromy conjecture for the zeta functions of Igusa with a
+-- character holds at almost all primes by \cite[Theorem~4.2]{RodriguesVeys2001}. \Cref{thm:pencil} gives these zeta
+-- functions at every prime at which the \(c_i\) are \(p\)-integral and for every such character, through that of one
+-- member and the zeta function of a polynomial in one variable, and the characters at which the candidate is a pole.
+
+-- Let \(m\ge2\) and \(k\ge2\) be counts, \(G=y^{m-1}z-x^m\), and \(f=\prod_{i=1}^k(G+c_iy^m)\), of degree \(mk\), with
+-- distinct rational numbers \(c_1,\dots,c_k\). The curve \(\mathcal C=\{f=0\}\) of the projective plane is the union of
+-- \(k\) rational curves through \(P=[0:0:1]\), smooth for \(m=2\), and for \(m\ge3\) with one singular point, at \(P\),
+-- unibranch; any two of them meet only at \(P\), so that \(\chi(\mathbb P^2\setminus\mathcal C)=2-k\). Let \(p\) be a
+-- prime at which the \(c_i\) are \(p\)-integral, and \(\omega\) a character of \(\Z_p^\times\) trivial on \(1+p\Z_p\).
+-- For a polynomial \(g\) in \(r\) variables with coefficients in \(\Z_p\), let \(Z_g(\omega)\) be the zeta function of
+-- Igusa of \(g\) on \(\Z_p^r\) with the factor \(\omega(\mathrm{ac}\,g)\), in the variable \(T=p^{-s}\); as \(f\) is
+-- homogeneous, its local zeta function \(Z_0(s,\omega)\) on \(p\Z_p^3\), as in \cref{thm:corner}(vi), is
+-- \(p^{-3}T^{mk}Z_f(\omega)\). Put \(U=T^k\), \(X=p^{-3}T^{mk}\), \(Y=p^{-2}U^{m-1}\), \(\eta(v)=\prod_{i=1}^k(v+c_i)\)
+-- and
+-- \[M=(1-p^{-1})\frac{1+X+\dots+X^{m-1}}{1-pX^m}.\]
+-- Then:
+--
+-- (i) \emph{The reduction to one member.} If \(\omega^{mk}\ne1\), then \(Z_f(\omega)=0\). If \(\omega^{mk}=1\), then,
+-- with \(\lambda=\omega^k\),
+-- \[Z_f(\omega)(T)=Z_G(\lambda)(U)+M\big(Z_\eta(\omega)(T)-Z_{v^k}(\omega)(T)\big),\]
+-- where \(Z_{v^k}(\omega)\) is \((1-p^{-1})/(1-p^{-1}U)\) for \(\lambda=1\) and \(0\) otherwise; and, for \(\omega\ne1\)
+-- and the \(c_i\) distinct modulo \(p\), \(Z_\eta(\omega)=p^{-1}\sum_v\omega(\eta(v))\), the sum over the \(v\) of
+-- \(\mathbb F_p\) that are not roots of \(\eta\).
+--
+-- (ii) \emph{One member.} \(Z_G(\lambda)=0\) when \(\lambda^m\ne1\); when \(\lambda\ne1\) and \(\lambda^m=1\),
+-- \[Z_G(\lambda)=\lambda(-1)(1-p^{-1})p^{-1}\,\frac{1+YU+\dots+(YU)^{m-2}}{1-pY^m};\]
+-- and
+-- \[Z_G(1)=(1-p^{-1})^2\Big(\frac{(1-p^{-1})^{-1}-S_1}{1-p^{-1}U^m}+\frac{S_2}{1-p^{-1}U}\Big),\]
+-- with \(S_1=(1+YU+\dots+(YU)^{m-1})/(1-pY^m)\) and \(S_2=(1+Y+\dots+Y^{m-1})/(1-pY^m)\).
+--
+-- (iii) \emph{The candidate of the exceptional plane.} \(-3/(mk)\) is a pole of \(Z_0(s,\omega)\) exactly when \(m=2\)
+-- and \(\omega^{2k}=1\).
+--
+-- (iv) \emph{The monodromy.} For \(m=2\), a primitive root of unity of order \(2k/\gcd(3,2k)\) is a root of
+-- multiplicity \(k-1\) of the characteristic polynomial of the monodromy of \(f\) on the cohomology of degree \(1\) of
+-- its Milnor fibre at each point of the line over \(P\) other than the origin. So the local monodromy conjecture holds
+-- at \(-3/(mk)\) for \(Z_0(s,\omega)\), at every such prime and for every such character.
+theorem thm:pencil [the zeta function of a pencil with one base point]
+  (box): m, m1, b, v in NN>=1, m = m1 + 1, b + v = m : m1 * b + m = m * b + v
+  fix (box) pencil.box
+  neqfix (box) pencil.box.nobox
+  (period): m, m1, j, c, v in NN>=1, m = m1 + 1, m1 * j + m = m * c + v : m1 * (j + m) + m = m * (c + m1) + v
+  fix (period) pencil.period
+  neqfix (period) pencil.period.noreadout
+  (exponent): m, m1, b, t, j, c in NN>=1, m = m1 + 1, j = b + m * t, c = b + m1 * t : 2 * j + c = 3 * b + (m + m + m1) * t
+  fix (exponent) pencil.exponent
+  neqfix (exponent) pencil.exponent.noceiling
+  (tie): m, m1 in NN>=1, m = m1 + 1, 3 * m1 = m + m1 : m = 2
+  fix (tie) pencil.tie
+  neqfix (tie) pencil.tie.notie
+  (gap): m, m1, m2 in NN>=1, m = m1 + 1, m = m2 + 2 : 3 * m1 = m + m1 + m2
+  fix (gap) pencil.gap
+  neqfix (gap) pencil.gap.noshift
+  (frames): m, m1 in NN>=1, m = m1 + 1 : m1 + 3 = m + 2, m * m1 + (m + m + m1) = m * m + (m + m1)
+  fix (frames) pencil.frames
+  neqfix (frames) pencil.frames.noshift
+  (residue): q, w, a, b in QQ>0, q = 1 + w, b = a * q : b + q = a + 1 + (1 + a) * w
+  fix (residue) pencil.residue
+  neqfix (residue) pencil.residue.noscale
+  (nonroot): q, w, U in QQ>0, q = 1 + w, U = q * q * q : U * U = q * q * q + q * q * q * (q * q + q + 1) * w
+  fix (nonroot) pencil.nonroot
+  neqfix (nonroot) pencil.nonroot.nocube
+  (order): k, g, e in NN>=1, e * g = 2 * k : e * (2 * g) = 4 * k
+  fix (order) pencil.order
+  neqfix (order) pencil.order.noorder
+  (half): e, g, r, k in NN>=1, e * g = 2 * k, e * r = k : g = 2 * r
+  fix (half) pencil.half
+  neqfix (half) pencil.half.nodivisor
+  origin: ?{\text{the result, proved on paper by the cut of the integrals by the order of}\ y\text{, on which}\ G\ \text{is affine in}\ z\text{: the measure of the cone read by (box), (period) and (exponent); the candidate of the exceptional plane read on the exponents of the factors of the denominators, (tie), (gap) and (frames), and at}\ m=2\ \text{on the class of a numerator, (residue) and (nonroot); the monodromy by \cite{ACampo1975} on the resolution of the conics at their common point, (order) and (half); the identities (i) and (ii) checked on exact series at the primes 5, 7 and 13 for every character}}
+
+-- \textit{The rows.} (box) and (period) read the integer \(c_j=\lceil(m-1)j/m\rceil\) in its ceiling form
+-- \((m-1)j+m=mc_j+v\) with \(1\le v\le m\): \(c_b=b\) for \(1\le b\le m-1\), and \(c_{j+m}=c_j+m-1\); (exponent) gives
+-- \(2j+c_j=3b+(3m-1)t\) at \(j=b+mt\); (tie) and (gap) compare \(2m-1\) with \(3(m-1)\); (frames) compares the exponents
+-- of \(p\) in \(Y\) and in \(X\) at \(U=p\); (residue) and (nonroot) read a numerator at \(m=2\); (order) and (half) read
+-- the order of a root of unity.
+--
+-- \textit{(i).} For a unit \(u\), \(f(ux)=u^{mk}f(x)\) and \(x\mapsto ux\) keeps the measure, so
+-- \(Z_f(\omega)=\omega(u)^{mk}Z_f(\omega)\), which is \(0\) when \(\omega^{mk}\ne1\). Let \(\omega^{mk}=1\), and cut
+-- \(\Z_p^3\) by the order \(j\) of \(y\). For fixed \(x\) and \(y\), \(z\mapsto G\) is affine onto the ball
+-- \(-x^m+p^{(m-1)j}\Z_p\), with \(|dz|=p^{(m-1)j}|dG|\). Where \(\mathrm{ord}\,G<mj\), each factor of \(f\) is
+-- \(G(1+c_iy^m/G)\) with the bracket in \(1+p\Z_p\), so \(f\) has the order and the angular component of \(G^k\), and
+-- \(\omega(\mathrm{ac}\,f)=\lambda(\mathrm{ac}\,G)\): there the integrands of \(Z_f(\omega)(T)\) and \(Z_G(\lambda)(U)\)
+-- agree. The rest, \(\mathrm{ord}\,G\ge mj\), meets the fibre of \((x,y)\) exactly when the ball meets \(p^{mj}\Z_p\), that
+-- is, when \(m\,\mathrm{ord}\,x\ge(m-1)j\), or \(\mathrm{ord}\,x\ge c_j\), a set of measure \(p^{-c_j}\); then the ball
+-- contains \(p^{mj}\Z_p\), and \(G=y^mv\) with \(v\) running over \(\Z_p\) and \(|dz|=p^{-j}|dv|\). There
+-- \(f=y^{mk}\eta(v)\) and \(G^k=y^{mk}v^k\), with \(\omega(\mathrm{ac}\,y)^{mk}=1\), so the rest adds
+-- \((1-p^{-1})p^{-2j-c_j}T^{mkj}Z_\eta(\omega)\) to \(Z_f(\omega)\), and the same with \(Z_{v^k}(\omega)\) to
+-- \(Z_G(\lambda)(U)\). By (box), (period) and (exponent), the sum over \(j\) of \((1-p^{-1})p^{-2j-c_j}T^{mkj}\) runs over
+-- \(j=b+mt\), \(0\le b\le m-1\), \(t\ge0\), with the terms \((1-p^{-1})X^b(pX^m)^t\), and it is \(M\). For
+-- \(\omega\ne1\) and the \(c_i\) distinct modulo \(p\) the roots of \(\eta\) modulo \(p\) are simple; on the class of a
+-- root, \(\eta\) is a unit times the distance to a root in \(\Z_p\), and the integral of \(\omega(\mathrm{ac})\) over each
+-- shell around that root is \(0\); off these classes \(\eta\) is a unit, which gives \(Z_\eta(\omega)\).
+--
+-- \textit{(ii).} The same cut, for \(G\) alone and in the variable \(U\). Where \(m\,\mathrm{ord}\,x<(m-1)j\), \(G\) has
+-- the order \(m\,\mathrm{ord}\,x\) and the angular component of \(-x^m\) on the whole ball, and the integral of
+-- \(\lambda(\mathrm{ac}\,x)^m\) over the \(x\) of order \(i\) is \((1-p^{-1})p^{-i}\) when \(\lambda^m=1\) and \(0\)
+-- otherwise; this part is \(\lambda(-1)(1-p^{-1})^2\sum_jp^{-j}\sum_{i<c_j}(p^{-1}U^m)^i\). Where
+-- \(m\,\mathrm{ord}\,x\ge(m-1)j\), the ball is \(p^{(m-1)j}\Z_p\) and \(G\) runs over it, which gives
+-- \((1-p^{-1})\sum_jp^{-j-c_j}U^{(m-1)j}Z_{v^k}(\omega)\). At \(j=b+mt\), by (box) and (period),
+-- \(p^{-j}(p^{-1}U^m)^{c_j}=(YU)^b(pY^m)^t\) and \(p^{-j-c_j}U^{(m-1)j}=Y^b(pY^m)^t\), so the two sums over \(j\) are \(S_1\)
+-- and \(S_2\), and \(\sum_jp^{-j}=(1-p^{-1})^{-1}\). This is (ii) for \(\lambda=1\); for \(\lambda\ne1\) the second part is
+-- \(0\), and the first simplifies to the formula of (ii), as \(pY^m=p^{-1}(YU)^{m-1}\) and \(p^{-1}U^m=pYU\).
+--
+-- \textit{(iii).} For \(\omega^{mk}\ne1\) there is no pole. Let \(\omega^{mk}=1\). The candidate is a zero of \(1-X\);
+-- there \(U^m=p^3\), \(pX^m=p\), \(p^{-1}U^m=p^2\) and \(pY^m=p^{m-2}\), and \(Z_\eta(\omega)\) has no pole: the roots
+-- \(-c_i\) of \(\eta\) are distinct and in \(\Z_p\), so that on a small ball around one of them \(\eta\) is a unit times the
+-- distance to it, and \(Z_\eta(\omega)\) has no pole other than \(T=p\), while \(T^{mk}=p^3\) and \(mk\ge4\). So, of the
+-- factors of the denominators in (i) and (ii), \(1-pX^m\) and \(1-p^{-1}U^m\) do not vanish at the zeros of \(1-X\);
+-- \(1-pY^m\) vanishes there exactly when \(m=2\), as \(2m-1=3(m-1)\) only at \(m=2\) (tie), and for \(m\ge3\) the
+-- exponents differ by \(m-2\) (gap); and \(1-p^{-1}U\) vanishes only at \(U=p\), which is a zero of \(1-X\) only for
+-- \(m=3\). At \(U=p\), for every \(m\), \(Y\) and \(X\) are both \(p^{m-3}\), and \(pY^m=pX^m=p^{m^2-3m+1}\) (frames),
+-- so \(M=(1-p^{-1})S_2\) there; for \(\lambda=1\) the residues at \(U=p\) of the term \((1-p^{-1})^2S_2/(1-p^{-1}U)\)
+-- of \(Z_G(1)\) and of \(MZ_{v^k}(\omega)\) are equal, and \(Z_f(\omega)\) has no pole where \(U=p\). So for \(m\ge3\)
+-- the candidate is no pole. Let \(m=2\), so that the zeros of \(1-X\) are those of \(1-pY^2=1-p^{-3}U^2\). For
+-- \(\lambda\ne1\) the numerator of \(Z_G(\lambda)\) is the constant \(\lambda(-1)(1-p^{-1})p^{-1}\). For \(\lambda=1\),
+-- read modulo \(U^2-p^3\), which is irreducible over \(\Q\): there \(YU=p\), \(1-p^{-1}U^2=1-p^2\), and \(1-p^{-1}U\)
+-- is a unit, as \((1-p^{-1}U)(1+p^{-1}U)=1-p\); so \((1-pY^2)Z_G(1)\) is \((1-p^{-1})^2\) times
+-- \[\frac{1+p^{-2}U}{1-p^{-1}U}-\frac1{1-p}=\frac{p^{-2}U-p}{(1-p)(1-p^{-1}U)}\]
+-- (residue, at \(a=p^{-2}U\), \(b=p^{-1}U\), \(q=p\)), whose numerator is not \(0\): it vanishes only at \(U=p^3\),
+-- where \(U^2\) exceeds \(p^3\) by \(p^3(p^2+p+1)(p-1)\) (nonroot). The terms \(M\), \(Z_\eta(\omega)\) and
+-- \(Z_{v^k}(\omega)\) have no pole at the zeros of \(1-X\). So for \(m=2\) the candidate is a pole, for every
+-- \(\omega\) with \(\omega^{2k}=1\).
+--
+-- \textit{(iv).} Near a point of the line over \(P\) other than the origin, \(f\) is a unit times the equation of the
+-- germ of \(\mathcal C\) at \(P\) in the variables \(x/z\) and \(y/z\), so its monodromy there is that of this germ. For \(m=2\)
+-- the germ is that of \(k\) smooth branches, any two with the intersection number \(4\) at \(P\), as
+-- \((G+c_iy^2)-(G+c_jy^2)=(c_i-c_j)y^2\). Four blowing-ups, each at the point where the strict transforms meet,
+-- separate them; the exceptional curves \(E_1,\dots,E_4\) have the multiplicities \(N_i=ik\) and
+-- \(\chi(E_1^\circ)=1\), \(\chi(E_2^\circ)=\chi(E_3^\circ)=0\) and \(\chi(E_4^\circ)=1-k\), as \(E_4\) meets \(E_3\) and
+-- the \(k\) branches. By \cref{fact:acampo} the zeta function of the monodromy of the germ is
+-- \((1-t^k)(1-t^{4k})^{1-k}\), and its characteristic polynomial on the cohomology of degree \(1\) is
+-- \((1-t)(1-t^{4k})^{k-1}/(1-t^k)\). The order \(e=2k/g\), \(g=\gcd(3,2k)\), divides \(4k\) (order), and not \(k\): else
+-- \(g\) would be even (half), while \(g\) divides \(3\). So a primitive root of unity of order \(e\) is a root of
+-- multiplicity \(k-1\). With (iii), the conjecture holds at \(-3/(mk)\): for \(m\ge3\) it is no pole.
+proof thm:pencil
+  (box) V[b * h_1, 1 * h_2]
+  (period) V[1 * h_2]
+  (exponent) V[2 * h_2, 1 * h_3]
+  (tie) V[2 * h_1, 1 * h_2]
+  (gap) V[2 * h_1, 1 * h_2]
+  (frames) (V[1 * h_1], V[m * h_1])
+  (residue) V[1 * h_2, (a + 1) * h_1]
+  (nonroot) V[(U + q * q * q) * h_2, (q * q * q * (q * q + q + 1)) * h_1]
+  (order) V[2 * h_1]
+  (half) with[e * g = e * (2 * r) by V[1 * h_1, 2 * h_2]; with[g = 2 * r by div[e]; V[1 * hw2]]]

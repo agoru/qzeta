@@ -1,0 +1,1 @@
+{"kind": "counterexample", "bounds": {"j": 8}, "drop": "kappa_(m + 1 + 1) * A_(m + 1 + 1) = A_(m + 1) + 1", "note": "a last curve off the tie of a free end", "rows": [{"m": 1, "A[]": ["17", "7", "4"], "kappa[]": [1, 3, 3], "c[]": [1, 3, 8]}]}

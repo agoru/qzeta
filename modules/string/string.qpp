@@ -4,14 +4,19 @@ uses theory, onevar
 
 subsection sec:string The string of a chain
 
--- A chain of cells of weights \(b_j\) carries costs \(c_j\) tied cell by cell, \(c_j+c_{j+2}=b_jc_{j+1}\), and its determinants \(d_j\) obey the same tie from its left end. So every edge is a block with the left spoke on one side (edge), the terms \(x_jx_{j+1}\) of the edges, with the masses \(x_jc_j=1\), add to \(x_1x_{N+2}d_{N+1}\) (share), and at the tie every cost is the first times a determinant (tie).
--- On a chain of a resolution of a plane curve the weight of a cell \(E_j\) is \(b_j=-E_j^2\), and the adjunction
+-- A chain of components of weights \(b_1,\dots,b_N\) carries costs \(c_1,\dots,c_{N+2}\) with
+-- \(c_j+c_{j+2}=b_jc_{j+1}\), and its continuants \(d_1=1\), \(d_2=b_1\), \(d_j+d_{j+2}=b_{j+1}d_{j+1}\) obey the same
+-- recurrence from its left end. Then \(d_{j+1}c_{j+1}=d_jc_{j+2}+c_1\) for every \(j\le N\) (edge); with \(x_jc_j=1\),
+-- the terms of the edges add up to \(\sum_{j=1}^{N+1}x_jx_{j+1}=x_1x_{N+2}d_{N+1}\) (share); and when the costs obey the
+-- recurrence of the continuants from \(c_2=b_1c_1\), every cost is the first times a continuant, \(c_{N+1}=c_1d_{N+1}\)
+-- (tie).
+-- On a chain of a resolution of a plane curve the weight of a component \(E_j\) is \(b_j=-E_j^2\), and the adjunction
 -- formula on a smooth rational curve gives \(K\cdot E_j=b_j-2\) \cite[Ch.~V, Proposition~1.5]{Hartshorne1977}: the
--- weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the self-dual weight \(2\), at which a string of one weight is
--- one arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities; and from
--- \(3\) on, where a string of one weight with \(c_1<c_2\) grows, as \(c_j+c_{j+2}=bc_{j+1}\) exceeds
--- \(c_{j+1}+c_{j+1}\), \(K\cdot E_j\) is positive. So the two sides of the weight \(2\) are the two signs of
--- \(K\cdot E_j\).
+-- weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the weight \(2\), at which the costs along a chain of constant
+-- weight form an arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities;
+-- and from \(3\) on, where the costs along a chain of constant weight with \(c_1<c_2\) grow, as \(c_j+c_{j+2}=bc_{j+1}\)
+-- exceeds \(2c_{j+1}\), \(K\cdot E_j\) is positive. So the weights below and above \(2\) give the two signs of \(K\cdot
+-- E_j\).
 lemma lem:string [the string of a chain]
   core edge: n, N in NN>=1, b_(1..N) in QQ>0, c_(1..N + 2) in QQ>0, d_(1..N + 1) in QQ>0, d_(1) = 1, d_(2) = b_(1), (forall j in NN>=1 : j <= N => c_(j) + c_(j + 2) = b_(j) * c_(j + 1)), (forall j in NN>=1 : j + 1 <= N => d_(j) + d_(j + 2) = b_(j + 1) * d_(j + 1)) : n <= N => d_(n + 1) * c_(n + 1) = d_(n) * c_(n + 2) + c_(1)
   core share: n, N in NN>=1, b_(1..N) in QQ>0, c_(1..N + 2) in QQ>0, x_(1..N + 2) in QQ>0, d_(1..N + 1) in QQ>0, d_(1) = 1, d_(2) = b_(1), (forall j in NN>=1 : j <= N => c_(j) + c_(j + 2) = b_(j) * c_(j + 1)), (forall j in NN>=1 : j + 1 <= N => d_(j) + d_(j + 2) = b_(j + 1) * d_(j + 1)), (forall j in NN>=1 : j <= N + 2 => x_(j) * c_(j) = 1) : n <= N + 1 => (sum j in 1..n, x_(j) * x_(j + 1)) = x_(1) * x_(n + 1) * d_(n)

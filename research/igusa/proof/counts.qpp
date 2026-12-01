@@ -1,0 +1,32 @@
+-- Q++ 0.2
+paper counts
+uses igusa
+
+section sec:counts The number of classes
+
+-- Two counts that tie modulo m tie in either order, and ties compose: the multiples of m add up.
+lemma lem:congs [the ties modulo m and the congruences of points, in either order and composed]
+  tsym: a, b, m in NN>=1, (a #tie b #mod m) : (b #tie a #mod m)
+  ttrans: a, b, c, m in NN>=1, (a #tie b #mod m), (b #tie c #mod m) : (a #tie c #mod m)
+  below: a, b, pm, p in NN>=1, pm + 1 = p, a <= pm, b <= pm, (a #tie b #mod p) : a = b
+  sym: n, m in NN>=1, x, y in Class(n), (x #cong y #mod m) : (y #cong x #mod m)
+  trans: n, m in NN>=1, x, y, z in Class(n), (x #cong y #mod m), (y #cong z #mod m) : (x #cong z #mod m)
+
+-- A list of points, each congruent to a representative and no two to the same one, is no longer than the list of
+-- representatives: the indicators of the congruences, summed over the points and over the representatives.
+lemma lem:repcount [no more points than the representatives that cover them, each once]
+  core: n, N, M, m in NN>=1, Y in Reps(N, n), X in Reps(M, n), (forall kappa : exists iota : (Y_(kappa) #cong X_(iota) #mod m)), (forall kappa, eta, iota : (Y_(kappa) #cong X_(iota) #mod m), (Y_(eta) #cong X_(iota) #mod m) => kappa = eta) : N <= M
+  classes: r, n, m, S1, C1 in NN>=1, h, g in ZPoly(r, n), (S1 #classes h #mod m), (C1 #classes h #with g #mod m) : C1 <= S1
+  triples: n, N, M, m in NN>=1, x in Class(n), w, z in Units(N), X in Reps(M, n), V, U in Units(M), (forall kappa : exists iota : (x #cong X_(iota) #mod m), (w_(kappa) #tie V_(iota) #mod m), (z_(kappa) #tie U_(iota) #mod m)), (forall kappa, eta, iota : (w_(kappa) #tie V_(iota) #mod m), (w_(eta) #tie V_(iota) #mod m) => kappa = eta) : N <= M
+
+proof lem:congs
+  "tsym" logic
+  "ttrans" logic[take[q := q + q_2, s := s + s_2; V]]
+  "below" logic[cases[q + 1 <= s; with[p * q + p <= p * s by V[p * hc1]; V]; cases[s + 1 <= q; with[p * s + p <= p * q by V[p * hc2]; V]; with[q = s by V; with[q * p = s * p by V[p * hw3]; V]]]]]
+  "sym" with[forall i : (y_(i) #tie x_(i) #mod m) by lem:congs(tsym)[a := x_(i), b := y_(i), m := m]; logic]
+  "trans" with[forall i : (x_(i) #tie z_(i) #mod m) by lem:congs(ttrans)[a := x_(i), b := y_(i), c := z_(i), m := m]; logic]
+
+proof lem:repcount
+  "core" chain[N = N * 1 by V; <= sum kappa, (sum iota, iverson((Y_(kappa) #cong X_(iota) #mod m))) by sum[sum[logic]]; = sum iota, (sum kappa, iverson((Y_(kappa) #cong X_(iota) #mod m))) by sum; <= M * 1 by sum[sum[logic]]; = M by V]
+  "classes" logic[lem:repcount(core)[n := n, N := C1, M := S1, m := m, Y := X_2, X := X; (forall kappa : exists iota : (X_2_(kappa) #cong X_(iota) #mod m)) by logic; (forall kappa, eta, iota : (X_2_(kappa) #cong X_(iota) #mod m), (X_2_(eta) #cong X_(iota) #mod m) => kappa = eta) by with[(X_(iota) #cong X_2_(eta) #mod m) by lem:congs(sym)[n := n, m := m, x := X_2_(eta), y := X_(iota)]; with[(X_2_(kappa) #cong X_2_(eta) #mod m) by lem:congs(trans)[n := n, m := m, x := X_2_(kappa), y := X_(iota), z := X_2_(eta)]; logic]]]]
+  "triples" chain[N = N * 1 by V; <= sum kappa, (sum iota, iverson((x #cong X_(iota) #mod m), (w_(kappa) #tie V_(iota) #mod m), (z_(kappa) #tie U_(iota) #mod m))) by sum[sum[logic]]; = sum iota, (sum kappa, iverson((x #cong X_(iota) #mod m), (w_(kappa) #tie V_(iota) #mod m), (z_(kappa) #tie U_(iota) #mod m))) by sum; <= M * 1 by sum[sum[logic]]; = M by V]

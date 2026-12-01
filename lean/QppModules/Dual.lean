@@ -40,27 +40,29 @@ set_option linter.unnecessarySimpa false
 
 namespace QppMathlib
 
-/-- type Star(k) := {N, nu in NN>=1, M, mu in (NN>=1)^k} (modules/dual/dual.qpp:10) -/
+/-- A star is an exceptional curve \(E_0\) of a log resolution of a plane curve germ with its labels \((N,\nu)\), and its \(k\) neighbours \(E_1,\dots,E_k\) with theirs, \((M_j,\mu_j)\). It is plane when, with \(s=-E_0^2\), the projection formula \(Ns=\sum_jM_j\) and the adjunction formula \(\nu s+k=2+\sum_j\mu_j\) hold.
+
+type Star(k) := {N, nu in NN>=1, M, mu in (NN>=1)^k} (modules/dual/dual.qpp:10) -/
 structure Star (k : ℕ) where
   N : {x : Nat // 0 < x}
   nu : {x : Nat // 0 < x}
   M : Fin k -> {x : Nat // 0 < x}
   mu : Fin k -> {x : Nat // 0 < x}
 
-/-- The statement of lem:node(core star), modules/dual/dual.qpp:23: At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain. -/
+/-- The statement of lem:node(core star), modules/dual/dual.qpp:25: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_core_star.statement : Prop :=
   ∀ (k s : ℕ) (St : Star k), (1 ≤ k) → (1 ≤ s) → ((St.N : ℕ) * s = (∑ j : Fin k, (St.M j : ℕ))) → ((St.nu : ℕ) * s + k = (2 : ℕ) + (∑ j : Fin k, (St.mu j : ℕ))) → (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) + (2 : ℕ) * (St.N : ℕ) = k * (St.N : ℕ) + (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ))
 
-/-- [qpp:lem:node] (core star) (generated) modules/dual/dual.qpp:45 -/
+/-- [qpp:lem:node] (core star) (generated) modules/dual/dual.qpp:47 -/
 theorem lem_node_core_star : lem_node_core_star.statement := by
   intro k s St hp_k hp_s h_1 h_2
   exact_mod_cast (by linear_combination (-(((St.N : ℕ) : ℚ))) * (by exact_mod_cast h_2 : ((St.nu : ℕ) : ℚ) * (s : ℚ) + (k : ℚ) = (2 : ℚ) + ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ)) + (((St.nu : ℕ) : ℚ)) * (by exact_mod_cast h_1 : ((St.N : ℕ) : ℚ) * (s : ℚ) = ((∑ j : Fin k, (St.M j : ℕ)) : ℚ)) : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) + (2 : ℚ) * ((St.N : ℕ) : ℚ) = (k : ℚ) * ((St.N : ℕ) : ℚ) + ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ))
 
-/-- The statement of lem:node(core below), modules/dual/dual.qpp:25: At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain. -/
+/-- The statement of lem:node(core below), modules/dual/dual.qpp:27: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_core_below.statement : Prop :=
   ∀ (k : ℕ) (St : Star k), (1 ≤ k) → (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) ≤ (St.N : ℕ) * (St.mu j : ℕ)) → (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) ≤ (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ))
 
-/-- [qpp:lem:node] (core below) (generated) modules/dual/dual.qpp:46 -/
+/-- [qpp:lem:node] (core below) (generated) modules/dual/dual.qpp:48 -/
 theorem lem_node_core_below : lem_node_core_below.statement := by
   intro k St hp_k h_1
   have hw1 : (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) = (∑ j : Fin k, (St.nu : ℕ) * (St.M j : ℕ)) := by
@@ -75,11 +77,11 @@ theorem lem_node_core_below : lem_node_core_below.statement := by
     all_goals (push_cast; all_goals ring1)
   exact (Trans.trans (Trans.trans hw1 hw2) hw3)
 
-/-- The statement of lem:node(core spokes), modules/dual/dual.qpp:26: At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain. -/
+/-- The statement of lem:node(core spokes), modules/dual/dual.qpp:28: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_core_spokes.statement : Prop :=
   ∀ (k : ℕ) (St : Star k), (1 ≤ k) → (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) ≤ (St.N : ℕ) * (St.mu j : ℕ)) → ((St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) ≤ (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ))) → ∀ (i : Fin k), (St.nu : ℕ) * (St.M i : ℕ) = (St.N : ℕ) * (St.mu i : ℕ)
 
-/-- [qpp:lem:node] (core spokes) (generated) modules/dual/dual.qpp:47 -/
+/-- [qpp:lem:node] (core spokes) (generated) modules/dual/dual.qpp:49 -/
 theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
   intro k St hp_k h_1 h_2
   intro i
@@ -159,11 +161,11 @@ theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
   · exact_mod_cast (by linear_combination (hw12 i) + (hw4 i) + (-(1 : ℚ)) * (hw3 i) : ((St.nu : ℕ) : ℚ) * ((St.M i : ℕ) : ℚ) ≤ ((St.N : ℕ) : ℚ) * ((St.mu i : ℕ) : ℚ))
   · exact_mod_cast (by linear_combination (hw3 i) + (-(1 : ℚ)) * (hw4 i) + (-(1 : ℚ)) * (hw12 i) : ((St.N : ℕ) : ℚ) * ((St.mu i : ℕ) : ℚ) ≤ ((St.nu : ℕ) : ℚ) * ((St.M i : ℕ) : ℚ))
 
-/-- The statement of lem:node(1), modules/dual/dual.qpp:27: At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain. -/
+/-- The statement of lem:node(1), modules/dual/dual.qpp:29: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_1.statement : Prop :=
   ∀ (k s : ℕ) (St : Star k), (1 ≤ k) → (1 ≤ s) → ((St.N : ℕ) * s = (∑ j : Fin k, (St.M j : ℕ))) → ((St.nu : ℕ) * s + k = (2 : ℕ) + (∑ j : Fin k, (St.mu j : ℕ))) → (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) ≤ (St.N : ℕ) * (St.mu j : ℕ)) → ((3 : ℕ) ≤ k) ∨ (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) = (St.N : ℕ) * (St.mu j : ℕ))
 
-/-- [qpp:lem:node] (1) (generated) modules/dual/dual.qpp:48 -/
+/-- [qpp:lem:node] (1) (generated) modules/dual/dual.qpp:50 -/
 theorem lem_node_1 : lem_node_1.statement := by
   intro k s St hp_k hp_s h_1 h_2 h_3
   have hw1 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) + (2 : ℕ) * (St.N : ℕ) = k * (St.N : ℕ) + (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
@@ -187,11 +189,11 @@ theorem lem_node_1 : lem_node_1.statement := by
         
     first | (exact Or.inr hw6) 
 
-/-- The statement of lem:node(2), modules/dual/dual.qpp:32: At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain. -/
+/-- The statement of lem:node(2), modules/dual/dual.qpp:34: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_2.statement : Prop :=
   ∀ (k s : ℕ) (St : Star k), (1 ≤ k) → (1 ≤ s) → ((St.N : ℕ) * s = (∑ j : Fin k, (St.M j : ℕ))) → ((St.nu : ℕ) * s + k = (2 : ℕ) + (∑ j : Fin k, (St.mu j : ℕ))) → (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) ≤ (St.N : ℕ) * (St.mu j : ℕ)) → (k ≤ (2 : ℕ)) → (k = (2 : ℕ)) ∧ (∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) = (St.N : ℕ) * (St.mu j : ℕ))
 
-/-- [qpp:lem:node] (2) (generated) modules/dual/dual.qpp:49 -/
+/-- [qpp:lem:node] (2) (generated) modules/dual/dual.qpp:51 -/
 theorem lem_node_2 : lem_node_2.statement := by
   intro k s St hp_k hp_s h_1 h_2 h_3 h_4
   have hw1 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) + (2 : ℕ) * (St.N : ℕ) = k * (St.N : ℕ) + (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
@@ -229,7 +231,9 @@ end QppMathlib
 
 namespace Qpp.Modules
 
-/-- type Star(k) := {N, nu in NN>=1, M, mu in (NN>=1)^k} (modules/dual/dual.qpp:10), over the kernel -/
+/-- A star is an exceptional curve \(E_0\) of a log resolution of a plane curve germ with its labels \((N,\nu)\), and its \(k\) neighbours \(E_1,\dots,E_k\) with theirs, \((M_j,\mu_j)\). It is plane when, with \(s=-E_0^2\), the projection formula \(Ns=\sum_jM_j\) and the adjunction formula \(\nu s+k=2+\sum_j\mu_j\) hold.
+
+type Star(k) := {N, nu in NN>=1, M, mu in (NN>=1)^k} (modules/dual/dual.qpp:10), over the kernel -/
 private theorem Star.count_left (c : Count) :
     (fun y : {x : Nat // 0 < x} => Count.ofNat y.1) ((fun c => (⟨Count.toNat c, Count.toNat_pos c⟩ : {x : Nat // 0 < x})) c) = c :=
   Count.toNat_inj (Count.toNat_ofNat_of_pos (Count.toNat_pos c))
@@ -282,55 +286,55 @@ theorem Star.ofMath_toMath {k : Count0} (x : Star k) : Star.ofMath (Star.toMath 
     (∃ x, P x) ↔ ∃ y : QppMathlib.Star k.toNat, P (Star.ofMath y) :=
   ⟨fun ⟨x, h⟩ => ⟨Star.toMath x, by rw [Star.ofMath_toMath]; exact h⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
 
-/-- The statement of lem:node(core star) over the kernel, modules/dual/dual.qpp:23 -/
+/-- The statement of lem:node(core star) over the kernel, modules/dual/dual.qpp:25 -/
 def lem_node_core_star.statement : Prop :=
   ∀ (k s : Count) (St : Star (Count0.of k)), (Count0.of St.N * Count0.of s = Idx.sum (Count0.of k) (fun j => Count0.of (St.M j))) → (Count0.of St.nu * Count0.of s + Count0.of k = (2 : Count0) + Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j))) → Count0.of St.N * Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j)) + (2 : Count0) * Count0.of St.N = Count0.of k * Count0.of St.N + Count0.of St.nu * Idx.sum (Count0.of k) (fun j => Count0.of (St.M j))
 
-/-- [qpp:lem:node] (core star) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_star through the bridge (generated) modules/dual/dual.qpp:45 -/
+/-- [qpp:lem:node] (core star) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_star through the bridge (generated) modules/dual/dual.qpp:47 -/
 theorem lem_node_core_star : lem_node_core_star.statement := by
   intro k s St
   have hM := QppMathlib.lem_node_core_star k.toNat s.toNat (Star.toMath St)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:node(core below) over the kernel, modules/dual/dual.qpp:25 -/
+/-- The statement of lem:node(core below) over the kernel, modules/dual/dual.qpp:27 -/
 def lem_node_core_below.statement : Prop :=
   ∀ (k : Count) (St : Star (Count0.of k)), (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) ≤ Count0.of St.N * Count0.of (St.mu j)) → Count0.of St.nu * Idx.sum (Count0.of k) (fun j => Count0.of (St.M j)) ≤ Count0.of St.N * Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j))
 
-/-- [qpp:lem:node] (core below) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_below through the bridge (generated) modules/dual/dual.qpp:46 -/
+/-- [qpp:lem:node] (core below) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_below through the bridge (generated) modules/dual/dual.qpp:48 -/
 theorem lem_node_core_below : lem_node_core_below.statement := by
   intro k St
   have hM := QppMathlib.lem_node_core_below k.toNat (Star.toMath St)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:node(core spokes) over the kernel, modules/dual/dual.qpp:26 -/
+/-- The statement of lem:node(core spokes) over the kernel, modules/dual/dual.qpp:28 -/
 def lem_node_core_spokes.statement : Prop :=
   ∀ (k : Count) (St : Star (Count0.of k)), (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) ≤ Count0.of St.N * Count0.of (St.mu j)) → (Count0.of St.N * Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j)) ≤ Count0.of St.nu * Idx.sum (Count0.of k) (fun j => Count0.of (St.M j))) → ∀ (i : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M i) = Count0.of St.N * Count0.of (St.mu i)
 
-/-- [qpp:lem:node] (core spokes) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_spokes through the bridge (generated) modules/dual/dual.qpp:47 -/
+/-- [qpp:lem:node] (core spokes) over the kernel: from its Mathlib reading QppMathlib.lem_node_core_spokes through the bridge (generated) modules/dual/dual.qpp:49 -/
 theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
   intro k St
   have hM := QppMathlib.lem_node_core_spokes k.toNat (Star.toMath St)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:node(1) over the kernel, modules/dual/dual.qpp:27 -/
+/-- The statement of lem:node(1) over the kernel, modules/dual/dual.qpp:29 -/
 def lem_node_1.statement : Prop :=
   ∀ (k s : Count) (St : Star (Count0.of k)), (Count0.of St.N * Count0.of s = Idx.sum (Count0.of k) (fun j => Count0.of (St.M j))) → (Count0.of St.nu * Count0.of s + Count0.of k = (2 : Count0) + Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j))) → (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) ≤ Count0.of St.N * Count0.of (St.mu j)) → ((3 : Count0) ≤ Count0.of k) ∨ (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) = Count0.of St.N * Count0.of (St.mu j))
 
-/-- [qpp:lem:node] (1) over the kernel: from its Mathlib reading QppMathlib.lem_node_1 through the bridge (generated) modules/dual/dual.qpp:48 -/
+/-- [qpp:lem:node] (1) over the kernel: from its Mathlib reading QppMathlib.lem_node_1 through the bridge (generated) modules/dual/dual.qpp:50 -/
 theorem lem_node_1 : lem_node_1.statement := by
   intro k s St
   have hM := QppMathlib.lem_node_1 k.toNat s.toNat (Star.toMath St)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:node(2) over the kernel, modules/dual/dual.qpp:32 -/
+/-- The statement of lem:node(2) over the kernel, modules/dual/dual.qpp:34 -/
 def lem_node_2.statement : Prop :=
   ∀ (k s : Count) (St : Star (Count0.of k)), (Count0.of St.N * Count0.of s = Idx.sum (Count0.of k) (fun j => Count0.of (St.M j))) → (Count0.of St.nu * Count0.of s + Count0.of k = (2 : Count0) + Idx.sum (Count0.of k) (fun j => Count0.of (St.mu j))) → (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) ≤ Count0.of St.N * Count0.of (St.mu j)) → (Count0.of k ≤ (2 : Count0)) → (Count0.of k = (2 : Count0)) ∧ (∀ (j : Idx (Count0.of k)), Count0.of St.nu * Count0.of (St.M j) = Count0.of St.N * Count0.of (St.mu j))
 
-/-- [qpp:lem:node] (2) over the kernel: from its Mathlib reading QppMathlib.lem_node_2 through the bridge (generated) modules/dual/dual.qpp:49 -/
+/-- [qpp:lem:node] (2) over the kernel: from its Mathlib reading QppMathlib.lem_node_2 through the bridge (generated) modules/dual/dual.qpp:51 -/
 theorem lem_node_2 : lem_node_2.statement := by
   intro k s St
   have hM := QppMathlib.lem_node_2 k.toNat s.toNat (Star.toMath St)

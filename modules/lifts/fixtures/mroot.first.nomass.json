@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "forall s in NN>=1 : s <= m => p * mu_(s) = 1", "note": "masses 1: m = 2, p = 3, T = 1, the sides are 6 and 2", "rows": [{"m": 2, "p": 3, "T": "1", "mu[]": ["1", "1"]}]}

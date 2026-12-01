@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "q * P = T^k", "note": "a mass that is not the letter T^k/P has no such powers", "rows": [
+ {"k": "2", "m": "3", "T": "2", "P": "3", "q": "1"}
+]}

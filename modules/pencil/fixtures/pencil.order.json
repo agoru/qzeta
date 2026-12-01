@@ -1,0 +1,6 @@
+{"kind": "witness", "note": "the order e = 2 k / g divides 4 k, with the quotient 2 g", "rows": [
+ {"k": 2, "g": 1, "e": 4},
+ {"k": 3, "g": 3, "e": 2},
+ {"k": 6, "g": 3, "e": 4},
+ {"k": 5, "g": 1, "e": 10}
+]}

@@ -18,7 +18,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Pi.Interval
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import QppModules.Fibres
 public import QppModules.Compare
 public import QppBridge
 
@@ -42,13 +41,17 @@ set_option linter.unnecessarySimpa false
 
 namespace QppMathlib
 
-/-- type Chart(n) := {lam in Exponent(n), F in Moduli(n, n), N in NN} (modules/pivots/pivots.qpp:9) -/
+/-- A chart with its levels, its moduli and its depth (\cref{lem:chart}): it carries the counted points (carries) and has windows past its starts (windows).
+
+type Chart(n) := {lam in Exponent(n), F in Moduli(n, n), N in NN} (modules/pivots/pivots.qpp:9) -/
 structure Chart (n : ℕ) where
   lam : Exponent n
   F : Moduli n n
   N : ℕ
 
-/-- type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77) -/
+/-- The words of the pair on points of \cref{def:pair}: a potential has the pair \((\lambda,m)\) on a box when the number of points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, both from above and from below; the bound from above alone is the outer bound, and the bound from below alone the inner bound.
+
+type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77) -/
 abbrev Potential (n : ℕ) : Type := Point n -> NNRat
 
 /-- relation (Ch #carries G #join T #sizes S #cap B #level L #box b) := n, r, L in NN, Ch in Chart(n), G in Grid(n), T in IntForms(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall j : (sum X, T_(j)_(X) * B_(X)) <= Ch.N), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s => forall x in Point(n) : Ch.F(u) = x => forall j : x_(j) <= 1 / 2^(sum X, T_(j)_(X) * s_(X))), (forall j : forall u, w in Exponent(n) : (forall i : Ch.lam_(i) < Ch.lam_(j) => u_(i) = w_(i)), (forall i : u_(i) <= b_(i)), (forall i : w_(i) <= b_(i)), G(u) <= 1 / 2^L, G(w) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s, S(w) = s => forall x in Point(n) : Ch.F(u) = x => forall z in Point(n) : Ch.F(w) = z => u_(j) <= w_(j) + 2^(Ch.N) * (x_(j) + z_(j))) (modules/pivots/pivots.qpp:10) -/
@@ -134,7 +137,7 @@ theorem fact_boxsplit_core.holds : fact_boxsplit_core.statement := by
   unfold fact_boxsplit_core.statement
   exact Qpp.Cite.fact_boxsplit_core
 
-/-- The statement of thm:pivots(core weight), modules/pivots/pivots.qpp:20: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core weight), modules/pivots/pivots.qpp:20: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_weight.statement : Prop :=
   ∀ (n r N : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (w : Grid r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (w s : ℚ))) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (w s : ℚ))
 
@@ -175,7 +178,7 @@ theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
     | exact (Trans.trans (Trans.trans hw2 hw3) hw4)
     
 
-/-- The statement of thm:pivots(core cover), modules/pivots/pivots.qpp:22: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core cover), modules/pivots/pivots.qpp:22: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_cover.statement : Prop :=
   ∀ (n r P N : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (W : ℕ → Grid r) (U : ℕ → ℚ), (0 ≤ e) → (0 ≤ C) → (∀ i, 0 ≤ (U i)) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ)))) → (∀ p : ℕ, (1 ≤ p) → (p ≤ P) → ((∑ s ∈ Finset.Icc 0 B, (W p s : ℚ)) ≤ U p)) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ p ∈ Finset.Icc (1 : ℕ) P, U p)
 
@@ -199,7 +202,7 @@ theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
     first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (mul_nonneg (by exact_mod_cast h_2) (pow_nonneg (by norm_num) _)))) 
   exact (Trans.trans hw4 hw5)
 
-/-- The statement of thm:pivots(core split), modules/pivots/pivots.qpp:24: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core split), modules/pivots/pivots.qpp:24: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_split.statement : Prop :=
   ∀ (n1 n2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2), (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ)))
 
@@ -213,7 +216,7 @@ theorem thm_pivots_core_split : thm_pivots_core_split.statement := by
   conv_lhs => rw [Finset.sum_mul]
   all_goals (push_cast; all_goals ring1)
 
-/-- The statement of thm:pivots(core product), modules/pivots/pivots.qpp:25: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core product), modules/pivots/pivots.qpp:25: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_product.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : ℚ), (0 ≤ K1) → (0 ≤ K2) → ((∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) ≤ K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1) → ((∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) ≤ K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) → (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) ≤ K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2)
 
@@ -228,7 +231,7 @@ theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
     ring1
   first | linarith 
 
-/-- The statement of thm:pivots(core productin), modules/pivots/pivots.qpp:27: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core productin), modules/pivots/pivots.qpp:27: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_productin.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : ℚ), (0 ≤ K1) → (0 ≤ K2) → (K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 ≤ (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ))) → (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2 ≤ (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ))) → K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2) ≤ (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ)))
 
@@ -243,7 +246,7 @@ theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
     ring1
   first | linarith 
 
-/-- The statement of thm:pivots(core out), modules/pivots/pivots.qpp:29: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core out), modules/pivots/pivots.qpp:29: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_out.statement : Prop :=
   ∀ (n r k L N : ℕ) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (Pr : Chamber k r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → ((∀ (X : Fin r), s X ≤ B X) ∧ (feasible_level s Pr L)))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
@@ -317,7 +320,7 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
       
   first | exact thm_pivots_core_weight n r N b B G S e C (fun s => (⟨((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)), (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _))⟩ : NNRat)) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast hw2 ) 
 
-/-- The statement of thm:pivots(core in), modules/pivots/pivots.qpp:31: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core in), modules/pivots/pivots.qpp:31: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_in.statement : Prop :=
   ∀ (n r k L N : ℕ) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (Pr : Chamber k r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, ((∀ (X : Fin r), s X ≤ B X) ∧ (feasible_level s Pr L)) → (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))) → C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0))
 
@@ -378,7 +381,7 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
     | exact (Trans.trans (Trans.trans hw3 hw4) hw9)
     
 
-/-- The statement of thm:pivots(core dyadic), modules/pivots/pivots.qpp:32: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core dyadic), modules/pivots/pivots.qpp:32: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_dyadic.statement : Prop :=
   ∀ (N t p : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) ^ t * (2 : ℕ) ^ p) → ((2 : ℕ) * (2 : ℕ) ^ N ≤ (1 : ℕ) * ((2 : ℕ) * (2 : ℕ) ^ p) * (2 : ℕ) ^ t) ∧ (((2 : ℕ) * (2 : ℕ) ^ p + (1 : ℕ)) * (2 : ℕ) ^ t ≤ (3 : ℕ) * (2 : ℕ) ^ N)
 
@@ -393,7 +396,7 @@ theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
   · exact_mod_cast (by linear_combination (2 : ℚ) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) ^ t * (2 : ℚ) ^ p) : (2 : ℚ) * (2 : ℚ) ^ N ≤ (1 : ℚ) * ((2 : ℚ) * (2 : ℚ) ^ p) * (2 : ℚ) ^ t)
   · exact_mod_cast (by linear_combination (by exact_mod_cast hw2 : (2 : ℚ) ^ t * (1 : ℚ) ≤ (2 : ℚ) ^ t * (2 : ℚ) ^ p) + (-(3 : ℚ)) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) ^ t * (2 : ℚ) ^ p) : ((2 : ℚ) * (2 : ℚ) ^ p + (1 : ℚ)) * (2 : ℚ) ^ t ≤ (3 : ℚ) * (2 : ℚ) ^ N)
 
-/-- The statement of thm:pivots(core capped), modules/pivots/pivots.qpp:33: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core capped), modules/pivots/pivots.qpp:33: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_capped.statement : Prop :=
   ∀ (r : ℕ) (y : Point r) (s B : Exponent r), (sized_cap y s B) → ∀ (X : Fin r), s X ≤ B X
 
@@ -407,7 +410,7 @@ theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
   have h_1_3_X := h_1_3 X
   first | (exact h_1_1_X) 
 
-/-- The statement of thm:pivots(core classabove), modules/pivots/pivots.qpp:34: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core classabove), modules/pivots/pivots.qpp:34: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classabove.statement : Prop :=
   ∀ (n r N L : ℕ) (b lam : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (F : Moduli n n) (S : Sizes n r), (∀ (j : Fin n), (∑ X : Fin r, T j X * B X) ≤ N) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, (S u = s) → (∀ x : Point n, (F u = x) → (∀ (j : Fin n), (x j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ X : Fin r, T j X * s X))))) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ ((G w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, ((S u = s) ∧ (S w = s)) → (∀ x : Point n, (F u = x) → (∀ z : Point n, (F w = z) → ((u j : ℚ) ≤ (w j : ℚ) + (2 : ℚ) ^ N * ((x j : ℚ) + (z j : ℚ))))))) → (∀ (X : Fin r), c X ≤ (∑ j : Fin n, T j X)) → ∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
@@ -540,7 +543,7 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
   (have hr := hw19 ⟨hi1, hw12, hw16, (by have hna := hw17; simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢; exact hna)⟩)
   first | (exact hr) 
 
-/-- The statement of thm:pivots(core half), modules/pivots/pivots.qpp:35: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core half), modules/pivots/pivots.qpp:35: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_half.statement : Prop :=
   ∀ (N s W : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (1 / 2 : ℚ) * (2 : ℚ) ^ N ≤ ((W : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ s
 
@@ -549,7 +552,7 @@ theorem thm_pivots_core_half : thm_pivots_core_half.statement := by
   intro N s W h_1
   linear_combination ((1 : ℚ) / 2) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)))
 
-/-- The statement of thm:pivots(core winlow), modules/pivots/pivots.qpp:36: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core winlow), modules/pivots/pivots.qpp:36: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_winlow.statement : Prop :=
   ∀ (N s W y x : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (y + (W + (2 : ℕ)) ≤ x) → y * (2 : ℕ) ^ (s + (1 : ℕ)) + (2 : ℕ) ^ N < x * (2 : ℕ) ^ (s + (1 : ℕ))
 
@@ -566,7 +569,7 @@ theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
     first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_2) (Nat.zero_le _))) 
   exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) + mul_le_mul_of_nonneg_left (by exact_mod_cast hw3 : (1 : ℚ) ≤ (2 : ℚ) ^ s) (by norm_num : (0 : ℚ) ≤ 2) + (by exact_mod_cast hw4 : (2 : ℚ) * (2 : ℚ) ^ s * ((y : ℚ) + ((W : ℚ) + (2 : ℚ))) ≤ (2 : ℚ) * (2 : ℚ) ^ s * (x : ℚ)) + (by norm_num : (0 : ℚ) < 2) : (y : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)) + (2 : ℚ) ^ N < (x : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)))
 
-/-- The statement of thm:pivots(core winup), modules/pivots/pivots.qpp:37: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core winup), modules/pivots/pivots.qpp:37: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_winup.statement : Prop :=
   ∀ (N s W y x : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (x ≤ y + (W + (2 : ℕ)) + W) → x * (2 : ℕ) ^ s ≤ y * (2 : ℕ) ^ s + (2 : ℕ) ^ N
 
@@ -577,7 +580,7 @@ theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
     first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_2) (Nat.zero_le _))) 
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) * (2 : ℚ) ^ s ≤ ((y : ℚ) + ((W : ℚ) + (2 : ℚ)) + (W : ℚ)) * (2 : ℚ) ^ s) + (-(1 : ℚ)) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) : (x : ℚ) * (2 : ℚ) ^ s ≤ (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N)
 
-/-- The statement of thm:pivots(core winend), modules/pivots/pivots.qpp:38: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core winend), modules/pivots/pivots.qpp:38: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_winend.statement : Prop :=
   ∀ (N s W y b : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (y * (2 : ℕ) ^ s + (2 : ℕ) ^ N ≤ b * (2 : ℕ) ^ s) → y + (W + (2 : ℕ)) + W ≤ b
 
@@ -595,7 +598,7 @@ theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
       first | (((skip)); nlinarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_1), (show (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N ≤ (b : ℚ) * (2 : ℚ) ^ s by exact_mod_cast h_2), (pow_pos (show (0 : ℚ) < 2 by norm_num) s), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := s)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := s))]) 
     first | linarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_1), (show (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N ≤ (b : ℚ) * (2 : ℚ) ^ s by exact_mod_cast h_2)] 
 
-/-- The statement of thm:pivots(core unique), modules/pivots/pivots.qpp:39: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core unique), modules/pivots/pivots.qpp:39: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_unique.statement : Prop :=
   ∀ (r : ℕ) (y : Point r) (s s2 B : Exponent r), (∀ (X : Fin r), s X ≤ B X) → (∀ (X : Fin r), ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (y X : ℚ)) ∧ ((y X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X)) → (sized_cap y s2 B) → ∀ (X : Fin r), s2 X = s X
 
@@ -633,7 +636,7 @@ theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
     · have hn3 : s2 X < s X + (1 : ℕ) := (not_le.mp hc3)
       first | linarith 
 
-/-- The statement of thm:pivots(core classbelow), modules/pivots/pivots.qpp:40: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core classbelow), modules/pivots/pivots.qpp:40: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classbelow.statement : Prop :=
   ∀ (n k N L Lp H : ℕ) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Fin n), (z j ≤ u j) → ((2 : ℚ) ^ N * (y j : ℚ) + (z j : ℚ) = (u j : ℚ)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X)) ∧ (∀ (j : Fin n), s j + (1 : ℕ) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j))))) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)))
 
@@ -1054,7 +1057,7 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
   (have hr := hw51 ⟨hx, hw20, hw23⟩)
   first | (exact hr) 
 
-/-- The statement of thm:pivots(core classfeasible), modules/pivots/pivots.qpp:41: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(core classfeasible), modules/pivots/pivots.qpp:41: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classfeasible.statement : Prop :=
   ∀ (n k m N L Lp H : ℕ) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n) (Pr : Chamber m n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Fin n), (z j ≤ u j) → ((2 : ℚ) ^ N * (y j : ℚ) + (z j : ℚ) = (u j : ℚ)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Fin n), s j + (1 : ℕ) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j)))))) → ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)))
 
@@ -1076,7 +1079,7 @@ theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement 
   (have hr_3 := hw1 s ⟨hx, hr, hx_3, hx_4⟩)
   first | (exact hr_3) 
 
-/-- The statement of thm:pivots(above), modules/pivots/pivots.qpp:42: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(above), modules/pivots/pivots.qpp:42: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_above.statement : Prop :=
   ∀ (n r k m L : ℕ) (b : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (Ch : Chart n) (Pr : Chamber m r), (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Fin k), ∀ (X : Fin r), ((1 : ℕ) ≤ Te.E kappa X) → (L + (1 : ℕ) ≤ Te.E kappa X * B X + (∑ Z : Fin r, Te.E kappa Z) + Te.A kappa)) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa)) → (feasible_level s Pr L))) → (carries_join_sizes_cap_level_box Ch G T S B L b) → (∀ (X : Fin r), c X ≤ (∑ j : Fin n, T j X)) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
@@ -1120,10 +1123,7 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
         (have hr_2_kappa := hr_2 kappa)
         first | (exact hr_2_kappa) 
       first
-        | (obtain ⟨hx, hx_2⟩ := id hi3
-           (have hr := h_4 u hx s ⟨hi4, hw4⟩)
-           (have hr_2 := hw1 u ⟨hx, hx_2⟩ s hi4)
-           exact hr)
+        | (exact h_4 u (hi3).1 s ⟨hi4, hw4⟩)
         
   have hw5 : ∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
     first
@@ -1131,7 +1131,7 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
       
   exact (thm_pivots_core_out n r m L Ch.N b B c G S ((1 : ℚ) / (2 : ℚ) ^ L) ((3 : ℚ) ^ n) Pr (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact (pow_nonneg (by norm_num) _) ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw5 ))
 
-/-- The statement of thm:pivots(below), modules/pivots/pivots.qpp:44: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint. -/
+/-- The statement of thm:pivots(below), modules/pivots/pivots.qpp:44: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_below.statement : Prop :=
   ∀ (n k m L Lp H : ℕ) (b B c : Exponent n) (G : Grid n) (S M : Sizes n n) (Te : Terms k n) (Ch : Chart n) (Pr : Chamber m n), (sizes_cap_box Ch.F S B b) → (atmost_moduli_box G Te Ch.F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (windows_box Ch M b) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Fin n), s j + (1 : ℕ) ≤ Ch.N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (Ch.lam i < Ch.lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ Ch.N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ Ch.N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ Ch.N ≤ b j * (2 : ℕ) ^ s j)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → (1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0))
 
@@ -1169,7 +1169,9 @@ end QppMathlib
 
 namespace Qpp.Modules
 
-/-- type Chart(n) := {lam in Exponent(n), F in Moduli(n, n), N in NN} (modules/pivots/pivots.qpp:9), over the kernel -/
+/-- A chart with its levels, its moduli and its depth (\cref{lem:chart}): it carries the counted points (carries) and has windows past its starts (windows).
+
+type Chart(n) := {lam in Exponent(n), F in Moduli(n, n), N in NN} (modules/pivots/pivots.qpp:9), over the kernel -/
 structure Chart (n : Count0) where
   lam : Exponent n
   F : Moduli n n
@@ -1204,7 +1206,9 @@ theorem Chart.ofMath_toMath {n : Count0} (x : Chart n) : Chart.ofMath (Chart.toM
     (∃ x, P x) ↔ ∃ y : QppMathlib.Chart n.toNat, P (Chart.ofMath y) :=
   ⟨fun ⟨x, h⟩ => ⟨Chart.toMath x, by rw [Chart.ofMath_toMath]; exact h⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
 
-/-- type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77), over the kernel -/
+/-- The words of the pair on points of \cref{def:pair}: a potential has the pair \((\lambda,m)\) on a box when the number of points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, both from above and from below; the bound from above alone is the outer bound, and the bound from below alone the inner bound.
+
+type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77), over the kernel -/
 abbrev Potential (n : Count0) : Type := Point n → Mass0
 
 /-- relation (Ch #carries G #join T #sizes S #cap B #level L #box b) := n, r, L in NN, Ch in Chart(n), G in Grid(n), T in IntForms(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall j : (sum X, T_(j)_(X) * B_(X)) <= Ch.N), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s => forall x in Point(n) : Ch.F(u) = x => forall j : x_(j) <= 1 / 2^(sum X, T_(j)_(X) * s_(X))), (forall j : forall u, w in Exponent(n) : (forall i : Ch.lam_(i) < Ch.lam_(j) => u_(i) = w_(i)), (forall i : u_(i) <= b_(i)), (forall i : w_(i) <= b_(i)), G(u) <= 1 / 2^L, G(w) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s, S(w) = s => forall x in Point(n) : Ch.F(u) = x => forall z in Point(n) : Ch.F(w) = z => u_(j) <= w_(j) + 2^(Ch.N) * (x_(j) + z_(j))) (modules/pivots/pivots.qpp:10), over the kernel -/

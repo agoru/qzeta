@@ -1,9 +1,15 @@
 cff-version: 1.2.0
-message: "If you use these sources, please cite the article."
+message: "If you use these sources, please cite the article, and the sources by the DOI 10.5281/zenodo.24585453, which covers all their versions."
 type: software
 title: "Formal sources of \"Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings\""
 abstract: "The Q++ modules of the article, the generator of their Lean 4 statements and proofs, the generated Lean and the fixtures."
 repository-code: "https://github.com/agoru/qzeta"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24585453"
+    description: "The DOI of all versions of these sources, which resolves to the latest one"
+version: "2.0.3"
+date-released: "2026-12-01"
 authors:
   - family-names: Russo
     given-names: Agostino

@@ -19,7 +19,7 @@ checks and nothing in a printed proof is written by hand:
 - a factor 1 of a product and a divisor 1 are left out, and a step whose two sides then print alike is not printed
   unless a later word names it, when it keeps its factors.
 
-The print of a paper (PAPER, set by qpp2latex.generate for a doc that .github/scripts/paper_cuts.py made) reads
+The print of a paper (PAPER, set by qpp2latex.generate for a doc cut from a skeleton) reads
 the closing words that only the checker needs in fewer words, and its proof names the Lean declarations once
 (qpp2latex.proof_tex):
 - a certificate names the facts it combines without their coefficients and their directions, as "a positive

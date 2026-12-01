@@ -3,8 +3,8 @@
 A declaration whose docstring starts with tags `[lem:x]` (and optionally an item `(k)` after the tags) states the
 result `lem:x` (its item `(k)`). A library may prefix the tag with its paper, `[paper:lem:x]`,
 `[paper:thm:y]`; the map is keyed by the label as the LaTeX writes it (`lem:x`), and `paper=` keeps the tags of
-one paper (and the unprefixed ones). A tag may be followed by its own items, `[paper:lem:cost] (a) [paper:thm:effective]
-(2)`: (a) is the item of lem:cost and (2) that of thm:effective; tags with nothing between them share the items that
+one paper (and the unprefixed ones). A tag may be followed by its own items, `[paper:lem:x] (a) [paper:thm:y]
+(2)`: (a) is the item of lem:x and (2) that of thm:y; tags with nothing between them share the items that
 follow them (`[lem:a] [lem:b] (2)`: (2) of both), as before. An item is `(k)`, `(2a)` or a word `(sums)`; a further
 marker after it (`(d) (base)`) or a phrase (`(the claim, stop)`) is not an item. A marker `(step ...)` makes the
 declaration a proof step (`[paper:lem:x] (2) (step gap)`): it formalizes a line of the proof, not the statement, so
@@ -33,7 +33,7 @@ STEP = re.compile(r"\(step\b[^()\n]*\)")
 def read_tags_full(head):
     """the tags at the start of a docstring with their items and whether they mark a proof step: [(paper or None,
     label, item or None, step)]. A marker (step ...) after a tag, `[paper:lem:x] (2) (step gap)` or
-    `[paper:con:coprime] (step the claim)`, says that the declaration formalizes a line of the proof, not the
+    `[paper:lem:x] (step the claim)`, says that the declaration formalizes a line of the proof, not the
     statement (or the item): the match check ignores it and the status page counts it apart."""
     out, run = [], []
     while True:

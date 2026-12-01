@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "D = N + d", "note": "a degree that is not that of the next form", "rows": [{"n": 3, "k": 2, "delta": 4, "N": 8, "d": 3, "D": 12, "theta": "1/2", "x": "5/16"}]}

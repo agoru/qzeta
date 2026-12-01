@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "at U = p the exponents of p in Y and in X are both m - 3, and those in p Y^m and p X^m both m^2 - 3 m + 1", "rows": [
+ {"m": 2, "m1": 1},
+ {"m": 3, "m1": 2},
+ {"m": 7, "m1": 6}
+]}

@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "e * x = k * Na", "note": "the curve is present and its two neighbours are not", "rows": [{"e": 4, "k": 1, "kappa": 3, "N": 4, "Na": 10, "Nb": 2, "q": 1, "x": 2, "y": 1}]}

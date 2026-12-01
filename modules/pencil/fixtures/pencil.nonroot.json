@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "at U = q^3 the square of U exceeds q^3 by q^3 (q^2 + q + 1)(q - 1)", "rows": [
+ {"q": 2, "w": 1, "U": 8},
+ {"q": 3, "w": 2, "U": 27},
+ {"q": "3/2", "w": "1/2", "U": "27/8"}
+]}

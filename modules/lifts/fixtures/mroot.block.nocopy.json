@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "forall k in NN>=1 : k <= L => p * mu_(m + k) = mu_(k)", "note": "without the copy: m = 2, p = 2, T = 1, masses 1/2, 1/2, 1, 1: the sides are 6 and 3", "rows": [{"m": 2, "M": 1, "L": 2, "p": 2, "T": "1", "X": "1/2", "mu[]": ["1/2", "1/2", "1", "1"]}]}

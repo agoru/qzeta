@@ -1,0 +1,102 @@
+-- Q++ 0.2
+module lifts
+uses onevar
+
+subsection sec:lifts The tree of lifts in one variable
+
+-- The fibre law reads the tree of lifts of a polynomial in one variable, ball by ball. A ball of \(\mathbb Z_p\) is a
+-- leaf, with no child; a transient, a nest of balls with one child each that stops at a cap (\cref{lem:nest}); or a
+-- return, a nest that never stops, the chain of balls that shrink to a root in the domain (\cref{lem:return}). The \(p\)
+-- classes of \(\mathbb Z_p\) modulo \(p\) split as \(p=(p-1)+1\): the \(p-1\) classes of the units, and the self copy,
+-- the one class of the ball \(p\mathbb Z_p\) (its Haar measure is \(1/p\)), a copy of the whole at a smaller scale
+-- (\cref{lem:selfcopy}). The series of a root of multiplicity \(m\) is a return read through this split
+-- (\cref{lem:mroot}).
+
+-- The counts of a fibre class with the self copy, \(p=(p-1)+1\). For \(g\) monic of degree \(k\) over \(\mathbb F_p\),
+-- the roots of \(x^kg(z/x)\) in \(\mathbb F_p^2\) are \(1+(p-1)\,\mathrm{fix}(\lambda)\) points, with
+-- \(\mathrm{fix}(\lambda)\) the number of distinct \(\mathbb F_p\)-roots of \(g\) and \(\lambda\) the type of its
+-- factorization: a line of \(p-1\) points for each distinct root, and the self copy \(1\). For \(k=2\): two distinct
+-- roots give \(1+2(p-1)\), no root gives \(1\), a double root gives \(1+(p-1)=p\), and the first two together are twice
+-- the third (tie, two). The mean of \(1+(p-1)\,\mathrm{fix}\) over the classes of \(S_k\), weighted by their sizes, is
+-- \(p\) (Burnside), with the sizes \(1:3:2\) for \(S_3\) (three) and \(1:6:3:8:6\) for \(S_4\) (four).
+lemma lem:selfcopy [the counts of a fibre class with the self copy]
+  (tie): pm, p in NN>=1, pm + 1 = p : (1 + 2 * pm) + 1 = 2 * p
+  fix (tie) selfcopy.tie
+  neqfix (tie) selfcopy.tie.nocopy
+  (two): pm in NN>=1 : (1 + 2 * pm) + 1 = 2 * (1 + pm)
+  fix (two) selfcopy.two
+  (three): pm in NN>=1 : (1 + 3 * pm) + 3 * (1 + pm) + 2 = 6 * (1 + pm)
+  fix (three) selfcopy.three
+  (four): pm in NN>=1 : (1 + 4 * pm) + 6 * (1 + 2 * pm) + 3 + 8 * (1 + pm) + 6 = 24 * (1 + pm)
+  fix (four) selfcopy.four
+
+proof lem:selfcopy
+  (tie) eq
+  (two) eq
+  (three) eq
+  (four) eq
+
+-- A nest of transient balls at the ratio \(X\) (\(X=T^m/p\) for a cluster of \(m\) roots in the domain, counted with
+-- multiplicity): each ball below the top has one child, its own term \((p-1)/p\) and the rest \(X\) times its child,
+-- \(p\Psi_j=(p-1)+pX\Psi_{j+1}\). The closed form \((p-1)\sum_{i=1}^{K}X^i+pX^{K+1}\Phi\) of a nest of length \(K+1\)
+-- over a bottom \(\Phi\) satisfies that step (step), and the step, \(n\le K\) times, gives it at depth \(n\) (chain); divided by \(p\), it
+-- is \(((p-1)/p)\sum_{i=1}^{K}X^i+X^{K+1}\Phi\).
+lemma lem:nest [a nest of transient balls]
+  (step): K, pm, p in NN>=1, X, Phi in QQ>0 : pm * (sum i in 1..K + 1, X^i) + p * X^(K + 2) * Phi = pm * X + X * (pm * (sum i in 1..K, X^i) + p * X^(K + 1) * Phi)
+  fix (step) nest.step
+  (chain): K, n, pm, p in NN>=1, X in QQ>0, Psi_(1..K + 1) in QQ>0, (forall j in NN>=1 : j <= K => p * Psi_(j) = pm + p * X * Psi_(j + 1)) : n <= K => p * X * Psi_(1) = pm * (sum i in 1..n, X^i) + p * X^(n + 1) * Psi_(n + 1)
+  fix (chain) nest.chain
+  neqfix (chain) nest.chain.nostep
+
+proof lem:nest
+  (step) with[X + X * (sum i in 1..K, X^i) = (sum i in 1..K, X^i) + X^(K + 1) by lem:qsum(shift)[M := K, t := X]; with[(sum i in 1..K + 1, X^i) = (sum i in 1..K, X^i) + X^(K + 1) by sum; V[pm * hw1, pm * hw2]]]
+  (chain) ind[n; with[(sum i in 1..1, X^i) = X^1 by sum; with[p * Psi_(1) = pm + p * X * Psi_(1 + 1) by logic; V[X * hw2, pm * hw1]]]; with[n <= K by V[1 * hi2]; with[p * X * Psi_(1) = pm * (sum i in 1..n, X^i) + p * X^(n + 1) * Psi_(n + 1) by logic; with[p * Psi_(n + 1) = pm + p * X * Psi_(n + 1 + 1) by logic; with[(sum i in 1..n + 1, X^i) = (sum i in 1..n, X^i) + X^(n + 1) by sum; V[1 * hw4, X^(n + 1) * hw5, pm * hw6]]]]]]
+
+-- A return: the nest below a root of multiplicity \(m\) in the domain \(\mathbb Z_p\) never stops. With \(x=1-X\) the
+-- geometric sum has its closed form \(X/x\) up to every degree, with the rest \(X^{M+1}\) (frame). The return \(R\) is
+-- the fixed point of the step of a nest, its own child (fixed): \(pxR=(p-1)X\), that is \(R=(p-1)X/(px)\), with \(x\) as
+-- its denominator; and the first \(M\) balls of the return are \(R\) up to the rest \((p-1)X^{M+1}\) (tail).
+lemma lem:return [a return: the nest that never stops]
+  (frame): M in NN>=1, X, x in QQ>0, X + x = 1 : x * (sum i in 1..M, X^i) + X^(M + 1) = X
+  fix (frame) return.frame
+  neqfix (frame) return.frame.noframe
+  (fixed): pm, p in NN>=1, X, x, R in QQ>0, X + x = 1, p * R = pm * X + p * X * R : p * x * R = pm * X
+  fix (fixed) return.fixed
+  neqfix (fixed) return.fixed.nostep
+  (tail): M, pm, p in NN>=1, X, x, R in QQ>0, X + x = 1, p * R = pm * X + p * X * R : x * (pm * (sum i in 1..M, X^i)) + pm * X^(M + 1) = p * x * R
+  fix (tail) return.tail
+  neqfix (tail) return.tail.nostep
+
+proof lem:return
+  (frame) with[X + X * (sum i in 1..M, X^i) = (sum i in 1..M, X^i) + X^(M + 1) by lem:qsum(shift)[M := M, t := X]; V[(sum i in 1..M, X^i) * h_1, 1 * hw1]]
+  (fixed) V[(p * R) * h_1, 1 * h_2]
+  (tail) with[x * (sum i in 1..M, X^i) + X^(M + 1) = X by lem:return(frame)[M := M, X := X, x := x]; with[p * x * R = pm * X by lem:return(fixed)[pm := pm, p := p, X := X, x := x, R := R]; V[pm * hw1, 1 * hw2]]]
+
+-- The series of \(z^m\), a root of multiplicity \(m\) in the domain \(\mathbb Z_p\): \(\mu(k)=p^{-k}\#\{z\bmod
+-- p^k:p^k\mid z^m\}\), known up to the degree \(m+L\). Its first \(m\) terms are \(1/p\), and the ball \(p\mathbb Z_p\)
+-- is a copy of the whole at the scale \(T^m/p\): \(p\,\mu(m+k)=\mu(k)\). From these two facts alone: the sum of the
+-- first \(m\) terms (first); the series to depth \(M+1\) is that sum plus \(X\) times the series to depth \(M\),
+-- \(pX=T^m\) (block); and with \(x=1-X\) its closed form at every depth \(M\) with \(mM\le m+L\),
+-- \(px\sum_k\mu(k)T^k=S_m(T)\) with the rest \(S_m(T)X^M\) (rational): \(x\) is its denominator, and its pole is at
+-- \(T^m=p\), that is \(s=-1/m\) at \(T=p^{-s}\). The zeta function of \(z^m\) on \(\mathbb Z_p\) is the fixed point
+-- \(Z\) of the step of its balls, \(pxZ=p-1\), and with the series \(F\), \(pxF=S_m(T)\), it satisfies Denef's relation
+-- \cite[(1.2.1)]{Denef1991} \(TZ+(1-T)F=T\) (denef).
+lemma lem:mroot [the series of a root of multiplicity m]
+  (first): m, p in NN>=1, T in QQ>0, mu_(1..m) in QQ>0, (forall s in NN>=1 : s <= m => p * mu_(s) = 1) : p * (sum k in 1..m, mu_(k) * T^k) = (sum k in 1..m, T^k)
+  fix (first) mroot.first
+  neqfix (first) mroot.first.nomass
+  (block): m, M, L, p in NN>=1, T, X in QQ>0, p * X = T^m, mu_(1..m + L) in QQ>0, (forall s in NN>=1 : s <= m => p * mu_(s) = 1), (forall k in NN>=1 : k <= L => p * mu_(m + k) = mu_(k)), m * M <= L : p * (sum k in 1..m + m * M, mu_(k) * T^k) = (sum k in 1..m, T^k) + p * X * (sum k in 1..m * M, mu_(k) * T^k)
+  fix (block) mroot.block
+  neqfix (block) mroot.block.nocopy
+  (rational): m, M, L, p in NN>=1, T, X, x in QQ>0, p * X = T^m, X + x = 1, mu_(1..m + L) in QQ>0, (forall s in NN>=1 : s <= m => p * mu_(s) = 1), (forall k in NN>=1 : k <= L => p * mu_(m + k) = mu_(k)) : m * M <= m + L => p * x * (sum k in 1..m * M, mu_(k) * T^k) + (sum k in 1..m, T^k) * X^M = (sum k in 1..m, T^k)
+  fix (rational) mroot.rational
+  neqfix (rational) mroot.rational.nocopy
+  (denef): m, pm, p in NN>=1, pm + 1 = p, T, xT, X, x, Z, F in QQ>0, T + xT = 1, p * X = T^m, X + x = 1, p * x * Z = pm, p * x * F = (sum k in 1..m, T^k) : T * Z + xT * F = T
+  fix (denef) mroot.denef
+  neqfix (denef) mroot.denef.nocopy
+
+proof lem:mroot
+  (first) chain[p * (sum k in 1..m, mu_(k) * T^k) = (sum k in 1..m, p * (mu_(k) * T^k)) by eq; = (sum k in 1..m, T^k) by sum[with[p * mu_(k) = 1 by logic; V[T^k * hw3]]]]
+  (block) with[(sum k in 1..m + m * M, mu_(k) * T^k) = (sum k in 1..m, mu_(k) * T^k) + (sum k in m + 1..m + m * M, mu_(k) * T^k) by sum; with[(sum k in 1..m * M, mu_(m + k) * T^(m + k)) = (sum k in m + 1..m + m * M, mu_(k) * T^k) by sum; with[p * (sum k in 1..m, mu_(k) * T^k) = (sum k in 1..m, T^k) by lem:mroot(first)[m := m, p := p, T := T, mu := mu]; with[(sum k in 1..m * M, p * (mu_(m + k) * T^(m + k))) = (sum k in 1..m * M, p * X * (mu_(k) * T^k)) by sum[with[k <= L by chain[k <= m * M by V; <= L by V]; with[p * mu_(m + k) = mu_(k) by logic; V[(T^(m + k)) * hw8, (mu_(k) * T^k) * h_1]]]]; with[(sum k in 1..m * M, p * (mu_(m + k) * T^(m + k))) = p * (sum k in 1..m * M, mu_(m + k) * T^(m + k)) by eq; with[(sum k in 1..m * M, p * X * (mu_(k) * T^k)) = p * X * (sum k in 1..m * M, mu_(k) * T^k) by eq; V[p * hw1, p * hw2, 1 * hw3, 1 * hw4, 1 * hw9, 1 * hw10]]]]]]]
+  (rational) ind[M; with[(sum k in 1..m * 1, mu_(k) * T^k) = (sum k in 1..m, mu_(k) * T^k) by sum; with[p * (sum k in 1..m, mu_(k) * T^k) = (sum k in 1..m, T^k) by lem:mroot(first)[m := m, p := p, T := T, mu := mu]; V[(p * x) * hw1, x * hw2, (sum k in 1..m, T^k) * h_2]]]; with[m * M <= m + L by V[1 * hi2, 1 * hp(m)]; with[p * x * (sum k in 1..m * M, mu_(k) * T^k) + (sum k in 1..m, T^k) * X^M = (sum k in 1..m, T^k) by logic; with[m * M <= L by V[1 * hi2]; with[(sum k in 1..m * (M + 1), mu_(k) * T^k) = (sum k in 1..m + m * M, mu_(k) * T^k) by sum; with[p * (sum k in 1..m + m * M, mu_(k) * T^k) = (sum k in 1..m, T^k) + p * X * (sum k in 1..m * M, mu_(k) * T^k) by lem:mroot(block)[m := m, M := M, L := L, p := p, T := T, X := X, mu := mu]; V[(p * x) * hw6, x * hw7, X * hw4, (sum k in 1..m, T^k) * h_2]]]]]]]
+  (denef) with[xT * (sum i in 1..m, T^i) + T^(m + 1) = T by lem:return(frame)[M := m, X := T, x := xT]; with[(p * x) * (T * Z + xT * F) = (p * x) * T by V[T * h_5, xT * h_6, T * h_1, 1 * hw1, (T * p) * h_4, T * h_3]; div[p * x]]]

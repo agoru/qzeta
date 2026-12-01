@@ -6,7 +6,7 @@ module
 The advertised statements with `sorry`, as Palomar asks of a Challenge: building this module warns
 `declaration uses sorry` once per theorem, by design. The definitions come first: the modules
 `QppKernel/Base.lean`, `QppKernel/Words.lean` and the statements module, repeated verbatim after this
-header (`tools/check_palomar.py` checks it), so that they elaborate to the same declarations as in
+header, so that they elaborate to the same declarations as in
 the library. It imports Lean core alone.
 -/
 

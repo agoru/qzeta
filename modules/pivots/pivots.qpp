@@ -1,6 +1,6 @@
 -- Q++ 0.2
 module pivots
-uses fibres, compare
+uses compare
 
 subsection sec:pivots The count on a chart
 
@@ -15,7 +15,7 @@ cit fact:boxsplit [the box of a join, the product of its two boxes]
   core: n, n' in NN, b in Exponent(n), c in Exponent(n'), G in Grid(n + n') : (sum z <= join(b, c), G(z)) = sum w <= c, sum u <= b, G(join(u, w))
 
 -- The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of
--- the size vectors of its chamber: each class is counted by \cref{lem:chart}, and the classes are disjoint.
+-- the size vectors of its chamber, from above (above) and from below (below).
 theorem thm:pivots [the count on a chart]
   core weight: n, r, N in NN, b in Exponent(n), B in Exponent(r), G in Grid(n), S in Sizes(n, r), e, C in QQ>=0, w in Grid(r), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= e => forall s in Exponent(r) : S(u) = s => forall X : s_(X) <= B_(X)), (forall s in Exponent(r) : (forall X : s_(X) <= B_(X)) => (sum u <= b, iverson(G(u) <= e, S(u) = s)) <= C * 2^(n * N) * w(s)) : (sum u <= b, iverson(G(u) <= e)) <= C * 2^(n * N) * (sum s <= B, w(s))
   fix core weight weight
@@ -72,8 +72,8 @@ proof thm:pivots
   (below) with[forall s in Exponent(n) : (forall X : s_(X) <= B_(X)), (s #feasible Pr #level Lp) => (1 / 2)^n * 2^(n * Ch.N) / 2^(sum X, c_(X) * s_(X)) <= sum u <= b, iverson(G(u) <= 1 / 2^L, S(u) = s) by thm:pivots(core classfeasible)[n := n, k := k, m := m, N := Ch.N, L := L, Lp := Lp, H := H, b := b, B := B, c := c, lam := Ch.lam, G := G, F := Ch.F, S := S, M := M, Te := Te, Pr := Pr]; with[forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= 1 / 2^L => forall s in Exponent(n) : S(u) = s => forall X : s_(X) <= B_(X) by logic[with[exists y in Point(n) : Ch.F(u) = y by take[y := Ch.F(u); V]; logic[thm:pivots(core capped)[r := n, y := y, s := s, B := B]]]]; thm:pivots(core in)[n := n, r := n, k := m, L := Lp, N := Ch.N, b := b, B := B, c := c, G := G, S := S, e := 1 / 2^L, C := (1 / 2)^n, Pr := Pr]]]
 
 -- The words of the pair on points of \cref{def:pair}: a potential has the pair \((\lambda,m)\) on a box when the number of
--- points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, from below,
--- from above, or both.
+-- points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, both from
+-- above and from below; the bound from above alone is the outer bound, and the bound from below alone the inner bound.
 type Potential(n) := Point(n) -> QQ>=0
 relation (u #sublevel K #depth N #level L) := n, N, L in NN, u in Exponent(n), K in Potential(n), (exists w in Point(n) : (forall i : 2^N * w_(i) = u_(i)), K(w) <= 1 / 2^L)
 relation (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => c * L^m * 2^(n * N) <= L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L))))

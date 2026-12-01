@@ -9,6 +9,7 @@
 % qpp: textrel _ zcap _
 % qpp: textrel _ zcaps _ zby _
 % qpp: textrel _ zfeasible _ zlevel _
+% qpp: textrel _ ztie _ zmod _
 % qpp: textrel _ zrows _
 % qpp: textrel _ zweight _ zcorners _ zsides _
 % qpp: textrel _ zpos _
@@ -1051,6 +1052,27 @@ A cell of one point among several clauses: the clause m = p, the other clauses t
 \begin{proof}
 \begin{plines}
 \pline{coord}{The goal follows by logic and term by term.}
+\end{plines}
+\end{proof}
+
+\begin{stmt}
+\sit{relation}{a\ \text{ztie}\ b\ \text{zmod}\ m:\iff a,b\in \N,\ m\in \N_{\ge1},\ \exists q,r\in \N:\ a+q m = b+r m}
+\end{stmt}
+
+\begin{lemma}[{a relation as a clause of a cell}]\label{lem:latcellrel}
+A relation as a clause: the points of a cell at which a relation row holds. A congruence modulo m is the tie of two
+counts with quotient sides, so the solutions of a congruence are a cell over a range or over the lattice, of a size
+in NN or in NN>=1.
+\begin{stmt}
+\sit{lattice}{L,m\in \N_{\ge1},\ n,a\in \N,\ c\in \N_{\ge1}^n:\ \textstyle\sum_{\substack{u\\ \textstyle\sum_i c_i u_i \le L\\ \textstyle\sum_i u_i\ \text{ztie}\ a\ \text{zmod}\ m}} (\textstyle\sum_i c_i u_i) \le \textstyle\sum_{\substack{u\\ \textstyle\sum_i c_i u_i \le L\\ \textstyle\sum_i u_i\ \text{ztie}\ a\ \text{zmod}\ m}} L}
+\sit{size}{n,L,m\in \N_{\ge1},\ a\in \N,\ c\in \N_{\ge1}^n:\ \textstyle\sum_{\substack{u\\ \textstyle\sum_i c_i u_i \le L\\ \textstyle\sum_i u_i\ \text{ztie}\ a\ \text{zmod}\ m}} (\textstyle\sum_i c_i u_i) \le \textstyle\sum_{\substack{u\\ \textstyle\sum_i c_i u_i \le L\\ \textstyle\sum_i u_i\ \text{ztie}\ a\ \text{zmod}\ m}} L}
+\end{stmt}
+\end{lemma}
+
+\begin{proof}
+\begin{plines}
+\pline{lattice}{The goal follows term by term, from \(h_{c1_u}\).}
+\pline{size}{The goal follows term by term, from \(h_{c1_u}\).}
 \end{plines}
 \end{proof}
 

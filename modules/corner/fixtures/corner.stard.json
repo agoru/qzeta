@@ -1,4 +1,4 @@
-{"kind": "witness", "note": "the star of one level in the chamber s > 0, E = sigma_E = n + N s, c = d c' = n + (N + d) s and m = E - d: the first four rows are carried from the row (star) of thm:level, removed as (stard) at d = 1, at (n, N, s) = (3, 2, 1/2), (2, 4, 1/3), (3, 6, 1/6) and at (E, s) = (3/2, 1/4); then (n, N, d, s) = (3, 2, 2, 1/2), (3, 2, 3, 1/2), (2, 4, 2, 1/3), (2, 4, 3, 1/3), (3, 6, 2, 1/6), (3, 6, 3, 1/6), (4, 3, 2, 1), (4, 3, 3, 1), (3, 4, 2, 2/5), (3, 4, 3, 2/5)", "rows": [
+{"kind": "witness", "note": "the star of one level in the chamber s > 0, E = sigma_E = n + N s, c = d c' = n + (N + d) s and m = E - d: the first four rows are at d = 1, at (n, N, s) = (3, 2, 1/2), (2, 4, 1/3), (3, 6, 1/6) and at (E, s) = (3/2, 1/4); then (n, N, d, s) = (3, 2, 2, 1/2), (3, 2, 3, 1/2), (2, 4, 2, 1/3), (2, 4, 3, 1/3), (3, 6, 2, 1/6), (3, 6, 3, 1/6), (4, 3, 2, 1), (4, 3, 3, 1), (3, 4, 2, 2/5), (3, 4, 3, 2/5)", "rows": [
  {"E": "4", "s": "1/2", "c": "9/2", "m": "3", "d": "1"},
  {"E": "10/3", "s": "1/3", "c": "11/3", "m": "7/3", "d": "1"},
  {"E": "4", "s": "1/6", "c": "25/6", "m": "3", "d": "1"},

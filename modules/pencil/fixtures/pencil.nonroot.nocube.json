@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "U = q * q * q", "note": "U = 4 at q = 2: 16 is not 64", "rows": [
+ {"q": 2, "w": 1, "U": 4}
+]}

@@ -1,7 +1,7 @@
 """Writes QppTests/Resultant.lean: Bezout identities of resultants, U A + V B = Res_y(A, B), as identities of counts.
 
 The polynomials A are losses of a set of examples, and B = dA/dy. The resultant and its cofactors are computed by
-qpp.qpoly.resultant (eq:resbezout),
+qpp.qpoly.resultant,
 and the identity is checked here in exact arithmetic before it is written. Over the counts an identity with signs
 is written balanced: with P = P+ - P- for each polynomial,
 

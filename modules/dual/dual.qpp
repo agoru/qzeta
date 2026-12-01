@@ -4,21 +4,23 @@ uses theory
 
 subsection sec:dual The labelled dual graph
 
--- A star: an exceptional curve of a log resolution of a plane curve germ with its labels \((N,\nu)\), and the curves
--- that meet it with theirs. It is plane when the projection tie \(Ns=\sum_jM_j\) and the adjunction tie \(\nu
--- s+k=2+\sum_j\mu_j\) hold.
+-- A star is an exceptional curve \(E_0\) of a log resolution of a plane curve germ with its labels \((N,\nu)\), and its
+-- \(k\) neighbours \(E_1,\dots,E_k\) with theirs, \((M_j,\mu_j)\). It is plane when, with \(s=-E_0^2\), the projection
+-- formula \(Ns=\sum_jM_j\) and the adjunction formula \(\nu s+k=2+\sum_j\mu_j\) hold.
 type Star(k) := {N, nu in NN>=1, M, mu in (NN>=1)^k}
 
 -- Every exceptional curve of a log resolution of a reduced plane curve germ by point blow-ups is the centre of a plane
--- star: the projection tie is \cite[Ch.~V, Proposition~3.2]{Hartshorne1977}, and the adjunction tie is \cite[Ch.~V,
--- Propositions~1.5 and~3.3]{Hartshorne1977}.
-cit fact:planestar [the two ties of a star]
+-- star: the projection formula is \cite[Ch.~V, Proposition~3.2]{Hartshorne1977}, and the adjunction formula is
+-- \cite[Ch.~V, Propositions~1.5 and~3.3]{Hartshorne1977}.
+cit fact:planestar [the projection and adjunction formulas at a component]
   doi: 10.1007/978-1-4757-3849-0
   stmt: Ch. V, Propositions 1.5, 3.2 and 3.3
   origin: ?{\text{cited: the adjunction formula \cite[Ch.~V, Proposition~1.5]{Hartshorne1977} at genus~0 and the projection formula}\ h^*\mathrm{div}f\cdot E_0=0\text{, the curves of the total transform meeting transversally, each pair once}}
 
--- At the price \(\nu/N\) of its centre the reduced costs of the spokes sum to \(k-2\), so a centre that no spoke
--- undercuts has at least three spokes or all its spokes tie: the least sits at a node or on a plateau of a chain.
+-- At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs
+-- \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then
+-- \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\)
+-- for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant.
 lemma lem:node [the least at a node]
   core star: k, s in NN>=1, St in Star(k), St.N * s = (sum j, St.M_(j)), St.nu * s + k = 2 + (sum j, St.mu_(j)) : St.N * (sum j, St.mu_(j)) + 2 * St.N = k * St.N + St.nu * (sum j, St.M_(j))
   fix core star node.star

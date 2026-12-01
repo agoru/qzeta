@@ -1,0 +1,292 @@
+-- Q++ 0.2
+module everyprime
+uses corner, onevar, frames
+
+subsection sec:everyprime The formed corner at every prime
+
+-- \Cref{thm:corner}(i) gives the zeta function of Igusa of the formed corner at its good primes. This section reads it
+-- at every prime \(p\) at which the data are \(p\)-integral. A law relates the zeta function to class counts for every
+-- datum (\cref{thm:everyprime}(i)), as the iterated stationary phase formula expands it in counts of points
+-- \cite[Section~10.1]{Igusa1994Phase}, \cite[(2.4)]{ZunigaGalindo2001}. Under a hypothesis on the singular points of
+-- \(f\) in \((p\Zp)^n\), or on a smaller ball, only finitely many class counts enter, at a bounded depth, and the zeta
+-- function is rational with a denominator that divides that of the corner (ii). At the primes at which \(\Sigma\) and
+-- \(Z\) are smooth at their points over \(\Fp\), the law is the closed formula of \cref{thm:corner}(i) (iii). The method
+-- is classical: the stationary phase formula of Igusa \cite[Section~10.1]{Igusa1994Phase}, \cite{Igusa2000} on the
+-- shells of the ball, with the depth bounded by a certificate of the Nullstellensatz and the steps of the formula after
+-- N\'eron, as in \cite[Propositions~2.2 and~2.3 and Theorem~3.5]{ZunigaGalindo2001}. Rationality at every prime, with
+-- the poles among the numerical data of an embedded resolution, is the theorem of Igusa
+-- \cite[Theorem~1.3.2]{Denef1991}. For \(h=x_1\), when \(Z\) is smooth and the origin is the only singular point of
+-- \(f=0\) over \(\overline\Q\), \(f\) is semiquasihomogeneous, with the weights \((k_0+d)/\gamma\) on \(x_1\) and
+-- \(k_0/\gamma\) on the others, and the rationality of its zeta function on \(\Zp^n\) at every prime, with a denominator
+-- in \(T/p\) and \(X_S\), without the factor of \(E\), is \cite[Theorem~3.5 and Corollary~3.6]{ZunigaGalindo2001}.
+-- For \(n=2\) the real poles at every prime are read on an embedded resolution over \(\Q_p\): an exceptional curve that
+-- meets the other components in at most two points, each defined over \(\Q_p\), and whose neighbours have other ratios
+-- \(\nu/N\), contributes nothing to the residue at its real candidate pole \cite[Proposition~1]{IbadulaSegers2012},
+-- after \cite{Loeser1988}. The ratio \(\nu/N\) is monotone along each chain of the toroidal resolution of the corner,
+-- so under the hypothesis of (ii) the chains add no pole, and the real poles lie among \(-1\), \(-n/N\) and \(s_S\)
+-- \cite[Section~4]{IbadulaSegers2012}.
+
+-- Let \(n,k_0\ge2\) and \(d,\delta\ge1\) be counts, \(N=k_0\delta\), \(\gamma=\gcd(k_0,d)\), \(\kappa=k_0/\gamma\),
+-- \(\rho=d/\gamma\), \(N_S=\kappa(N+d)\) and \(\nu_S=n\kappa+\rho\), and let \(p\) be a prime and
+-- \(u=1/p\). Let \(f=h^{k_0}\varepsilon+g+f'\), where \(h\), \(\varepsilon\), \(g\) and \(f'\) are polynomials in \(n\)
+-- variables with \(p\)-integral rational coefficients, \(h\) is a form of degree \(\delta\), \(g\) a form of degree
+-- \(N+d\), \(\varepsilon(0)=1\), and every term of \(f'\) has degree at least \(N+d+1\). The measure of a set of classes
+-- modulo \(p^J\) of \(\Zp^n\) is their number over \(p^{nJ}\); it is the same when the set is read modulo a higher
+-- power of \(p\). For \(k\ge1\) let \(\mu(k)\) be the measure of the classes \(x\) modulo \(p^k\) with \(p\mid x\) and
+-- \(p^k\mid f(x)\), and \(M=\sum_{k\ge1}\mu(k)T^k\), a series in a variable \(T\). The variables of the series are \(T\), \(T/p\),
+-- \(X_E=T^N/p^n\) and \(X_S=T^{N_S}/p^{\nu_S}\), with the factors \(x_T\), \(x_c\), \(x_E\) and \(x_S\),
+-- \(T+x_T=1\), \(T/p+x_c=1\), \(X_E+x_E=1\) and \(X_S+x_S=1\), all positive at \(T\) in \(\Q_{>0}\) with \(T<1\). Put
+-- \(D=p^nx_Tx_cx_Ex_S\) and \(X(a,m)=T^{a(N+d)+m}/p^{an}\). With \(T=p^{-s}\), the local zeta function
+-- \(Z_0(s)=\int_{(p\Zp)^n}|f|_p^s\,|dx|\) of Igusa is read on \(M\), the ball having the measure \(p^{-n}\) and the
+-- classes with \(p^k\mid f\) the measure \(\mu(k)\), as in \cite[(1.2.1)]{Denef1991}: \(p^nTZ_0+p^nx_TM=T\).
+
+-- A vector of \(\Zp^n\) is primitive if one of its coordinates is a unit, and so is its class modulo \(p^j\);
+-- \(\mathcal P\) is the set of primitive vectors. The ball \((p\Zp)^n\) is the origin and the shells \(p^a\mathcal P\),
+-- \(a\ge1\), and \(f(p^ay)=p^{aN}F_a(y)\) with \(F_a=h^{k_0}\varepsilon_a+p^{ad}g+p^{a(d+1)}\tau_a\), where
+-- \(\varepsilon_a(y)=\varepsilon(p^ay)\) is \(1\) modulo \(p^a\) and \(\tau_a\) has \(p\)-integral coefficients. Let
+-- \(b_0(a)\) be the readout \(\rho a+\kappa=\kappa b_0(a)+r\), \(r\in1..\kappa\), so \(b_0(a)=\lceil\rho
+-- a/\kappa\rceil\), and \(s(a)\) the count with \(k_0b_0(a)=ad+s(a)\). The class counts are \(\sigma_j\), the number of
+-- primitive classes \(y\) modulo \(p^j\) with \(p^j\mid h(y)\), and \(G(a,m)\), the number of primitive classes \(y\)
+-- modulo \(p^{b_0(a)+m}\) with \(p^{b_0(a)}\mid h(y)\) and \(p^{ad+m}\mid F_a(y)\). With the self copy, the class of
+-- the origin counted once, \(S_j=1+\sigma_j\) and \(\hat G(a,m)=1+G(a,m)\) are counts in \(\N_{\ge1}\). An excess count
+-- is a pair \((P\,\|\,Q)\) of counts, read as the excess of \(P\) over \(Q\), and a tie when \(P=Q\). With
+-- \(q=p^{n-1}\) and \(q_\rho=p^{(n-1)\rho}\) the excess counts of the depths are \(\hat\alpha_1=(S_1\,\|\,1)\) and
+-- \(\hat\alpha_j=(S_j+q\,\|\,1+qS_{j-1})\) for \(j\ge2\); for \(a\le\kappa\), \(\hat\theta(a,1)=(\hat G(a,1)\,\|\,1)\)
+-- and \(\hat\theta(a,m)=(\hat G(a,m)+q\,\|\,1+q\hat G(a,m-1))\) for \(m\ge2\); and for \(a=a'+\kappa\),
+-- \(\hat\theta(a,1)=(\hat G(a,1)+q_\rho\,\|\,1+q_\rho\hat G(a',1))\) and \(\hat\theta(a,m)=(\hat
+-- G(a,m)+q+q_\rho+qq_\rho\hat G(a',m-1)\,\|\,1+q\hat G(a,m-1)+q_\rho\hat G(a',m)+qq_\rho)\) for \(m\ge2\). The excess
+-- masses are \(\alpha_j=\hat\alpha_j/p^{nj}\) and \(\theta(a,m)=\hat\theta(a,m)/p^{n(b_0(a)+m)}\), each a pair
+-- \((\alpha^+\,\|\,\alpha^-)\) of positive rationals. A tie of an excess count is the law of Hensel at one more depth:
+-- \(\hat\alpha_j\) ties when \(\sigma_j=q\sigma_{j-1}\).
+
+-- The staircase of the classes of \(h\). With \(x_T=1-T\), \(x_T\) times a block of \(k\) consecutive powers of
+-- \(T\) after \(T^c\), plus the next power, is \(T^{c+1}\) (block). Blocks of \(k\) powers whose weights fall by the
+-- factor \(u=1/p\) from one block to the next, each closed by \((p-1)+1=p\), telescope (stair), and a last block
+-- of \(l\) powers ends the staircase (tel). In the proof of \cref{thm:everyprime}, (tel) is the step at which the depth
+-- of the classes of \(h\) grows by one every \(k_0\) powers of \(T\).
+lemma lem:stair [the staircase of the classes of a form]
+  (block): k, c in NN>=1, T, x_T in QQ>0, T + x_T = 1 : x_T * (sum i in 1..k, T^(c + i)) + T^(c + k + 1) = T^(c + 1)
+  fix (block) everyprime.stair.block
+  neqfix (block) everyprime.stair.block.noframe
+  (stair): e, k in NN>=1, p, pm, u, T, x_T in QQ>0, pm + 1 = p, p * u = 1, T + x_T = 1 : x_T * (sum b in 1..e, u^b * (sum i in 1..k, T^(k * b + i))) + u^(e + 1) * T^(k * (e + 1) + 1) + pm * (sum b in 1..e, u^(b + 1) * T^(k * (b + 1) + 1)) = u * T^(k + 1)
+  fix (stair) everyprime.stair.stair
+  neqfix (stair) everyprime.stair.stair.nopm
+  (tel): e, k, l in NN>=1, p, pm, u, T, x_T in QQ>0, pm + 1 = p, p * u = 1, T + x_T = 1 : x_T * (sum b in 1..e, u^b * (sum i in 1..k, T^(k * b + i))) + x_T * u^(e + 1) * (sum i in 1..l, T^(k * (e + 1) + i)) + u^(e + 1) * T^(k * (e + 1) + l + 1) + pm * (sum b in 1..e, u^(b + 1) * T^(k * (b + 1) + 1)) = u * T^(k + 1)
+  fix (tel) everyprime.stair.tel
+  neqfix (tel) everyprime.stair.tel.nopm
+  origin: ?{\text{elementary, proved here: the frame law of a letter, \cref{lem:fgeo}(one), block by block}}
+
+-- (block) is the geometric sum \cref{lem:fgeo}(one) of the variable \(T\), times \(T^c\); (stair) by induction on the number \(e\) of blocks, the block
+-- \(e+1\) closed by (block) at the offset \(k(e+1)\) and its weight by \((p-1)u+u=1\); (tel) is (stair) and
+-- (block) at the offset \(k(e+1)\) with \(l\) powers.
+proof lem:stair
+  (block) with[x_T * (sum c in 1..k, T^c) + T^(k + 1) = T by lem:fgeo(one)[a := k, X := T, x := x_T]; with[T^c * (sum i in 1..k, T^i) = sum i in 1..k, T^(c + i) by chain[T^c * (sum i in 1..k, T^i) = sum i in 1..k, T^c * T^i by eq; = sum i in 1..k, T^(c + i) by sum[eq]]; V[T^c * hw1, x_T * hw2]]]
+  (stair) ind[e; with[1 <= k * 1 by V[1 * hp(k)]; with[(sum b in 1..1, u^b * (sum i in 1..k, T^(k * b + i))) = u^1 * (sum i in 1..k, T^(k * 1 + i)) by sum; with[(sum b in 1..1, u^(b + 1) * T^(k * (b + 1) + 1)) = u^(1 + 1) * T^(k * (1 + 1) + 1) by sum; with[x_T * (sum i in 1..k, T^(k * 1 + i)) + T^(k * 1 + k + 1) = T^(k * 1 + 1) by lem:stair(block)[k := k, c := k * 1, T := T, x_T := x_T]; V[x_T * hw2, pm * hw3, u * hw4, (u^2 * T^(k * (1 + 1) + 1)) * h_1, (u * T^(k * (1 + 1) + 1)) * h_2]]]]]; with[x_T * (sum b in 1..e, u^b * (sum i in 1..k, T^(k * b + i))) + u^(e + 1) * T^(k * (e + 1) + 1) + pm * (sum b in 1..e, u^(b + 1) * T^(k * (b + 1) + 1)) = u * T^(k + 1) by logic; with[1 <= k * (e + 1) by V[1 * hp(k)]; with[(sum b in 1..e + 1, u^b * (sum i in 1..k, T^(k * b + i))) = (sum b in 1..e, u^b * (sum i in 1..k, T^(k * b + i))) + u^(e + 1) * (sum i in 1..k, T^(k * (e + 1) + i)) by sum; with[(sum b in 1..e + 1, u^(b + 1) * T^(k * (b + 1) + 1)) = (sum b in 1..e, u^(b + 1) * T^(k * (b + 1) + 1)) + u^(e + 1 + 1) * T^(k * (e + 1 + 1) + 1) by sum; with[x_T * (sum i in 1..k, T^(k * (e + 1) + i)) + T^(k * (e + 1) + k + 1) = T^(k * (e + 1) + 1) by lem:stair(block)[k := k, c := k * (e + 1), T := T, x_T := x_T]; V[1 * hw5, x_T * hw7, pm * hw8, u^(e + 1) * hw9, (u^(e + 1 + 1) * T^(k * (e + 1 + 1) + 1)) * h_1, (u^(e + 1) * T^(k * (e + 1 + 1) + 1)) * h_2]]]]]]]
+  (tel) with[x_T * (sum b in 1..e, u^b * (sum i in 1..k, T^(k * b + i))) + u^(e + 1) * T^(k * (e + 1) + 1) + pm * (sum b in 1..e, u^(b + 1) * T^(k * (b + 1) + 1)) = u * T^(k + 1) by lem:stair(stair)[e := e, k := k, p := p, pm := pm, u := u, T := T, x_T := x_T]; with[1 <= k * (e + 1) by V[1 * hp(k)]; with[x_T * (sum i in 1..l, T^(k * (e + 1) + i)) + T^(k * (e + 1) + l + 1) = T^(k * (e + 1) + 1) by lem:stair(block)[k := l, c := k * (e + 1), T := T, x_T := x_T]; V[1 * hw1, u^(e + 1) * hw3]]]]
+
+-- For \(i\ge0\) let \(a(i)\) be the readout \(\kappa i+r=\rho a(i)\), \(r\in1..\rho\), and for \(j\ge1\) put
+-- \(a_1=a(j-1)\), \(\Pi^+_j=p^nTx_cx_ST^{k_0(j-1)+Na_1}/p^{na_1}\) and
+-- \(\Pi^-_j=p^nTx_c\big(p^jx_E\sum_{a=a_1}^{a_1+\kappa-1}T^{a(N+d)}/p^{an+b_0(a)}+(p-1)p^{j-1}\sum_{i=j}^{j+\rho-1}T^{k_0i+Na(i)}/p^{i+na(i)}\big)\),
+-- sums of positive terms, and \(R_0=x_T[N]_Tx_cx_S\), where \([N]_T=\sum_{i=1}^NT^i\). With the polynomials
+-- \(P_1=\sum_{b=1}^{\rho}T^{Na(b)+k_0b}/p^{na(b)+b}\) and \(P_2=\sum_{a=1}^{\kappa}T^{(N+d)a}/p^{na+b}\),
+-- \(b=\lfloor\rho a/\kappa\rfloor+1\), of \cref{thm:corner}(i), \(\Pi^+_1=p^nTx_cX_Ex_S\) and
+-- \(\Pi^-_1=p^nTx_c((p-1)P_1+(pP_2+(p-1)X_S)x_E)\).
+
+-- Write \(\nabla\) for the gradient, \(v\) for the valuation of \(\Zp\), and \(\mathrm m(y)\) for the vector of the
+-- minors of order two of \((\nabla h(y),\nabla g(y))\). Counts \(c_h\) and \(c_Z\) are depths of \(h\) and of \((h,g)\)
+-- at \(p\) if every primitive \(y\) with \(v(h(y))\ge2c_h+1\) has \(v(\nabla h(y))\le c_h\) \((D_h)\), and every
+-- primitive \(y\) has \(\min\{v(h(y)),v(g(y)),v(\mathrm m(y))\}\le c_Z\) \((D_Z)\); a count \(B_a\) is a depth of the
+-- shell \(a\) if every primitive \(y\) has \(\min\{v(F_a(y)),v(\nabla F_a(y))\}\le B_a\). Each is a condition on the
+-- classes at a finite depth. If \(f\) has no singular point in the shell \(p^a\mathcal P\), the shell has a depth:
+-- \(\min\{v(F_a),v(\nabla F_a)\}\) is finite at each primitive \(y\) and bounds it on the class of \(y\) modulo a power
+-- of \(p\), and \(\mathcal P\) is compact \cite[Chapter~II]{Serre1973}. If \(\Sigma\) is smooth and \(Z\) is a smooth
+-- complete intersection over \(\Q\), then, with \(\Z_{(p)}\) the ring of the \(p\)-integral rationals, there are
+-- a nonzero \(R_h\) in \(\Z_{(p)}\) with \(R_hx_l^L\) in the ideal that the derivatives of \(h\) generate in
+-- \(\Z_{(p)}[x_1,\dots,x_n]\) for every \(l\), and a nonzero \(R_Z\) in \(\Z_{(p)}\) with \(R_Zx_l^L\) in the ideal that
+-- \(h\), \(g\) and the minors generate there, and \(c_h=v_p(R_h)\) and \(c_Z=v_p(R_Z)\) are depths at \(p\); for \(\delta\ge2\) the
+-- resultant of the derivatives of \(h\) is such an \(R_h\), and for \(n=2\) the resultant of \(h\) and \(g\) is such an
+-- \(R_Z\). Put \(c_*=c_h+c_Z+v_p(\gamma)+1\), \(m_*=2c_*+1\),
+-- \(a_0=(v_p(\gamma)+c_Z+1)+\lceil\kappa(2c_h+1+v_p(\gamma)+c_Z)/\rho\rceil\) and
+-- \(a_1=m_*+\lceil\kappa(m_*+c_h)/\rho\rceil\).
+
+-- Let \(\alpha_j=(\alpha_j^+\,\|\,\alpha_j^-)\) and \(\theta(a,m)=(\theta^+(a,m)\,\|\,\theta^-(a,m))\) be the excess
+-- masses. Then:
+--
+-- (i) \emph{The identity at every prime.} For every prime \(p\) and every datum, as series in \(T\),
+-- \begin{multline*}DM+\sum_{j\ge1}(\alpha_j^+\Pi^-_j+\alpha_j^-\Pi^+_j)+p^nx_Tx_E\sum_{a,m\ge1}\theta^-(a,m)X(a,m)\\=R_0+\sum_{j\ge1}(\alpha_j^+\Pi^+_j+\alpha_j^-\Pi^-_j)+p^nx_Tx_E\sum_{a,m\ge1}\theta^+(a,m)X(a,m),\end{multline*}
+-- an identity of two series of positive terms.
+--
+-- (ii) \emph{Rationality.} Let \(\Sigma\) be smooth and \(Z\) a smooth complete intersection over
+-- \(\Q\), let \(c_h\) and \(c_Z\) be depths at \(p\), and assume \((H_p)\): \(f\) has no singular point in \((p\Zp)^n\)
+-- other than the origin, so that the shells \(a<a_0\) have depths \(B_a\); and put \(M_a=b_0(a)+2B_a+1\) for \(a<a_0\),
+-- \(M_a=m_*\) for \(a\ge a_0\), and \(\bar M=m_*+\sum_{a<a_0}M_a\). Then \(S_j+q=1+qS_{j-1}\) for \(j\ge2c_h+2\),
+-- \(\hat G(a,m)+q=1+q\hat G(a,m-1)\) for \(m\ge M_a+1\), and \(\hat G(a,m)+q_\rho=1+q_\rho\hat G(a-\kappa,m)\) for
+-- \(a\ge a_1+\kappa\) and \(m\ge1\); hence every excess mass outside \(j\le2c_h+1\) and the box \(a\le a_1+\kappa-1\),
+-- \(m\le\bar M\) is a tie, \(DM\) is a polynomial \(\mathrm{Num}\) in \(T\), and
+-- \[p^nx_cx_Ex_SZ_0+\mathrm{Num}/T=x_cx_Ex_S:\]
+-- \(Z_0\) is rational, with denominator dividing \(x_cx_Ex_S\), and with
+-- numerator a \(\Z[1/p]\)-combination of \(1\) and the class counts \(\sigma_j\), \(j\le2c_h+1\), and \(G(a,m)\) on the
+-- box, at depths at most \(2c_h+1+b_0(a_1+\kappa-1)+\bar M\). For \(r\ge a_0\), with \(M^{(r)}\) the series of the
+-- ball \((p^r\Zp)^n\) in the place of \(M\), \(DM^{(r)}\) is a polynomial at every prime, with no hypothesis \((H_p)\).
+--
+-- (iii) \emph{The formed corner at good primes.} Let \(p\nmid\gamma\), and let \(\Sigma\) be smooth and \(Z\)
+-- transversal at their points over \(\Fp\), that is,
+-- \(c_h=c_Z=0\) are depths; let \(S_1\) be the number of \(x\) in \(\Fp^n\) with \(h(x)=0\), \(C_1\) the number with
+-- \(h(x)=g(x)=0\), and \(U_1\) the number of \((x,v,w)\) in \(\Fp^n\times(\Fp^\times)^2\) with \(h(x)=0\) and
+-- \(g(x)+v^\gamma+w=0\). Then \((H_p)\) holds, the excess counts tie except \(\hat\alpha_1\) and \(\hat\theta(a,1)\),
+-- \(a\le\kappa\), the excess masses are \(\alpha_1=(S_1\,\|\,1)/p^n\), \(\theta(a,1)=(C_1\,\|\,1)/p^{n+b_0(a)-1}\) for
+-- \(a<\kappa\) and \(\theta(\kappa,1)=(C_1+(p-1)S_1\,\|\,1+U_1)/p^{n+\rho}\), and (i) is the closed formula
+-- \(DM+TL=TR\), with
+-- \[L=T^Nx_Sx_c+(p-1)S_1P_1x_c+S_1(pP_2+(p-1)X_S)x_Ex_c+U_1X_Sx_Tx_E+px_TP_2x_E\]
+-- and
+-- \[R=x_cx_Ex_S+S_1X_Ex_Sx_c+(p-1)P_1x_c+(pP_2+(p-1)X_S)x_Ex_c+(p-1)S_1X_Sx_Tx_E+pC_1x_TP_2x_E,\]
+-- which is \cref{thm:corner}(i) for \(Z_0\) at these primes.
+theorem thm:everyprime [the formed corner at every prime]
+  (good): N in NN>=1, p, pm, S_1, C_1, U_1, T, x_T, x_c, X_E, x_E, X_S, x_S, P_1, P_2 in QQ>0, T + x_T = 1, X_E + x_E = 1 : x_T * (sum i in 1..N, T^i) * x_c * x_S + S_1 * T * x_c * X_E * x_S + T * x_c * (pm * P_1 + (p * P_2 + pm * X_S) * x_E) + T * x_T * x_E * (p * C_1 * P_2 + pm * S_1 * X_S) + T * (T^N * x_S * x_c + pm * S_1 * P_1 * x_c + S_1 * (p * P_2 + pm * X_S) * x_E * x_c + U_1 * X_S * x_T * x_E + p * x_T * P_2 * x_E) = S_1 * T * x_c * (pm * P_1 + (p * P_2 + pm * X_S) * x_E) + T * x_c * X_E * x_S + T * x_T * x_E * (p * P_2 + U_1 * X_S) + T * (x_c * x_E * x_S + S_1 * X_E * x_S * x_c + pm * P_1 * x_c + (p * P_2 + pm * X_S) * x_E * x_c + pm * S_1 * X_S * x_T * x_E + p * C_1 * x_T * P_2 * x_E)
+  fix (good) everyprime.good
+  neqfix (good) everyprime.good.nofold
+  origin: ?{\text{the result: the zeta function of Igusa of the formed corner at every prime at which the data are}\ p\text{-integral, read on the shells of the ball by the excess counts of their classes; the method is classical, the stationary phase formula of \cite[Section~10.1]{Igusa1994Phase} and \cite{Igusa2000} with the depth bounded by a certificate of the Nullstellensatz, as in \cite[Propositions~2.2 and~2.3 and Theorem~3.5]{ZunigaGalindo2001}, and for}\ h=x_1\ \text{with an isolated singular point the rationality on}\ \Zp^n\text{, with a denominator without the factor of}\ E\text{, is \cite[Theorem~3.5 and Corollary~3.6]{ZunigaGalindo2001}; for}\ n=2\ \text{the real poles at every prime are read on an embedded resolution by \cite[Proposition~1 and Section~4]{IbadulaSegers2012}, after \cite{Loeser1988}; the tools are standard: the lemma of Hensel \cite[Chapter~II]{Serre1973}, the resultant \cite{Macaulay1902,Jouanolou1991}, and the rationality at every prime \cite[Theorem~1.3.2]{Denef1991}; the row is proved in Lean, and (i) to (iii) are proved in the text from it, from \cref{lem:stair} and from the frame law \cref{lem:fgeo}(one)}}
+
+-- \textit{The shells.} The measure of the classes of a shell \(p^a\mathcal P\) is \(p^{-an}(1-p^{-n})\), and \(\mu(k)\) is
+-- \(p^{-n\lceil k/N\rceil}\) plus the sum over \(a<\lceil k/N\rceil\) of \(p^{-an}V_a(k-aN)\), where \(V_a(c)\) is the
+-- measure of the primitive classes \(y\) with \(p^c\mid F_a(y)\). If \(k_0v(h(y))<ad\), then \(v(F_a(y))=k_0v(h(y))\);
+-- otherwise \(v(F_a(y))\ge ad\). So \(V_a(c)=A(\lceil c/k_0\rceil)\) for \(1\le c\le ad\), where
+-- \(A(j)=\sigma_j/p^{nj}\) is the measure of the primitive classes on \(p^j\mid h\); and \(v(F_a(y))>ad\) forces
+-- \(p^{b_0(a)}\mid h(y)\), where \(F_a(y+p^{b_0(a)+m}z)\) and \(F_a(y)\) agree modulo \(p^{ad+m}\), as \(k_0b_0(a)\ge
+-- ad\), so that \(V_a(ad+m)=W(a,m)\) with \(W(a,m)=G(a,m)/p^{n(b_0(a)+m)}\).
+--
+-- \textit{The rows.} As series,
+-- \(D\sum_{k\ge1}p^{-n\lceil k/N\rceil}T^k=R_0\); \(DM_h[j]=\Pi^+_j-\Pi^-_j\) for
+-- \(M_h[j]=\sum_{a\ge1}X_E^a\sum_ip^{j-\lceil i/k_0\rceil}T^i\), the inner sum over \(k_0(j-1)<i\le ad\); and
+-- \(DX(a,m)/(x_cx_S)=p^nx_Tx_EX(a,m)\). The first is \(D[N]_T/(p^nx_E)\). For the second, the weight \(p^{j-\lceil
+-- i/k_0\rceil}\) falls by \(p\) every \(k_0\) powers, so for \(b_0(a)\ge j\) the inner sum, closed by its next power
+-- and the steps of its weights, is \cref{lem:stair}(tel) with \(k=k_0\), \(e=b_0(a)-j\) full blocks and \(l\) the
+-- readout \(ad+k_0=k_0b_0(a)+l\), multiplied by \(p\) and by \(T^{k_0(j-1)}/T^{k_0}\) (it is (block) when
+-- \(b_0(a)=j\)): \(x_T\) times the inner sum, plus \(p^{j-b_0(a)}T^{ad+1}\), plus
+-- \((p-1)\sum_{b=j+1}^{b_0(a)}p^{j-b}T^{k_0(b-1)+1}\), equals \(T^{k_0(j-1)+1}\). Summed over \(a\ge a_1\) with the
+-- weights \(X_E^a\), the right side gives \(T^{k_0(j-1)+1}X_E^{a_1}/x_E\); the steps, over the \(a\) with \(b_0(a)\ge
+-- b\), give \((p-1)\sum_{i\ge j}p^{j-1-i}T^{k_0i+1}X_E^{a(i)}/x_E\); and the middle term gives \(\sum_{a\ge
+-- a_1}p^{j-b_0(a)-an}T^{a(N+d)+1}\). As \(a(i+\rho)=a(i)+\kappa\), \(b_0(a+\kappa)=b_0(a)+\rho\),
+-- \(k_0\rho+N\kappa=N_S\) and \(\rho+n\kappa=\nu_S\), both repeat with the factor \(X_S\), and sum to one period over
+-- \(x_S\); times \(p^nx_cx_Ex_S\) this is \(\Pi^+_j-\Pi^-_j\). The third is \(1/(x_cx_S)=(1+\sum_{l\ge1}(T/p)^l)(1+\sum_{i\ge1}X_S^i)\), the product of two geometric series.
+--
+-- \textit{(i).} By the shells, \(M=M_0+M_h+M_W\) with \(M_0=\sum_kp^{-n\lceil k/N\rceil}T^k\),
+-- \(M_h=\sum_ap^{-an}\sum_{c=1}^{ad}A(\lceil c/k_0\rceil)T^{aN+c}\) and \(M_W=\sum_{a,m}W(a,m)X(a,m)\). The excess
+-- masses invert the cumulations \(A(j)=\sum_{i\le j}p^{i-j}\alpha_i\) and \(W(a,m)=\sum_{l,m'}p^{-(m-m')-\rho
+-- l}\theta(a-l\kappa,m')\), over \(l\ge0\) with \(a-l\kappa\ge1\) and \(m'\in1..m\), by telescoping in \(j\), in \(m\),
+-- and in steps of \(\kappa\) in \(a\). So \(M_h=\sum_j\alpha_jM_h[j]\) and
+-- \(M_W=\sum_{a,m}\theta(a,m)X(a,m)/(x_cx_S)\), and the rows give (i). Each identity used is linear in the masses and a
+-- identity of positive sums once every pair is read on its two sides, so (i) holds as an identity of two series of positive terms.
+--
+-- \textit{Hensel.} We use the lemma of Hensel in its standard forms: a polynomial over \(\Zp\) whose derivative is a
+-- unit and which is bijective modulo \(p\) is bijective modulo every \(p^k\); and a map \(u\mapsto u_0+Lu+pQ(u)\) of
+-- \(\Zp^n\), with \(L\) invertible over \(\Zp\) and \(Q\) restricted power series over \(\Zp\), is an isometry of
+-- \(\Zp^n\) onto itself whose inverse is given by restricted power series \cite[Chapter~II]{Serre1973},
+-- \cite{Igusa2000}. (Counting form.) Let \(\Phi\) be a restricted power series over \(\Zp\) in \(n\) variables, \(u_0\)
+-- in \(\Zp^n\), \(e=v(\nabla\Phi(u_0))\) and \(J>e\) with \(v(\Phi(u_0))\ge J+e\); then the measure of the \(u\) in
+-- \(u_0+p^J\Zp^n\) with \(v(\Phi(u))\ge c\) is \(p^{-nJ}p^{-(c-J-e)}\) for every \(c\ge J+e\):
+-- \(\Phi(u_0+p^Jz)=p^{J+e}G(z)\) with \(G(z)=\Phi(u_0)/p^{J+e}+\ell\cdot z+p^{J-e}Q(z)\), \(\ell\) primitive, and after
+-- a unimodular change of \(z\) that makes \(\ell\) the first coordinate vector, \(z\mapsto(G(z),z_2,\dots,z_n)\) is an
+-- isometry. (Stabilization.) Let \(U\) be a union of classes modulo \(p^J\), \(\Phi\) as above, and \(C<J\) such that
+-- every \(u\) in \(U\) with \(v(\Phi(u))\ge J+C\) has \(v(\nabla\Phi(u))\le C\); then the measure of \(v(\Phi)\ge c+1\) on
+-- \(U\) is that of \(v(\Phi)\ge c\) over \(p\), for every \(c\ge J+C\), by the counting form on each class of \(U\)
+-- that meets \(v(\Phi)\ge J+C\).
+--
+-- \textit{The depths.} By the identity of Euler \(\delta h=\sum_ix_i\partial_ih\),
+-- smoothness of \(\Sigma\) over \(\Q\) means that the derivatives of \(h\) have no common zero in the projective space
+-- over \(\overline\Q\), and the hypotheses on \(Z\) mean that \(h\), \(g\) and \(\mathrm m\) have none; by the
+-- Nullstellensatz the two ideals contain a power of \((x_1,\dots,x_n)\) over \(\Q\), and clearing the denominators
+-- of the coefficients of the combination gives \(R_h\) and \(R_Z\), with a combination over \(\Z_{(p)}\). For \(\delta\ge2\) the resultant has this property with \(L=n(\delta-2)+1\)
+-- \cite{Macaulay1902,Jouanolou1991}, and for \(n=2\) so has the resultant of Sylvester. At a primitive \(y\) choose
+-- \(l\) with \(y_l\) a unit: \(v(R_h)\ge v(\nabla h(y))\) and \(v(R_Z)\ge\min\{v(h(y)),v(g(y)),v(\mathrm m(y))\}\). If
+-- \(R_fx_l^{L'}\) lies in the ideal that \(f\) and its derivatives generate in \(\Z_{(p)}[x_1,\dots,x_n]\) for every
+-- \(l\), with \(R_f\) nonzero in \(\Z_{(p)}\) (the
+-- origin is the only singular point of \(f\) over \(\overline\Q\)), then \(B_a=v_p(R_f)+L'a\) is a depth of every
+-- shell, as \(v(F_a)=v(f(p^ay))-aN\) and \(v(\nabla F_a)=v(\nabla f(p^ay))-a(N-1)\).
+--
+-- \textit{The tube.} Let \(c=c_h\),
+-- and let \(\mathcal B\) be the classes \(B=y_B+p^{c+1}\Zp^n\) that meet the primitive \(y\) with \(v(h(y))\ge2c+1\),
+-- with \(y_B\) such a \(y\), \(e_B=v(\nabla h(y_B))\le c\) by \((D_h)\), and \(i_B\) with
+-- \(v(\partial_{i_B}h(y_B))=e_B\). On \(B\), \(v(\nabla h)=e_B\), and \(H_B(u)=p^{-(c+1+e_B)}h(y_B+p^{c+1}u)\) has
+-- coefficients in \(\Zp\), with \(p^{-e_B}\nabla h\) primitive. By Hensel, \(\psi_B:u\mapsto(H_B(u),(u_i)_{i\ne i_B})\)
+-- is an isometry of \(\Zp^n\) that keeps measures, with inverse \(\chi_B\) given by restricted power series; put
+-- \(Y_B(w,u')=y_B+p^{c+1}\chi_B(w,u')\), so that \(h(Y_B)=p^{c+1+e_B}w\). The columns \(v_1,\dots,v_n\) of the Jacobian
+-- matrix of \(\chi_B\) are a basis of \(\Zp^n\), with \(p^{-e_B}\nabla h\cdot v_1=1\) and \(p^{-e_B}\nabla h\cdot
+-- v_i=0\) for \(i\ne1\). For \(a\ge a_0\), \(B\) in \(\mathcal B\), \(\beta=b_0(a)-c-1-e_B\) and
+-- \(\Phi(z,u')=p^{-ad}F_a(Y_B(p^\beta z,u'))\): \(\beta\ge v_p(\gamma)+c_Z\), \(\Phi\) is a restricted power series
+-- over \(\Zp\), and (T1) the measure of the \(y\) in \(B\) with \(p^{b_0(a)}\mid h(y)\) and \(p^{ad+m}\mid F_a(y)\) is
+-- \(p^{-n(c+1)-\beta}\) times that of \(v(\Phi)\ge m\); (T2) every \((z,u')\) with \(v(\Phi)>c_Z\) has
+-- \(v(\nabla\Phi)\le c_*\); (T3) \(\Phi\) agrees with \(p^{s(a)}z^{k_0}+g(Y_B(0,u'))\) modulo
+-- \(p^{\min\{a,\beta+c+1\}}\). Indeed \(a\ge a_0\) gives \(b_0(a)\ge2c+1+v_p(\gamma)+c_Z\) and \(a>v_p(\gamma)+c_Z\);
+-- as \(h(Y_B(p^\beta z,u'))=p^{b_0(a)}z\), \(\Phi=p^{s(a)}z^{k_0}\varepsilon_a(Y)+g(Y)+p^a\tau_a(Y)\) with
+-- \(Y=Y_B(p^\beta z,u')\), which gives (T1) by \(\psi_B\) and \(w=p^\beta z\), and (T3) as \(Y_B\) is an isometry. For
+-- (T2), \(\partial Y/\partial z=p^{\beta+c+1}v_1\) and \(\partial Y/\partial u_i=p^{c+1}v_i\), so
+-- \(\partial_z\Phi=k_0p^{s(a)}z^{k_0-1}\varepsilon_a(Y)\) and \(\partial_{u_i}\Phi=p^{c+1}\nabla g(Y)\cdot v_i\) up to
+-- terms in \(p^{\beta+c+1}\Zp\) and \(p^{a+c+1}\Zp\). As \(v(h(Y))\ge b_0(a)>c_Z\), \((D_Z)\) leaves two cases. If
+-- \(v(\mathrm m(Y))\le c_Z\): the \(v_i\), \(i\ne1\), are a basis of the kernel of the primitive form \(p^{-e_B}\nabla
+-- h(Y)\), so \(\min_{i\ne1}v(\nabla g(Y)\cdot v_i)=v(\mathrm m(Y))-e_B\), and \(\min_iv(\partial_{u_i}\Phi)\le
+-- c+1+c_Z\le c_*\). If \(\nu=v(g(Y))\le c_Z\): \(v(\Phi)>\nu\) and \(a>\nu\) force the equality \(s(a)+k_0v(z)=\nu\); if
+-- \(v_p(k_0)=v_p(\gamma)\), then \(v(\partial_z\Phi)=v_p(k_0)+\nu-v(z)\le v_p(\gamma)+c_Z\); otherwise
+-- \(v_p(d)=v_p(\gamma)<v_p(k_0)\), so \(v_p(N+d)=v_p(\gamma)\), and writing the primitive \(Y\) as \(\sum_iy'_iv_i\),
+-- \(y'_1=p^{-e_B}\delta h(Y)\) lies in \(p^{c+1}\Zp\), so some \(y'_i\), \(i\ne1\), is a unit, and the identity of
+-- Euler \(\nabla g\cdot Y=(N+d)g\) gives \(v(\sum_{i\ne1}y'_i\nabla g(Y)\cdot v_i)=v_p(\gamma)+\nu\), so
+-- \(\min_iv(\partial_{u_i}\Phi)\le c+1+v_p(\gamma)+c_Z=c_*\).
+--
+-- \textit{(ii).} By the stabilization for \(h\) on
+-- \(\mathcal P\) with \(J=c_h+1\) and \(C=c_h\), \(A(j+1)=A(j)/p\) for \(j\ge2c_h+1\): \(\hat\alpha_j\) ties for
+-- \(j\ge2c_h+2\). For \(a\ge a_0\) the tube \(p^{b_0(a)}\mid h\) of the shell lies in the union of \(\mathcal B\), and
+-- by (T1), (T2) and the stabilization for \(\Phi\) with \(J=c_*+1\) and \(C=c_*\), \(W(a,m+1)=W(a,m)/p\) for \(m\ge
+-- m_*\); for \(a<a_0\), the stabilization for \(F_a\) on the tube, a union of classes modulo \(p^J\) with
+-- \(J=b_0(a)+B_a+1\), and \(C=B_a\), gives the same for \(ad+m\ge J+B_a\), so for \(m\ge M_a\). Outside the tube
+-- \(v(F_a)=k_0v(h)<ad\), and in it a singular zero of \(F_a\) would contradict (T2), so \((H_p)\) concerns the shells
+-- \(a<a_0\) only. Let \(a\ge a_1\); then \(a\ge a_0\), \(a\ge m_*\) and \(b_0(a)\ge m_*+c_h\), so \(m\le
+-- m_*\le\min\{a,\beta+c+1\}\) for \(m\le m_*\), and (T3) reads the measure of \(v(\Phi)\ge m\) on
+-- \(p^{s(a)}z^{k_0}+g(Y_B(0,u'))\), which depends on \(a\) only through \(s(a)\), of period \(\kappa\), while \(\beta\)
+-- grows by \(\rho\) when \(a\) grows by \(\kappa\); so \(W(a+\kappa,m)=p^{-\rho}W(a,m)\) for \(m\le m_*\), and by the
+-- step in \(m\) for every \(m\). These are the ties of (ii); every excess mass outside the box is a tie, \(DM\) is the
+-- right side of (i) without \(DM\) less its left side, a polynomial, \(T\) divides it, and \(p^nTZ_0+p^nx_TM=T\) gives
+-- \(Z_0\). The bounds are sums of the depths, and each conclusion stays true when a bound grows. On the ball
+-- \((p^r\Zp)^n\) the same steps read the shells \(a\ge r\), and for \(r\ge a_0\) they use no hypothesis on singular
+-- points, by (T2).
+--
+-- \textit{Where \(f\) is singular.} Let \(x=p^ay\), \(y\) primitive, be a singular point of \(f\),
+-- \(\beta=v(h(y))\) and \(\nu=v(g(y))\). Then \(F_a(y)=0\) gives \(k_0\beta\ge ad\), and \(k_0\beta=ad+\nu\) or
+-- \(k_0\beta\ge a(d+1)\) as \(\nu<a\) or not. The relation \(y\cdot\nabla F_a=NF_a+\sum_{k>N}(k-N)p^{a(k-N)}f_k(y)\),
+-- \(f_k\) the part of \(f\) of degree \(k\), has the term \(dp^{ad}g(y)\) and others in \(p^{ad+a}\Zp\), so
+-- \(v_p(d)+\nu\ge a\). The wedge of \(\nabla F_a=0\) with \(\nabla h\) gives \(p^{ad}\,\nabla h\wedge\nabla g=-\nabla
+-- h\wedge(h^{k_0}\nabla\varepsilon_a+p^{a(d+1)}\nabla\tau_a)\), whose right side lies in \(p^{a(d+1)}\Zp\), as
+-- \(\nabla\varepsilon_a\) does in \(p^a\Zp\) and \(k_0\beta\ge ad\); so \(v(\mathrm m(y))\ge a\). By \((D_Z)\),
+-- \(\min\{\beta,\nu,v(\mathrm m(y))\}\le c_Z\), so for \(c_h=c_Z=0\) it is \(\nu=0<a\), whence \(p\mid d\), and the
+-- term \(k_0h^{k_0-1}\varepsilon_a\nabla h\) of \(\nabla F_a\), of valuation at least \(ad\) as the others, has
+-- \(v(\nabla h(y))=0\) by \((D_h)\), so \(1\le\beta\le v_p(k_0)\) and \(p\mid\gamma\). So there is no singular point in
+-- \((p\Zp)^n\) other than the origin when \(c_h=c_Z=v_p(\gamma)=0\).
+--
+-- \textit{(iii).} \((H_p)\) is the last step. By the
+-- counting form at depth one, each class modulo \(p\) on \(\Sigma\) lifts to \(p^{(n-1)(b-1)}\) classes modulo \(p^b\)
+-- on \(h\), the same for every value of \(h/p^b\) modulo \(p\): this gives the ties in \(j\) and in \(m\), and in \(a\)
+-- the period \(\kappa\) with the factor \(q_\rho\). For \(a<\kappa\), \(s(a)\ge\gamma\) and \(F_a\) agrees with
+-- \(p^{ad}g\) modulo \(p^{ad+1}\) on the tube, so \(\hat G(a,1)+q_a=1+q_aC_1\) with \(q_a=p^{(n-1)(b_0(a)-1)+n}\). For
+-- \(a=\kappa\), \(F_\kappa/p^{\kappa d}\) agrees with \(w^{k_0}+g\) where \(h=p^\rho w\), so \(\hat
+-- G(\kappa,1)+q_\rho(1+U_1)=1+q_\rho(C_1+(p-1)S_1)\): on an orbit \(\lambda\xi\) of \(\Fp^\times\),
+-- \(g(\lambda\xi)=\lambda^{\gamma(\kappa\delta+\rho)}g(\xi)\), and \((\lambda,w)\mapsto
+-- w^\kappa\lambda^{-(\kappa\delta+\rho)}\) maps \((\Fp^\times)^2\) onto the cyclic group \(\Fp^\times\) with fibres of
+-- \(p-1\) points, as \(\gcd(\kappa,\kappa\delta+\rho)=1\), so the sums over an orbit of the numbers of \(w\) with
+-- \(w^{k_0}=-g\) and of \(v\) with \(v^\gamma=-g\) agree. The excess masses follow, with
+-- \(\sum_{a<\kappa}T^{a(N+d)}/p^{an+b_0(a)-1}+X_S=pP_2\), and their substitution in (i) is (good): with \(\mathcal L\) and \(\mathcal R\) the two
+-- sides of (i) without \(DM\) at these masses, \(\mathcal R+TL=\mathcal L+TR\), an identity of two sums of positive terms.
+-- With \(\#\) the
+-- number of points over \(\Fp\) in the projective space, \(S_1=1+(p-1)\#\Sigma\), \(C_1=1+(p-1)\#Z\) and
+-- \(U_1+(p-1)\#\tilde V=(p-1)S_1\), and with these counts \(Z_0\) read from (good) is the formula of
+-- \cref{thm:corner}(i), as an identity of rational functions in \(T\), \(X_E\), \(X_S\), \(P_1\) and \(P_2\).
+proof thm:everyprime
+  (good) with[x_T * (sum c in 1..N, T^c) + T^(N + 1) = T by lem:fgeo(one)[a := N, X := T, x := x_T]; V[(T * x_S * x_c) * h_2, (x_S * x_c) * hw1]]
+
+-- The hypothesis \((H_p)\) of \cref{thm:everyprime}(ii) is sufficient, not necessary, and it cannot be dropped. For
+-- \(f=x^3+y^4(y-3)^2\), with \(n=2\), \(h=x\), \(k_0=3\), \(d=1\) and \(g=9y^4\), \(\Sigma\) is a smooth point and
+-- \(Z\) is empty over \(\Q\); at \(p=3\), \(c_h=0\), \(c_Z=2\), and \((0,3)\) is a singular point of \(f\) in the shell
+-- \(a=1\), where \(f\) is \(x^3\) plus \(81(y-3)^2\) times a unit, a cusp. There \(D\) does not clear \(M\), and
+-- \((1-T^6/3^5)D\) does, the factor of the cusp, while \(D\) clears the series of the ball \((9\Zp)^2\). For
+-- \(f=x^2+y^3(y-3)^2\) and \(f=x^2-3y^3(y-3)^2\) at \(p=3\), the point \((0,3)\) is a node, anisotropic and split, and
+-- \(DM\) is a polynomial: the factors \(1-T^2/9\) and \((1-T/3)^2\) of the two nodes divide \(x_cx_E\), as \(N=n=2\).
+remark rem:cusp [the hypothesis on the singular points]
+  origin: ?{\text{a computation of the class counts at}\ p=3\text{, to the power}\ T^{60}\ \text{for the cusp and}\ T^{36}\ \text{for the nodes, read with \cref{thm:everyprime}(i); the factors of a node are those of its zeta function on one blowing-up, by \cref{fact:zetatop}}}

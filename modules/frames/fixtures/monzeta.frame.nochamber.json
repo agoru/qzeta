@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "t^N + x = 1", "note": "x = 1 is not the frame of degree 1 at t = 1/2", "rows": [
+ {"N": 1, "t": "1/2", "u": "1/2", "x": 1}
+]}

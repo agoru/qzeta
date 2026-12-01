@@ -55,6 +55,7 @@ import QppExamples.Vocabulary
 #print axioms Qpp.Vocabulary.zcap_iff
 #print axioms Qpp.Vocabulary.zcaps_zby_iff
 #print axioms Qpp.Vocabulary.zfeasible_zlevel_iff
+#print axioms Qpp.Vocabulary.ztie_zmod_iff
 #print axioms Qpp.Vocabulary.zrows_iff
 #print axioms Qpp.Vocabulary.zweight_zcorners_zsides_iff
 #print axioms Qpp.Vocabulary.zpos_iff
@@ -216,6 +217,9 @@ import QppExamples.Vocabulary
 #print axioms Qpp.Vocabulary.lem_latcellrange_core
 #print axioms Qpp.Vocabulary.lem_latcellpointmany_core
 #print axioms Qpp.Vocabulary.lem_latcellpointmany_coord
+#print axioms Qpp.Vocabulary.lem_latcellrel_core
+#print axioms Qpp.Vocabulary.lem_latcellrel_lattice
+#print axioms Qpp.Vocabulary.lem_latcellrel_size
 #print axioms Qpp.Vocabulary.lem_latcelltri_core
 #print axioms Qpp.Vocabulary.lem_latcelltri_gap
 #print axioms Qpp.Vocabulary.lem_zpowdiff_core

@@ -1,12 +1,8 @@
 """The Q++ 0.2 sources: the modules of modules/, read as one paper (qpp.modules.whole: every module, dependencies
-first) inside a small frame, print to LaTeX, and the migration from that LaTeX gives the source back.
+first) inside a small frame, print to LaTeX.
 
 The article leaves out the `core` rows, the proof lines keyed `core` and the fixtures, which only the checks read;
 the full printing keeps them, and the checks read it.
-
-The migration test is the check of qpp/migrate.py: the module set printed in full, migrated again, is the same source,
-and the migration's own check (the printed paper reads, through latex2qpp, as the LaTeX it came from) passes in one
-round.
 """
 from pathlib import Path
 

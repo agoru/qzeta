@@ -1,0 +1,130 @@
+-- Q++ 0.2
+module frames
+uses onevar
+
+subsection sec:frames Newton maps and the Newton algorithm
+
+-- A pair \((\kappa,h)\) in two variables, with the integral of \(|x|^\kappa|h|^s\) over \((p\mathbb Z_p)^2\), is read
+-- on the depths \((v(x),v(z))\): the fan of the Newton boundary of \(h\) cuts them into open chambers and rays. The
+-- chart of a ray \((P,Q)\) is the monomial change of coordinates \(x=w^Pt^{B'}\), \(z=w^Qt^{A'}\), with \(PA'=QB'+1\),
+-- the monomial part of the Newton maps \(\sigma_{(P,Q,\mu)}\) of \cite[Definition~2.1]{CassouNoguesVeys2013}: it
+-- carries the depths \((Pj,Qj)\) to the depth \(j\) of the one variable \(w\), with \(t\) a unit, and shifts the depth
+-- of the measure by \(\nu-1\), where \(\nu=P(\kappa+1)+Q\), so that \(h=w^NG(w,t)\) and the pair in the variable \(w\)
+-- is read at \(\Phi(s)=\nu-1+Ns\). On a chamber the initial part of \(h\) is a monomial; on a ray the integral splits
+-- into the non-zero roots of the residual polynomial \(R(t)=G(0,t)\), or is twisted where they are not in
+-- \(\mathbb F_p\), and a root of multiplicity \(k\ge2\) gives a pair of the same kind at the next step. These steps are
+-- the Newton algorithm, on which the zeta functions of a plane germ are computed \cite[Sections~2.3
+-- and~3]{CassouNoguesVeys2013}.
+
+-- A step at a ray reads the variable at \(\Psi(t)=t^N\) and moves the depth by \(\nu-1\), and the ray carries the
+-- factor of degree \(N\) of the zeta function of the monodromy, by the formula of A'Campo \cite{ACampo1975}. The
+-- monodromy zeta function of \(h\) is read on the rays and the ends of the steps of its Newton algorithm. With
+-- \(x_N=1-t^N\) for each degree \(N\), it is the rational function \(\zeta\) with
+-- \(\zeta\prod_{\mathrm{rays}}x_N^{r}=\prod_{\mathrm{ends}}x_N\), over all the steps. An end is a coordinate ray whose
+-- variable does not divide the function, which a pure power of the other variable rules near it; it carries one factor
+-- \(x_N\), at the degree \(N\) that is the order of the function on the other axis. A ray carries the number \(r\ge1\)
+-- of the distinct non-zero roots of its residual polynomial in \(\overline{\mathbb Q}\), and a multiple root carries
+-- the zeta function of its next step. At the next step the degrees are the exponents of \(w\) in \(h\): a ray
+-- \((P',Q')\) of the function \(w^NG(w,\mu+s)\) at a root \(\mu\) has the degree \(P'N+m\), with \(m\) the least of
+-- \(P'i+Q'j\) over the exponents \((i,j)\) of \(G(w,\mu+s)\). For \(z^2-x^3\) the ends \(2\) and \(3\) and one ray of
+-- degree \(6\) with \(r=1\) give \(\zeta x_6=x_2x_3\), and for \(z^2-x^2\) the ends \(2\), \(2\) and one ray of degree
+-- \(2\) with \(r=2\) give \(\zeta=1\): these are the zeta functions of the monodromy of the cusp and of the node. For
+-- \((z^2-x^3)^2-x^5z\) the rays have the degrees \(12\) and, at the next step, \(26\), and the ends \(4\), \(6\) and,
+-- at the next step, \(13\), so that \(\zeta x_{12}x_{26}=x_4x_6x_{13}\).
+
+-- For every reduced germ \(h\) the Newton algorithm is finite \cite[Theorem~2.3]{CassouNoguesVeys2013}, since the chart
+-- of a ray followed by the translation to a root \(\mu\) of \(R\) differs from \(\sigma_{(P,Q,\mu)}\) only by a unit
+-- factor of \(w\) and of the variable centred at the root, which change no Newton polygon; and \(\zeta\) is the zeta
+-- function of the monodromy of \(h\) at the origin: this is the formula of A'Campo, \cref{fact:acampo}, in its form for
+-- partial resolutions \cite[Theorem~1]{GuseinZadeLuengoMelle1997}, on the toric modification at each step, which is an
+-- isomorphism off the origin. The comparison: on the divisor of a ray of degree \(N\) the lifted function is \(w^N\)
+-- times a unit off its corners and its roots, with the factor \(1-t^N\) and the Euler characteristic \(-r\) on the ray
+-- of a face, \(0\) on a ray of the fan between two others, and one more on the ray next to an end, whose degree is that
+-- of the end; a corner on the total transform and a simple root are normal crossings, with the factor \(1\); and a
+-- multiple root carries the zeta function of its next step.
+
+-- Two equal exponents give two equal powers of one mass (exp), and two equal masses two equal powers (base).
+lemma lem:fpow [powers at equal exponents and at equal masses]
+  (exp): x, y in NN>=1, T in QQ>0, x = y : T^x = T^y
+  fix (exp) fpow.exp
+  neqfix (exp) fpow.exp.noequal
+  (base): r in NN>=1, y, z in QQ>0, y = z : y^r = z^r
+  fix (base) fpow.base
+  neqfix (base) fpow.base.noequal
+  origin: ?{\text{elementary, proved here}}
+
+-- Each row by the substitution of the tie.
+proof lem:fpow
+  (exp) eq
+  (base) eq
+
+-- The identities of a step of the Newton algorithm. An end carries the self copy: with \(x=1-1/p\), the free depth of
+-- its chamber sums to one class, \(x\sum_{i=1}^Kp^{-i}+p^{-K-1}=1/p\), the geometric sum of \cref{lem:qsum} at
+-- \(t=1/p\) (selfcopy). A piece of degree \(N\) and weight \(c\) has the weight \(cN\) at every multiple \(kN\) of its
+-- degree, with no condition of divisibility (layer): the truncated expansion of \(cNt^N/x\) with \(x=1-t^N\). The
+-- factor \(x=1-t^N\) of a ray of degree \(N\) is the factor \(u=1-t\) of the pair in the variable \(w\) times the
+-- q-integer \(S_N/t=[N]_t\) (frame), so a ray with \(r\) non-zero residual roots enters the product as
+-- \(x_N^r=\zeta(D_\gamma;\Psi(t))^r\), with \(\zeta(D_\gamma;t)=u\), that is, as \(r\) factors \(u\) read at
+-- \(\Psi(t)=t^N\) (ray). The same ray carries a candidate pole of the zeta function, at the variable \(T^N/p^\nu\) of
+-- the pair in the variable \(w\) at \(\Phi(s)\), and the factor of degree \(N\) of the zeta function of the monodromy,
+-- at the variable \(t^N\) of its chart.
+lemma lem:monzeta [the monodromy zeta function on the steps of the Newton algorithm]
+  (selfcopy): K, p in NN>=1, x in QQ>0, 1 / p + x = 1 : x * (sum i in 1..K, (1 / p)^i) + (1 / p)^(K + 1) = 1 / p
+  fix (selfcopy) monzeta.selfcopy
+  neqfix (selfcopy) monzeta.selfcopy.nochamber
+  (layer): K, N, c in NN>=1, t, x in QQ>0, t^N + x = 1 : x * (sum i in 1..K, c * N * (t^N)^i) + c * N * (t^N)^(K + 1) = c * N * t^N
+  fix (layer) monzeta.layer
+  neqfix (layer) monzeta.layer.nochamber
+  (frame): N in NN>=1, t, u, x in QQ>0, t + u = 1, t^N + x = 1 : t * x = u * (sum i in 1..N, t^i)
+  fix (frame) monzeta.frame
+  neqfix (frame) monzeta.frame.nodown
+  neqfix (frame) monzeta.frame.nochamber
+  (ray): N, r in NN>=1, t, u, x, Z, E in QQ>0, t + u = 1, t^N + x = 1, Z * x^r = E : Z * (u * (sum i in 1..N, t^i))^r = E * t^r
+  fix (ray) monzeta.ray
+  neqfix (ray) monzeta.ray.notie
+  neqfix (ray) monzeta.ray.nochamber
+  origin: ?{\text{proved here over Q: the frame of a piece read by the geometric tie of \cref{lem:qsum}; the classical side is the formula of A'Campo, \cref{fact:acampo}, read on the tower of frames: for a reduced plane germ the tie of the ends and the rays is the zeta function of the monodromy, by \cite[Theorem~1]{GuseinZadeLuengoMelle1997} on the toric modifications of \cite[Theorem~2.3]{CassouNoguesVeys2013}}}
+
+-- (selfcopy) and (layer) are \cref{lem:qsum}(shift) at the letters \(1/p\) and \(t^N\), the second times \(cN\);
+-- (frame) is \cref{lem:qsum}(shift) at \(t\) with the two chambers; (ray) is (frame) raised to the power \(r\).
+proof lem:monzeta
+  (selfcopy) with[1 / p + 1 / p * (sum i in 1..K, (1 / p)^i) = (sum i in 1..K, (1 / p)^i) + (1 / p)^(K + 1) by lem:qsum(shift)[M := K, t := 1 / p]; V[(sum i in 1..K, (1 / p)^i) * h_1, 1 * hw1]]
+  (layer) with[t^N + t^N * (sum i in 1..K, (t^N)^i) = (sum i in 1..K, (t^N)^i) + (t^N)^(K + 1) by lem:qsum(shift)[M := K, t := t^N]; with[(sum i in 1..K, c * N * (t^N)^i) = c * N * (sum i in 1..K, (t^N)^i) by eq; V[(c * N * (sum i in 1..K, (t^N)^i)) * h_1, (c * N) * hw1, x * hw2]]]
+  (frame) with[t + t * (sum i in 1..N, t^i) = (sum i in 1..N, t^i) + t^(N + 1) by lem:qsum(shift)[M := N, t := t]; V[t * h_2, (sum i in 1..N, t^i) * h_1, 1 * hw1]]
+  (ray) with[t * x = u * (sum i in 1..N, t^i) by lem:monzeta(frame)[N := N, t := t, u := u, x := x]; with[(t * x)^r = (u * (sum i in 1..N, t^i))^r by lem:fpow(base)[r := r, y := t * x, z := u * (sum i in 1..N, t^i); 0 < t * x by V[0]; 0 < u * (sum i in 1..N, t^i) by V[0]]; V[t^r * h_3 | Z * hw2]]]
+
+-- The geometric sum of \(X\) with \(x=1-X\): \(x\sum_{c=1}^aX^c+X^{a+1}=X\) (one), and
+-- \(x(1+\sum_{c=1}^aX^c)+X^{a+1}=1\), the q-number of \(X<1\) of \cref{lem:qnumber} (mass).
+lemma lem:fgeo [the geometric sum of a variable]
+  (one): a in NN>=1, X, x in QQ>0, X + x = 1 : x * (sum c in 1..a, X^c) + X^(a + 1) = X
+  fix (one) fgeo.one
+  neqfix (one) fgeo.one.nochamber
+  (mass): a in NN>=1, X, x in QQ>0, X + x = 1 : x * (1 + (sum c in 1..a, X^c)) + X^(a + 1) = 1
+  fix (mass) fgeo.mass
+  neqfix (mass) fgeo.mass.nochamber
+  origin: ?{\text{elementary, proved here: \cref{lem:qsum}(shift) in the frame of its letter}}
+
+-- (one) is \cref{lem:qsum}(shift) with the chamber, and (mass) adds the chamber once more.
+proof lem:fgeo
+  (one) with[X + X * (sum c in 1..a, X^c) = (sum c in 1..a, X^c) + X^(a + 1) by lem:qsum(shift)[M := a, t := X]; V[(sum c in 1..a, X^c) * h_1, 1 * hw1]]
+  (mass) with[x * (sum c in 1..a, X^c) + X^(a + 1) = X by lem:fgeo(one)[a := a, X := X, x := x]; V[1 * h_1, 1 * hw1]]
+
+-- A face read on one ray, with the variable \(X=T^N/p^\nu\) of the ray and \(y=1-X\), indexed by its own count (frame),
+-- and in powers of \(T\) by the readout \(m+l=N(a+1)\) with \(1\le l\le N\), which names \(a\) (level): every term is
+-- positive.
+lemma lem:fV [a face on one ray, in its own variable]
+  (frame): n, p, N, nu, a in NN>=1, T, y in QQ>0, T^N / p^nu + y = 1 : y * (sum c2 in 1..a, p / p^n * (T^N / p^nu)^c2) + p / p^n * (T^N / p^nu)^(a + 1) = p / p^n * (T^N / p^nu)
+  fix (frame) fV.frame
+  neqfix (frame) fV.frame.nochamber
+  (level): n, p, N, nu, m, a, l in NN>=1, l <= N, m + l = N * (a + 1), T, y in QQ>0, T^N / p^nu + y = 1 : y * (sum c2 in 1..a, p / (p^n * p^(nu * c2)) * T^(N * c2)) + T^m * (p / (p^n * p^(nu * (a + 1))) * T^l) = p / (p^n * p^nu) * T^N
+  fix (level) fV.level
+  neqfix (level) fV.level.noreadout
+  neqfix (level) fV.level.nochamber
+  origin: ?{\text{elementary, proved here: \cref{lem:fgeo}(one) at the letter of the ray, read at the level by the readout}}
+
+-- (frame) is \cref{lem:fgeo}(one) at the letter \(X\) times \(p/p^n\); (level) is (frame) term by term at the level,
+-- with the tail at the degree \(m+l\).
+proof lem:fV
+  (frame) with[y * (sum c in 1..a, (T^N / p^nu)^c) + (T^N / p^nu)^(a + 1) = T^N / p^nu by lem:fgeo(one)[a := a, X := T^N / p^nu, x := y]; with[(sum c2 in 1..a, p / p^n * (T^N / p^nu)^c2) = p / p^n * (sum c in 1..a, (T^N / p^nu)^c) by eq; V[(p / p^n) * hw1, y * hw2]]]
+  (level) with[y * (sum c in 1..a, (T^N / p^nu)^c) + (T^N / p^nu)^(a + 1) = T^N / p^nu by lem:fgeo(one)[a := a, X := T^N / p^nu, x := y]; with[(sum c2 in 1..a, p / (p^n * p^(nu * c2)) * T^(N * c2)) = (sum c2 in 1..a, p / p^n * (T^N / p^nu)^c2) by sum[eq]; with[(sum c2 in 1..a, p / p^n * (T^N / p^nu)^c2) = p / p^n * (sum c in 1..a, (T^N / p^nu)^c) by eq; with[T^(m + l) = T^(N * (a + 1)) by with[1 <= m + l by V[1 * hp(m)]; with[1 <= N * (a + 1) by V[1 * hp(N)]; lem:fpow(exp)[x := m + l, y := N * (a + 1), T := T]]]; with[T^m * (p / (p^n * p^(nu * (a + 1))) * T^l) = p / p^n * (T^N / p^nu)^(a + 1) by V[(p / (p^n * p^(nu * (a + 1)))) * hw4]; V[(p / p^n) * hw1, y * hw2, y * hw3, hw7]]]]]]
+

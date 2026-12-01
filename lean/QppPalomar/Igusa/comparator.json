@@ -1,0 +1,15 @@
+{
+  "challenge_module": "QppPalomar.Igusa.Challenge",
+  "solution_module": "QppPalomar.Igusa.Solution",
+  "theorem_names": [
+    "Qpp.Igusa.thm_igusa_rational",
+    "Qpp.Igusa.thm_igusa_above",
+    "Qpp.Igusa.thm_igusa_everyprime"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -34,21 +34,21 @@ set_option linter.unnecessarySimpa false
 
 namespace QppMathlib
 
-/-- The statement of lem:parity(product), modules/parity/parity.qpp:9: A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall). -/
+/-- The statement of lem:parity(product), modules/parity/parity.qpp:15: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_product.statement : Prop :=
   ∀ (E O X F P Y : ℚ), (0 < E) → (0 < O) → (0 < X) → (0 < F) → (0 < P) → (0 < Y) → (E = O + X) → (F = P + Y) → E * F + O * P = E * P + O * F + X * Y
 
-/-- [qpp:lem:parity] (product) (generated) modules/parity/parity.qpp:30 -/
+/-- [qpp:lem:parity] (product) (generated) modules/parity/parity.qpp:36 -/
 theorem lem_parity_product : lem_parity_product.statement := by
   intro E O X F P Y hp_E hp_O hp_X hp_F hp_P hp_Y h_1 h_2
   (subst h_1 h_2)
   ring1
 
-/-- The statement of lem:parity(core tie), modules/parity/parity.qpp:13: A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall). -/
+/-- The statement of lem:parity(core tie), modules/parity/parity.qpp:19: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_core_tie.statement : Prop :=
   ∀ (n N : ℕ) (x w E O X : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (x i)) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (∀ i, 0 < (X i)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → ((1 : ℚ) = w j + x j)) → (E (1 : ℕ) = (1 : ℚ)) → (O (1 : ℕ) = w (1 : ℕ)) → (X (1 : ℕ) = x (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (X (j + (1 : ℕ)) = X j * x (j + (1 : ℕ)))) → (n ≤ N) → (E n = O n + X n)
 
-/-- [qpp:lem:parity] (core tie) (generated) modules/parity/parity.qpp:31 -/
+/-- [qpp:lem:parity] (core tie) (generated) modules/parity/parity.qpp:37 -/
 theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
   intro n N x w E O X hp_n hp_N hp_x hp_w hp_E hp_O hp_X h_1 h_2 h_3 h_4 h_5 h_6 h_7
   induction n, hp_n using Nat.le_induction with
@@ -116,11 +116,11 @@ theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
         first | (exact hr_5) 
       linear_combination hw5 + hw6 + (-(1 : ℚ)) * hw7 + (-(1 : ℚ)) * hw8
 
-/-- The statement of lem:parity(tie), modules/parity/parity.qpp:14: A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall). -/
+/-- The statement of lem:parity(tie), modules/parity/parity.qpp:20: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_tie.statement : Prop :=
   ∀ (N : ℕ) (x w E O X : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (x i)) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (∀ i, 0 < (X i)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → ((1 : ℚ) = w j + x j)) → (E (1 : ℕ) = (1 : ℚ)) → (O (1 : ℕ) = w (1 : ℕ)) → (X (1 : ℕ) = x (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (X (j + (1 : ℕ)) = X j * x (j + (1 : ℕ)))) → E N = O N + X N
 
-/-- [qpp:lem:parity] (tie) (generated) modules/parity/parity.qpp:32 -/
+/-- [qpp:lem:parity] (tie) (generated) modules/parity/parity.qpp:38 -/
 theorem lem_parity_tie : lem_parity_tie.statement := by
   intro N x w E O X hp_N hp_x hp_w hp_E hp_O hp_X h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have hw1 : N ≤ N := by
@@ -133,11 +133,11 @@ theorem lem_parity_tie : lem_parity_tie.statement := by
   (have hr_2 := hw2 hw1)
   first | (exact hr_2) 
 
-/-- The statement of lem:parity(core wall), modules/parity/parity.qpp:19: A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall). -/
+/-- The statement of lem:parity(core wall), modules/parity/parity.qpp:25: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_core_wall.statement : Prop :=
   ∀ (n N : ℕ) (w E O : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (E (1 : ℕ) = O (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (n ≤ N) → (E n = O n)
 
-/-- [qpp:lem:parity] (core wall) (generated) modules/parity/parity.qpp:33 -/
+/-- [qpp:lem:parity] (core wall) (generated) modules/parity/parity.qpp:39 -/
 theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
   intro n N w E O hp_n hp_N hp_w hp_E hp_O h_1 h_2 h_3
   induction n, hp_n using Nat.le_induction with
@@ -169,11 +169,11 @@ theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
         first | (exact hr_2) 
       linear_combination hw3 + (-(1 : ℚ)) * hw4 + hw2 + (-(w (n + (1 : ℕ)))) * hw2
 
-/-- The statement of lem:parity(wall), modules/parity/parity.qpp:20: A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall). -/
+/-- The statement of lem:parity(wall), modules/parity/parity.qpp:26: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_wall.statement : Prop :=
   ∀ (N : ℕ) (w E O : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (E (1 : ℕ) = O (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → E N = O N
 
-/-- [qpp:lem:parity] (wall) (generated) modules/parity/parity.qpp:34 -/
+/-- [qpp:lem:parity] (wall) (generated) modules/parity/parity.qpp:40 -/
 theorem lem_parity_wall : lem_parity_wall.statement := by
   intro N w E O hp_N hp_w hp_E hp_O h_1 h_2 h_3
   have hw1 : N ≤ N := by
@@ -189,55 +189,55 @@ end QppMathlib
 
 namespace Qpp.Modules
 
-/-- The statement of lem:parity(product) over the kernel, modules/parity/parity.qpp:9 -/
+/-- The statement of lem:parity(product) over the kernel, modules/parity/parity.qpp:15 -/
 def lem_parity_product.statement : Prop :=
   ∀ (E O X F P Y : Mass), (E = O + X) → (F = P + Y) → E * F + O * P = E * P + O * F + X * Y
 
-/-- [qpp:lem:parity] (product) over the kernel: from its Mathlib reading QppMathlib.lem_parity_product through the bridge (generated) modules/parity/parity.qpp:30 -/
+/-- [qpp:lem:parity] (product) over the kernel: from its Mathlib reading QppMathlib.lem_parity_product through the bridge (generated) modules/parity/parity.qpp:36 -/
 theorem lem_parity_product : lem_parity_product.statement := by
   intro E O X F P Y
   have hM := QppMathlib.lem_parity_product E.toRat O.toRat X.toRat F.toRat P.toRat Y.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:parity(core tie) over the kernel, modules/parity/parity.qpp:13 -/
+/-- The statement of lem:parity(core tie) over the kernel, modules/parity/parity.qpp:19 -/
 def lem_parity_core_tie.statement : Prop :=
   ∀ (n N : Count) (x w E O X : Count0 → Mass), (∀ j : Count, (Count0.of j ≤ Count0.of N) → ((1 : Mass0) = Mass0.of (w (Count0.of j)) + Mass0.of (x (Count0.of j)))) → (Mass0.of (E (1 : Count0)) = (1 : Mass0)) → (Mass0.of (O (1 : Count0)) = Mass0.of (w (1 : Count0))) → (Mass0.of (X (1 : Count0)) = Mass0.of (x (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (X (Count0.of j + (1 : Count0))) = Mass0.of (X (Count0.of j)) * Mass0.of (x (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → (Mass0.of (E (Count0.of n)) = Mass0.of (O (Count0.of n)) + Mass0.of (X (Count0.of n)))
 
-/-- [qpp:lem:parity] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_tie through the bridge (generated) modules/parity/parity.qpp:31 -/
+/-- [qpp:lem:parity] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_tie through the bridge (generated) modules/parity/parity.qpp:37 -/
 theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
   intro n N x w E O X
   have hM := QppMathlib.lem_parity_core_tie n.toNat N.toNat (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i))) (fun i => Mass.toRat (X (Count0.ofNat i)))
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:parity(tie) over the kernel, modules/parity/parity.qpp:14 -/
+/-- The statement of lem:parity(tie) over the kernel, modules/parity/parity.qpp:20 -/
 def lem_parity_tie.statement : Prop :=
   ∀ (N : Count) (x w E O X : Count0 → Mass), (∀ j : Count, (Count0.of j ≤ Count0.of N) → ((1 : Mass0) = Mass0.of (w (Count0.of j)) + Mass0.of (x (Count0.of j)))) → (Mass0.of (E (1 : Count0)) = (1 : Mass0)) → (Mass0.of (O (1 : Count0)) = Mass0.of (w (1 : Count0))) → (Mass0.of (X (1 : Count0)) = Mass0.of (x (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (X (Count0.of j + (1 : Count0))) = Mass0.of (X (Count0.of j)) * Mass0.of (x (Count0.of j + (1 : Count0))))) → Mass0.of (E (Count0.of N)) = Mass0.of (O (Count0.of N)) + Mass0.of (X (Count0.of N))
 
-/-- [qpp:lem:parity] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_tie through the bridge (generated) modules/parity/parity.qpp:32 -/
+/-- [qpp:lem:parity] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_tie through the bridge (generated) modules/parity/parity.qpp:38 -/
 theorem lem_parity_tie : lem_parity_tie.statement := by
   intro N x w E O X
   have hM := QppMathlib.lem_parity_tie N.toNat (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i))) (fun i => Mass.toRat (X (Count0.ofNat i)))
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:parity(core wall) over the kernel, modules/parity/parity.qpp:19 -/
+/-- The statement of lem:parity(core wall) over the kernel, modules/parity/parity.qpp:25 -/
 def lem_parity_core_wall.statement : Prop :=
   ∀ (n N : Count) (w E O : Count0 → Mass), (Mass0.of (E (1 : Count0)) = Mass0.of (O (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → (Mass0.of (E (Count0.of n)) = Mass0.of (O (Count0.of n)))
 
-/-- [qpp:lem:parity] (core wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_wall through the bridge (generated) modules/parity/parity.qpp:33 -/
+/-- [qpp:lem:parity] (core wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_wall through the bridge (generated) modules/parity/parity.qpp:39 -/
 theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
   intro n N w E O
   have hM := QppMathlib.lem_parity_core_wall n.toNat N.toNat (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i)))
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:parity(wall) over the kernel, modules/parity/parity.qpp:20 -/
+/-- The statement of lem:parity(wall) over the kernel, modules/parity/parity.qpp:26 -/
 def lem_parity_wall.statement : Prop :=
   ∀ (N : Count) (w E O : Count0 → Mass), (Mass0.of (E (1 : Count0)) = Mass0.of (O (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → Mass0.of (E (Count0.of N)) = Mass0.of (O (Count0.of N))
 
-/-- [qpp:lem:parity] (wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_wall through the bridge (generated) modules/parity/parity.qpp:34 -/
+/-- [qpp:lem:parity] (wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_wall through the bridge (generated) modules/parity/parity.qpp:40 -/
 theorem lem_parity_wall : lem_parity_wall.statement := by
   intro N w E O
   have hM := QppMathlib.lem_parity_wall N.toNat (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i)))

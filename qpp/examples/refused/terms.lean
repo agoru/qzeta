@@ -43,7 +43,9 @@ set_option linter.unnecessarySimpa false
 
 namespace Qpp.Refusedterms
 
-/-- type Point(n) := (QQ>=0)^n (qpp/examples/refused/terms.qpp:31) -/
+/-- A region by a predicate, {w in X : P}, is written only in a proof, as the witness of take (take[R := {w in X : P}; W]): a statement, a given, a definition, a relation or a context takes a region variable with its characterizing hypothesis (forall w in B : P, and the membership of a point exists v in B : forall i : v_(i) = w_(i)).
+
+type Point(n) := (QQ>=0)^n (qpp/examples/refused/terms.qpp:31) -/
 abbrev Point (n : ℕ) : Type := Fin n -> NNRat
 
 /-- type Region(n) := set(Point(n)) (qpp/examples/refused/terms.qpp:32) -/

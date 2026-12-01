@@ -605,7 +605,7 @@ def test_lists_and_clauses(tex, qpp):
     (r"x\in u(0,1]", (), "x in u * (0, 1]"),
     # f_(theta_star)(b_x): an indexed function letter applied, read back by the Q++ reader
     (r"f_{\theta^*}(\bx_{i_0})\ge0", ("f",), "f_(theta_star)(b_x_(i_0)) >= 0"),
-    # ^0 and ^\circ are labels, ^{(j)} a member of a family (a hole for now), never powers
+    # ^0 and ^\circ are labels, ^{(j)} a member of a family (a hole), never powers
     (r"a^0_h>0", (), "a_nought_(h) > 0"),
     (r"x^\circ\le1", (), "x_circ <= 1"),
     (r"h^{(j)}\le1", (), None),

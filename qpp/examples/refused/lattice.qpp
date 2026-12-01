@@ -185,3 +185,11 @@ lemma lem:ccellweight [weights of the content that may be 0]
 
 proof lem:ccellweight
   "core" V
+
+-- A relation clause of a cell is a relation row of the vocabulary: a relational word that no row defines reads no
+-- points.
+lemma lem:ccellword [a relational word that no row defines]
+  core: n, s in NN : (sum m in 1..n : (m #zfar s), 1) <= n
+
+proof lem:ccellword
+  "core" sum[V]

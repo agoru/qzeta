@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "g * v = d", "note": "g does not divide d", "rows": [{"n": 3, "k": 3, "m": 2, "d": 3, "D": 9, "g": 2, "u": 3, "v": 1, "w": 1, "M": 27, "theta": "1/2", "x": "7/18"}]}

@@ -6,6 +6,10 @@ extends the 0.1 format that latex2qpp writes (item lines `kind label`, statement
 
     -- Q++ 0.2                          the format line (first line; not printed)
     paper NAME
+    uses A, B                           (a paper, after `paper NAME`) the papers of its folder whose vocabulary, labels
+                                        and proved rows it reads: in a folder research/ID, the file NAME.qpp with the
+                                        line `paper NAME` in research/ID or in a folder of it (qpp/kernel.py imports
+                                        their Lean and opens their namespaces)
     bib PATH                            the bibliography whose entries the citations reuse (relative to the file)
     frame PATH                          the LaTeX around the body (preamble, bibliography), with a line `% qpp: body`
     advertise lem:x(1), thm:y           the headline results that a Palomar Challenge states (a label: all its rows)
@@ -20,7 +24,8 @@ extends the 0.1 format that latex2qpp writes (item lines `kind label`, statement
                                         whose labels its statements and proofs reference, optionally the mark
                                         `application: REASON`, and one blank line
     -- LaTeX prose                      a prose line; prose directly above an item or a proof is its description,
-                                        other prose is printed where it stands
+                                        other prose is printed where it stands; prose directly above a vocabulary
+                                        line is printed where it stands and in the Lean comment of that line
     section sec:label Title             a section (subsection: a subsection)
     lemma lem:x [title]                 an item, with an optional title in brackets
       given: ...                        its rows, as in 0.1 (a row `name := term` in a given names a term: an alias)
@@ -37,10 +42,10 @@ extends the 0.1 format that latex2qpp writes (item lines `kind label`, statement
     proof lem:x [title]                 a proof, with an optional title
       (1) word                          a line: its key in parentheses, or "key" in quotes (any LaTeX), or none
 
-A row or a proof line `?{...}` is LaTeX that is not yet a formula of Q++ (a hole), printed as it stands. A comment
+A row or a proof line `?{...}` is LaTeX that is not a formula of Q++ (a hole), printed as it stands. A comment
 that is indented is a note of the source and is not printed.
 
-The skeleton of a paper, papers/NAME/skeleton.tex, is LaTeX: the whole article with its prose (abstract,
+The skeleton of a paper, NAME/skeleton.tex, is LaTeX: the whole article with its prose (abstract,
 introduction, the text of its sections, conclusion), and a line `% qpp: include sec:x` wherever the section sec:x of
 a module is printed, its statements and proofs generated from the Q++ source; a line `% qpp: bib PATH` names the
 bibliography (read_skeleton).
@@ -74,6 +79,7 @@ class Item:
     rows: list = field(default_factory=list)
     fixes: list = field(default_factory=list)
     fix_rows: list = field(default_factory=list)  # (index of the row above, fixture id)
+    row_prose: dict = field(default_factory=dict)  # key of a row: the indented prose lines directly above it
     # eqfix KEY ID (a value of the equation of row KEY) and neqfix KEY ID (a counterexample to row KEY without the
     # hypotheses its fixture drops): (annotation, key, fixture id, line), checked by qpp/modfix.py, not printed
     checks: list = field(default_factory=list)
@@ -123,9 +129,11 @@ class Doc:
     application: str = ""  # the reason of the mark `application: REASON` (data of both signs), or empty
     blocks: list = field(default_factory=list)  # Prose, Section, Item, Proof in the order of the file
     vocab: list = field(default_factory=list)  # (line, raw) of the word, alias, define, context, relation lines
+    vocab_prose: dict = field(default_factory=dict)  # line of a vocabulary line: the prose lines directly above it
     origin: list = None  # for a manifest: (file, line) of every line of the flattened text
     modules: list = field(default_factory=list)  # for a manifest: the included modules, in order
     externals: list = field(default_factory=list)  # companion papers
+    uses: list = field(default_factory=list)  # the papers (of a paper) or the modules (of a module file) it uses
     parts: list = field(default_factory=list)  # for a skeleton: (section label, line) of each line `% qpp: include`
 
     def where(self, line):
@@ -164,6 +172,8 @@ def read(text, path="<qpp>", orphans=False):
     """the Doc of a Q++ 0.2 file"""
     doc = Doc(path=path)
     prose, prose_line = [], 0
+    above = []  # the prose lines directly above the current line
+    row_above = []  # the indented prose lines directly above the current line, the prose of a row of an item
     cur = None
 
     def flush():
@@ -175,6 +185,7 @@ def read(text, path="<qpp>", orphans=False):
     for n, raw in enumerate(text.splitlines(), 1):
         if not raw.strip():
             flush()
+            above, row_above = [], []
             continue
         if raw.startswith("--"):
             if n == 1 and HEADER.match(raw):
@@ -182,12 +193,19 @@ def read(text, path="<qpp>", orphans=False):
             if not prose:
                 prose_line = n
             prose.append(raw[2:].strip())
+            above.append(raw[2:].strip())
+            row_above = []
             cur = None
             continue
+        run, above = above, []
+        if not raw.startswith(" "):
+            row_above = []
         if raw.startswith(" "):
             body = raw.strip()
             if body.startswith("--"):
+                row_above.append(body[2:].strip())
                 continue
+            row_run, row_above = row_above, []
             if cur is None:
                 raise SourceError(path, n, "an indented line outside an item or a proof")
             if isinstance(cur, Proof):
@@ -213,11 +231,19 @@ def read(text, path="<qpp>", orphans=False):
                 if not sep:
                     raise SourceError(path, n, f"a row without 'key: ': {body!r}")
                 cur.rows.append(Row(key.strip(), q.strip(), n))
+                if row_run:
+                    cur.row_prose[key.strip()] = row_run
             continue
         head, _, rest = raw.partition(" ")
         rest = rest.strip()
         if head == "paper":
             doc.paper = rest
+        elif head == "uses":
+            if not doc.paper or doc.uses or doc.blocks or doc.vocab:
+                raise SourceError(path, n, "one line `uses A, B`, after `paper NAME` and before the body")
+            doc.uses = [u.strip() for u in rest.split(",") if u.strip()]
+            if not doc.uses or any(not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", u) for u in doc.uses):
+                raise SourceError(path, n, f"`uses` names papers: {rest!r}")
         elif head == "bib":
             doc.bib = rest
         elif head == "frame":
@@ -237,6 +263,8 @@ def read(text, path="<qpp>", orphans=False):
             cur = None
         elif head in ("word", "alias", "define", "context", "relation", "type"):
             doc.vocab.append((n, raw))
+            if run:
+                doc.vocab_prose[n] = run
         elif head in KINDS or head == "proof":
             m = TITLE.match(rest)
             if not m:
@@ -255,7 +283,7 @@ def read(text, path="<qpp>", orphans=False):
             raise SourceError(path, n, f"unknown line: {raw!r}")
     flush()
     for p in doc.proofs().values():
-        if not doc.item(p.label) and not orphans:
+        if not doc.item(p.label) and not orphans and not doc.uses:
             raise SourceError(path, p.line, f"a proof of {p.label}, which no item states")
     for it in doc.items():
         if it.kind == "cit":
@@ -366,7 +394,7 @@ def flatten(text, path="<qpp>", root=ROOT):
     return "\n".join(out) + "\n", origin, mods
 
 
-SKELETON = "skeleton.tex"  # the skeleton of the paper papers/NAME
+SKELETON = "skeleton.tex"  # the skeleton of the paper NAME, in its folder
 DIRECTIVE = re.compile(r"^%\s*qpp:\s*(\S*)\s*(.*?)\s*$")  # a line `% qpp: include sec:x` or `% qpp: bib PATH`
 PLACE = re.compile(r"^%\s*qpp:\s*include(?:\s|$)")  # a line of a skeleton: a section of a module goes here
 PART = "% qpp: part"  # the prose line before the K-th part of the manifest of a skeleton
@@ -442,7 +470,7 @@ def hard_refs(lines):
     """the references of the statement rows and the proof lines (indented lines, but `origin:` and `after:`) to
     items, not to sections: the dependencies a module declares with `uses`. The rows and proofs of remarks and
     examples are readings, as prose is, and may point anywhere in the paper (the printed paper's references are
-    checked whole, by .github/scripts/check_refs.py)"""
+    checked whole)"""
     kinds = {}
     for _n, t in lines:
         head, _, rest = t.partition(" ")
@@ -532,6 +560,7 @@ def read_module_file(path):
     # a module may hold the proofs of items of the modules it uses (construction-proofs)
     doc = read("\n".join(rows), str(path), orphans=True)
     doc.uses = mod.uses
+    doc.is_module = True  # its uses are modules, which qpp/modlean.py reads
     doc.application = mod.application
     return doc
 

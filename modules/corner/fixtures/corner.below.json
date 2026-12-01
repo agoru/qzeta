@@ -1,0 +1,1 @@
+{"kind": "witness", "note": "four concurrent lines doubled, d = 3; a doubled plane with a line, n = N = 3 is not reached there, so the edge row is n = N = 3 at theta = 1", "rows": [{"n": 3, "N": 8, "d": 3, "D": 11, "k": 2, "theta": "1/2", "x": "15/44"}, {"n": 3, "N": 3, "d": 1, "D": 4, "k": 2, "theta": "1", "x": "7/8"}]}

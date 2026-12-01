@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "pm + 1 = p", "note": "without the self copy p = pm + 1: pm = 2, p = 2, the sides are 6 and 4", "rows": [{"pm": 2, "p": 2}]}

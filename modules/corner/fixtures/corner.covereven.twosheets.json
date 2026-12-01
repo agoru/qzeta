@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "2 <= u", "note": "two sheets: D = 2, delta = 1, m = 0, where Z is two points and b_Z = 1", "rows": [{"u": "1", "x": "1", "w": "1", "z": "1"}]}

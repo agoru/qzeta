@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "the free depth of an end at p = 2, 3, 5 sums to the one class 1/p", "rows": [
+ {"K": 1, "p": 2, "x": "1/2"},
+ {"K": 3, "p": 3, "x": "2/3"},
+ {"K": 2, "p": 5, "x": "4/5"}
+]}

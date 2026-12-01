@@ -12,7 +12,7 @@ and its relatives, in the prose, the rows and the frame), and nothing else. A ke
 with its DOI when there is one, else a key made from the DOI with a minimal entry. A cited key that is neither, and a
 `bib` line that names no file, are errors.
 
-A paper (a doc that .github/scripts/paper_cuts.py made, `article`) is printed for a reader, not for the checks: its
+A paper (a doc cut from a skeleton, `article`) is printed for a reader, not for the checks: its
 proofs read the closing words of the checker in fewer words (qpp/prooftex.py, PAPER) and each names its Lean
 declarations once (proof_tex), and its rows, proofs and vocabulary print the names of PAPER_NAMES as their symbols.
 It prints no origin line: a cited fact prints its sources after its statement, as one sentence of citations with
@@ -21,7 +21,7 @@ The modules and qpp/examples print as before.
 
 The article leaves out what only the checks read: the `core` rows (the algebraic cores that Lean proves), the proof
 lines keyed `core`, and the fixtures (`\\FIX`). With --full PATH the full printing, which keeps them, is written too:
-it is the LaTeX that latex2qpp, the status page and the round trip of the migration read.
+it is the LaTeX that latex2qpp and the status page read.
 
 Usage: python3 -m qpp.qpp2latex SRC.qpp [-o OUT.tex] [--bib OUT.bib] [--full FULL.tex]
 
@@ -31,7 +31,7 @@ kind (word, define, type, relation, given relation for a context, alias); each r
 
 The bibliography is written to OUT.bib (OUT.tex with the suffix .bib) unless --bib names another file. With a `frame`
 line (a paper) the body goes into the frame, whose \\bibliography names that file, and each cited DOI must have its
-entry in the store. The skeleton of a paper, papers/NAME/skeleton.tex (qpp/source.py, read_skeleton), is printed as
+entry in the store. The skeleton of a paper, NAME/skeleton.tex (qpp/source.py, read_skeleton), is printed as
 NAME.tex next to it unless -o names another file: the skeleton with each line `% qpp: include sec:x` replaced by the
 section sec:x, printed from its module.
 """
@@ -449,11 +449,11 @@ VERSION = re.compile(r",\s*(?:numbered as in|read in|in) its arXiv version [^,;]
 
 
 def paper_sources(it, printed=frozenset()):
-    """the sentence of the sources of a cited fact in a paper: the citations of its origin, each with its locator and
-    the version of the source that the locator follows, in their order and once each, but those whose keys the item
-    already prints (printed: the keys of its heading and its statement), so that each source shows once; for a fact
-    that only Mathlib proves, its declarations; None for an item that is no cited fact, or whose origin cites nothing
-    that the item does not already print"""
+    """the sentence of the sources of a cited fact in a paper, "See also" and the citations of its origin, each with
+    its locator and the version of the source that the locator follows, in their order and once each, but those whose
+    keys the item already prints (printed: the keys of its heading and its statement), so that each source shows
+    once; for a fact that only Mathlib proves, its declarations; None for an item that is no cited fact, or whose
+    origin cites nothing that the item does not already print"""
     if it.kind != "cit":
         return None
     if getattr(it, "mathlib_origin", False):
@@ -472,12 +472,13 @@ def paper_sources(it, printed=frozenset()):
             cites.append(c)
     if not cites:
         return None
-    return (", ".join(cites[:-1]) + " and " + cites[-1] if len(cites) > 1 else cites[0]) + "."
+    return "See also " + (", ".join(cites[:-1]) + " and " + cites[-1] if len(cites) > 1 else cites[0]) + "."
 
 
-def item_tex(it, bib, full=True, shown=frozenset()):
+def item_tex(it, bib, full=True, shown=frozenset(), rows_lean=False):
     """the item in its environment; without full, its rows but those that only the checks read, except the core rows
-    in shown (cited_cores)"""
+    in shown (cited_cores); with rows_lean (a paper whose prose states the rows, doc.rows_lean), the names of the Lean
+    theorems of its rows (lean_decl) in the place of the rows, for an item with prose"""
     env = ENV.get(it.kind, it.kind)
     opt = it.title
     mathlib = None
@@ -487,7 +488,7 @@ def item_tex(it, bib, full=True, shown=frozenset()):
         c = f"\\cite[{st.text}]{{{key}}}" if st else f"\\cite{{{key}}}"
         opt = f"{opt}, {c}" if opt else c
     elif it.kind == "cit":
-        # a fact that Mathlib proves, with no DOI: its Mathlib name, in its title; a paper (.github/scripts/paper_cuts.py
+        # a fact that Mathlib proves, with no DOI: its Mathlib name, in its title; a paper (whose cut
         # marks its items mathlib_origin) titles the fact in words and names the declaration on an origin line
         names = it.row("mathlib").text.strip().split(" (")[0].split(", ")
         c = "Mathlib " + ", ".join(code_tex(n) for n in names)
@@ -506,7 +507,17 @@ def item_tex(it, bib, full=True, shown=frozenset()):
     whole = [fid for k, fid, _ in it.fixes if k is None]
     rows = [(i, r) for i, r in enumerate(it.rows) if r.key not in S.SPECIAL and
             (full or not T.checks_only(r.key) or (it.label, r.key) in shown) and not (paper and r.key == "origin")]
-    if rows:
+    if rows and rows_lean and "".join(it.prose).strip():
+        keys = [r.key for _i, r in rows if not T.checks_only(r.key)]
+        names = [code_tex(lean_decl(it.label, k)) for k in keys]
+        if names and LEAN_TABLE[0] is not None:
+            LEAN_TABLE[0].append((it.label, names))
+        elif names:
+            lines.append("\\par\\noindent Lean: " + (names[0] if len(names) == 1 else
+                                                     ", ".join(names[:-1]) + " and " + names[-1]) + ".")
+        if mathlib:
+            lines += ["\\begin{stmt}", mathlib, "\\end{stmt}"]
+    elif rows:
         lines.append("\\begin{stmt}")
         for n, (i, r) in enumerate(rows):
             key = "" if r.key == "-" else r.key
@@ -527,6 +538,10 @@ def item_tex(it, bib, full=True, shown=frozenset()):
         lines.append(f"\\par\\noindent {sources}")
     lines += it.after()
     lines.append(f"\\end{{{env}}}")
+    if getattr(it, "cited", None):
+        # a known or elementary result of a paper: its sources and its bridge (`% print: cited` in the skeleton),
+        # printed as its proof
+        lines += ["\\begin{proof}", it.cited, "\\end{proof}"]
     return lines
 
 
@@ -583,10 +598,10 @@ def without_data(text):
         i = j + 1
 
 
-def proof_tex(p, full=True, paper=False):
+def proof_tex(p, full=True, paper=False, statements=False):
     """the proof; without full, none if it has only lines that the checks read (texmath.checks_only), and the
     lines without the data of their references (without_data); in a paper, the Lean theorems of its printed lines
-    named once, after them"""
+    named once, after them; in a paper of statements (doc.statements), its prose alone, none if it has no prose"""
     rows = [r for r in p.lines if full or not T.checks_only(r.key)]
     # the article reads each line from its words, which print no instantiation but that of a call (qpp/prooftex.py)
     words = {(r.key, r.line): r.text for r in rows}
@@ -594,6 +609,12 @@ def proof_tex(p, full=True, paper=False):
         rows = [S.Row(r.key, without_data(r.text) if whole_hole(r.text) is None else r.text, r.line) for r in rows]
     if not full and not rows and p.lines and not "".join(p.prose).strip():
         return []
+    if paper and statements:
+        # a paper of statements: the proof on paper, its prose; the rows are proved in the Lean, under the names that
+        # their labels and keys give (lean_decl), and their lines are not printed
+        if not "".join(p.prose).strip():
+            return []
+        return ["\\begin{proof}" + (f"[{{{p.title}}}]" if p.title else "")] + p.prose + ["\\end{proof}"]
     lines = ["\\begin{proof}" + (f"[{{{p.title}}}]" if p.title else "")] + p.prose
     if rows and not full:
         # the article: each line transcoded into the sentences of its words (qpp/prooftex.py)
@@ -809,6 +830,21 @@ def top_arrow(t):
     return False
 
 
+VOCAB_HERE = "% print: vocabulary here"  # the place of the vocabulary in a paper
+LEAN_HERE = "% print: lean table here"  # the place of the table of the Lean theorems in a paper
+LEAN_TABLE = [None]  # while a paper with LEAN_HERE is printed: [(label, names)] of its items, in order (item_tex)
+
+
+def lean_table(entries):
+    """the table of the Lean theorems of the rows of each printed item, one line per item: its reference and the names,
+    ragged right, each name unbroken"""
+    out = ["\\begin{longtable}{@{}p{0.2\\textwidth}>{\\raggedright\\arraybackslash}p{0.76\\textwidth}@{}}",
+           "\\toprule", "Result & Lean theorems \\\\", "\\midrule", "\\endhead"]
+    for label, names in entries:
+        out.append(f"\\cref{{{label}}} & " + ", ".join(n.replace("\\allowbreak ", "") for n in names) + " \\\\")
+    return out + ["\\bottomrule", "\\end{longtable}"]
+
+
 def generate(doc, bib_path=None, source="", frame=None, full=False):
     """(tex, bib) of a Doc; with frame (the text of the frame file), the body goes in place of its line
     `% qpp: body`; full: the printing that keeps the rows and lines that only the checks read"""
@@ -851,16 +887,32 @@ def generate(doc, bib_path=None, source="", frame=None, full=False):
             for r in b.stmt_rows():
                 X.ROWS[b.label + r.key] = r.text
     cited = {}
+    statements = paper and bool(getattr(doc, "statements", False))
+    rows_lean = statements and bool(getattr(doc, "rows_lean", False))
     shown = frozenset() if full else cited_cores(doc, X.ALIASES)
     pending = sorted(getattr(doc, "vocab", []))
     seen_maps = set()
     joined = {}
+    # a paper whose skeleton has the line VOCAB_HERE prints the vocabulary there, under the section of each display
+    appendix = [] if paper and (getattr(doc, "vocab_here", False) or getattr(doc, "vocab_words", False)) else None
+    # the names of the Lean theorems of the items: in one table (LEAN_HERE), or not printed (the skeleton names them in
+    # words, doc.lean_words); else in each item
+    lean_words = rows_lean and bool(getattr(doc, "lean_words", False))
+    LEAN_TABLE[0] = [] if rows_lean and (getattr(doc, "lean_here", False) or lean_words) else None
+    section = headed = None
     for b in doc.blocks + [None]:
         # the vocabulary lines before this block, at their place: one display
         here = [v for v in pending if b is None or v[0] < b.line]
         if here:
-            out += [names(x) for x in vocab_display(here, seen_maps, [tuple(p.split()[3:]) for p in pats])] + [""]
+            shown_here = [names(x) for x in vocab_display(here, seen_maps, [tuple(p.split()[3:]) for p in pats])] + [""]
+            if appendix is None:
+                out += shown_here
+            else:
+                appendix += ([f"\\paragraph{{\\Cref{{{section}}}.}}"] if section and section != headed else []) + shown_here
+                headed = section
             pending = pending[len(here):]
+        if isinstance(b, S.Section):
+            section = b.label
         if b is None:
             break
         if isinstance(b, S.Prose):
@@ -870,20 +922,33 @@ def generate(doc, bib_path=None, source="", frame=None, full=False):
             out += [f"\\{cmd}{{{b.title}}}\\label{{{b.label}}}", ""]
         elif isinstance(b, S.Item):
             T.JOINED = joined[b.label] = T.joined_names([r.text for r in b.rows])
-            out += [names(x) for x in item_tex(b, bib, full, shown)] + [""]
+            out += [names(x) for x in item_tex(b, bib, full, shown, rows_lean)] + [""]
             T.JOINED = frozenset()
             if b.kind == "cit" and b.row("doi"):
                 key, entry = cite_of(b, bib)
                 cited[key] = entry
+        elif isinstance(b, S.Proof) and getattr(b, "cited", False):
+            continue  # a known or elementary result of a paper: its item prints its sources
         elif isinstance(b, S.Proof):
             T.JOINED = joined.get(b.label, frozenset())
-            pt = [names(x) for x in proof_tex(b, full, paper)]
+            pt = [names(x) for x in proof_tex(b, full, paper, statements)]
             T.JOINED = frozenset()
             out += pt + [""] if pt else []
     X.PAPER[0] = False
+    table, LEAN_TABLE[0] = LEAN_TABLE[0], None
     tex = "\n".join(out).rstrip() + "\n"
     if frame is not None and doc.parts:
         tex = fill(frame, out)
+        if table is not None and not lean_words:
+            if tex.count(LEAN_HERE + "\n") != 1:
+                raise ValueError(f"the skeleton has no single line {LEAN_HERE!r}")
+            tex = tex.replace(LEAN_HERE + "\n", "\n".join(lean_table(table)) + "\n")
+        if appendix is not None and getattr(doc, "vocab_words", False):
+            pass  # the skeleton states the vocabulary in words; the displays are in the formal source
+        elif appendix is not None:
+            if tex.count(VOCAB_HERE + "\n") != 1:
+                raise ValueError(f"the skeleton has no single line {VOCAB_HERE!r}")
+            tex = tex.replace(VOCAB_HERE + "\n", "\n".join(appendix).rstrip() + "\n")
     elif frame is not None:
         head, sep, tail = frame.partition(BODY + "\n")
         if not sep:

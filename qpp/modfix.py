@@ -1,4 +1,4 @@
-"""modfix: the fixtures of one Q++ module, checked on its statements (the memo unit fix-{module}).
+"""modfix: the fixtures of one Q++ module, checked on its statements.
 
 modules/M/M.qpp, after the modules it uses, is read as Q++ source, each statement a formula tree (source_text); then each
 `fix` line of M names a fixture, modules/M/fixtures/ID.json (rows) or ID.py (an algorithm), and its rows are checked on
@@ -25,8 +25,8 @@ A fixture's verdict is a function of its own inputs: the fixture file, the state
 statement is read with, and the code of the checker (the files of qpp/ that are loaded when the fixtures run). The
 verdict of a passing fixture is kept under the SHA-256 of these inputs in .memo/modfix/NAME.json and in the shared
 stores named by MEMO_SHARED (folders separated by the path separator), so that a fixture whose
-inputs did not change is not evaluated again, whatever else of the module changed. MEMO=record and MEMO=off (the
-daily scan, the tests of the memo) evaluate every fixture.
+inputs did not change is not evaluated again, whatever else of the module changed. MEMO=record and MEMO=off
+evaluate every fixture.
 
 Usage: python3 -m qpp.modfix NAME
 """

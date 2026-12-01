@@ -1,0 +1,92 @@
+-- Q++ 0.2
+paper igusa
+
+section sec:igusa Igusa's local zeta function of the formed corner at a prime
+
+-- A point is a class modulo \(m\) up to its lifts \(x+mw\), two points being one class when they tie modulo \(m\) at
+-- each coordinate. A polynomial of \(\mathbb Z[x]\) is two positive sides over one list of words: a word over the
+-- letters \(1..n\) is a monomial, never constant.
+type Class(n) := (NN>=1)^n
+type Mono(n) := letters(n)
+type Words(r, n) := letters(n)^r
+type Coeffs(r) := (NN>=1)^r
+type ZPoly(r, n) := {cp, cm in Coeffs(r), W in Words(r, n)}
+type Reps(k, n) := ((NN>=1)^n)^k
+type Units(k) := (NN>=1)^k
+type Line := NN>=1 -> QQ>0
+type Seq := NN>=1 -> NN>=1
+type Weight(r) := (QQ>0)^r
+type Degrees(r) := (NN>=1)^r
+type Poly(r) := {wt in Weight(r), dg in Degrees(r)}
+relation (a #tie b #mod m) := a, b in NN>=1, m in NN>=1, (exists q, s in NN>=1 : a + q * m = b + s * m)
+relation (p #prime) := p in NN>=2, (forall a, b in NN>=1 : a * b = p => a = 1 or b = 1)
+relation (a #coprime b) := a, b in NN>=1, (forall c, x, y in NN>=1 : c * x = a, c * y = b => c = 1)
+relation (P #form e) := r, n, e in NN>=1, P in ZPoly(r, n), (forall l : (sum i in P.W_(l), 1) = e)
+relation (P #order e) := r, n, e in NN>=1, P in ZPoly(r, n), (forall l : e <= sum i in P.W_(l), 1)
+relation (x #cong y #mod m) := n, m in NN>=1, x, y in Class(n), (forall i : (x_(i) #tie y_(i) #mod m))
+relation (x #on P #mod m) := r, n in NN>=1, m in NN>=1, P in ZPoly(r, n), x in Class(n), ((sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) #tie (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) #mod m)
+relation (x #on P #plus z #mod m) := r, n in NN>=1, z, m in NN>=1, P in ZPoly(r, n), x in Class(n), ((z + (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i)))) #tie (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i))) #mod m)
+-- \(P(x+ay)\equiv P(x)+c\) and \(P(x+ay)\equiv P(x)\) modulo \(m\). At \(a=p\), \(m=p^2\) they read the gradient,
+-- \(P(x+py)\equiv P(x)+p\,\nabla P(x)\cdot y\).
+relation (P #from x #step a #along y #rises c #mod m) := r, n in NN>=1, a, c, m in NN>=1, P in ZPoly(r, n), x, y in Class(n), (((sum l, P.cp_(l) * (prod i in P.W_(l), (x_(i) + a * y_(i)))) + (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i)))) #tie ((sum l, P.cm_(l) * (prod i in P.W_(l), (x_(i) + a * y_(i)))) + (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i))) + c) #mod m)
+relation (P #from x #step a #along y #stays #mod m) := r, n in NN>=1, a, m in NN>=1, P in ZPoly(r, n), x, y in Class(n), (((sum l, P.cp_(l) * (prod i in P.W_(l), (x_(i) + a * y_(i)))) + (sum l, P.cm_(l) * (prod i in P.W_(l), x_(i)))) #tie ((sum l, P.cm_(l) * (prod i in P.W_(l), (x_(i) + a * y_(i)))) + (sum l, P.cp_(l) * (prod i in P.W_(l), x_(i)))) #mod m)
+-- A class reproduces its lifts when each of them is \(a\) times a point: its lifts are the box below, dilated.
+relation (x #reproduces a) := n in NN>=1, a in NN>=1, x in Class(n), (forall w in Class(n) : exists u in Class(n) : forall i : x_(i) + a * w_(i) = a * u_(i))
+relation (x #lifts P #mod m) := r, n in NN>=1, m in NN>=1, P in ZPoly(r, n), x in Class(n), (exists y in Class(n) : (P #from x #step m #along y #rises m #mod m^2)) or (x #reproduces m)
+relation (x #meets P #and Q #mod m) := r, n in NN>=1, m in NN>=1, P, Q in ZPoly(r, n), x in Class(n), (exists y, w in Class(n) : (P #from x #step m #along y #rises m #mod m^2), (Q #from x #step m #along y #stays #mod m^2), (P #from x #step m #along w #stays #mod m^2), (Q #from x #step m #along w #rises m #mod m^2)) or (x #reproduces m)
+-- \(f=h^k(1+e)+g+t\) at \(au\): its two sides tie modulo \(m\), each negative side carried by \(M\) with \(M+1=m\).
+relation (u #root h #power k #unit e #plus g #tail t #scale a #mod m) := r, n, k in NN>=1, a in NN>=1, m in NN>=2, h, e, g, t in ZPoly(r, n), u in Class(n), (exists M in NN>=1 : M + 1 = m, ((((sum l, h.cp_(l) * (prod i in h.W_(l), (a * u_(i)))) + M * (sum l, h.cm_(l) * (prod i in h.W_(l), (a * u_(i)))))^k * (1 + (sum l, e.cp_(l) * (prod i in e.W_(l), (a * u_(i)))) + M * (sum l, e.cm_(l) * (prod i in e.W_(l), (a * u_(i))))) + (sum l, g.cp_(l) * (prod i in g.W_(l), (a * u_(i)))) + (sum l, t.cp_(l) * (prod i in t.W_(l), (a * u_(i))))) #tie ((sum l, g.cm_(l) * (prod i in g.W_(l), (a * u_(i)))) + (sum l, t.cm_(l) * (prod i in t.W_(l), (a * u_(i))))) #mod m))
+
+-- The counts of the statement are numbers of classes: \(N\) points, no two of them congruent modulo \(m\), such that
+-- every point of the kind is congruent to one of them. The classes on \(P\); on \(P\) and \(Q\); the triples of a class
+-- on \(P\) and two units \(v,u\) at which the two sides of \(Q+v^k+u\) tie modulo \(m\); and the roots of \(f\) at
+-- scale \(a\), as classes modulo \(b\).
+relation (N #classes P #mod m) := r, n in NN>=1, N, m in NN>=1, P in ZPoly(r, n), (exists X in Reps(N, n) : (forall iota : (X_(iota) #on P #mod m)), (forall iota, eta : (X_(iota) #cong X_(eta) #mod m) => iota = eta), (forall x in Class(n) : (x #on P #mod m) => (exists iota : (x #cong X_(iota) #mod m))))
+relation (N #classes P #with Q #mod m) := r, n in NN>=1, N, m in NN>=1, P, Q in ZPoly(r, n), (exists X in Reps(N, n) : (forall iota : (X_(iota) #on P #mod m), (X_(iota) #on Q #mod m)), (forall iota, eta : (X_(iota) #cong X_(eta) #mod m) => iota = eta), (forall x in Class(n) : (x #on P #mod m), (x #on Q #mod m) => (exists iota : (x #cong X_(iota) #mod m))))
+relation (N #units P #with Q #power k #mod m) := r, n in NN>=1, N, k, m in NN>=1, P, Q in ZPoly(r, n), (exists X in Reps(N, n) : exists V, U in Units(N) : (forall iota : (X_(iota) #on P #mod m), (V_(iota) #coprime m), (U_(iota) #coprime m), (X_(iota) #on Q #plus V_(iota)^k + U_(iota) #mod m)), (forall iota, eta : (X_(iota) #cong X_(eta) #mod m), (V_(iota) #tie V_(eta) #mod m), (U_(iota) #tie U_(eta) #mod m) => iota = eta), (forall x in Class(n) : forall v, u in NN>=1 : (x #on P #mod m), (v #coprime m), (u #coprime m), (x #on Q #plus v^k + u #mod m) => (exists iota : (x #cong X_(iota) #mod m), (v #tie V_(iota) #mod m), (u #tie U_(iota) #mod m))))
+relation (N #roots h #power k #unit e #plus g #tail t #scale a #mod m #classes b) := r, n, k in NN>=1, N, a, b in NN>=1, m in NN>=2, h, e, g, t in ZPoly(r, n), (exists X in Reps(N, n) : (forall iota : (X_(iota) #root h #power k #unit e #plus g #tail t #scale a #mod m)), (forall iota, eta : (X_(iota) #cong X_(eta) #mod b) => iota = eta), (forall u in Class(n) : (u #root h #power k #unit e #plus g #tail t #scale a #mod m) => (exists iota : (u #cong X_(iota) #mod b))))
+
+-- The local Poincare series \(M=\sum_{k\ge1}\mu(k)T^k\) of \(f=h^k(1+e)+g+t\) at the origin, with \(\mu(k)\,p^{nk}=N_k\),
+-- the number of points \(x\) of \((p\mathbb Z/p^k)^n\) at which \(p^k\) divides \(f(x)\): \(N_1=1\), and \(N_{j+1}\) is the
+-- number of roots \(u\) of \(f\) at scale \(p\) modulo \(p^{j+1}\), as classes modulo \(p^j\). With \(T+x_T=1\), the tie
+-- \(TZ_0+x_TM=T\mu(1)\) reads Igusa's local zeta function \(Z_0\) at \(Tp^s=1\).
+relation (mu #poincare h #power k #unit e #plus g #tail t #at p) := r, n, k in NN>=1, p in NN>=2, h, e, g, t in ZPoly(r, n), mu in Line, mu(1) * p^n = 1, (forall j in NN>=1 : exists c in NN>=1 : (c #roots h #power k #unit e #plus g #tail t #scale p #mod p^(j + 1) #classes p^j), mu(j + 1) * p^(n * (j + 1)) = c)
+
+-- \(B\) and \(C\), the two sides of a recurrence, clear the series of \(\mu\) from \(L\): in co-degrees, the two
+-- sides tie at every level past \(L\).
+relation (B #minus C #clears mu #from L) := rb, rc, L in NN>=1, B in Poly(rb), C in Poly(rc), mu in Line, (forall i in NN>=1 : (sum l, B.wt_(l) * mu(L + i + B.dg_(l))) = (sum l, C.wt_(l) * mu(L + i + C.dg_(l))))
+-- \(B\) and \(C\) tie at \(\tau^\nu\) in \(\mathbb Q[\tau]\) with \(p\,\tau^{N_S}=1\), read on the basis \(\tau,\dots,\tau^{N_S}\) at
+-- every \(z\) of \(\mathbb Q_{>0}\): a degree \(\epsilon\) of a side, with \(\nu\epsilon+N_S=N_Sw+s\) and \(1\le s\le N_S\), reads
+-- \(\tau^{\nu\epsilon}=p\,\tau^s/p^w\).
+relation (B #minus C #vanishes nu #over NS #at p) := rb, rc, nu, NS, p in NN>=1, B in Poly(rb), C in Poly(rc), (exists wb, vb in Degrees(rb) : exists wc, vc in Degrees(rc) : (forall l : nu * B.dg_(l) + NS = NS * wb_(l) + vb_(l)), (forall l : vb_(l) <= NS), (forall l : nu * C.dg_(l) + NS = NS * wc_(l) + vc_(l)), (forall l : vc_(l) <= NS), (forall z in QQ>0 : (sum l, B.wt_(l) * z^(vb_(l)) / p^(wb_(l))) = (sum l, C.wt_(l) * z^(vc_(l)) / p^(wc_(l)))))
+-- A pole of the series \(M=\sum_{k\ge1}\mu(k)T^k\) at \(T\tau^\nu=1\): some recurrence whose two sides differ
+-- clears the series, and the two sides of every one that clears it tie at \(\tau^\nu\).
+relation (mu #series #pole nu #over NS #at p) := nu, NS, p in NN>=1, mu in Line, (exists L, rb, rc in NN>=1 : exists B in Poly(rb), C in Poly(rc) : (B #minus C #clears mu #from L), (exists z, k in QQ>0 : (sum l, B.wt_(l) * z^(B.dg_(l))) + k = (sum l, C.wt_(l) * z^(C.dg_(l))))), (forall L, rb, rc in NN>=1 : forall B in Poly(rb), C in Poly(rc) : (B #minus C #clears mu #from L) => (B #minus C #vanishes nu #over NS #at p))
+
+-- For \(k\ge1\), \(\mu(k)\) is the volume of \(\{x\in(p\mathbb Z_p)^n:p^k\mid f(x)\}\). With \(T+x_T=1\), the tie
+-- \(TZ_0+x_T\sum_{k\ge1}\mu(k)T^k=T\mu(1)\), Denef's relation, reads Igusa's local zeta function \(Z_0\) at \(Tp^s=1\), where
+-- \(Z_0+\sum_{k\ge1}\mu(k+1)T^k=\sum_{k\ge1}\mu(k)T^k\); so \(M\) and \(Z_0\) have the same poles away from \(T=1\).
+-- With the self copy \(p\mathbf 1\) counted and \(p_m+1=p\): \(S_1=1+p_m\,\#\Sigma(\mathbb F_p)\),
+-- \(C_1=1+p_m\,\#Z(\mathbb F_p)\), \(S_1+p_m\,\#\Sigma'=p^n\) with \(\Sigma'\) the points of \(\mathbb P^{n-1}(\mathbb F_p)\) off
+-- \(\Sigma\), and \(U_1+p_m\,\#\tilde V(\mathbb F_p)=p_mS_1\).
+-- The blocks \(1=w+x\) are the factors \(x_T\), \(x_c\), \(x_E\), \(x_S\) of the denominator, with \(T/p+x_c=1\),
+-- \(X_E+x_E=1\), \(X_S+x_S=1\), \(X_E=T^N/p^n\), \(X_S=T^{N_S}/p^{\nu_S}\); (rational) is the rational form of \(M\),
+-- and through the tie of \(Z_0\), up to every degree \(m\).
+-- (pole) and (above) read the pole of \(M\), and so of \(Z_0\), at \(T^{N_S}=p^{\nu_S}\), the candidate pole \(s_S\) of
+-- \(Z_0\). In (above), \(\nu_S<N_S\) follows from \(n<\delta\), as \(\nu_S<\kappa\delta+\rho\le N_S\); in (pole) and
+-- (everyprime) it is a hypothesis of its own, as \(\nu_S=n\kappa+\rho\) grows with \(n\) and \(N_S\) does not.
+theorem thm:igusa [Igusa's local zeta function of the formed corner at a prime]
+  given: n, k0 in NN>=2, d, delta in NN>=1, p in NN>=2, (p #prime), gamma, kappa, rho in NN>=1, k0 = gamma * kappa, d = gamma * rho, (kappa #coprime rho), (gamma #coprime p), N := k0 * delta, NS := kappa * (N + d), nuS := n * kappa + rho, pm in NN>=1, pm + 1 = p, r in NN>=1, h, e, g, t in ZPoly(r, n), (h #form delta), (g #form N + d), (t #order N + d + 1), S1, C1, U1 in NN>=1, (S1 #classes h #mod p), (C1 #classes h #with g #mod p), (U1 #units h #with g #power gamma #mod p), (forall x in Class(n) : (x #on h #mod p) => (x #lifts h #mod p)), (forall x in Class(n) : (x #on h #mod p), (x #on g #mod p) => (x #meets h #and g #mod p)), mu in Line, (mu #poincare h #power k0 #unit e #plus g #tail t #at p), aa, sa, bb, sb in Seq, (forall b in NN>=1 : kappa * b + sa(b) = rho * aa(b)), (forall b in NN>=1 : sa(b) <= rho), (forall a in NN>=1 : rho * a + sb(a) = kappa * bb(a)), (forall a in NN>=1 : sb(a) <= kappa)
+  -- Rationality of the local Poincare series of \(f=h^{k_0}(1+e)+g+t\) at a prime \(p\) good at its \(\mathbb F_p\)-points:
+  -- \(p^n(1-T)(1-T/p)(1-T^N/p^n)(1-T^{N_S}/p^{\nu_S})\,M(T)\) is an explicit polynomial in point counts over
+  -- \(\mathbb F_p\), where \(M(T)=\sum_{k\ge1}p^{-nk}\#\{x\in(p\mathbb Z/p^k)^n:f(x)\equiv0\bmod p^k\}\,T^k\).
+  (rational): forall m in NN>=1 : exists r1, r2 in NN>=1 : exists H1 in Poly(r1), H2 in Poly(r2) : forall T, xT, xc, xE, xS in QQ>0 : T + xT = 1, T / p + xc = 1, T^N / p^n + xE = 1, T^NS / p^nuS + xS = 1 => p^n * xT * xc * xE * xS * (sum k in 1..m, mu(k) * T^k) + T * (T^N * xS * xc + pm * S1 * (sum b in 1..rho, T^(N * aa(b) + k0 * b) / p^(n * aa(b) + b)) * xc + S1 * (p * (sum a in 1..kappa, T^((N + d) * a) / p^(n * a + bb(a))) + pm * T^NS / p^nuS) * xE * xc + U1 * (T^NS / p^nuS) * xT * xE + p * xT * (sum a in 1..kappa, T^((N + d) * a) / p^(n * a + bb(a))) * xE) + T^m * (sum l, H2.wt_(l) * T^(H2.dg_(l))) = T * xc * xE * xS + T * (S1 * (T^N / p^n) * xS * xc + pm * (sum b in 1..rho, T^(N * aa(b) + k0 * b) / p^(n * aa(b) + b)) * xc + (p * (sum a in 1..kappa, T^((N + d) * a) / p^(n * a + bb(a))) + pm * T^NS / p^nuS) * xE * xc + pm * S1 * (T^NS / p^nuS) * xT * xE + p * C1 * xT * (sum a in 1..kappa, T^((N + d) * a) / p^(n * a + bb(a))) * xE) + T^m * (sum l, H1.wt_(l) * T^(H1.dg_(l)))
+  (pole): delta < n, nuS < NS : (mu #series #pole nuS #over NS #at p) <=> 2 <= S1
+  -- For \(n<\delta\), the local Poincare series of \(f\) at \(p\) has a pole at \(T^{N_S}=p^{\nu_S}\), so that Igusa's
+  -- \(Z_0(s)\) has a pole of real part \(s_S=-\nu_S/N_S\), if and only if the hypersurface
+  -- \(\{h=0\}\subset\mathbb P^{n-1}\) has a point over \(\mathbb F_p\).
+  (above): n < delta, nuS < NS : (mu #series #pole nuS #over NS #at p) <=> 2 <= S1
+  -- For \(\delta<n\) and \(\nu_S<N_S\), the local Poincare series of \(f\) at \(p\) has a pole at \(T^{N_S}=p^{\nu_S}\),
+  -- so that Igusa's \(Z_0(s)\) has a pole of real part \(s_S=-\nu_S/N_S\), at every prime \(p\) satisfying the
+  -- hypotheses.
+  (everyprime): delta < n, nuS < NS : (mu #series #pole nuS #over NS #at p)

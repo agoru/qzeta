@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "nu + 1 = 3 * a", "note": "a weight off the tie of the base point: N x = 36/11", "rows": [{"a": 1, "k": 2, "delta": 4, "N": 8, "d": 3, "D": 11, "nu": 4, "x": "9/22"}]}

@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "4 * (3 * k + d) = 3 * (4 * k + d * theta)", "note": "the lift at y = 4 dropped", "rows": [{"k": "2", "d": "1", "theta": "1"}]}

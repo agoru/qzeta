@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "pm + 1 = p", "note": "with pm + 1 other than p the telescoping does not close", "rows": [
+ {"e": "2", "k": "3", "l": "2", "p": "3", "pm": "1", "u": "1/3", "T": "2/3", "x_T": "1/3"}
+]}

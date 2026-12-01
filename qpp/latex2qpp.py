@@ -134,7 +134,7 @@ def glosses_of(tex):
 
 
 def stmt_formula(tex):
-    """(Q++ of a statement item, (formal, same, spelled), glosses): conventions v1, per part where the item fails"""
+    """(Q++ of a statement item, (formal, same, spelled), glosses): the statement conventions, per part where the item fails"""
     LAST_JUXT.clear()
     tex = tex.strip()
     if not tex:
@@ -259,7 +259,7 @@ def vocabulary_of(src):
                 rels.append(part)
     if rels:
         vocab["#rel"] = rels
-    # operator definitions (a\parallel b:=..., in def:mass or any result): one meaning per paper, read by every
+    # operator definitions (a\parallel b:=..., in any result): one meaning per paper, read by every
     # statement that uses the operator (Q++ define rows)
     from qpp import qpp2lean
     ops = []

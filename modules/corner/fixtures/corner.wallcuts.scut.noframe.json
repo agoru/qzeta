@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "q * p = T^(g * kappa)", "note": "a frame letter that is not T^k0/p does not carry the cut S", "rows": [
+ {"g": "1", "kappa": "2", "rho": "1", "n": "2", "T": "1", "p": "3", "q": "1/2", "x_q": "1/2", "x_S": "242/243"}
+]}

@@ -27,15 +27,31 @@ path = "../qpp/lean"
 
 # the bridge of the kernel to Mathlib: the readings of the words of qpp/lean/QppKernel over Mathlib, as equivalences,
 # and one transport lemma per word (simp set qpp_bridge); the statements of the modules name the kernel, and their
-# proofs reach Mathlib through it
+# proofs reach Mathlib through it; the readings of cited theorems that only the Igusa entry uses are roots of their own,
+# imported where they are used, so that the modules and their Palomar entries do not read them
 [[lean_lib]]
 name = "QppBridge"
+roots = ["QppBridge", "QppBridge.Chevalley", "QppBridge.Eisenstein"]
 
-# The Palomar entry of this project (comparator.json): the Challenge and the Solution of the module corner
-# (qpp/modlean.py --palomar); the Challenge states the theorems of its rows over Mathlib with `sorry`, by design, and
-# is built only by `lake build QppPalomar` and `lake comparator`. The Challenge and the Solution of the example means,
-# over the kernel (qpp/kernel.py --kernel-target), are built with them
+# The Palomar entries of this project, one for each section of the article that prints rows (QppPalomar/NAME, with its
+# comparator.json): the Challenge and the Solution of each (qpp/modlean.py --palomar); a Challenge states the theorems
+# of its rows over Mathlib with `sorry`, by design, and is built only by `lake build QppPalomar` and `lake comparator`.
+# The Challenge and the Solution of the example means, over the kernel (qpp/kernel.py --kernel-target), are built with
+# them
 [[lean_lib]]
 name = "QppPalomar"
-roots = ["QppPalomar.Corner.Challenge", "QppPalomar.Corner.Solution", "QppExamples.Means.Challenge",
+roots = ["QppPalomar.Theory.Challenge", "QppPalomar.Theory.Solution", "QppPalomar.Counts.Challenge",
+         "QppPalomar.Counts.Solution", "QppPalomar.Tools.Challenge", "QppPalomar.Tools.Solution",
+         "QppPalomar.Across.Challenge", "QppPalomar.Across.Solution", "QppExamples.Means.Challenge",
          "QppExamples.Means.Solution"]
+
+# the Igusa entry (its Q++ sources in research/igusa): their generated Lean, the statement, the proofs and the Solution,
+# in parts under Palomar's cap of 10,000 lines
+[[lean_lib]]
+name = "QppIgusa"
+globs = ["QppIgusa.+"]
+
+# the Palomar entry of the Igusa line: its Challenge states the selected items of thm:igusa with `sorry`, by design
+[[lean_lib]]
+name = "QppPalomarIgusa"
+roots = ["QppPalomar.Igusa.Challenge", "QppPalomar.Igusa.Solution"]

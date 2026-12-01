@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "the exponent 2 j + c of the term of order j = b + m t of M is 3 b + (3 m - 1) t", "rows": [
+ {"m": 2, "m1": 1, "b": 1, "t": 1, "j": 3, "c": 2},
+ {"m": 3, "m1": 2, "b": 1, "t": 2, "j": 7, "c": 5},
+ {"m": 5, "m1": 4, "b": 4, "t": 3, "j": 19, "c": 16}
+]}

@@ -1,0 +1,4 @@
+{"kind": "witness", "note": "if e divides k as well as 2 k = e g, then g is even", "rows": [
+ {"e": 2, "g": 2, "r": 1, "k": 2},
+ {"e": 3, "g": 4, "r": 2, "k": 6}
+]}

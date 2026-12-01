@@ -53,6 +53,7 @@ import QppExamples.Kernel
 #print axioms QppMathlib.Examples.zcap_iff
 #print axioms QppMathlib.Examples.zcaps_zby_iff
 #print axioms QppMathlib.Examples.zfeasible_zlevel_iff
+#print axioms QppMathlib.Examples.ztie_zmod_iff
 #print axioms QppMathlib.Examples.zrows_iff
 #print axioms QppMathlib.Examples.zweight_zcorners_zsides_iff
 #print axioms QppMathlib.Examples.zpos_iff
@@ -214,6 +215,9 @@ import QppExamples.Kernel
 #print axioms QppMathlib.Examples.lem_latcellrange_core
 #print axioms QppMathlib.Examples.lem_latcellpointmany_core
 #print axioms QppMathlib.Examples.lem_latcellpointmany_coord
+#print axioms QppMathlib.Examples.lem_latcellrel_core
+#print axioms QppMathlib.Examples.lem_latcellrel_lattice
+#print axioms QppMathlib.Examples.lem_latcellrel_size
 #print axioms QppMathlib.Examples.lem_latcelltri_core
 #print axioms QppMathlib.Examples.lem_latcelltri_gap
 #print axioms QppMathlib.Examples.lem_zpowdiff_core
@@ -660,6 +664,9 @@ import QppExamples.Kernel
 #print axioms Qpp.Examples.lem_latcellrange_core
 #print axioms Qpp.Examples.lem_latcellpointmany_core
 #print axioms Qpp.Examples.lem_latcellpointmany_coord
+#print axioms Qpp.Examples.lem_latcellrel_core
+#print axioms Qpp.Examples.lem_latcellrel_lattice
+#print axioms Qpp.Examples.lem_latcellrel_size
 #print axioms Qpp.Examples.lem_latcelltri_core
 #print axioms Qpp.Examples.lem_latcelltri_gap
 #print axioms Qpp.Examples.lem_zpowdiff_core

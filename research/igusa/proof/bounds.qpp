@@ -1,0 +1,17 @@
+-- Q++ 0.2
+paper bounds
+uses levels
+
+section sec:bounds The counts of the statement against their boxes
+
+-- A class on \(h\) and a unit \(v\) give one triple, unless the two sides of \(g+v^k\) already tie modulo \(p\): the
+-- triples and those pairs are \(p-1\) times the classes on \(h\), \(U_1+p_m\,\#\tilde V=p_mS_1\). The classes on \(h\)
+-- are the self copy and the nonzero classes on \(h\), and the \(p^n\) points of the box are the self copy and every
+-- nonzero class, so \(S_1+p_m\,\#\Sigma'=p^n\).
+lemma lem:bounds [the counts of the statement against their boxes]
+  units: r, n, k, pm, S1, U1 in NN>=1, p in NN>=2, (p #prime), pm + 1 = p, h, g in ZPoly(r, n), (S1 #classes h #mod p), (U1 #units h #with g #power k #mod p) : U1 <= pm * S1
+  classes: r, n, S1 in NN>=1, p in NN>=2, h in ZPoly(r, n), (S1 #classes h #mod p) : S1 <= p^n
+
+proof lem:bounds
+  "units" with[exists O in Exponent(n) : forall i : O_(i) = 1 by take[O_(i) := 1; V]; with[forall i : O_(i) = 1 by logic; with[exists cc in Exponent(n) : forall i : cc_(i) + 1 = p by take[cc_(i) := pm; V]; with[forall i : cc_(i) + 1 = p by logic; with[U1 + (sum s <= cc, iverson((move(n, 1, O)(s) #zon h #zmod p)) * (sum v in 1..pm, iverson((move(n, 1, O)(s) #zon g #zplus v^k #zmod p)))) = pm * S1 by lem:units(sum)[r := r, n := n, k := k, pm := pm, S := S1, U := U1, p := p, h := h, g := g, O := O, cc := cc]; V[hw5]]]]]]
+  "classes" with[exists O in Exponent(n) : forall i : O_(i) = 1 by take[O_(i) := 1; V]; with[forall i : O_(i) = 1 by logic; with[exists pm in NN : 1 + pm = p by fact:gap(core)[j := 1, l := p]; with[1 + pm = p by V; with[exists cc in Exponent(n) : forall i : cc_(i) + 1 = p by take[cc_(i) := pm; V]; with[forall i : cc_(i) + 1 = p by logic; with[S1 = 1 + (sum s <= cc, iverson(move(n, 1, O)(s) #znonzero p) * iverson((move(n, 1, O)(s) #zon h #zmod p))) by lem:ccount(on)[r := r, n := n, p := p, S := S1, P := h, O := O, cc := cc]; with[p^n = 1 + (sum s <= cc, iverson(move(n, 1, O)(s) #znonzero p)) by lem:ccount(all)[n := n, p := p, O := O, cc := cc]; with[(sum s <= cc, iverson(move(n, 1, O)(s) #znonzero p) * iverson((move(n, 1, O)(s) #zon h #zmod p))) <= (sum s <= cc, iverson(move(n, 1, O)(s) #znonzero p)) by sum[cases V]; V]]]]]]]]]

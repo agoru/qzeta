@@ -1,0 +1,1 @@
+{"kind": "witness", "note": "the curves (2, 2) and (3, 3) of x^3 = y^2 next to (6, 5)", "rows": [{"kappa": 3, "k": 1, "N": 2, "Na": 6, "nu": 2, "nua": 5, "s": "1"}, {"kappa": 2, "k": 2, "N": 3, "Na": 6, "nu": 3, "nua": 5, "s": "1/3"}]}

@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "2 * theta <= 3", "note": "the bound theta <= 3/2 of the poles of a rational double point dropped", "rows": [{"k": "1", "d": "10", "theta": "3", "y": "102/13"}]}

@@ -11,9 +11,12 @@ import all QppBridge.Pair
 import all QppBridge.Prog
 import all QppBridge.Signs
 import all QppBridge.Lagrange
+import all QppBridge.Chevalley
+import all QppBridge.Eisenstein
 import all QppBridge.Rank
 import all QppBridge.BidetMath
 import all QppBridge.Bidet
+import all QppBridge.WordMath
 public import Lean
 
 /-!

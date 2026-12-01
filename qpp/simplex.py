@@ -1,7 +1,7 @@
-"""Exact linear algebra and linear programming over Q (fact:elim): Gauss, ranks and kernels, an exact two-phase
+"""Exact linear algebra and linear programming over Q: Gauss, ranks and kernels, an exact two-phase
 simplex with Bland's rule that returns an optimal point and its multipliers or a Farkas certificate, the implicit
 equalities and the extreme rays of small polyhedra, lattice points by branch and bound, and lattice bases of
-subspaces (Hermite normal form, for lem:normalize).
+subspaces (Hermite normal form).
 
 A polyhedron is given by rows: ge = [(a, b)] for a.x >= b and eq = [(a, b)] for a.x = b, a a list of rationals.
 """
@@ -243,7 +243,7 @@ class Polyhedron:
 
 def lp_min(c, ge=(), eq=(), k=None):
     """minimize c.x over {a.x >= b (ge), a.x = b (eq)}, x free in Q^k. Returns an LPResult: 'optimal' with x,
-    value and multipliers y_ge >= 0, y_eq with sum y a = c and sum y b = value (strong duality, fact:elim (2));
+    value and multipliers y_ge >= 0, y_eq with sum y a = c and sum y b = value (strong duality);
     'infeasible' with farkas = (y_ge >= 0, y_eq): sum y a = 0, sum y b > 0; or 'unbounded' with a ray"""
     if k is None:
         k = len(c)
@@ -251,7 +251,7 @@ def lp_min(c, ge=(), eq=(), k=None):
 
 
 def check_optimal(c, ge, eq, x, y_ge, y_eq):
-    """the certificate of an optimum (fact:elim (2)): x feasible, y_ge >= 0, sum y a = c, sum y b = c.x"""
+    """the certificate of an optimum (strong duality): x feasible, y_ge >= 0, sum y a = c, sum y b = c.x"""
     k = len(c)
     if any(dot(a, x) < F(b) for a, b in ge) or any(dot(a, x) != F(b) for a, b in eq):
         return False
@@ -265,7 +265,7 @@ def check_optimal(c, ge, eq, x, y_ge, y_eq):
 
 
 def check_farkas(ge, eq, y_ge, y_eq, k):
-    """{a.x >= b, a.x = b} is empty: y_ge >= 0, sum y a = 0, sum y b > 0 (fact:elim (1))"""
+    """{a.x >= b, a.x = b} is empty: y_ge >= 0, sum y a = 0, sum y b > 0 (Farkas' lemma)"""
     if any(F(v) < 0 for v in y_ge):
         return False
     rows = list(ge) + list(eq)
@@ -357,7 +357,7 @@ def integer_point(ge, eq, k, obj=None, depth=60, tree=False):
     x_j >= ceil t, which splits the lattice points of the node between the two children (the child x_j >= ceil t
     first). None is returned only when every branch ends in an infeasible LP, which proves that the polyhedron has
     no lattice point; with tree=True the pair (point, None) or (None, the branching tree) is returned, the tree a
-    certificate of none (con:nolattice, check_tree): a leaf {'farkas': [y_ge, y_eq]} certifies the emptiness of its
+    certificate of none (check_tree): a leaf {'farkas': [y_ge, y_eq]} certifies the emptiness of its
     node (Farkas, over the rows of the node: those of the polyhedron, then the branch rows of the path), an inner
     node {'var': j, 'c': c, 'le': ..., 'ge': ...} has the children x_j <= c and x_j >= c + 1. When no lattice point
     is found and a branch was cut at the depth, SearchIncomplete is raised: the search then proves nothing."""
@@ -397,7 +397,7 @@ def integer_point(ge, eq, k, obj=None, depth=60, tree=False):
 
 
 def check_tree(t, ge, eq, k):
-    """con:nolattice: the branching tree t certifies that {a.x >= b (ge), a.x = b (eq)} has no lattice point: every
+    """the branching tree t certifies that {a.x >= b (ge), a.x = b (eq)} has no lattice point: every
     leaf's multipliers certify the emptiness of its node (check_farkas over the node's rows), and every inner node
     branches on x_j <= c or x_j >= c + 1 with c an integer, which partitions the lattice points of the node"""
     if not isinstance(t, dict):
@@ -413,7 +413,7 @@ def check_tree(t, ge, eq, k):
             and check_tree(t.get('ge'), list(ge) + [(unit, c + 1)], eq, k))
 
 
-# ---------------------------------------------------------------- lattices (lem:normalize)
+# ---------------------------------------------------------------- lattices
 
 def hnf_rows(M):
     """the Hermite normal form (row style) of an integer matrix, with the unimodular transform: (H, U), H = U M"""

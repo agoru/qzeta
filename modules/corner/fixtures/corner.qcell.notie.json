@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "c + sigma = b * (D + sigma)", "note": "c is not tied to the point b", "rows": [
+ {"D": 1, "sigma": 1, "a": 1, "b": 1, "c": 2, "t": 2}
+]}

@@ -9,9 +9,9 @@ if _ROOT in sys.path:
     sys.path.remove(_ROOT)
 sys.path.insert(0, _ROOT)
 
-# The memo of the repository that holds this folder (tools/memo_pytest.py at its root), if there is one: a test module
-# whose inputs (the files it reads, the modules it imports, the toolchain) are those of a recorded pass is not run
-# again. MEMO=off runs every test; a copy of this folder on its own has no memo and runs every test.
+# An optional record of passes at the root, if there is one: a test module whose inputs (the files it reads, the
+# modules it imports, the toolchain) are those of a recorded pass is not run again. MEMO=off runs every test, and
+# so does a tree without the record.
 _MEMO = Path(__file__).resolve().parents[2] / "tools" / "memo_pytest.py"
 _memo_pytest = None
 if _MEMO.is_file():

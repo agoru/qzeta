@@ -1100,6 +1100,20 @@ proof lem:latcellpointmany
   "core" sum
   "coord" logic[sum]
 
+-- A relation as a clause: the points of a cell at which a relation row holds. A congruence modulo m is the tie of two
+-- counts with quotient sides, so the solutions of a congruence are a cell over a range or over the lattice, of a size
+-- in NN or in NN>=1.
+relation (a #ztie b #zmod m) := a, b in NN, m in NN>=1, (exists q, r in NN : a + q * m = b + r * m)
+lemma lem:latcellrel [a relation as a clause of a cell]
+  core: n, m in NN>=1, a in NN : (sum k in 1..n : (k #ztie a #zmod m), k) <= sum k in 1..n : (k #ztie a #zmod m), 2 * k
+  lattice: L, m in NN>=1, n, a in NN, c in (NN>=1)^n : (sum u : sum i, c_(i) * u_(i) <= L, ((sum i, u_(i)) #ztie a #zmod m), sum i, c_(i) * u_(i)) <= sum u : sum i, c_(i) * u_(i) <= L, ((sum i, u_(i)) #ztie a #zmod m), L
+  size: n, L, m in NN>=1, a in NN, c in (NN>=1)^n : (sum u : sum i, c_(i) * u_(i) <= L, ((sum i, u_(i)) #ztie a #zmod m), sum i, c_(i) * u_(i)) <= sum u : sum i, c_(i) * u_(i) <= L, ((sum i, u_(i)) #ztie a #zmod m), L
+
+proof lem:latcellrel
+  "core" sum[V]
+  "lattice" sum[V[1 * h_c1_u]]
+  "size" sum[V[1 * h_c1_u]]
+
 -- The exchange of two sums over ranges through a cell that relates both indices: the pairs l <= i of a triangle
 -- counted by rows or by columns.
 lemma lem:latcelltri [a triangle summed in either order]

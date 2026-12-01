@@ -2014,7 +2014,7 @@ def hole_drops(parsed, holes):
 
 
 def statement(items, vocab=None):
-    """(binders, hypotheses, conclusions) in Lean, from the statement items (conventions v1); style warnings in
+    """(binders, hypotheses, conclusions) in Lean, from the statement items (the statement conventions); style warnings in
     STMT_WARN. Core items stand alone (stand_alone). A clause of the given with a hole is left out, so the statement
     is stronger than the paper's, when no conclusion needs a name it mentions (hole_drops); so is a clause of the
     given that does not compile; both are listed in STMT_DROPPED"""

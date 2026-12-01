@@ -515,7 +515,7 @@ class TexParser:
             return ("iff", left, self.prop())
         return left
 
-    # statements (conventions v1): item := part (; part)*, part := clauses [(: | =>) part]
+    # statements (the statement conventions): item := part (; part)*, part := clauses [(: | =>) part]
 
     stmt_mode = False
 
@@ -1936,7 +1936,7 @@ class TexParser:
 
     def ref_args(self, lab):
         """a reference, with the values of the free names of the referenced condition in brackets:
-        \\cref{def:law}(H3)[t^*,\\eta] is (H3) of def:law at t = t^*, eta"""
+        \\cref{def:x}(H3)[t^*,\\eta] is (H3) of def:x at t = t^*, eta"""
         if not self.at("sym", "[") or self.gap():
             return ("ref", lab)
         self.k += 1
@@ -2163,7 +2163,10 @@ class TexParser:
         clauses = []
         for r in rows[1:]:
             sp = self.sub(r)
-            clauses.append(sp.prop())
+            c = sp.prop()
+            if not sp.done() and sp.peek()[0] == "text":
+                c = sp.textrel(c) or c  # a relation row of the vocabulary: k\ \text{ztie}\ a\ \text{zmod}\ m
+            clauses.append(c)
             if not sp.done():
                 raise Hole("a clause of a sum over a cell")
         return ("sum", var, ("cell", dom, tuple(clauses)), self.power_or_term())
@@ -2625,7 +2628,7 @@ def to_qpp(x, p=0):
             b = x[2][1]
             dom = ("" if b is None else f" in {to_qpp(b[1][0], 3)}..{to_qpp(b[1][1], 3)}" if b[0] == "range"
                    else f" in {to_qpp(b[1], 3)}")
-            dom += " : " + ", ".join(to_qpp(c, 1.5) for c in x[2][2])
+            dom += " : " + ", ".join(to_qpp(c, 2 if c[0] == "textrel" else 1.5) for c in x[2][2])
         elif x[2]:
             dom = {"in": " in ", "lt": " < ", "le": " <= "}[x[2][0]] + to_qpp(x[2][1], 3)
         s = f"{k} {x[1]}{dom}, {to_qpp(x[3], 4)}"
@@ -2761,7 +2764,7 @@ class QppParser:
             return ("iff", left, self.prop())
         return left
 
-    # statements: item := part (; part)*, part := clauses [(: | =>) part], as in the LaTeX conventions v1
+    # statements: item := part (; part)*, part := clauses [(: | =>) part], as in the LaTeX statement conventions
 
     def item(self):
         parts = [self.part()]
@@ -2856,9 +2859,10 @@ class QppParser:
         return ("rel", tuple(ops), tuple(terms)) if ops else first
 
     def cell_clauses(self):
-        """the clauses of a cell sum up to its body: comparisons (a chain is one clause per link, read as it is) and
-        families `forall j : A(j) rel B(j)` (a bounded family `forall j in NN>=1 : j <= B => A(j) rel B(j)`); the
-        item after the last comma that is no clause is the body, left to the caller"""
+        """the clauses of a cell sum up to its body: comparisons (a chain is one clause per link, read as it is),
+        families `forall j : A(j) rel B(j)` (a bounded family `forall j in NN>=1 : j <= B => A(j) rel B(j)`) and
+        relation rows `(x #word y ...)`; the item after the last comma that is no clause is the body, left to the
+        caller"""
         out = []
         while True:
             if self.peek() == "forall":
@@ -2881,14 +2885,14 @@ class QppParser:
                 continue
             k = self.k
             c = self.rel()
-            if self.peek() == "," and isinstance(c, tuple) and (c[0] == "rel" or c[0] in ("forall", "and")):
+            if self.peek() == "," and isinstance(c, tuple) and (c[0] == "rel" or c[0] in ("forall", "and", "textrel")):
                 out.append(c)
                 self.eat(",")
                 continue
             self.k = k
             if not out:
-                raise ValueError("Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, > or a "
-                                 "family of them; no or, not, => in a clause)")
+                raise ValueError("Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, >, a "
+                                 "family of them or a relation row; no or, not, => in a clause)")
             return tuple(out)
 
     def expr(self):
@@ -4308,7 +4312,7 @@ def round_trip(s, functions=()):
 
 
 def parse_stmt(s, functions=(), vocab=None):
-    """a statement item (conventions v1): (parts, glosses); raises Hole outside the fragment"""
+    """a statement item (the statement conventions): (parts, glosses); raises Hole outside the fragment"""
     p = TexParser(normalize(s), functions, vocab)
     parts = p.stmt()
     clash = defined_numbers(parts) & applied_names(parts)

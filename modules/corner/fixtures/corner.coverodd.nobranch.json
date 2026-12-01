@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "u <= w", "note": "b_W = 1 below D - 1 = 2, which no branch locus of even dimension has", "rows": [{"u": "2", "x": "2", "w": "1", "z": "3"}]}

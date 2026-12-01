@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "the letters 1/2, 1/3 and 4/5 in their frames", "rows": [
+ {"a": 1, "X": "1/2", "x": "1/2"},
+ {"a": 3, "X": "1/3", "x": "2/3"},
+ {"a": 2, "X": "4/5", "x": "1/5"}
+]}

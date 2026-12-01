@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "m1 * j + m = m * c + v", "note": "c = 1 and v = 2 are not the readout of j = 1 at m = 2: 5 is not 6", "rows": [
+ {"m": 2, "m1": 1, "j": 1, "c": 1, "v": 2}
+]}

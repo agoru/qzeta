@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "e * x = k * Na", "note": "a count that is not the quotient of the neighbour", "rows": [{"e": 4, "k": 2, "kappa": 3, "N": 4, "Na": 10, "Nb": 2, "q": 2, "x": 7}]}

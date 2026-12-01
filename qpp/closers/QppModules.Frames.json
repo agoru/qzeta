@@ -1,0 +1,16 @@
+{
+ "lean": "leanprover/lean4:v4.35.0",
+ "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+ "decls": {
+  "lem_fV_frame": {"hash":"b0b4780660e189de","won":{"0":[0],"1":[0],"2":[0],"3":[0]},"deps":"5f54ea173621ca4d","cut":"61f8898eb99e2e9c"},
+  "lem_fV_level": {"hash":"5ac23f9a0efc1ec3","won":{"0":[0],"1":[0],"2":[0],"3":[0],"4":[0],"22":[0],"23":[0],"24":[0],"25":[0],"26":[0],"47":[0],"48":[0]},"deps":"648ce252f18346ac","cut":"dd510a4e5a3bbd8d"},
+  "lem_fgeo_mass": {"hash":"1479fbae3149573f","won":{"0":[0],"1":[0],"2":[0],"3":[0]},"deps":"2be896e1673077b7","cut":"4c4b0a4f4b84880d"},
+  "lem_fgeo_one": {"hash":"fa0e39a1d94f4ce8","won":{"0":[0],"1":[0]},"deps":"8fae31bf3a44b4a1","cut":"808f1617c3e8bc13"},
+  "lem_fpow_base": {"hash":"2a7d76c8847297cb","won":{"0":[0]},"deps":"13830b81b6161676","cut":"78e4ef28bacf6b85"},
+  "lem_fpow_exp": {"hash":"a9d5dcbb784eb625","won":{"0":[0]},"deps":"acec7162f5cd44c2","cut":"62e18e8d62bbd36d"},
+  "lem_monzeta_frame": {"hash":"e052e59361140ebb","won":{"0":[0],"1":[0]},"deps":"0d9ee3e0e0a7076c","cut":"78a33136fbb5dee6"},
+  "lem_monzeta_layer": {"hash":"7314f53c46762e9e","won":{"0":[0],"1":[0]},"deps":"a00e0e7f0a308168","cut":"e09e4a5fef180398"},
+  "lem_monzeta_ray": {"hash":"ab27cd29b3e00572","won":{"0":[0],"1":[0],"2":[0],"3":[0],"4":[0],"5":[0],"6":[0],"7":[0],"8":[0],"9":[0]},"deps":"60c2600d1d0366e7","cut":"6055b9c3a1b33255"},
+  "lem_monzeta_selfcopy": {"hash":"c78a08e86b335382","won":{"0":[0],"1":[0]},"deps":"07c007e99f1ddbbe","cut":"3d753a369ccbde66"}
+ }
+}

@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "p * R = pm * X + p * X * R", "note": "R not the fixed point: pm = 1, p = 2, X = x = 1/2, R = 1", "rows": [{"pm": 1, "p": 2, "X": "1/2", "x": "1/2", "R": "1"}]}

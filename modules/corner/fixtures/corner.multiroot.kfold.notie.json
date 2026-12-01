@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "T = m1 * (S + 1 + k * s) + R", "note": "the cost of the new ray off its tie", "rows": [{"k": 3, "k1": 2, "m1": 2, "E": "9", "s": "1", "V": "2", "R": "7", "S": "35", "T": "86"}]}

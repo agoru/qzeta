@@ -151,7 +151,7 @@ def in_order(mods):
 def whole(root=S.ROOT):
     """the text of a manifest that includes every module of modules/, dependencies first, with the bibliography
     modules/references.bib (by its absolute path): the module set read as one paper, as the check of the references
-    reads it (.github/scripts/check_refs.py)"""
+    reads it"""
     names = all_modules(root)
     order = in_order(S.check_modules([S.read_module(n, root) for n in names], root))
     bib = (Path(root) / S.MODULES / "references.bib").resolve()

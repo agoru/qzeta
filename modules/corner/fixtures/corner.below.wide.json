@@ -1,0 +1,1 @@
+{"kind": "counterexample", "drop": "theta <= 1", "note": "a ratio above 1", "rows": [{"n": 3, "N": 3, "d": 1, "D": 4, "k": 2, "theta": "3", "x": "9/8"}]}

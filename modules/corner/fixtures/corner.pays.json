@@ -1,0 +1,1 @@
+{"kind": "witness", "note": "a pencil of conics on a doubled sextic, d = 4, with g = 4 and with the common divisor g = 2; concurrent lines, a = 1", "rows": [{"a": 2, "N": 6, "d": 4, "D": 10, "g": 4, "u": 3, "v": 1, "M": 30}, {"a": 2, "N": 6, "d": 4, "D": 10, "g": 2, "u": 6, "v": 2, "M": 60}, {"a": 1, "N": 8, "d": 3, "D": 11, "g": 1, "u": 8, "v": 3, "M": 88}]}

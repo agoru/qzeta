@@ -1,7 +1,7 @@
 % The environments and macros of the modules (modules/*/*.qpp), for every manifest that prints them: the frame of
 % a paper reads this file with \input{../../modules/macros} and keeps only its own title, abstract and bibliography
-% style. Add a macro here, never in a frame: .github/scripts/check_printed.py refuses a control sequence of the printed
-% modules that is neither defined here nor a command of LaTeX or of a package of the frame (its list STANDARD).
+% style. Add a macro here, never in a frame: a control sequence of the printed modules
+% is defined here or is a command of LaTeX or of a package of the frame.
 % the kinds that number with the theorems count on an alias of their counter (aliascnt), so that a reference names its
 % own kind (Lemma, Remark, ...) and not the kind of the counter
 \usepackage{aliascnt}
@@ -32,7 +32,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\Fp}{\mathbb F_p}
-\newcommand{\Zp}{\Z_{(p)}}
+\newcommand{\Zp}{\Z_p}
 \newcommand{\bw}{\mathbf{w}}
 \newcommand{\bu}{\mathbf{u}}
 \newcommand{\bv}{\mathbf{v}}

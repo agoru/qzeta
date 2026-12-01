@@ -16,8 +16,8 @@ A declaration tagged with a marker (step ...) formalizes a line of a proof, not 
 column "proof steps", not in "declarations", and a label with nothing else is "proof steps only".
 
 The column "compiled" counts the match examples of the label: its statement (or each of its items) compiles to Lean
-(latex2qpp, qpp2lean) and a tagged declaration is to prove it; whether the proof goes through is the match check in
-CI (.github/scripts/check_match.sh), not this page. "2 (1 without given clauses)": one of the examples leaves out
+(latex2qpp, qpp2lean) and a tagged declaration is to prove it; whether the proof goes through is the match check
+(qpp2lean --match), not this page. "2 (1 without given clauses)": one of the examples leaves out
 clauses of the given with a hole (qpp2lean drops them when no conclusion uses a name they mention), so it states
 more than the paper; the match example's docstring lists them. "1 (core only)": the example states a core item of
 the result (key core, core0, core 1: it stands alone, without the given), not the result's statement, so the match
@@ -30,7 +30,7 @@ structures that fail. The registration stays a docstring tag; a person checks on
 the cited paper says.
 
 The page lives in the paper's folder, PAPER/qpp/status.md, and its writer regenerates it with the paper; --check
-compares the page with a file and fails when the file is stale (CI).
+compares the page with a file and fails when the file is stale.
 
 Usage: python3 -m qpp.status PAPER [-o OUT.md | --check FILE.md]     (the LaTeX of syntax.paper_tex and PAPER/lean;
        from the repository root)

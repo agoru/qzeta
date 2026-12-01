@@ -1,0 +1,13 @@
+-- Q++ 0.2
+paper solution
+uses glue, poles
+
+section sec:solution The rows of thm:igusa
+
+-- (rational) is lem:rational(row) of the glue, and (pole), (above), (everyprime) are the rows of lem:poles, whose
+-- given repeats that of the statement with the sizes N, NS and nuS named as counts.
+proof thm:igusa
+  "(rational)" with[1 <= N by V; with[1 <= NS by V; with[1 <= nuS by V; lem:rational(row)[n := n, k0 := k0, d := d, delta := delta, p := p, gamma := gamma, kappa := kappa, rho := rho, N := N, pm := pm, r := r, h := h, e := e, g := g, t := t, S1 := S1, C1 := C1, U1 := U1, mu := mu, NS := NS, nuS := nuS, aa := aa, sa := sa, bb := bb, sb := sb]]]]
+  "(pole)" with[1 <= N by V; with[1 <= NS by V; with[1 <= nuS by V; lem:poles(pole)[n := n, k0 := k0, d := d, delta := delta, p := p, gamma := gamma, kappa := kappa, rho := rho, N := N, pm := pm, r := r, h := h, e := e, g := g, t := t, S1 := S1, C1 := C1, U1 := U1, mu := mu, NS := NS, nuS := nuS, aa := aa, sa := sa, bb := bb, sb := sb]]]]
+  "(above)" with[1 <= N by V; with[1 <= NS by V; with[1 <= nuS by V; lem:poles(above)[n := n, k0 := k0, d := d, delta := delta, p := p, gamma := gamma, kappa := kappa, rho := rho, N := N, pm := pm, r := r, h := h, e := e, g := g, t := t, S1 := S1, C1 := C1, U1 := U1, mu := mu, NS := NS, nuS := nuS, aa := aa, sa := sa, bb := bb, sb := sb]]]]
+  "(everyprime)" with[1 <= N by V; with[1 <= NS by V; with[1 <= nuS by V; lem:poles(everyprime)[n := n, k0 := k0, d := d, delta := delta, p := p, gamma := gamma, kappa := kappa, rho := rho, N := N, pm := pm, r := r, h := h, e := e, g := g, t := t, S1 := S1, C1 := C1, U1 := U1, mu := mu, NS := NS, nuS := nuS, aa := aa, sa := sa, bb := bb, sb := sb]]]]

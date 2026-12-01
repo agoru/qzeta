@@ -254,7 +254,7 @@ def code(text):
         if text[m.start()] == '"':
             out.append(text[m.start():j])
         elif text.startswith("/- qpp:V ", m.start()):
-            # the mark of a step in a copy of qpp/certx.py, a line of its own: left out with the line break and the
+            # the mark of a step in a copy of a source, a line of its own: left out with the line break and the
             # indent after it, so that the copy keys as the module's Lean
             j = re.compile(r"\n[ \t]*").match(text, j).end() if text.startswith("\n", j) else j
         i = j
@@ -284,7 +284,7 @@ def read_table(module):
     winner of each chain whose winner is not its first alternative ("first": {ordinal: winner}, the chains reordered)
     or the winners of every chain that ran ("won": {ordinal: [winners]}, the chains cut to them), with the hash of the
     statements it reads ("deps", dependencies) and the hash of its text once cut ("cut")"""
-    try:  # opened, not tested with is_file: a traced run (tools/memo.py) records a missing table as an input too
+    try:  # opened, not tested with is_file: a traced run records a missing table as an input too
         data = json.loads(table_path(module).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {}
@@ -645,7 +645,7 @@ def source(m):
 
 def imports(text):
     """the modules of the repository that a generated file imports (built before the run); the files of all the
-    modules it imports, directly or not, are read, so that a traced run (tools/memo.py) records them as its inputs"""
+    modules it imports, directly or not, are read, so that a traced run records them as its inputs"""
     names = re.findall(r"(?m)^(?:public )?import (\S+)", text)
     direct = [m for m in names if source(m)]
     seen, todo = set(), list(direct)

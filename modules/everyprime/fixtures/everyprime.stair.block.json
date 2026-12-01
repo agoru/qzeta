@@ -1,0 +1,5 @@
+{"kind": "witness", "note": "one block of k powers after the offset c, in the frame T + x_T = 1", "rows": [
+ {"k": "1", "c": "1", "T": "1/2", "x_T": "1/2"},
+ {"k": "3", "c": "2", "T": "2/3", "x_T": "1/3"},
+ {"k": "4", "c": "5", "T": "1/5", "x_T": "4/5"}
+]}

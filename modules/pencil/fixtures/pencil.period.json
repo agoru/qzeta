@@ -1,0 +1,6 @@
+{"kind": "witness", "note": "the ceiling c of (m - 1) j / m in its ceiling form, and its shift by m - 1 when j grows by m", "rows": [
+ {"m": 2, "m1": 1, "j": 1, "c": 1, "v": 1},
+ {"m": 3, "m1": 2, "j": 4, "c": 3, "v": 2},
+ {"m": 5, "m1": 4, "j": 5, "c": 4, "v": 5},
+ {"m": 4, "m1": 3, "j": 6, "c": 5, "v": 2}
+]}

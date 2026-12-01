@@ -69,7 +69,8 @@ From the root of the repository (Python 3, standard library; pytest for the test
     python3 -m qpp.modlean NAME                # lean/QppModules/Name.lean from modules/NAME/NAME.qpp
     python3 -m qpp.modlean --all               # every module, then the index
     python3 -m qpp.modlean --index             # lean/QppModules.lean and the audit lean/Axioms.lean
-    python3 -m qpp.modlean --palomar corner    # lean/QppPalomar/Corner/{Challenge,Solution}.lean, lean/comparator.json
+    python3 -m qpp.modlean --palomar SKELETON  # lean/QppPalomar/NAME/{Challenge,Solution}.lean
+                                               # and comparator.json, one per section of the article
     python3 -m qpp.modfix NAME                 # the fixtures of modules/NAME, on its rows
     python3 -m qpp.kernel SRC.qpp -o OUT.lean  # any source (the examples) over Mathlib; --check runs Lean on it
     python3 -m qpp.closers refresh FILE MOD    # the closer table of a generated file, from a run of Lean
@@ -79,13 +80,13 @@ The Lean, in the Lake project `lean/` (Mathlib from its cache) and in the kernel
 
     cd lean && lake exe cache get && lake build      # the bridge, the modules and the examples
     cd lean && lake env lean Axioms.lean             # the axioms of every row over the kernel
-    cd lean && lake build QppPalomar                 # the Palomar entry (its Challenge warns `sorry`, by design)
+    cd lean && lake build QppPalomar                 # the Palomar entries (each Challenge warns `sorry`, by design)
     cd qpp/lean && lake build QppKernel QppTests     # the kernel and its checks, on Lean core alone
     cd qpp/lean && lake env lean QppTests/Axioms.lean
 
 ## Q++ 0.2: the source and its printers
 
-A module is a Q++ 0.2 file. Its lines, here from `modules/mean/mean.qpp`, with a cited fact of
+A module is a Q++ 0.2 file. Its lines, here for an example module `mean`, with a cited fact of
 `qpp/examples/means.qpp`:
 
     -- Q++ 0.2                                 the format line (not printed)
@@ -93,10 +94,12 @@ A module is a Q++ 0.2 file. Its lines, here from `modules/mean/mean.qpp`, with a
     uses root                                  the modules whose labels it references, then a blank line
     subsection sec:mean Cells that meet by a table
     -- LaTeX prose                             directly above an item or a proof: its description; elsewhere a paragraph
+                                               (directly above a vocabulary line, also the Lean comment of that line)
     lemma lem:mean [cells that meet by a symmetric table: the mean tie]     an item with its title
       core double: A, B in QQ>=0 : A * B + A * B <= A^2 + B^2               a row: its key, then the row
+      -- LaTeX prose                           directly above a row: the head of the Lean comment of that row
       (tie): n in NN>=1, P in Forms(n, n), ... : ...
-      fix (tie) mean.tie                       a fixture of the row (tie): modules/mean/fixtures/mean.tie.json
+      fix (tie) mean.tie                       a fixture of the row (tie): fixtures/mean.tie.json
       neqfix (tie) mean.tie.nosym              a counterexample: the row is false without a hypothesis
     proof lem:mean
       "core double" cases[A <= B; V[hc1 * hc1]; V[hn1 * hn1]]               a proof line: the key of its row, then a word
@@ -104,6 +107,13 @@ A module is a Q++ 0.2 file. Its lines, here from `modules/mean/mean.qpp`, with a
       doi: 10.1017/CBO9781139020411            (stmt: N, optional, the number of the statement in the source)
       given: J, E in NN>=1, u_(1..J) in QQ>0
       (1): (sum j in 1..J, u_(j))^(E + 1) <= J^E * (sum j in 1..J, u_(j)^(E + 1))
+
+A paper of research (`paper NAME`, research/ID/...) may follow its name with `uses A, B`: the papers A and B, each
+the file `A.qpp` with the line `paper A` in research/ID or in a folder of it. It reads their vocabulary, their cited
+facts, their aliases and their proved rows, and those of the papers they use, as a module reads the modules it uses;
+no label and no vocabulary name is defined in two papers that one paper reads. Its Lean imports the modules of the
+papers it uses and opens their namespaces, so it is generated with `--module PREFIX.NAME`, and a used paper A is the
+Lean module `PREFIX.A`.
 
 A row `given:` holds the hypotheses of an item, and `c := t` in it names a term: Lean binds `c` with `h_c : c = t`,
 never expanded. Further lines are `section`, `proof LABEL [title]`, a row `after:` (text after the statement
@@ -240,13 +250,13 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   the exact model of the contexts of the pair (`qpp/ctxmodel.py`). A loss is a sum of
   monomials `c * w^a` (`c` a positive rational, even natural exponents; in a fixture blocks in separate variables, a
   block a monomial or `{"sum": [...]}`), a region a finite union of boxes in the orthant with rational corners, a
-  weight a tuple of positive naturals; the model computes their pair exactly, by the program of `fact:readout`(1) at
+  weight a tuple of positive naturals; the model computes their pair exactly, by the program of the readout at
   the corner of each box (Lin 2017, Theorems 4.8 and 4.10, Propositions 2.5, 3.2, 3.3). Each row of the fixture gives the names of the rule that are not
   pairs, as `{"n": 1, "K": [[2]], "B": [[[1, 2]]], "C": [[[0, 2]]]}` (the loss `w^2`, the boxes `[1, 2]` and
   `[0, 2]`: `top` and `(1/2, 1)`, which tell the two directions of Mono apart); a hypothesis `coef(K, B, p)` binds
   `p`. An existential over a set that the model does not enumerate (`exists z in Point(n) : ...`) is read at the
   witness the row gives under its bound names: the clause holds when its body holds there, and stays undecided when the
-  witness fails it (`fact:strict` of `root`). A witness the row gives is read first over any set, the points of
+  witness fails it. A witness the row gives is read first over any set, the points of
   `NN^n` included, before the bounded reading of the type (the value of a word at a point, `lem:wdepth(core dyad)`);
   a witness outside its type (a coordinate of a point of `NN^n` that is no natural number, one of a point of
   `(QQ>0)^n` that is zero) proves nothing (`lem:witnesswrong` of `qpp/examples/refused/contexts.qpp`). A row holds, fails, is vacuous (a hypothesis is false) or is undecided; the fixture fails if a row fails or is
@@ -255,7 +265,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   model: its fixture `{"kind": "counterexample", "drop": [...]}` gives rows where the hypotheses kept hold, a dropped
   one fails and the conclusion fails. A cit takes one `doi:`; further sources go in an
   `origin: ?{...}` row, which is printed and generates no Lean.
-* A row over the relation of the coefficient of `def:coef`, `(K #coefficient lambda #multiplicity m #weight q #over
+* A row over the relation of the coefficient, `(K #coefficient lambda #multiplicity m #weight q #over
   B)`, is not decided on its definition (lists of boxes at every level). Its fixture may name the relation, `"graph":
   "coefficient"` next to its kind (`model`, or `counterexample` for a `neqfix`): the rule is then read on the
   model, with the relation read as the graph of the model's pair (`K` has the pair `(lambda, m)`, not `top`, over `B`
@@ -263,10 +273,8 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   are, in their order, a loss, a rational, a natural number, a tuple of natural numbers and a region, so that no other
   relation is read so by accident. `(K #bdd B)` keeps its definition (the least value of `K` on `B`), so that a row
   on `top` compares two computations. The reading tests the wording of a row (the direction of an inequality, the
-  larger multiplicity at a tie, a hypothesis that is needed), not the definition: the definition is tied to the
-  model's pair by `lem:readoutlists`(1), (2) with the rows `unique` and `unique tie` of `lem:pair`, for a sum of
-  monomials on a region between two cubes at the origin; on a box with a positive corner and on a union of boxes the
-  model's values are the classical ones that `qpp/ctxmodel.py` cites. A row that ends in `0 < 0` is vacuous on every
+  larger multiplicity at a tie, a hypothesis that is needed), not the definition: the model's values are the
+  classical ones that `qpp/ctxmodel.py` cites. A row that ends in `0 < 0` is vacuous on every
   instance, so its fixtures are `neqfix` lines, one for each hypothesis dropped.
 * A cited rule that the theorems take as a hypothesis (a `doi:` and no `mathlib:`) prints its statement: in a module
   no row of it is keyed `core` or `core NAME` (key it `(1)`; `qpp.modules check`). A cit with `mathlib:` is proved,
@@ -281,7 +289,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   `qpp.modules check` fails on a use outside them, in a given row too). The generated Lean of every module is in the
   one namespace `Qpp`, so a vocabulary name is global: the check fails on a name that two modules define (naming both
   lines), and on a variable named like a word of a module that is not used (rename it, or use the module).
-  `qpp/examples/vocabulary.qpp` uses each row and proof word once; CI generates it and builds and audits its Lean
+  `qpp/examples/vocabulary.qpp` uses each row and proof word once; its Lean is generated, built and audited
   (lean/QppExamples):
   * Constructs only from the primitives of Q++: no row names Lean or Mathlib, and the
     generator and `qpp.modules check` refuse the word `lean` in a row. The primitives are every construct the
@@ -342,10 +350,11 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
 | `NN` | Nat |
 | `X^n` | Fin n -> X |
 | `(X^n)^k` (a tuple of tuples: k rows of n coordinates, X one of NN, NN>=1, QQ>=0, QQ>0) | Fin k -> Fin n -> X |
-| `(X -> Y)` | X -> Y |
+| `(X -> Y)` | X -> Y; NN>=1 -> Y is PNat -> Y, and NN>=1 -> NN>=1 is PNat -> PNat |
 | `(X -> QQ>0), (X -> NN>=1)` (a function with positive values) | X -> {x : Rat // 0 < x}, X -> {x : Nat // 0 < x} |
 | `set(X)` | Set X |
 | `pair` | WithTop (Lex (Prod NNRat (OrderDual Nat))) |
+| `letters(n)` (a word over the letters 1..n: one letter, or a letter followed by a word, never empty) | QppMathlib.Word n (letters Fin n) |
 | *terms* | |
 | `0, 1, 2, ...` | numerals |
 | `a + b, a * b, a / b` | the same |
@@ -361,7 +370,8 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
 | `x_(i), a_(j)_(i), f_(iota)_(i)` (x a tuple of X^n, X one of NN, NN>=1, QQ>=0, QQ>0; a_(j) a member of a family a_(1..k) of such tuples; f a tuple of tuples (X^n)^k; i, iota bound over their coordinates) | x i, a j i, f iota i; i : Fin n, iota : Fin k |
 | `sum i, t; prod i, t` (i over the coordinates of the tuples it indexes) | Finset.sum, Finset.prod over Finset.univ (Fin n) |
 | `sum u <= b, t` (b a tuple of NN^n: the lattice points u of the box [0, b], cut by rows through iverson) | Finset.sum over Finset.Icc 0 b |
-| `sum k in a..b : C_1, ..., C_J, t; sum i : C_1, ..., C_J, t; sum u : C_1, ..., C_J, t; sum u in T : C_1, ..., C_J, t` (the points of the range at which every clause holds; on the lattice the points of (NN>=1)^n, or of NN^n when T is a tuple type of NN^n, the first clause bounding the content by a level) | Finset.sum over Finset.filter of Finset.Icc a b, Finset.univ, Finset.Icc 1 (fun _ => L) (Finset.Icc 0 (fun _ => L) for a point typed in NN^n) |
+| `prod a in w, t; sum a in w, t` (a over the letters of a word w, by the recursion of the word: at one letter its factor or its term) | QppMathlib.Word.prod w (fun a => t), QppMathlib.Word.sum w (fun a => t) |
+| `sum k in a..b : C_1, ..., C_J, t; sum i : C_1, ..., C_J, t; sum u : C_1, ..., C_J, t; sum u in T : C_1, ..., C_J, t` (the points of the range at which every clause holds, a clause a comparison, a family of comparisons or a relation row; on the lattice the points of (NN>=1)^n, or of NN^n when T is a tuple type of NN^n, the first clause bounding the content by a level) | Finset.sum over Finset.filter of Finset.Icc a b, Finset.univ, Finset.Icc 1 (fun _ => L) (Finset.Icc 0 (fun _ => L) for a point typed in NN^n); a relation clause is its structure, decided by its classical instance |
 | *propositions* | |
 | `=, !=, <, <=, >, >=` (chains) | =, !=, <, <=, >, >= (chains joined by and) |
 | `P, Q; P or Q; P => Q; P <=> Q; not(P)` | and, or, implies, iff, not |
@@ -373,7 +383,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
 | `coef(K, B, p)` (a context row) | an argument of the statement |
 | `prog(v, w_(1..L) in QQ>=0, ROWS : COST) = P` (an atom, P a pair; with families of scales and universal rows) | NAME.IsProg {x : Fin k -> Rat \| 0 <= x i, ROWS} (fun x => COST) P: P = top and no point is feasible, or P = NAME.mk L d with L : NNRat the least value of the cost (IsLeast, Set.image) and d the dimension (Module.finrank of the vectorSpan, a Submodule) of the feasible points of cost L (Set.ofPred); over families of scales, k is the number of the scales plus the lengths of the families, and the scale j of the block at the offset o is NAME.blk x o j (over the kernel Idx.extend 0 x (o + j), by Option.elim) |
 | *objects* | |
-| `K(w)` | K w |
+| `K(w); f(t)` (f a function on NN>=1, t a count) | K w; f t, the counts of t bound in PNat or read with their premise as <n, hp_n> : PNat, a sum index by the identity |
 | `forall w in B : P; exists w in B : P` | forall w in B, P; exists w in B, P |
 | `join(x, y)` (two tuples of one type row) | Fin.append x y |
 | `B times C` (two sets of tuples) | Set.image2 Fin.append B C |
@@ -414,7 +424,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
     and `g in Rows(n, k)`, the row of `(g #zwide t)` reads `k <= t` (`k, n := n, k`); a bundle that `take` gives
     part by part reads them from the set of its existential (`lem:ztake`: `exists B in ZBox(r, h)` gives
     `k, n := r, h`). An argument may be a family, of objects or of numbers, indexed from 0 or 1 (`relation (P #chain
-    M #floors a #top m ...) := ..., P_(0..m), M_(0..m) in Line, a_(0..m) in QQ>=0, ...`, `lem:chain`): its Lean
+    M #floors a #top m ...) := ..., P_(0..m), M_(0..m) in Line, a_(0..m) in QQ>=0, ...`): its Lean
     argument is the function of its index (`P : Nat -> Line`, over the kernel `Count0 -> Line`), the bound of its
     members is the item's, not a field, and at a use the argument is the name of a family of the scope;
   * `type Point(n) := (QQ>=0)^n`, `type Loss(n) := Point(n) -> QQ>=0`, `type Region(n) := set(Point(n))`: a type
@@ -424,8 +434,16 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
     construction, so that `join` and the contexts need no side proof; it types
     tuples, sets, the arguments of functions and their values (`type PosLine := NN -> QQ>0`); `NN>=1` in a type row
     is the type of the positive counts `{x : Nat // 0 < x}`, as a coordinate (`type PosGrid(n) := (NN>=1)^n`, and
-    `((NN>=1)^n)^k`), as the value of a function (`NN -> NN>=1`) or as a part of a bundle, while in a binder
-    `x in NN>=1` stays the hypothesis `1 <= x` (`lem:zposcount`); over the kernel such a coordinate, value or part is a `Count`, a value in `QQ>0` a `Mass`, and
+    `((NN>=1)^n)^k`), as the value of a function (`NN -> NN>=1`), as the domain of a function (`NN>=1 -> QQ>0`,
+    typed over Mathlib on `ℕ+` (`PNat`), `NN>=1 -> QQ>0` as `ℕ+ -> {x : Rat // 0 < x}` and `NN>=1 -> NN>=1` as
+    `ℕ+ -> ℕ+`, and read at a point `t` written in the operations of `ℕ+`: a name of NN>=1 that reaches such a
+    point is bound `(t : ℕ+)`, with no hypothesis, and read by its cast `(t : ℕ)` everywhere else, a numeral is
+    `(1 : ℕ+)`, and a sum whose index reaches such a point runs over `(Finset.Icc 1 m).subtype (1 ≤ ·)`; a point that
+    is not a term of positive counts is refused) or as a part of a bundle, while in a binder `x in NN>=1` that
+    reaches no such point stays the hypothesis `1 <= x` (`lem:zposcount`); in a proof, a universal of the goal over
+    `NN>=1` whose name reaches such a point is introduced in `ℕ+` as the statement binds it, a rule of the facts
+    binds such a name in `ℕ+` with no bound, and a name in `NN` with its premise `1 <= x` in scope is the point
+    `⟨x, h⟩ : ℕ+` (a step that reads a function on the positive counts at a name the goal binds in `NN>=1`); over the kernel such a coordinate, value or part is a `Count`, a value in `QQ>0` a `Mass`, and
     their bounds are read by the bridge, not written as hypotheses; a quantifier over a tuple of `NN>=1` or `QQ>0`
     inside a statement is refused over the kernel with its reason (the bridge reads quantifiers over tuples of `NN`
     and `QQ>=0` only), and stays over Mathlib; a tuple may be written in its binder, `x in X^n` or `s in (X^n)^k`
@@ -582,8 +600,8 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   `sum[W]` reads a sum whose term has the factor `iverson(iota = j)`, with `iota` and `j` of one range, as its term
   at `j` (`Finset.sum_eq_single`); with `j` an index of a shorter range (`Fin n` within `Fin (n + 1)`), or a count
   `t + 1` where `iota` runs over `Fin (t + 1)`, as its term at the element of the same count, when no other factor
-  indexes a tuple by `iota` (the rows of `Prog(n + 1, n)` read at a coordinate `p` or at the count `n + 1`, as in
-  `lem:binomial`; over Mathlib the element `<p, _>` of `Fin (n + 1)`, the other terms absent by `Fin.ext`; at a count
+  indexes a tuple by `iota` (the rows of `Prog(n + 1, n)` read at a coordinate `p` or at the count `n + 1`);
+  over Mathlib the element `<p, _>` of `Fin (n + 1)`, the other terms absent by `Fin.ext`; at a count
   `j` the element `<j - 1, _>`, its bound and `1 <= j` by terms where they have one, with no `omega`: `Nat.sub_lt`
   of `1 <= j` from a count `t + 1` or `t + (u + 1)` (`Nat.le_add_left`) or from a tie `j = t + 1` by name, then
   `j <= n` by name unless `j` is the size `n` of the range, and every other term absent by `b + 1 != j` from
@@ -684,7 +702,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   module of each `mathlib:` row. Over Mathlib a file sets `maxHeartbeats` to 2000000: a closing word is a search, the
   alternatives that fail spend the budget of the declaration, and a proof of several steps, each by a closing word,
   can pass the default 200000 (an option of the elaborator; the kernel checks the proofs as they are). The budget is
-  per declaration: tower's `lem:link(top)`, about 40 steps in one row, passes at 2000000 and not at 1000000.
+  per declaration: a row of about 40 such steps can need 2000000, where 1000000 is not enough.
 
 ### Types and proof words
 
@@ -713,7 +731,8 @@ Proof words:
   range written two ways whose upper bounds a fact of the step ties, `hi = hi'` in counts (`Finset.sum_congr` over
   the two ranges equal by that fact, `lem:layer`(unit)), or an identity of rings, where the two sides are one polynomial in the same atoms (a sum, an indicator, an entry), up to
   their bound names (`ring1`); the places are reached by congruence through a sum over one range
-  (`Finset.sum_congr`) and through `+` and `*`, each argument a goal. Where each sum of the goal is named by a fact,
+  (`Finset.sum_congr`), through `+` and `*`, each argument a goal, and through a power whose base or exponent is one
+  on both sides (`congrArg`). Where each sum of the goal is named by a fact,
   the laws are used only when one of them applies, else linear arithmetic over the sums as below (`lem:zsumlaws`,
   `lem:zfactplace`);
 * `eq`, `I`, `eq[h_c, 2 * h_1]` (each equation either way round): the equations of the given that define a local
@@ -729,7 +748,8 @@ Proof words:
   one `linear_combination` with no remainder left to a search: an inequality times its multiplier is
   `mul_le_mul_of_nonneg_left` (or `mul_lt_mul_of_pos_left`) with the sign of the multiplier written (a numeral by
   `norm_num`, a multiplier of several terms term by term by `add_nonneg` and `mul_nonneg`, or `add_pos` and
-  `mul_pos` for a strict one, a count by its cast, a sum of terms at least 0 by `Finset.sum_nonneg`, a deficit
+  `mul_pos` for a strict one, a count by its cast, a sum of terms at least 0 by `Finset.sum_nonneg` (over a range, the
+  coordinates, or a cell of either, its clauses aside), a deficit
   `max(a - b, 0)` by `le_max_right`;
   `lem:zmultsign`), so that `linear_combination` runs no `positivity` on a coefficient, and the rest, a sum of
   positive monomials in the masses, one term `0 < c * m` per monomial, each sign by the name of its hypothesis
@@ -777,11 +797,11 @@ Proof words:
   does not: each denominator above 0 by the signs of its names, the tie by `mul_inv_cancel₀`, its multiplier
   computed by `qpp/fieldcert.py` (`lem:zdentie`). A power of a count as a coefficient is read with its cast
   pushed in, as the goal reads it (`lem:zpowcoef`). A sign with no name, or a quotient whose sides or denominators
-  are not read, leaves the remainder to the closer, a search that `modules/searches.toml` counts.
-  The data of the bare `V` of the modules are read once from Lean by `qpp/certx.py`: the combination that `linarith`
+  are not read, leaves the remainder to the closer, a search.
+  The data of a bare `V` may be read once from Lean: the combination that `linarith`
   finds, whose coefficients are constants over the parameters read as atoms, is written in the source where the
-  generator checks it exactly and Lean accepts its `linear_combination`; with `--cases --bare --searched`, every
-  bare `V` whose step is still a search gets the certificate of the exact LP over the facts of its step, their
+  generator checks it exactly and Lean accepts its `linear_combination`; a
+  bare `V` whose step is a search may get the certificate of the exact LP over the facts of its step, their
   products two by two and their roundings, named in the data (`h_1 * hw2` for a product);
 * `LP[p_1, ..., p_J; extra]`, the LP certificate of a program (an item whose given declares scales in `QQ>=0`): one price per row of the given on the scales, in order, read as `V[p_1 * h_r1, ...]`, then further data; a row `at: x := t, ...; ...` states that the points satisfy the rows and attain the value of the row `cost >= value` (its proof generated); `qpp/lp.py` checks the same certificates in exact arithmetic (`qpp/examples/programs.qpp`);
 * `prog[w_1, ..., w_J; v := t, ...; ...]` on an atom `prog(...) = (l, m)`: one price per row, in order, then each
@@ -823,7 +843,7 @@ Proof words:
   - GAP, only at `m = 2`, is the word of `T1 < T2`, the free scale at the two points: the dimension is at least 1
     (`one_le_faceDim`).
   The rows that state the value, the points and the ties are the item's own (value), (point), (only) and (edge)
-  rows (`lem:capped`); the word assembles them, and each refusal names the goal it could not write;
+  rows; the word assembles them, and each refusal names the goal it could not write;
 * `V` with no data: first the goal by name where it has one: a fact of the step that states it, up to the
   names they bind (`exact_mod_cast h`), a part of such a fact (a conjunct or a link of a chain, `(h).2.1`), or the
   instance of a fact over one index at an index in scope, or a part of it (`exact_mod_cast h i`); the range of the
@@ -847,8 +867,8 @@ Proof words:
   tuple of `NN` given by a formula in its coordinate), over a number, or over an object of a type row (a bundle, a
   point) given by its name in scope (`ih_k[A := E, u := u2]`), of that name, the names that the fact binds
   renamed first, so that a free name of the formula is captured by nothing. Where the goal is no implication, each
-  premise of the instance is a fact of the step by name (as `V` names a fact up to the names it binds), given to the
-  instance in order; none is searched. A sum whose term carries the indicator of its index at a given point is
+  premise of the instance is a fact of the step by name (as `V` names a fact up to the names it binds), a
+  conjunction by its conjuncts, each a fact by name, given to the instance in order; none is searched. A sum whose term carries the indicator of its index at a given point is
   collapsed to the term at that point by a fixed list of rewrites (`Finset.sum_ite_eq`), unless the goal writes that
   indicator, and the instance so written is the goal (`exact_mod_cast`): the proof states it and Lean checks it
   (`lem:zfactat`, `lem:sumupperside`);
@@ -892,13 +912,38 @@ Proof words:
   the row and no other binder may depend on `n` (they would have to be generalized: refused). A coordinate in an
   exponent, `2^(l * A_(i))`, indexes its tuple as anywhere else, so `ind` on a product over the coordinates splits
   off the last factor;
+* over Mathlib, `ind[w; W; W']` on a word `w` of the row (a binder of `letters(n)`): induction on the word, by its
+  two forms (`induction w`), so neither case reads an empty word; `W` proves the goal at one letter, the letter named
+  as the first binder over `w` in the goal (`prod i in w, t` names it `i`), and `W'` the goal at a letter followed by
+  a word, with the goal on that word as the fact `ih_w`. No hypothesis of the row and no other binder may depend on
+  `w`. Two products or two sums over the letters of one word compare letter by letter with `sum[W]`
+  (`QppMathlib.Word.prod_congr`, `QppMathlib.Word.sum_congr`), `W` proving the relation of the factors at a letter;
+* over Mathlib, a sum of indicators over the coordinates of a tuple against 1: `1 <= sum k, iverson(C)` where `W`
+  proves `exists k : C` (the term at the witness, `Finset.single_le_sum`), and `(sum k, iverson(C)) <= 1` where `W`
+  proves `forall k, k2 : C, C(k2) => k = k2` (`Finset.sum_boole`, `Finset.card_le_one`); with the sums of a
+  constant and the exchange of two sums, a count by double counting; the same over the lattice points of a box, `sum u <= B, iverson(C)` with `B` a
+  name of a type row: at least 1 where `W` proves `exists u in T : (forall i : u_(i) <= B_(i)), C` (the witness a
+  point of `Finset.Icc 0 B`), at most 1 where `W` proves `forall u, u2 in T : (forall i : u_(i) <= B_(i)), C,
+  (forall i : u2_(i) <= B_(i)), C(u2) => forall i : u_(i) = u2_(i)` (the two points one by `funext`);
+* over Mathlib, on the coordinates of a tuple of numeral length `r` (1 to 8: `Weight(2)`, or the rows of a witness
+  of `take` given by a formula): where the two sides are no two sums over one range, `sum[W]` writes each sum and
+  each product of the goal over such coordinates whose term reads the index only as the count it is (no coordinate
+  at it and no comparison with another index) as its `r` terms, the index `i` of `Fin r` the count `i + 1`, and `W`
+  proves the relation of the terms (`Fin.sum_univ_two`, ..., with the values of the literals of `Fin r`); a goal
+  that keeps another sum over the coordinates of one of these lengths, with its index read as an index, is refused
+  (`take[w_(k) := q^k; sum]` on `(sum l, w_(l) * x) = q * x + q^2 * x`);
 * over Mathlib, on the coordinates and the boxes: `sum[W]` also compares two sums over the coordinates (or over one
   box) term by term, with the hypotheses `forall i : P` at the index, and over a box the hypotheses `forall w in X :
   P` over the type `X` of its points at the point (`lem:zsumfac(boxfact, boxwith)`), the point's place in the box
   as the fact `forall i : u_(i) <= b_(i)`, and the term by any word of a goal (`with`, `cases`, `take`); `ind` on sums over the coordinates of tuples of
   length `n` (`n` a name) is the induction on `n`, the tuples and the hypotheses over every coordinate generalized:
   the case 0 by `simp`, the step with the last coordinate split off (`Fin.sum_univ_castSucc`) and the relation at the
-  first `n` coordinates (`Fin.init`); `box` compares a count over a box, `sum u <= b, iverson(R)` or
+  first `n` coordinates (`Fin.init`); a tuple of tuples `(NN^m)^n` moves with the coordinates as a tuple does;
+  `ind[ONE; LAW; EACH_1, ..., EACH_k]` proves a relation row of products (or sums) over the coordinates the same way,
+  by three references applied by unification: `ONE` the relation at the empty products (sums), `LAW` the relation at
+  two arguments giving it at their product (sum), applied to the relation of the first `n` coordinates and to the
+  factor of the last one, which `EACH_1` proves, then `EACH_2` the goals it leaves, and so on (a relation of the
+  values of a monomial at the corners of a square of steps, from the relation at each coordinate); `box` compares a count over a box, `sum u <= b, iverson(R)` or
   `sum u <= b, 1`, with the points of a box `prod i, (c_(i) + 1)` (`Pi.card_Icc`, `Finset.card_le_card`): from above
   when every point of the cut lies under `c`, from below when every point under `c` lies under `b` and meets `R`
   (`box[W]`: `W` for `R`), and the equation `sum u <= b, 1 = prod i, (b_(i) + 1)`; the goals at a point are closed
@@ -916,20 +961,24 @@ Proof words:
   `sum u <= b, iverson(R) = sum s <= B, sum u <= b, iverson(R, S(u) = s)` (or `<=`), `S` a function of the points
   (`type Sizes(n, r) := Exponent(n) -> Exponent(r)`), from a hypothesis that the map sends each point of the cut into
   the box, `forall u in T : P => forall s in T' : S(u) = s => forall X : s_(X) <= B_(X)`, its premise read from the
-  point (`tauto`; `pivots`, `thm:pivots(core weight)`);
+  point (`tauto`; `pivots`, `thm:pivots(core weight)`); or by the value of a map into the counts of a range,
+  `sum s in 0..B, sum u <= b, iverson(R, S(u) = s)`, from `forall u in T : P => forall s in NN : S(u) = s => s <= B`;
 * sums over a cell (`sec:lattice` of `qpp/examples/vocabulary.qpp`; the forms refused in
   `qpp/examples/refused/lattice.qpp`). `sum k in a..b : C_1, ..., C_J, t`, `sum i : C_1, ..., C_J, t` and
   `sum u : C_1, ..., C_J, t` sum `t` over the points of the range (an index range, the coordinates of the tuples `i`
   indexes, the positive lattice points `u` of `(NN>=1)^n`) at which every clause holds. A clause is a comparison by `<`, `<=`, `=`,
-  `>=`, `>` (a chain is one clause per link) or a family of them, `forall j : A(j) rel B(j)` over the coordinates or
-  `forall j in NN>=1 : j <= B => A(j) rel B(j)` over a bounded index; no `!=`, `or`, `not`, `=>` and no deficit in a
+  `>=`, `>` (a chain is one clause per link), a family of them, `forall j : A(j) rel B(j)` over the coordinates or
+  `forall j in NN>=1 : j <= B => A(j) rel B(j)` over a bounded index, or a relation row of the vocabulary, written in
+  parentheses, `(a #ztie b #zmod m)`: over Mathlib and over the kernel it is the relation's structure inside the
+  filter, decided by its classical instance, and its toMath lemma reads it in the transfer
+  (`lem:latcellrel`); no `!=`, `or`, `not`, `=>` and no deficit in a
   clause (a complement or a union of cells is a sum of cell sums), and no `iverson` of the point in `t` (the
   comparison is a clause). On the lattice the first clause bounds the content by a level, `sum i, c_(i) * u_(i) + O
   rel L` (`rel` one of `=`, `<=`, `<`; `c` a tuple of `(NN>=1)^n`, or every weight 1 and the length of `u` read from
   a tuple that it meets; `O`, `L` in `NN` free of `u`), so that `u_(i) <= L` and the cell lies in the box
   `[1, L]^n`. The range of the point is a parameter: `sum u in T : ...` names the type of the point, needed when the
-  point meets no other tuple, a tuple type of `(NN>=1)^n`, or of `NN^n` (the box `[0, L]^n`: a zero, listed in
-  `modules/zeros.toml`, only to restate a row that already holds it); `PosGrid(r)` and `Grid(r)` of `qpp/examples`
+  point meets no other tuple, a tuple type of `(NN>=1)^n`, or of `NN^n` (the box `[0, L]^n`: a zero, only to
+  restate a row that already holds it); `PosGrid(r)` and `Grid(r)` of `qpp/examples`
   are examples of the two. Over Mathlib the sum is `Finset.sum`
   over `Finset.filter` of the clauses on the holder (`Finset.Icc a b`, `Finset.univ`, `Finset.Icc 1 (fun _ => L)` or
   `Finset.Icc 0 (fun _ => L)`); over the kernel it is the sum over the holder of the indicator of the clauses times
@@ -940,7 +989,7 @@ Proof words:
   totality `forall t in T : C_1, ..., C_J => exists u in T' : Q_1, ..., Q_p, D_1, ..., D_K` and the injectivity
   `forall t, t2 in T : forall u in T' : C(t), C(t2), Q(t, u), Q(t2, u) => forall k : t_(k) = t2_(k)`
   (`Finset.card_le_card_of_forall_subsingleton`), each image placed in the box of its level from its content clause
-  (`Finset.single_le_sum`, each weight at least 1; the second cell over `NN^n` for now); `simplex` counts the wall
+  (`Finset.single_le_sum`, each weight at least 1; the second cell over `NN^n`); `simplex` counts the wall
   `sum k, t_(k) = m` of the lattice of `NN^r`, `(sum t in T : sum k, t_(k) = m, 1) = binom(m + d, d)` with
   `r = d + 1` a fact by name (the weak compositions, Mathlib's `Finset.card_finsuppAntidiag_nat_eq_choose`, and
   `Nat.choose_symm_add`), and the positive wall at the level `m + r`, `(sum t in T : sum k, t_(k) = m + r, 1)
@@ -956,12 +1005,13 @@ Proof words:
   once the named ties are read there (a tie, a family over the coordinates, or a family over the range whose premises
   are its bounds; `Finset.filter_congr`, the conjunction up to order by `and_comm`, `and_left_comm`, `and_assoc`); the
   generator checks the agreement on the clauses before it writes any Lean. A point of a cell over a range is a point
-  of the range: `sum[W]` and `trichotomy[W]` give `W` its range `m_rng` and the families over the range at it. A cell
-  over a range with a clause `m = p` among its clauses is its term at `p` by `sum`, the other clauses at `p` facts by
+  of the range: `sum[W]` and `trichotomy[W]` give `W` its range `m_rng` and the families over the range at it; a
+  point of a cell over the coordinates is a coordinate of its tuples, and the families over those coordinates hold
+  at it. A cell over a range with a clause `m = p` among its clauses is its term at `p` by `sum`, the other clauses at `p` facts by
   name (`Finset.sum_eq_single_of_mem`, the bounds of `p` facts by name); over the coordinates the one clause `i = k`.
   An index `i` over the coordinates has `1 <= i` and `i <= n` as facts by name. The exchange `sum j, (sum m in a..b : C, D(j),
-  t) = sum m in a..b : C, (sum j : D(j), t)`, `C` free of `j`, is read by `sum` (`Finset.sum_comm`, the clauses as
-  indicators);
+  t) = sum m in a..b : C, (sum j : D(j), t)`, `C` free of `j` (or no clause `C`, the outer sum over the range itself)
+  and the term `t` reading `j` or not, is read by `sum` (`Finset.sum_comm`, the clauses as indicators);
 * over Mathlib, `pascal`: `sum j in 0..J, binom(j + k, k) / 2^j <= 2^(k + 1)` by induction on `k` for every `J`
   (Pascal's rule shifted, `S_(k+1)(J+1) = S_k(J+1) + S_(k+1)(J)/2`, and the absorption of the last term, the terms at
   least 0; the case `k = 0` the geometric sum), and `sum j in 0..J, (j + 1)^k / 2^j <= (prod i in 1..k, i) *
@@ -995,6 +1045,9 @@ Proof words:
 * over Mathlib, `choice`: a witness at each coordinate as one tuple, `exists z in T : forall i : P(i, z_(i))` (or
   `forall k : forall i : P(k, i, z_(k)_(i))` for a tuple of tuples) from a fact `forall i : exists x in S : P(i, x)`
   over the same coordinates, `S` one of `NN`, `QQ>=0`, `QQ>0` (`Classical.choose`, a rational witness with its sign);
+  several tuples at once, `exists z_1, ..., z_k in T : (forall l : Q_1), ..., (forall l : Q_m)`, from a fact `forall
+  l : exists x_1, ..., x_k in S : Q_1, ..., Q_m` read at `x_j = z_j_(l)`, `S` one of `NN`, `NN>=1` (Mathlib's
+  `choose`, a witness in `NN>=1` with its bound from the fact);
   the fact a hypothesis or a step of `with` (`lem:zchoice`); over points, a map `exists S in T : forall u in X :
   forall s in Y : S(u) = s => P(u, s)` (`T` a type row of functions from `X` to `Y`, as `Sizes(n, r) := Exponent(n)
   -> Exponent(r)`) from a fact `forall u in X : exists s in Y : P(u, s)` (`Classical.choose`);
@@ -1070,7 +1123,7 @@ Proof words:
   witness of its own type is given above (a part in `NN` by a term); the witness is the anonymous constructor of the
   bundle's structure, and the parts are read into the rest (`lem:zbundle`(build), (cert)). A bundle given by its
   parts is read through them, or whole as the argument of a relation, whose fields then read its parts
-  (`lem:regular`(out) in `regular`: `pi #prices Pr #content c #value r / 2` with `Pr` built by `take`); `unfold` reads
+  (as `pi #prices Pr #content c #value r / 2` with `Pr` built by `take`); `unfold` reads
   such a relation by its iff (`refine (R_iff _ ...).mpr ?_`) and the parts in;
 * over Mathlib, a goal over the rows of a join is split at the seam: `forall k : P` into the two halves, each by the
   same word (`Fin.forall_fin_add`), `sum k, F` into the sum of the two sums (`Fin.sum_univ_add`), `exists k : P` into
@@ -1173,7 +1226,8 @@ Proof words:
   (`iverson((s #feasible Pr #level L))`); as a hypothesis it is read by its fields as before (`h_k.h1`), and
   `unfold` also reads the relations that stand as fields of a given one (`h_k_1.h1`, the prices inside a
   certificate). A goal that is a relation is proved field by field; with `logic`, the relation is first tried as
-  a whole, as one fact may give it;
+  the instance of a rule of the step at its arguments (a hypothesis over every point, by name), then as a whole, as
+  one fact may give it;
 * over Mathlib, a region by a predicate, `take[R := {w in X : P}; W]`, in a proof only: `R` is a new name of a type
   row `set(X)` (`X` a type row of tuples), the set `{w : X | P}` in Lean (`obtain` with its membership by
   `Iff.rfl`), with two facts in Q++ terms for `logic`, `take` and the references: `forall w in R : P` and `forall w
@@ -1199,8 +1253,8 @@ Proof words:
   `Nat.cast_ofNat`, `Nat.cast_zero`); over a box, a fact `forall u in X : (forall i : u_(i) <= b_(i)) => P` has its
   premise discharged by the range of the index; over a range, a fact `forall r in NN : P(r)` is read at the index
   (`lem:zsumat`); two products over
-  the same coordinates, or over the same range `lo..hi` with the facts at the index as for a sum
-  (`lem:exchange`(period)), are compared term by term as sums, `=` by `Finset.prod_congr`, `<=` (or `>=`) by
+  the same coordinates, or over the same range `lo..hi` with the facts at the index as for a sum,
+  are compared term by term as sums, `=` by `Finset.prod_congr`, `<=` (or `>=`) by
   `Finset.prod_le_prod₀` with each factor of the smaller product at least 0 (its sign from its atoms, else
   `positivity`; `lem:zsumfac`), and two sides that read the same close the goal. Two nested sums in the other order
   on the right, `sum x in X, sum y in Y, F` and `sum y in Y, sum x in X, G` (ranges, coordinates or the lattice
@@ -1256,14 +1310,18 @@ Proof words:
   `a^n = b^n` when `a = b` has one;
 * `div[c]` (`div[c; W]`): `0 <= t`, `t <= 0` or `t = 0` from the same of `c * t`, with `0 < c`;
 * a row of several clauses takes one word per clause, separated by `;`; a conjunction one word per conjunct, or one
-  reference whose conclusion is the conjunction (the step of an induction over a pair of ties, `lem:moments`), and a
+  reference whose conclusion is the conjunction (the step of an induction over a pair of ties), and a
   chain `a <= b <= c` one word per link, separated by `,` (over Mathlib one `V` is `V` on each link); an implication
   introduces its hypothesis;
-* a reference `lem:y(k)[x := t]` (`exact`), the key `k` of one word or several (`lem:lists(outer dilation)`, in
-  Lean `lem_lists_outer_dilation`). Over Mathlib: a family by a formula in its index,
+* a reference `lem:y(k)[x := t]` (`exact`), the key `k` of one word or several (`lem:y(outer dilation)`, in
+  Lean `lem_y_outer_dilation`). Over Mathlib: a family by a formula in its index,
   `fact:termwise[b_(i) := c]` (`fun i => c`); a function on points by a formula in its point, `K(v) := t`, for a
-  binder of a type row `X -> Y` with `X` a tuple type and `Y` one of `QQ>=0`, `QQ`, `NN` (`fun v => t`, a value in
-  `QQ>=0` with its sign by `positivity`; `lem:zpointfun`, and `thm:pivots`(core weight) at `w(s) := t`); a family of
+  binder of a type row `X -> Y` with `X` a tuple type or `NN` (a function on the counts, `type Terms := NN -> QQ>=0`)
+  and `Y` one of `QQ>=0`, `QQ`, `NN`, also through a type row
+  (`type Value(n) := Exponent(n) -> NN`) (`fun v => t`, a value in `QQ>=0` with its sign by `positivity`;
+  `lem:zpointfun`, and `thm:pivots`(core weight) at `w(s) := t`); a function given by an indicator,
+  `R(z) := iverson(C)`, whose instance reads each row `R(z) = 1` as the clause `C` (beta, then
+  `ite_eq_left_iff`); a family of
   such functions by a formula in its index and its point, `W_(p)(s) := t`, for a binder `W_(1..J)` of the same
   type (`fun p => fun s => t`; `lem:zfamfun`, a reader of `thm:pivots`(cover)); a family on the counts by a
   formula in its two indices, `W_(c)(d) := t`, for a binder `W_(0..P)` of a type `NN -> QQ>=0` (`fun c => fun d =>
@@ -1290,11 +1348,10 @@ Proof words:
   of the goal, its memberships and premises by name, as `logic` reads a rule with no word), then by `apply`
   (its membership by `assumption`), and so at a point of a type row (`forall y in
   Point(n) : P => Q`, its premise by `assumption`, `lem:zall`); a reference whose row concludes an implication
-  `P => Q` is applied the same way, its premise `P` at the data by `assumption` (`lem:chamber`(upper) of `cells`,
-  on (walk)). A reference on a universal or an implication goal is first tried whole (`exact` of its instance),
+  `P => Q` is applied the same way, its premise `P` at the data by `assumption`. A reference on a universal or an implication goal is first tried whole (`exact` of its instance),
   before the binders and the premises of the goal are introduced (`lem:zwholeref`). A `with` step whose clause is the
   instance of the reference's row at the data, an implication or a universal included, is that row whole (`exact`),
-  applied to the facts by the word after it (`logic`; the cores of `lem:pass`). A fact over several indices is applied
+  applied to the facts by the word after it (`logic`). A fact over several indices is applied
   at its indices in order (`h_7(l, i)`). The reading of a
   program row:
   `lem:y(k)[x := t; at v_1 := t_1, ..., v_k := t_k]` on a row `prog(...) = (l, m)` gives `l <= COST` at the point
@@ -1304,7 +1361,7 @@ Proof words:
   (`lem:zprogread`, `lem:zprogguard`; refused: a point without every scale or with a name that is no scale, and
   a row that is no program, `qpp/examples/refused/programs.qpp`); printed `[x:=t;\ \text{at}\ v_1:=t_1]`.
   Printed as written,
-  `[f_i:=G;\ H\ \text{by}\ F]`, the composition `o` of def:syntax with its hypothesis named; latex2qpp reads it back. A
+  `[f_i:=G;\ H\ \text{by}\ F]`, the composition `o` with its hypothesis named; latex2qpp reads it back. A
   side goal quantified over an index set `NN>=k` with a bound, `forall j in NN>=k : j <= N => P`, is the universal
   over `NN` with the premise `k <= j`. Refused cases:
   `qpp/examples/refused/references.qpp` (`--refused --given` names the cited rules that set them up).
@@ -1314,23 +1371,29 @@ A row with a hole or outside the fragment is listed with the reason in the heade
 
     means.qpp:23: error: linarith failed to find a contradiction ... [Lean line 29]
 
-### The Palomar entry
+### The Palomar entries
 
-The entry of the Lake project `lean/` is the module `corner`: the statements of its rows over Mathlib (namespace
-`QppMathlib`). `python3 -m qpp.modlean --palomar corner` writes, from `lean/QppModules/Corner.lean`:
+The entries of the Lake project `lean/` are the sections of the article that print rows, one Comparator configuration
+for each: the statements of the rows that the section prints, over Mathlib (namespace `QppMathlib`). Palomar takes
+one configuration for each entry, with a Challenge of at most 1,000 lines and 100 KiB, and the printed rows do not fit
+in one. `python3 -m qpp.modlean --palomar SKELETON` reads the sections of the skeleton (a heading
+`\section{...}\label{sec:x}` of the skeleton, or a section of a module that it includes, holds what is included up to
+the next one), leaves out the items and rows that its lines `% print: omit` cut, and writes, for the section `sec:x`,
+from the generated files of the modules it prints:
 
-* `lean/QppPalomar/Corner/Challenge.lean`: the modules of Mathlib and of Lean core that the library reads; each
-  `def NAME.statement : Prop` of the rows, repeated verbatim from the library with its source row in its docstring;
-  then each theorem `NAME : NAME.statement` with `sorry`.
-* `lean/QppPalomar/Corner/Solution.lean`: imports `QppModules.Corner`, which proves the theorems.
-* `lean/comparator.json`: the Challenge, the Solution, the theorems in the order of the module, and the three axioms
-  `propext`, `Quot.sound` and `Classical.choice`.
+* `lean/QppPalomar/X/Challenge.lean`: the modules of Mathlib and of Lean core that the library reads; each
+  `def NAME.statement : Prop` of the printed rows, repeated verbatim from the library, with its row and the line of its
+  module in its docstring; then each theorem `NAME : NAME.statement` with `sorry`.
+* `lean/QppPalomar/X/Solution.lean`: imports the modules, which prove the theorems.
+* `lean/QppPalomar/X/comparator.json`: the Challenge, the Solution, the theorems in the order of the section, and the
+  three axioms `propext`, `Quot.sound` and `Classical.choice`.
 
-`lake comparator` checks that the Solution proves each statement of the Challenge with no axiom beyond those three;
-Palomar replays the check in Lean's kernel, NanoDa and con-ron. `lean/formalization.yaml` is the metadata
-of the entry (the article it formalizes, its scope, and the alignment of its theorems). A Challenge has at most
-1,000 lines and 100 KiB, every Lean file of the project starts with the `module` header and has at most 10,000
-lines, and the project has one licence file at its root.
+It also writes `status.scope` and `alignment` of `lean/formalization.yaml`, the metadata of the entries (the article
+they formalize, the configurations, and the alignment of their theorems); its other fields are the author's. A folder
+of `lean/QppPalomar` that the generator wrote and that no section names is removed. `lake comparator` checks that the
+Solution of each configuration proves each statement of its Challenge with no axiom beyond those three; Palomar
+replays the check in Lean's kernel, NanoDa and con-ron. Every Lean file of the project starts with the `module` header
+and has at most 10,000 lines, and the project has one licence file at its root.
 
 Over the kernel the generator writes an entry too, for a source with a line `advertise lem:mean(1), lem:square` that
 names its headline results (`--kernel-target NS`, as for `qpp/examples/means.qpp`). Beside `OUT.lean` it writes:
@@ -1346,8 +1409,8 @@ names its headline results (`--kernel-target NS`, as for `qpp/examples/means.qpp
 A statement that names a word of its source (a type row, a relation, a define) stops this generator: those come with
 their readings over Mathlib, and are not in a statements module. Every definition a statement over the kernel uses is
 in `QppKernel/Base.lean` and `QppKernel/Words.lean`, so that the Challenge's copy of them compiles to the same
-constants as the library. The Challenge and the Solution of `means` are built with those of `corner` in the library
-`QppPalomar` of `lean/`.
+constants as the library. The Challenge and the Solution of `means` are built with those of the sections in the
+library `QppPalomar` of `lean/`.
 
 ## The LaTeX form
 
@@ -1399,7 +1462,7 @@ Each construct of the reader has a test in `tests/test_constructs.py`, with its 
 The tests of a module are fixtures, not code. A line `fix KEY ID` after a row names a fixture of the row `KEY`: the
 file `modules/NAME/fixtures/ID.json` (a table) or `ID.py` (the standard library only; `rows()` yields the rows, and
 `KIND` and `BOUNDS` are optional). The fixture lines are read from the source, not printed. A table, here the
-counterexample `modules/mean/fixtures/mean.tie.nosym.json` of the row `(tie)` of `lem:mean` (its note left out):
+counterexample `mean.tie.nosym.json` of the row `(tie)` of `lem:mean` above (its note left out):
 
     {"kind": "counterexample", "drop": "forall i : forall j : P_(i)_(j) = P_(j)_(i)",
      "rows": [{"n": 3, "P": [[0, 1, 1], [0, 0, 0], [0, 0, 0]], "x": [1, 1, 1], "y": [1, 0, 2]}]}

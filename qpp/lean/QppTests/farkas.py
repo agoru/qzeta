@@ -1,7 +1,7 @@
 """Writes QppTests/Farkas.lean: certificates replayed by `farkas`.
 
 * `lp_cover`: a covering LP, min c.x over A x >= b and x >= 0, with A, b, c random positive rationals. The exact
-  simplex (qpp.simplex.lp_min, fact:elim) gives the optimum v and its multipliers y; over the masses the statement is
+  simplex (qpp.simplex.lp_min) gives the optimum v and its multipliers y; over the masses the statement is
   "from b_i < A_i x for every i, v < c x", and the certificate is the y_i of the rows A_i x >= b_i (the multipliers
   of x >= 0 are the slack, which `farkas` finds).
 * `box_bernstein`: p(x) = (x - 1)^2 (x - 3/2)^2 + 1/64 > 0 on 1/2 < x < 2, written balanced (P- < P+). On each

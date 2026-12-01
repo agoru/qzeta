@@ -1,0 +1,1 @@
+{"kind": "witness", "note": "the curve (4, 3) of x^5 = y^2 between (10, 7) and (2, 2) in the layer of the order 4 at k0 = 2; the curve (3, 3) of the node between (4, 4) and (2, 2) in the layer of the order 3 at k0 = 3", "rows": [{"e": 4, "k": 2, "kappa": 3, "N": 4, "Na": 10, "Nb": 2, "q": 2, "x": 5}, {"e": 3, "k": 3, "kappa": 2, "N": 3, "Na": 4, "Nb": 2, "q": 3, "x": 4}]}

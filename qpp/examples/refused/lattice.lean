@@ -39,13 +39,14 @@ public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 * lem:csubrange core (qpp/examples/refused/lattice.qpp:123): proof: sum[W] on a smaller range: the bound s <= N has no term by name; state it first, with[... by V[...]; sum[W]]
 * lem:crangelaw core (qpp/examples/refused/lattice.qpp:132): proof: sum on a law of ranges: the bound s + 1 <= N + 1 has no term by name; state it first, with[... by V[...]; sum]
 * lem:ccellne core (qpp/examples/refused/lattice.qpp:137): sum m in 1..n : m != s, 1: a clause of a cell compares by <, <=, =, >= or > (a union or a complement of cells is a sum of cell sums)
-* lem:ccellor core (qpp/examples/refused/lattice.qpp:143): cannot read: Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, > or a family of them; no or, not, => in a clause)
+* lem:ccellor core (qpp/examples/refused/lattice.qpp:143): cannot read: Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, >, a family of them or a relation row; no or, not, => in a clause)
 * lem:ccellnot core (qpp/examples/refused/lattice.qpp:149): cannot read: Q++ term: unexpected 'not'
-* lem:ccellimp core (qpp/examples/refused/lattice.qpp:155): cannot read: Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, > or a family of them; no or, not, => in a clause)
+* lem:ccellimp core (qpp/examples/refused/lattice.qpp:155): cannot read: Q++ term: a cell sum with no clause (a clause is a comparison by <, <=, =, >=, >, a family of them or a relation row; no or, not, => in a clause)
 * lem:ccelldeficit core (qpp/examples/refused/lattice.qpp:162): sum m in 1..n : max(m - s, 0) <= 1, 1: the deficit max(a - b, 0) in a clause of a cell (its two cases are two cells)
 * lem:ccelliverson core (qpp/examples/refused/lattice.qpp:169): sum m in 1..n : m <= n, iverson(m <= s): an iverson of the point in the body of a cell sum (the comparison is a clause)
 * lem:ccelllevel core (qpp/examples/refused/lattice.qpp:176): sum u : (forall i : u_(i) <= b_(i)), (sum i, u_(i)) <= L, 1: on the lattice the first clause bounds the content by a level, sum i, c_(i) * u_(i) + O rel L (rel one of =, <=, <; c a tuple of (NN>=1)^n or every weight 1; O and L in NN, free of the point)
 * lem:ccellweight core (qpp/examples/refused/lattice.qpp:184): sum u : (sum i, c_(i) * u_(i)) <= L, 1: the weights c of the content are a tuple of (NN>=1)^n by their type (a weight that may be 0 leaves the cell infinite)
+* lem:ccellword core (qpp/examples/refused/lattice.qpp:192): sum m in 1..n : (m #zfar s), 1: a relation clause of a cell is a relation row of the vocabulary
 -/
 
 @[expose] public section
@@ -74,7 +75,9 @@ abbrev Rows (k n : ℕ) : Type := Fin k -> (Fin n -> Nat)
 /-- type Cube(m, k, n) := ((NN^n)^k)^m (qpp/examples/refused/lattice.qpp:14) -/
 abbrev Cube (m k n : ℕ) : Type := Fin m -> (Fin k -> (Fin n -> Nat))
 
-/-- type Prog(k, n) := {P, N in Rows(k, n), op in Grid(k)} (qpp/examples/refused/lattice.qpp:102) -/
+/-- A bundle is given to take by all its parts, with no default and no part that it does not have.
+
+type Prog(k, n) := {P, N in Rows(k, n), op in Grid(k)} (qpp/examples/refused/lattice.qpp:102) -/
 structure Prog (k n : ℕ) where
   P : Rows k n
   N : Rows k n

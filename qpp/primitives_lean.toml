@@ -1,6 +1,6 @@
 # The Lean constants of each primitive of Q++ (the rows of PRIMITIVES in qpp/kernel.py, printed in qpp/README.md):
 # the names that the Lean form of the row elaborates to, instances left out (they follow from the types). The audit
-# of the generated statements (tools/statement_constants.lean, tools/check_statements.py, unit lean-modules) fails
+# of the generated statements fails
 # on any constant of a statement that no row lists. `python3 -m qpp.modules check` fails unless the rows here are
 # exactly the rows of PRIMITIVES, so that no constant is admitted without a primitive. The casts are the reading of a
 # natural number or of an NNRat value in Rat.
@@ -9,7 +9,7 @@
 # (qpp/lean/QppKernel/Words.lean) and Lean core, against which the statements of the modules (QppModules, namespace
 # Qpp.Modules) are checked; `constants` stays the table of the statements over Mathlib (the examples, QppExamples).
 # A numeral of Lean is a literal of `Nat` read as a count or a mass (`OfNat`), and a numeral exponent is `NatPow`
-# (qpp/lean/QppKernel/Words.lean). A row with no `kernel` key is not yet over the kernel.
+# (qpp/lean/QppKernel/Words.lean). A row with no `kernel` key is not read over the kernel.
 
 [[row]]
 qpp = "x in NN"
@@ -75,7 +75,7 @@ kernel = ["Qpp.Idx"]
 
 [[row]]
 qpp = "(X -> Y)"
-constants = []
+constants = ["PNat"]
 kernel = []
 
 [[row]]
@@ -91,6 +91,10 @@ constants = ["Set"]
 qpp = "pair"
 constants = ["WithTop", "Lex", "Prod", "NNRat", "OrderDual", "Nat"]
 kernel = ["Qpp.PairLM"]
+
+[[row]]
+qpp = "letters(n) (a word over the letters 1..n: one letter, or a letter followed by a word, never empty)"
+constants = ["QppMathlib.Word", "Fin"]
 
 [[row]]
 qpp = "0, 1, 2, ..."
@@ -160,7 +164,11 @@ constants = ["Finset.sum", "Finset.Icc", "OfNat.ofNat"]
 kernel = ["Qpp.boxSum"]
 
 [[row]]
-qpp = "sum k in a..b : C_1, ..., C_J, t; sum i : C_1, ..., C_J, t; sum u : C_1, ..., C_J, t; sum u in T : C_1, ..., C_J, t (the points of the range at which every clause holds; on the lattice the points of (NN>=1)^n, or of NN^n when T is a tuple type of NN^n, the first clause bounding the content by a level)"
+qpp = "prod a in w, t; sum a in w, t (a over the letters of a word w, by the recursion of the word: at one letter its factor or its term)"
+constants = ["QppMathlib.Word.prod", "QppMathlib.Word.sum", "Fin"]
+
+[[row]]
+qpp = "sum k in a..b : C_1, ..., C_J, t; sum i : C_1, ..., C_J, t; sum u : C_1, ..., C_J, t; sum u in T : C_1, ..., C_J, t (the points of the range at which every clause holds, a clause a comparison, a family of comparisons or a relation row; on the lattice the points of (NN>=1)^n, or of NN^n when T is a tuple type of NN^n, the first clause bounding the content by a level)"
 constants = ["Finset.sum", "Finset.filter", "Finset.Icc", "Finset.univ", "Fin", "OfNat.ofNat", "And"]
 kernel = ["Qpp.rangeSum", "Qpp.Idx", "Qpp.Idx.sum", "Qpp.boxSum", "Qpp.iverson", "Qpp.iversonN", "And"]
 
@@ -214,8 +222,8 @@ constants = []
 kernel = []
 
 [[row]]
-qpp = "K(w)"
-constants = ["NNRat.cast"]
+qpp = "K(w); f(t) (f a function on NN>=1, t a count)"
+constants = ["NNRat.cast", "PNat", "PNat.val", "Finset.subtype"]
 kernel = []
 
 [[row]]

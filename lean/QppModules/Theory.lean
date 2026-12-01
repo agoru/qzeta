@@ -144,11 +144,13 @@ theorem lem_slack_core : lem_slack_core.statement := by
     refine Finset.sum_le_sum (fun i i_mem => ?_)
     have i_cell := (Finset.mem_filter.1 i_mem).2
     have h_c1_i := i_cell
+    have h_1_i := h_1 i
     linear_combination (h_1 i)
   have hw6 : (∑ i ∈ (Finset.univ : Finset (Fin n)).filter (fun (i : Fin n) => j < i), (a i : ℚ)) ≤ (∑ i ∈ (Finset.univ : Finset (Fin n)).filter (fun (i : Fin n) => j < i), (b i : ℚ)) := by
     refine Finset.sum_le_sum (fun i i_mem => ?_)
     have i_cell := (Finset.mem_filter.1 i_mem).2
     have h_c1_i := i_cell
+    have h_1_i := h_1 i
     linear_combination (h_1 i)
   linear_combination hw1 + hw3 + hw5 + hw6 + (-(1 : ℚ)) * hw2 + (-(1 : ℚ)) * hw4
 

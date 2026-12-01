@@ -1,8 +1,8 @@
 """The Q++ 0.2 source (qpp/source.py), its LaTeX (qpp/qpp2latex.py) and its Lean over the kernel (qpp/kernel.py).
 
 The section qpp/examples/means.qpp is the round-trip test: its LaTeX reads back through latex2qpp to the same items and
-proof lines, and its Lean (qpp/lean/QppGen/Means.lean, compiled by the memo unit qpp-kernel) is what the generator
-writes now. The cited fact of the section is checked on fixtures in exact arithmetic.
+proof lines, and its Lean is what the generator
+writes. The cited fact of the section is checked on fixtures in exact arithmetic.
 """
 import random
 import re

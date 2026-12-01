@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "x + q = 1", "note": "x = 1 is not the frame of the letter 1/3", "rows": [
+ {"rho": 2, "m[]": [5, 10], "q": "1/3", "x": "1"}
+]}

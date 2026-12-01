@@ -1,0 +1,1 @@
+{"kind": "counterexample", "bounds": {"j": 8}, "drop": "forall j in NN>=1 : j + 1 <= m => c_(j + 1 + 1) + c_(j) = kappa_(j + 1 + 1) * c_(j + 1)", "note": "a last index off the tie of the continuants", "rows": [{"m": 2, "n": 2, "A[]": ["17", "7", "4", "1"], "kappa[]": [1, 3, 2], "c[]": [1, 3, 6]}]}

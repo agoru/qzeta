@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "m = m1 + 1", "note": "m1 = m: 5 is not 4", "rows": [
+ {"m": 2, "m1": 2}
+]}

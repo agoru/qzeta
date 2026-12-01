@@ -2,10 +2,16 @@
 module parity
 uses theory
 
-subsection sec:parity The even and the odd parts of a product of blocks
+subsection sec:parity The even and the odd parts of a product
 
--- A tie \(E=O+X\) of three positive masses has an even part \(E\), an odd part \(O\) and a third part \(X\). Two ties multiply to a tie: the even parts pair with the even parts and the odd with the odd, the mixed pairs are odd, and the product of the third parts ties them (product). An attached block is the tie \(1=w+x\), so blocks assembled one at a time, \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\), tie at every length (tie). A product that starts at a wall \(E_1=O_1\), the fixed point of the swap of the even and the odd parts, stays at it at every weight, since each step commutes with the swap (wall).
-lemma lem:parity [the even and the odd parts of a product of blocks]
+-- Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such
+-- identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For
+-- \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\),
+-- \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\)
+-- are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the
+-- expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length,
+-- since each step commutes with the exchange of the even and the odd parts (wall).
+lemma lem:parity [the even and the odd parts of a product]
   (product): E, O, X, F, P, Y in QQ>0, E = O + X, F = P + Y : E * F + O * P = E * P + O * F + X * Y
   fix (product) parity.product
   neqfix (product) parity.product.noleft

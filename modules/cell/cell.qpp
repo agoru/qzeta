@@ -2,12 +2,23 @@
 module cell
 uses parity
 
-subsection sec:cell The stratum sum of a cell
+subsection sec:cell The stratum sum of a component
 
 type Pairs(n) := ((QQ>0)^n)^n
 
--- Each spoke of a cell is a block whose parts \(x_i\), on a resolution \(x_i=1/\sigma_i\), and \(y_i=1-x_i\) tie to one, and two such blocks tie the product \(x_ix_j\) and the two \(y_i\), \(y_j\) to one and the product \(y_iy_j\), the product of the two ties \cref{lem:parity} (pair). Summed over the pairs of spokes, with the block of each spoke, it gives the stratum sum of a cell: at the \(x_i\), together with the Euler characteristics \(\chi(E_J)\) of its curves at the \(y_i\), it ties the Euler characteristic of the cell and of its points at the products of the \(y_i\) (cell). The counts of a cell of a resolution are of both signs, and some pairings are absent: two curves that do not meet have none, and a curve has none with itself. Such counts are a balance of two positive halves, an absent pairing two equal halves: (cell) holds at each half, and its two ties, added with their sides exchanged, give the tie of the balance (balance).
-lemma lem:cell [the stratum sum of a cell]
+-- Let \(E\) be a component of an embedded resolution and \(E_1,\dots,E_k\) the components that meet it, with
+-- \(x_i+y_i=1\) (on a resolution \(x_i=1/\sigma_i\)). For \(a+u=1\) and \(b+v=1\), \(ab+u+v=1+uv\) (pair), the expansion
+-- of \((1-u)(1-v)\), which is \cref{lem:parity}(product). Summed over the pairs of neighbours, it gives the stratum sum
+-- of \(E\): with \(o=\chi(E^\circ)\), \(c_i=\chi((E\cap E_i)^\circ)\), a matrix \(T\) with \(T_{ij}+T_{ji}=\chi(E\cap
+-- E_i\cap E_j)\) for \(i\ne j\), \(d_i=\chi(E\cap E_i)=c_i+\sum_j(T_{ij}+T_{ji})\) and
+-- \(K=\chi(E)=o+\sum_ic_i+\sum_{i,j}T_{ij}\),
+-- \(o+\sum_ic_ix_i+\sum_{i,j}T_{ij}x_ix_j+\sum_id_iy_i=K+\sum_{i,j}T_{ij}y_iy_j\) (cell), that is,
+-- \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) on \(E\). The Euler characteristics of a resolution are of
+-- both signs, and some vanish: \(T_{ij}\) when \(E_i\) and \(E_j\) do not meet, and the diagonal of \(T\).
+-- Such a count is the difference of two positive counts, and a vanishing one the difference of two equal counts: (cell)
+-- holds for each of the two, and the two identities, added with their sides exchanged, give the identity for the
+-- difference (balance).
+lemma lem:cell [the stratum sum of a component]
   (pair): a, b, u, v in QQ>0, a + u = 1, b + v = 1 : a * b + u + v = 1 + u * v
   fix (pair) cell.pair
   neqfix (pair) cell.pair.noleft

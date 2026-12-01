@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "t + u = 1", "note": "u = 1 is not the factor of the datum one variable down at t = 1/2", "rows": [
+ {"N": 1, "t": "1/2", "u": 1, "x": "1/2"}
+]}

@@ -4,47 +4,6 @@ uses theory
 
 subsection sec:root The certificate and the count
 
--- A feasible point that is strict at every index.
-cit fact:strict [a point strict at every index]
-  (1): n in NN, P in Forms(n, n) : exists z in Point(n) : (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)), (forall i : (sum j, P_(j)_(i) * z_(j)) < z_(i) + sum j, P_(i)_(j) * z_(j))
-  doi: 10.1515/9781400881987-002
-  stmt: Theorem 5
-  fix (1) strict
-  origin: ?{\text{cited: \cite[Theorem~5]{Tucker1956}, at the skew-symmetric matrix}\ P-P^{\mathsf T}\text{; the source takes real entries and notes that the rational field, or any ordered field, serves equally well}}
-
--- A square table of positive forms is a program that is its own dual: a feasible point ties every row of its support
--- (complementary slackness), and a point strict outside its support, which Tucker's theorem gives \cref{fact:strict},
--- fixes one partition of the indices, the optimal partition.
-lemma lem:selfdual [a table of forms and its transpose]
-  core diagonal: n in NN, P in Forms(n, n), z in Point(n) : (sum i, z_(i) * (sum j, P_(i)_(j) * z_(j))) = sum j, z_(j) * (sum i, P_(i)_(j) * z_(i))
-  core termwise: n in NN, a, b in Point(n), (forall i : b_(i) <= a_(i)), (sum i, a_(i)) = sum i, b_(i) : forall i : a_(i) = b_(i)
-  core ties: n in NN, P in Forms(n, n), z in Point(n), (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)) : forall i : z_(i) * (sum j, P_(i)_(j) * z_(j)) = z_(i) * (sum j, P_(j)_(i) * z_(j))
-  (1): n in NN, P in Forms(n, n), z in Point(n), (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)) : forall i : z_(i) * (sum j, P_(i)_(j) * z_(j)) = z_(i) * (sum j, P_(j)_(i) * z_(j))
-  fix (1) selfdual
-  (2): n in NN, P in Forms(n, n), z in Point(n), (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)) : forall i : 0 < z_(i) => (sum j, P_(i)_(j) * z_(j)) = sum j, P_(j)_(i) * z_(j)
-  fix (2) selfdualstrict
-  (3): n in NN, P in Forms(n, n) : exists z in Point(n) : (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)), (forall i : 0 < z_(i) => (sum j, P_(i)_(j) * z_(j)) = sum j, P_(j)_(i) * z_(j)), (forall i : z_(i) = 0 => (sum j, P_(j)_(i) * z_(j)) < sum j, P_(i)_(j) * z_(j))
-  fix (3) partition
-  (support): n in NN, P in Forms(n, n), z, w in Point(n), (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)), (forall i : (sum j, P_(i)_(j) * w_(j)) >= sum j, P_(j)_(i) * w_(j)), (forall i : w_(i) = 0 => (sum j, P_(j)_(i) * w_(j)) < sum j, P_(i)_(j) * w_(j)) : forall i : 0 < z_(i) => 0 < w_(i)
-  fix (support) support
-  (unique): n in NN, P in Forms(n, n), z, w in Point(n), (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)), (forall i : z_(i) = 0 => (sum j, P_(j)_(i) * z_(j)) < sum j, P_(i)_(j) * z_(j)), (forall i : (sum j, P_(i)_(j) * w_(j)) >= sum j, P_(j)_(i) * w_(j)), (forall i : w_(i) = 0 => (sum j, P_(j)_(i) * w_(j)) < sum j, P_(i)_(j) * w_(j)) : (forall i : 0 < z_(i) => 0 < w_(i)), (forall i : 0 < w_(i) => 0 < z_(i))
-  fix (unique) unique
-  origin: ?{\text{form proved: complementary slackness, as a tie of positive sums that is dominated term by term; the statements are classical, and the partition of (3) is that of \cite[Theorems~5 and~7]{Tucker1956}; (support) and (unique), that this partition is the same at every point strict outside its support (the optimal partition of a linear program), form proved by (2) at the sum of two feasible points}}
-
--- Read by rows and by columns, \(\sum_iz_i\sum_jP_{ij}z_j\) is one sum. At a feasible point each of its terms is at
--- least the term of the transpose, and two sums that tie, one dominated term by term, tie term by term (core ties):
--- this is (1), and (2) divides by \(z_i>0\). The point of \cref{fact:strict} gives (3), and (support) and (unique)
--- apply (2) at the sum of two feasible points.
-proof lem:selfdual
-  "core diagonal" chain[(sum i, z_(i) * (sum j, P_(i)_(j) * z_(j))) = sum i, sum j, z_(i) * (P_(i)_(j) * z_(j)) by sum[sum[V]]; = sum j, sum i, z_(i) * (P_(i)_(j) * z_(j)) by sum[V]; = sum j, z_(j) * (sum i, P_(i)_(j) * z_(i)) by sum[sum[V[0]]]]
-  "core termwise" with[exists s in Point(n) : forall i : a_(i) = b_(i) + s_(i) by take[s_(i) := max(a_(i) - b_(i), 0); V[0]]; logic[with[(sum i, a_(i)) = (sum i, b_(i)) + sum i, s_(i) by chain[(sum i, a_(i)) = sum i, (b_(i) + s_(i)) by sum[V]; = (sum i, b_(i)) + sum i, s_(i) by sum[V]]; with[(sum i, s_(i)) = 0 by V[1 * h_2, 1 * hw2]; with[s_(i) <= sum l, s_(l) by term[i]; with[a_(i) = b_(i) + s_(i) by logic; V]]]]]]
-  "core ties" with[exists A in Point(n) : forall i : A_(i) = z_(i) * (sum j, P_(i)_(j) * z_(j)) by take[A_(i) := z_(i) * (sum j, P_(i)_(j) * z_(j)); V]; with[exists B in Point(n) : forall i : B_(i) = z_(i) * (sum j, P_(j)_(i) * z_(j)) by take[B_(i) := z_(i) * (sum j, P_(j)_(i) * z_(j)); V]; logic[with[forall l : B_(l) <= A_(l) by logic[with[z_(l) * (sum j, P_(j)_(l) * z_(j)) <= z_(l) * (sum j, P_(l)_(j) * z_(j)) by mono; V]]; with[(sum i, A_(i)) = sum i, B_(i) by chain[(sum i, A_(i)) = sum i, z_(i) * (sum j, P_(i)_(j) * z_(j)) by sum[V]; = sum i, z_(i) * (sum j, P_(j)_(i) * z_(j)) by lem:selfdual(core diagonal)[n := n, P := P, z := z]; = sum i, B_(i) by sum[V]]; with[forall i : A_(i) = B_(i) by lem:selfdual(core termwise)[n := n, a := A, b := B]; with[A_(i) = z_(i) * (sum j, P_(i)_(j) * z_(j)) by logic; with[B_(i) = z_(i) * (sum j, P_(j)_(i) * z_(j)) by logic; with[A_(i) = B_(i) by logic; V[1 * hw10, 1 * hw11, 1 * hw12]]]]]]]]]]
-  (1) lem:selfdual(core ties)[n := n, P := P, z := z]
-  (2) with[z_(i) * (sum j, P_(i)_(j) * z_(j)) = z_(i) * (sum j, P_(j)_(i) * z_(j)) by lem:selfdual(1)[n := n, P := P, z := z]; logic[cases[(sum j, P_(i)_(j) * z_(j)) <= sum j, P_(j)_(i) * z_(j); V; with[z_(i) * (sum j, P_(j)_(i) * z_(j)) < z_(i) * (sum j, P_(i)_(j) * z_(j)) by mono; V]]]]
-  (3) with[exists z in Point(n) : (forall i : (sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j)), (forall i : (sum j, P_(j)_(i) * z_(j)) < z_(i) + sum j, P_(i)_(j) * z_(j)) by fact:strict(1)[n := n, P := P]; logic[take[z := z; (logic, lem:selfdual(2)[n := n, P := P, z := z], logic[V])]]]
-  (support) with[exists s in Point(n) : forall j : s_(j) = z_(j) + w_(j) by take[s_(j) := z_(j) + w_(j); V]; with[forall l : (sum j, P_(l)_(j) * s_(j)) = (sum j, P_(l)_(j) * z_(j)) + sum j, P_(l)_(j) * w_(j) by logic[chain[(sum j, P_(l)_(j) * s_(j)) = sum j, (P_(l)_(j) * z_(j) + P_(l)_(j) * w_(j)) by sum[with[s_(j) = z_(j) + w_(j) by logic; V]]; = (sum j, P_(l)_(j) * z_(j)) + sum j, P_(l)_(j) * w_(j) by sum[V]]]; with[forall l : (sum j, P_(j)_(l) * s_(j)) = (sum j, P_(j)_(l) * z_(j)) + sum j, P_(j)_(l) * w_(j) by logic[chain[(sum j, P_(j)_(l) * s_(j)) = sum j, (P_(j)_(l) * z_(j) + P_(j)_(l) * w_(j)) by sum[with[s_(j) = z_(j) + w_(j) by logic; V]]; = (sum j, P_(j)_(l) * z_(j)) + sum j, P_(j)_(l) * w_(j) by sum[V]]]; with[forall i : (sum j, P_(i)_(j) * s_(j)) >= sum j, P_(j)_(i) * s_(j) by logic[with[(sum j, P_(i)_(j) * s_(j)) = (sum j, P_(i)_(j) * z_(j)) + sum j, P_(i)_(j) * w_(j) by logic; with[(sum j, P_(j)_(i) * s_(j)) = (sum j, P_(j)_(i) * z_(j)) + sum j, P_(j)_(i) * w_(j) by logic; with[(sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j) by logic; with[(sum j, P_(i)_(j) * w_(j)) >= sum j, P_(j)_(i) * w_(j) by logic; V[1 * h_1(i_2), 1 * h_2(i_2), 1 * hw6(i_2) | 1 * hw2(i_2)]]]]]]; with[forall i : 0 < s_(i) => (sum j, P_(i)_(j) * s_(j)) = sum j, P_(j)_(i) * s_(j) by lem:selfdual(2)[n := n, P := P, z := s]; logic[with[s_(i) = z_(i) + w_(i) by logic; with[0 < s_(i) by V[1 * hi1 | 1 * hw16]; with[(sum j, P_(i)_(j) * s_(j)) = sum j, P_(j)_(i) * s_(j) by logic; with[(sum j, P_(i)_(j) * s_(j)) = (sum j, P_(i)_(j) * z_(j)) + sum j, P_(i)_(j) * w_(j) by logic; with[(sum j, P_(j)_(i) * s_(j)) = (sum j, P_(j)_(i) * z_(j)) + sum j, P_(j)_(i) * w_(j) by logic; with[(sum j, P_(i)_(j) * z_(j)) >= sum j, P_(j)_(i) * z_(j) by logic; with[(sum j, P_(i)_(j) * w_(j)) >= sum j, P_(j)_(i) * w_(j) by logic; with[(sum j, P_(i)_(j) * w_(j)) = sum j, P_(j)_(i) * w_(j) by V; cases[0 < w_(i); V[1 * hc1]; with[w_(i) = 0 by V; with[(sum j, P_(j)_(i) * w_(j)) < sum j, P_(i)_(j) * w_(j) by logic; V]]]]]]]]]]]]]]]]]
-  (unique) (lem:selfdual(support)[n := n, P := P, z := z, w := w], lem:selfdual(support)[n := n, P := P, z := w, w := z])
-
 -- Rank and nullity over \(\Q\): rows that span \(\Q^m\) contain a basis that extends a basis of the rows priced by
 -- \(\pi\), with at most \(d\) rows outside them when their kernel lies in the directions of \(d+1\) points; its inverse
 -- is a balance.
@@ -57,6 +16,7 @@ cit fact:dual [barycentric coordinates of affinely independent points]
   mathlib: Matrix.mulVec_surjective_iff_rank_eq_card (Mathlib.LinearAlgebra.Matrix.Rank)
   core: m, r in NN, R in IntForms(r, m), (forall zP, zM in Point(r) : (forall i : (sum l, zP_(l) * R_(l)_(i)) = sum l, zM_(l) * R_(l)_(i)), (sum l, zP_(l)) = (sum l, zM_(l)) => forall l : zP_(l) = zM_(l)) : exists psiP, psiM in Forms(r, m) : exists gP, gM in Point(r) : forall kk : forall z in Exponent(r) : (sum l, z_(l) * ((sum i, psiP_(kk)_(i) * R_(l)_(i)) + gP_(kk))) = (sum l, z_(l) * ((sum i, psiM_(kk)_(i) * R_(l)_(i)) + gM_(kk))) + z_(kk)
 
+-- The floor of a mass: every \(x\in\Q_{\ge0}\) has a count \(k\) with \(k\le x<k+1\).
 cit fact:floor [the floor of a mass]
   mathlib: Nat.floor_le, Nat.lt_floor_add_one (Mathlib.Data.Rat.Floor)
   core: x in QQ>=0 : exists k in NN : k <= x, x < k + 1

@@ -449,7 +449,7 @@ def proof_spans(src):
         if lab:
             label = lab[0].split(",")[0]
         else:
-            # the result before the proof, by its first label (\label{lem:slab}\label{lem:persist} is lem:slab)
+            # the result before the proof, by its first label (\label{lem:x}\label{lem:y} is lem:x)
             envs = list(RESULT_BEGIN.finditer(src, 0, m.start()))
             lab = re.search(r"\\label\{([^}]*)\}", src[envs[-1].end():m.start()]) if envs else None
             if lab is None:

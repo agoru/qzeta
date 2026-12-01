@@ -2,10 +2,21 @@
 module zeta
 uses parity
 
-subsection sec:zeta The stratum sum of a cluster
+subsection sec:zeta The stratum sum of a union of components
 
--- A cluster is glued along a spoke from its strata off the spoke and its strata on the spoke, each a cluster of fewer spokes or a single stratum. A cluster ties the even part \(E\) of its Euler characteristics \(\chi(E_J)\) at the \(y_i\) to the odd part \(O\) and its stratum sum \(Z=\sum_I\chi(E_I^\circ)x^I\) at the \(x_i=1-y_i\), \(E=O+Z\); a single stratum of count \(b\) enters as the self-dual block \(2b=b+b\): of the ties \(b+s=s+b\) that carry it, the one whose odd part \(s\) is its zeta \(b\). On the spoke its \(y\) and \(x\) form the block \(1=y+x\): the part on the spoke enters the zeta function through \(x\) and changes the parity of its \(\chi(E_J)\) through \(y\) (\cref{lem:parity}), and an Euler characteristic off the spoke adds its counts in the two parts. So two clusters glue to a cluster (glue), and a cluster and a single stratum on either side (onstratum, offstratum), or two single strata (spoke), glue by (glue) with the stratum entered as the self-dual block, which adds the same count to the two sides. Read on the strata of all the gluings, this is the identity \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) with \(x_i+y_i=1\), where \(E_J\) is the intersection of the cells of \(J\) and \(E_I^\circ\) the set of the points on the cells of \(I\) and on no other, each Euler characteristic entering by two positive halves.
-lemma lem:zeta [the stratum sum of a cluster glued along a spoke]
+-- Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\),
+-- \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for
+-- its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the
+-- inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and
+-- \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single
+-- stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\)
+-- (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\)
+-- (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the
+-- same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single
+-- strata (spoke), glue by (glue). By induction on the number of components this is the identity
+-- \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two
+-- positive counts.
+lemma lem:zeta [the stratum sum of a union of components, glued along a component]
   (glue): x, y, Z_1, E_1, O_1, Z_2, E_2, O_2 in QQ>0, 1 = y + x, E_1 = O_1 + Z_1, E_2 = O_2 + Z_2 : E_1 + E_2 + y * O_2 = (O_1 + O_2 + y * E_2) + (Z_1 + x * Z_2)
   fix (glue) zeta.glue
   neqfix (glue) zeta.glue.nounit

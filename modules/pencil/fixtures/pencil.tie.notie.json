@@ -1,0 +1,3 @@
+{"kind": "counterexample", "drop": "3 * m1 = m + m1", "note": "at m = 3 the exponents 5 and 6 differ", "rows": [
+ {"m": 3, "m1": 2}
+]}

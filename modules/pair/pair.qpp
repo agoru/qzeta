@@ -19,10 +19,8 @@ relation (Pr #pair lambda #multiplicity m #content c) := k, r in NN, m in NN>=1,
 -- The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a
 -- second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value
 -- of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and
--- relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). There a count from
--- below is no larger than the box: with \(\kappa=0\) the bound from below gives \(cL^{m-1}\le\prod_i(\rho_i+1)\) at every
--- level \(L\), so a potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of
--- the box at every level.
+-- relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a
+-- pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level.
 theorem thm:pair [the pair of a potential from its chamber]
   core read: n, k, r, Lz, a, h, L, N in NN, K in Potential(n), Pr in Chamber(k, r), c in Exponent(r), C in QQ>0, rho in Weight(n), b in Exponent(n), (K #counted Pr #content c #by C #from Lz #depth a #plus h #box rho), L >= Lz, N >= a * L + h, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) : exists B in Exponent(r) : (sum u <= b, iverson((u #sublevel K #depth N #level L))) <= C * 2^(n * N) * (sum s <= B, iverson((s #feasible Pr #level L)) / 2^(sum X, c_(X) * s_(X)))
   core readin: n, k, r, Lz, a, h, L, N, Lp in NN, K in Potential(n), Pr in Chamber(k, r), c in Exponent(r), C in QQ>0, rho in Weight(n), b in Exponent(n), B in Exponent(r), (K #countedin Pr #content c #by C #from Lz #depth a #plus h #box rho), L >= Lz, N >= a * L + h, L <= Lp, (forall X : B_(X) + 1 <= N), (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) : C * 2^(n * N) * (sum s <= B, iverson((s #feasible Pr #level Lp)) / 2^(sum X, c_(X) * s_(X))) <= sum u <= b, iverson((u #sublevel K #depth N #level L))
@@ -74,19 +72,3 @@ proof thm:pair
   (chart) with[(sum u <= b, iverson((u #sublevel K #depth Ch.N #level L))) <= (sum u <= b, iverson(G(u) <= 1 / 2^L)) by thm:pair(core grid)[n := n, N := Ch.N, L := L, K := K, G := G, b := b]; with[(sum u <= b, iverson(G(u) <= 1 / 2^L)) <= 3^n * 2^(n * Ch.N) * (sum s <= B, iverson((s #feasible Pr #level L)) / 2^(sum X, c_(X) * s_(X))) by thm:pivots(above)[n := n, r := r, k := k, m := kk, L := L, b := b, B := B, c := c, T := T, G := G, Y := Y, S := S, Te := Te, Ch := Ch, Pr := Pr]; chain[(sum u <= b, iverson((u #sublevel K #depth Ch.N #level L))) <= (sum u <= b, iverson(G(u) <= 1 / 2^L)) by V[1 * hw1]; <= 3^n * 2^(n * Ch.N) * (sum s <= B, iverson((s #feasible Pr #level L)) / 2^(sum X, c_(X) * s_(X))) by V[1 * hw2]]]]
   (chartin) with[(sum u <= b, iverson(G(u) <= 1 / 2^L)) <= (sum u <= b, iverson((u #sublevel K #depth Ch.N #level L))) by thm:pair(core gridin)[n := n, N := Ch.N, L := L, K := K, G := G, b := b]; with[(1 / 2)^n * 2^(n * Ch.N) * (sum s <= B, iverson((s #feasible Pr #level Lp)) / 2^(sum X, c_(X) * s_(X))) <= (sum u <= b, iverson(G(u) <= 1 / 2^L)) by thm:pivots(below)[n := n, k := k, m := kk, L := L, Lp := Lp, H := H, b := b, B := B, c := c, G := G, S := S, M := M, Te := Te, Ch := Ch, Pr := Pr]; chain[(1 / 2)^n * 2^(n * Ch.N) * (sum s <= B, iverson((s #feasible Pr #level Lp)) / 2^(sum X, c_(X) * s_(X))) <= (sum u <= b, iverson(G(u) <= 1 / 2^L)) by V[1 * hw2]; <= (sum u <= b, iverson((u #sublevel K #depth Ch.N #level L))) by V[1 * hw1]]]]
 
--- At the depth \(2\) the box \([0,\frac34]^2\) holds the \(16\) points \((u_1/4,u_2/4)\), \(0\le u_i\le3\). On the
--- chart whose members are the coordinates \(x\) and \(y\), the sizes of the coordinates \(\frac34\), \(\frac12\) and
--- \(\frac14\) are \(0\), \(1\) and \(2\), and the coordinate \(0\) takes the cap \(2\). The potential \(K=x^2y^2\) is
--- one monomial, its own term, so \cref{lem:compare} gives the one row \(L\le2s_1+2s_2\) of its chamber in the sizes
--- \(s\) (below), and the row \(L+1\le2s_1+2s_2+4\) at every counted point (above). At the level \(2\) the \(15\) points
--- with \(K\le\frac14\) are exactly the points whose sizes meet the row, all but \((\frac34,\frac34)\); at the level
--- \(5\) the row keeps \(8\) points, each with \(K\le\frac1{32}\); and at the level \(7\) the \(8\) points with
--- \(K\le\frac1{128}\) all meet the row of (above). The grid points whose coordinate has the size \(s_i\) are about
--- \(1\) halved \(s_i\) times of all of them, so the content is \(c=(1,1)\), and the price \(\frac12\) on the row ties it,
--- \(\frac12(2,2)=c\), with the value \(\lambda=\frac12\). The least face \(s_1+s_2=L/2\) is a segment, so \(m=2\), and
--- the pair of \(x^2y^2\) is \((\frac12,2)\) by \cref{thm:pivots} and \cref{thm:pair}, its real log canonical threshold
--- and its multiplicity \cite[Theorem~1.1]{Greenblatt2008}. For \(K=f^2\) with \(f=xy\), \(\lambda\) is half the
--- threshold of \(f\), since \(f^2\le t^2\) exactly where \(|f|\le t\), and the topological zeta function of \(xy\) has
--- its one pole, of order two, at \(-1=-2\lambda\).
-example ex:monomial [the chamber of \(x^2y^2\) on the chart of the coordinates]
-  origin: ?{\text{a classical case, read by \cref{lem:compare}, \cref{thm:pivots} and \cref{thm:pair} at the depth 2; the pair is that of the volume of \cref{rem:volume}}}
