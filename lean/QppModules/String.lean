@@ -39,7 +39,7 @@ namespace QppMathlib
 def lem_string_core_edge.statement : Prop :=
   ∀ (n N : ℕ) (b c d : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → (c j + c (j + (2 : ℕ)) = b j * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → (n ≤ N) → (d (n + (1 : ℕ)) * c (n + (1 : ℕ)) = d n * c (n + (2 : ℕ)) + c (1 : ℕ))
 
-/-- [qpp:lem:string] (core edge) (generated) modules/string/string.qpp:51 -/
+/-- [qpp:lem:string] (core edge) (generated) modules/string/string.qpp:50 -/
 theorem lem_string_core_edge : lem_string_core_edge.statement := by
   intro n N b c d hp_n hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4
   induction n, hp_n using Nat.le_induction with
@@ -89,7 +89,7 @@ theorem lem_string_core_edge : lem_string_core_edge.statement := by
 def lem_string_core_share.statement : Prop :=
   ∀ (n N : ℕ) (b c x d : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (x i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → (c j + c (j + (2 : ℕ)) = b j * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N + (2 : ℕ)) → (x j * c j = (1 : ℚ))) → (n ≤ N + (1 : ℕ)) → ((∑ j ∈ Finset.Icc (1 : ℕ) n, x j * x (j + (1 : ℕ))) = x (1 : ℕ) * x (n + (1 : ℕ)) * d n)
 
-/-- [qpp:lem:string] (core share) (generated) modules/string/string.qpp:52 -/
+/-- [qpp:lem:string] (core share) (generated) modules/string/string.qpp:51 -/
 theorem lem_string_core_share : lem_string_core_share.statement := by
   intro n N b c x d hp_n hp_N hp_b hp_c hp_x hp_d h_1 h_2 h_3 h_4 h_5
   induction n, hp_n using Nat.le_induction with
@@ -188,7 +188,7 @@ theorem lem_string_core_share : lem_string_core_share.statement := by
 def lem_string_core_tie.statement : Prop :=
   ∀ (n N : ℕ) (b c d : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (b (1 : ℕ) * c (1 : ℕ) = c (2 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (c j + c (j + (2 : ℕ)) = b (j + (1 : ℕ)) * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → (n ≤ N) → ((c n = c (1 : ℕ) * d n) ∧ (c (n + (1 : ℕ)) = c (1 : ℕ) * d (n + (1 : ℕ))))
 
-/-- [qpp:lem:string] (core tie) (generated) modules/string/string.qpp:53 -/
+/-- [qpp:lem:string] (core tie) (generated) modules/string/string.qpp:52 -/
 theorem lem_string_core_tie : lem_string_core_tie.statement := by
   intro n N b c d hp_n hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4 h_5
   induction n, hp_n using Nat.le_induction with
@@ -239,7 +239,7 @@ theorem lem_string_core_tie : lem_string_core_tie.statement := by
 def lem_string_edge.statement : Prop :=
   ∀ (N : ℕ) (b c d : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → (c j + c (j + (2 : ℕ)) = b j * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → ∀ j : ℕ, (1 ≤ j) → (j ≤ N) → (d (j + (1 : ℕ)) * c (j + (1 : ℕ)) = d j * c (j + (2 : ℕ)) + c (1 : ℕ))
 
-/-- [qpp:lem:string] (edge) (generated) modules/string/string.qpp:54 -/
+/-- [qpp:lem:string] (edge) (generated) modules/string/string.qpp:53 -/
 theorem lem_string_edge : lem_string_edge.statement := by
   intro N b c d hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4
   intro j
@@ -258,7 +258,7 @@ theorem lem_string_edge : lem_string_edge.statement := by
 def lem_string_share.statement : Prop :=
   ∀ (N : ℕ) (b c x d : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (x i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → (c j + c (j + (2 : ℕ)) = b j * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N + (2 : ℕ)) → (x j * c j = (1 : ℚ))) → (∑ j ∈ Finset.Icc (1 : ℕ) (N + (1 : ℕ)), x j * x (j + (1 : ℕ))) = x (1 : ℕ) * x (N + (2 : ℕ)) * d (N + (1 : ℕ))
 
-/-- [qpp:lem:string] (share) (generated) modules/string/string.qpp:55 -/
+/-- [qpp:lem:string] (share) (generated) modules/string/string.qpp:54 -/
 theorem lem_string_share : lem_string_share.statement := by
   intro N b c x d hp_N hp_b hp_c hp_x hp_d h_1 h_2 h_3 h_4 h_5
   have hw1 : (1 : ℕ) ≤ N + (1 : ℕ) := by
@@ -276,7 +276,7 @@ theorem lem_string_share : lem_string_share.statement := by
 def lem_string_tie.statement : Prop :=
   ∀ (N : ℕ) (b c d : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (b i)) → (∀ i, 0 < (c i)) → (∀ i, 0 < (d i)) → (d (1 : ℕ) = (1 : ℚ)) → (d (2 : ℕ) = b (1 : ℕ)) → (b (1 : ℕ) * c (1 : ℕ) = c (2 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (c j + c (j + (2 : ℕ)) = b (j + (1 : ℕ)) * c (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (d j + d (j + (2 : ℕ)) = b (j + (1 : ℕ)) * d (j + (1 : ℕ)))) → c (N + (1 : ℕ)) = c (1 : ℕ) * d (N + (1 : ℕ))
 
-/-- [qpp:lem:string] (tie) (generated) modules/string/string.qpp:56 -/
+/-- [qpp:lem:string] (tie) (generated) modules/string/string.qpp:55 -/
 theorem lem_string_tie : lem_string_tie.statement := by
   intro N b c d hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4 h_5
   have hw1 : N ≤ N := by
@@ -296,7 +296,7 @@ namespace Qpp.Modules
 def lem_string_core_edge.statement : Prop :=
   ∀ (n N : Count) (b c d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (∀ j : Count, (Count0.of j ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j)) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → (Mass0.of (d (Count0.of n + (1 : Count0))) * Mass0.of (c (Count0.of n + (1 : Count0))) = Mass0.of (d (Count0.of n)) * Mass0.of (c (Count0.of n + (2 : Count0))) + Mass0.of (c (1 : Count0)))
 
-/-- [qpp:lem:string] (core edge) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_edge through the bridge (generated) modules/string/string.qpp:51 -/
+/-- [qpp:lem:string] (core edge) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_edge through the bridge (generated) modules/string/string.qpp:50 -/
 theorem lem_string_core_edge : lem_string_core_edge.statement := by
   intro n N b c d
   have hM := QppMathlib.lem_string_core_edge n.toNat N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))
@@ -307,7 +307,7 @@ theorem lem_string_core_edge : lem_string_core_edge.statement := by
 def lem_string_core_share.statement : Prop :=
   ∀ (n N : Count) (b c x d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (∀ j : Count, (Count0.of j ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j)) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j ≤ Count0.of N + (2 : Count0)) → (Mass0.of (x (Count0.of j)) * Mass0.of (c (Count0.of j)) = (1 : Mass0))) → (Count0.of n ≤ Count0.of N + (1 : Count0)) → (rangeSum (1 : Count0) (Count0.of n) (fun j => Mass0.of (x j) * Mass0.of (x (j + (1 : Count0)))) = Mass0.of (x (1 : Count0)) * Mass0.of (x (Count0.of n + (1 : Count0))) * Mass0.of (d (Count0.of n)))
 
-/-- [qpp:lem:string] (core share) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_share through the bridge (generated) modules/string/string.qpp:52 -/
+/-- [qpp:lem:string] (core share) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_share through the bridge (generated) modules/string/string.qpp:51 -/
 theorem lem_string_core_share : lem_string_core_share.statement := by
   intro n N b c x d
   have hM := QppMathlib.lem_string_core_share n.toNat N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))
@@ -318,7 +318,7 @@ theorem lem_string_core_share : lem_string_core_share.statement := by
 def lem_string_core_tie.statement : Prop :=
   ∀ (n N : Count) (b c d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (Mass0.of (b (1 : Count0)) * Mass0.of (c (1 : Count0)) = Mass0.of (c (2 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → ((Mass0.of (c (Count0.of n)) = Mass0.of (c (1 : Count0)) * Mass0.of (d (Count0.of n))) ∧ (Mass0.of (c (Count0.of n + (1 : Count0))) = Mass0.of (c (1 : Count0)) * Mass0.of (d (Count0.of n + (1 : Count0)))))
 
-/-- [qpp:lem:string] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_tie through the bridge (generated) modules/string/string.qpp:53 -/
+/-- [qpp:lem:string] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_string_core_tie through the bridge (generated) modules/string/string.qpp:52 -/
 theorem lem_string_core_tie : lem_string_core_tie.statement := by
   intro n N b c d
   have hM := QppMathlib.lem_string_core_tie n.toNat N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))
@@ -329,7 +329,7 @@ theorem lem_string_core_tie : lem_string_core_tie.statement := by
 def lem_string_edge.statement : Prop :=
   ∀ (N : Count) (b c d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (∀ j : Count, (Count0.of j ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j)) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → ∀ j : Count, (Count0.of j ≤ Count0.of N) → (Mass0.of (d (Count0.of j + (1 : Count0))) * Mass0.of (c (Count0.of j + (1 : Count0))) = Mass0.of (d (Count0.of j)) * Mass0.of (c (Count0.of j + (2 : Count0))) + Mass0.of (c (1 : Count0)))
 
-/-- [qpp:lem:string] (edge) over the kernel: from its Mathlib reading QppMathlib.lem_string_edge through the bridge (generated) modules/string/string.qpp:54 -/
+/-- [qpp:lem:string] (edge) over the kernel: from its Mathlib reading QppMathlib.lem_string_edge through the bridge (generated) modules/string/string.qpp:53 -/
 theorem lem_string_edge : lem_string_edge.statement := by
   intro N b c d
   have hM := QppMathlib.lem_string_edge N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))
@@ -340,7 +340,7 @@ theorem lem_string_edge : lem_string_edge.statement := by
 def lem_string_share.statement : Prop :=
   ∀ (N : Count) (b c x d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (∀ j : Count, (Count0.of j ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j)) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j ≤ Count0.of N + (2 : Count0)) → (Mass0.of (x (Count0.of j)) * Mass0.of (c (Count0.of j)) = (1 : Mass0))) → rangeSum (1 : Count0) (Count0.of N + (1 : Count0)) (fun j => Mass0.of (x j) * Mass0.of (x (j + (1 : Count0)))) = Mass0.of (x (1 : Count0)) * Mass0.of (x (Count0.of N + (2 : Count0))) * Mass0.of (d (Count0.of N + (1 : Count0)))
 
-/-- [qpp:lem:string] (share) over the kernel: from its Mathlib reading QppMathlib.lem_string_share through the bridge (generated) modules/string/string.qpp:55 -/
+/-- [qpp:lem:string] (share) over the kernel: from its Mathlib reading QppMathlib.lem_string_share through the bridge (generated) modules/string/string.qpp:54 -/
 theorem lem_string_share : lem_string_share.statement := by
   intro N b c x d
   have hM := QppMathlib.lem_string_share N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))
@@ -351,7 +351,7 @@ theorem lem_string_share : lem_string_share.statement := by
 def lem_string_tie.statement : Prop :=
   ∀ (N : Count) (b c d : Count0 → Mass), (Mass0.of (d (1 : Count0)) = (1 : Mass0)) → (Mass0.of (d (2 : Count0)) = Mass0.of (b (1 : Count0))) → (Mass0.of (b (1 : Count0)) * Mass0.of (c (1 : Count0)) = Mass0.of (c (2 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (c (Count0.of j)) + Mass0.of (c (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (c (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (d (Count0.of j)) + Mass0.of (d (Count0.of j + (2 : Count0))) = Mass0.of (b (Count0.of j + (1 : Count0))) * Mass0.of (d (Count0.of j + (1 : Count0))))) → Mass0.of (c (Count0.of N + (1 : Count0))) = Mass0.of (c (1 : Count0)) * Mass0.of (d (Count0.of N + (1 : Count0)))
 
-/-- [qpp:lem:string] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_string_tie through the bridge (generated) modules/string/string.qpp:56 -/
+/-- [qpp:lem:string] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_string_tie through the bridge (generated) modules/string/string.qpp:55 -/
 theorem lem_string_tie : lem_string_tie.statement := by
   intro N b c d
   have hM := QppMathlib.lem_string_tie N.toNat (fun i => Mass.toRat (b (Count0.ofNat i))) (fun i => Mass.toRat (c (Count0.ofNat i))) (fun i => Mass.toRat (d (Count0.ofNat i)))

@@ -1,4 +1,7 @@
-# the builds of the two Lake projects, the caches of Python and pytest, and the verdicts of passing fixtures
+# the build of the article, the builds of the two Lake projects, the caches of Python and pytest, and the verdicts of
+# passing fixtures
+/latex/article.*
+!/latex/article.tex
 .lake/
 __pycache__/
 *.pyc

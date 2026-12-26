@@ -38,7 +38,7 @@ namespace QppMathlib
 def lem_parity_product.statement : Prop :=
   ∀ (E O X F P Y : ℚ), (0 < E) → (0 < O) → (0 < X) → (0 < F) → (0 < P) → (0 < Y) → (E = O + X) → (F = P + Y) → E * F + O * P = E * P + O * F + X * Y
 
-/-- [qpp:lem:parity] (product) (generated) modules/parity/parity.qpp:36 -/
+/-- [qpp:lem:parity] (product) (generated) modules/parity/parity.qpp:35 -/
 theorem lem_parity_product : lem_parity_product.statement := by
   intro E O X F P Y hp_E hp_O hp_X hp_F hp_P hp_Y h_1 h_2
   (subst h_1 h_2)
@@ -48,7 +48,7 @@ theorem lem_parity_product : lem_parity_product.statement := by
 def lem_parity_core_tie.statement : Prop :=
   ∀ (n N : ℕ) (x w E O X : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (x i)) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (∀ i, 0 < (X i)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → ((1 : ℚ) = w j + x j)) → (E (1 : ℕ) = (1 : ℚ)) → (O (1 : ℕ) = w (1 : ℕ)) → (X (1 : ℕ) = x (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (X (j + (1 : ℕ)) = X j * x (j + (1 : ℕ)))) → (n ≤ N) → (E n = O n + X n)
 
-/-- [qpp:lem:parity] (core tie) (generated) modules/parity/parity.qpp:37 -/
+/-- [qpp:lem:parity] (core tie) (generated) modules/parity/parity.qpp:36 -/
 theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
   intro n N x w E O X hp_n hp_N hp_x hp_w hp_E hp_O hp_X h_1 h_2 h_3 h_4 h_5 h_6 h_7
   induction n, hp_n using Nat.le_induction with
@@ -120,7 +120,7 @@ theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
 def lem_parity_tie.statement : Prop :=
   ∀ (N : ℕ) (x w E O X : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (x i)) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (∀ i, 0 < (X i)) → (∀ j : ℕ, (1 ≤ j) → (j ≤ N) → ((1 : ℚ) = w j + x j)) → (E (1 : ℕ) = (1 : ℚ)) → (O (1 : ℕ) = w (1 : ℕ)) → (X (1 : ℕ) = x (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (X (j + (1 : ℕ)) = X j * x (j + (1 : ℕ)))) → E N = O N + X N
 
-/-- [qpp:lem:parity] (tie) (generated) modules/parity/parity.qpp:38 -/
+/-- [qpp:lem:parity] (tie) (generated) modules/parity/parity.qpp:37 -/
 theorem lem_parity_tie : lem_parity_tie.statement := by
   intro N x w E O X hp_N hp_x hp_w hp_E hp_O hp_X h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have hw1 : N ≤ N := by
@@ -137,7 +137,7 @@ theorem lem_parity_tie : lem_parity_tie.statement := by
 def lem_parity_core_wall.statement : Prop :=
   ∀ (n N : ℕ) (w E O : ℕ → ℚ), (1 ≤ n) → (1 ≤ N) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (E (1 : ℕ) = O (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → (n ≤ N) → (E n = O n)
 
-/-- [qpp:lem:parity] (core wall) (generated) modules/parity/parity.qpp:39 -/
+/-- [qpp:lem:parity] (core wall) (generated) modules/parity/parity.qpp:38 -/
 theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
   intro n N w E O hp_n hp_N hp_w hp_E hp_O h_1 h_2 h_3
   induction n, hp_n using Nat.le_induction with
@@ -173,7 +173,7 @@ theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
 def lem_parity_wall.statement : Prop :=
   ∀ (N : ℕ) (w E O : ℕ → ℚ), (1 ≤ N) → (∀ i, 0 < (w i)) → (∀ i, 0 < (E i)) → (∀ i, 0 < (O i)) → (E (1 : ℕ) = O (1 : ℕ)) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (E (j + (1 : ℕ)) = E j + O j * w (j + (1 : ℕ)))) → (∀ j : ℕ, (1 ≤ j) → (j + (1 : ℕ) ≤ N) → (O (j + (1 : ℕ)) = O j + E j * w (j + (1 : ℕ)))) → E N = O N
 
-/-- [qpp:lem:parity] (wall) (generated) modules/parity/parity.qpp:40 -/
+/-- [qpp:lem:parity] (wall) (generated) modules/parity/parity.qpp:39 -/
 theorem lem_parity_wall : lem_parity_wall.statement := by
   intro N w E O hp_N hp_w hp_E hp_O h_1 h_2 h_3
   have hw1 : N ≤ N := by
@@ -193,7 +193,7 @@ namespace Qpp.Modules
 def lem_parity_product.statement : Prop :=
   ∀ (E O X F P Y : Mass), (E = O + X) → (F = P + Y) → E * F + O * P = E * P + O * F + X * Y
 
-/-- [qpp:lem:parity] (product) over the kernel: from its Mathlib reading QppMathlib.lem_parity_product through the bridge (generated) modules/parity/parity.qpp:36 -/
+/-- [qpp:lem:parity] (product) over the kernel: from its Mathlib reading QppMathlib.lem_parity_product through the bridge (generated) modules/parity/parity.qpp:35 -/
 theorem lem_parity_product : lem_parity_product.statement := by
   intro E O X F P Y
   have hM := QppMathlib.lem_parity_product E.toRat O.toRat X.toRat F.toRat P.toRat Y.toRat
@@ -204,7 +204,7 @@ theorem lem_parity_product : lem_parity_product.statement := by
 def lem_parity_core_tie.statement : Prop :=
   ∀ (n N : Count) (x w E O X : Count0 → Mass), (∀ j : Count, (Count0.of j ≤ Count0.of N) → ((1 : Mass0) = Mass0.of (w (Count0.of j)) + Mass0.of (x (Count0.of j)))) → (Mass0.of (E (1 : Count0)) = (1 : Mass0)) → (Mass0.of (O (1 : Count0)) = Mass0.of (w (1 : Count0))) → (Mass0.of (X (1 : Count0)) = Mass0.of (x (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (X (Count0.of j + (1 : Count0))) = Mass0.of (X (Count0.of j)) * Mass0.of (x (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → (Mass0.of (E (Count0.of n)) = Mass0.of (O (Count0.of n)) + Mass0.of (X (Count0.of n)))
 
-/-- [qpp:lem:parity] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_tie through the bridge (generated) modules/parity/parity.qpp:37 -/
+/-- [qpp:lem:parity] (core tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_tie through the bridge (generated) modules/parity/parity.qpp:36 -/
 theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
   intro n N x w E O X
   have hM := QppMathlib.lem_parity_core_tie n.toNat N.toNat (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i))) (fun i => Mass.toRat (X (Count0.ofNat i)))
@@ -215,7 +215,7 @@ theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
 def lem_parity_tie.statement : Prop :=
   ∀ (N : Count) (x w E O X : Count0 → Mass), (∀ j : Count, (Count0.of j ≤ Count0.of N) → ((1 : Mass0) = Mass0.of (w (Count0.of j)) + Mass0.of (x (Count0.of j)))) → (Mass0.of (E (1 : Count0)) = (1 : Mass0)) → (Mass0.of (O (1 : Count0)) = Mass0.of (w (1 : Count0))) → (Mass0.of (X (1 : Count0)) = Mass0.of (x (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (X (Count0.of j + (1 : Count0))) = Mass0.of (X (Count0.of j)) * Mass0.of (x (Count0.of j + (1 : Count0))))) → Mass0.of (E (Count0.of N)) = Mass0.of (O (Count0.of N)) + Mass0.of (X (Count0.of N))
 
-/-- [qpp:lem:parity] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_tie through the bridge (generated) modules/parity/parity.qpp:38 -/
+/-- [qpp:lem:parity] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_parity_tie through the bridge (generated) modules/parity/parity.qpp:37 -/
 theorem lem_parity_tie : lem_parity_tie.statement := by
   intro N x w E O X
   have hM := QppMathlib.lem_parity_tie N.toNat (fun i => Mass.toRat (x (Count0.ofNat i))) (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i))) (fun i => Mass.toRat (X (Count0.ofNat i)))
@@ -226,7 +226,7 @@ theorem lem_parity_tie : lem_parity_tie.statement := by
 def lem_parity_core_wall.statement : Prop :=
   ∀ (n N : Count) (w E O : Count0 → Mass), (Mass0.of (E (1 : Count0)) = Mass0.of (O (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (Count0.of n ≤ Count0.of N) → (Mass0.of (E (Count0.of n)) = Mass0.of (O (Count0.of n)))
 
-/-- [qpp:lem:parity] (core wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_wall through the bridge (generated) modules/parity/parity.qpp:39 -/
+/-- [qpp:lem:parity] (core wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_core_wall through the bridge (generated) modules/parity/parity.qpp:38 -/
 theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
   intro n N w E O
   have hM := QppMathlib.lem_parity_core_wall n.toNat N.toNat (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i)))
@@ -237,7 +237,7 @@ theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
 def lem_parity_wall.statement : Prop :=
   ∀ (N : Count) (w E O : Count0 → Mass), (Mass0.of (E (1 : Count0)) = Mass0.of (O (1 : Count0))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (E (Count0.of j + (1 : Count0))) = Mass0.of (E (Count0.of j)) + Mass0.of (O (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → (∀ j : Count, (Count0.of j + (1 : Count0) ≤ Count0.of N) → (Mass0.of (O (Count0.of j + (1 : Count0))) = Mass0.of (O (Count0.of j)) + Mass0.of (E (Count0.of j)) * Mass0.of (w (Count0.of j + (1 : Count0))))) → Mass0.of (E (Count0.of N)) = Mass0.of (O (Count0.of N))
 
-/-- [qpp:lem:parity] (wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_wall through the bridge (generated) modules/parity/parity.qpp:40 -/
+/-- [qpp:lem:parity] (wall) over the kernel: from its Mathlib reading QppMathlib.lem_parity_wall through the bridge (generated) modules/parity/parity.qpp:39 -/
 theorem lem_parity_wall : lem_parity_wall.statement := by
   intro N w E O
   have hM := QppMathlib.lem_parity_wall N.toNat (fun i => Mass.toRat (w (Count0.ofNat i))) (fun i => Mass.toRat (E (Count0.ofNat i))) (fun i => Mass.toRat (O (Count0.ofNat i)))

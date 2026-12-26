@@ -111,7 +111,7 @@ theorem fact_gap_mass.holds : fact_gap_mass.statement := by
 def lem_slack_core.statement : Prop :=
   ∀ (n : ℕ) (a b : Weight n), (1 ≤ n) → (∀ (i : Fin n), (a i : ℚ) ≤ (b i : ℚ)) → ∀ (j : Fin n), (b j : ℚ) + (∑ i : Fin n, (a i : ℚ)) ≤ (a j : ℚ) + (∑ i : Fin n, (b i : ℚ))
 
-/-- [qpp:lem:slack] (core) (generated) modules/theory/theory.qpp:61 -/
+/-- [qpp:lem:slack] (core) (generated) modules/theory/theory.qpp:60 -/
 theorem lem_slack_core : lem_slack_core.statement := by
   intro n a b hp_n h_1
   intro j
@@ -158,7 +158,7 @@ theorem lem_slack_core : lem_slack_core.statement := by
 def lem_slack_tie.statement : Prop :=
   ∀ (n : ℕ) (a b : Weight n), (1 ≤ n) → (∀ (i : Fin n), (a i : ℚ) ≤ (b i : ℚ)) → ((∑ i : Fin n, (a i : ℚ)) = (∑ i : Fin n, (b i : ℚ))) → ∀ (j : Fin n), (a j : ℚ) = (b j : ℚ)
 
-/-- [qpp:lem:slack] (tie) (generated) modules/theory/theory.qpp:62 -/
+/-- [qpp:lem:slack] (tie) (generated) modules/theory/theory.qpp:61 -/
 theorem lem_slack_tie : lem_slack_tie.statement := by
   intro n a b hp_n h_1 h_2
   intro j
@@ -295,7 +295,7 @@ theorem fact_gap_mass.holds : fact_gap_mass.statement := fact_gap_mass.toMath.2 
 def lem_slack_core.statement : Prop :=
   ∀ (n : Count) (a b : Weight (Count0.of n)), (∀ (i : Idx (Count0.of n)), Mass0.of (a i) ≤ Mass0.of (b i)) → ∀ (j : Idx (Count0.of n)), Mass0.of (b j) + Idx.sum (Count0.of n) (fun i => Mass0.of (a i)) ≤ Mass0.of (a j) + Idx.sum (Count0.of n) (fun i => Mass0.of (b i))
 
-/-- [qpp:lem:slack] (core) over the kernel: from its Mathlib reading QppMathlib.lem_slack_core through the bridge (generated) modules/theory/theory.qpp:61 -/
+/-- [qpp:lem:slack] (core) over the kernel: from its Mathlib reading QppMathlib.lem_slack_core through the bridge (generated) modules/theory/theory.qpp:60 -/
 theorem lem_slack_core : lem_slack_core.statement := by
   intro n a b
   have hM := QppMathlib.lem_slack_core n.toNat ((Idx.map Mass.toPos) a) ((Idx.map Mass.toPos) b)
@@ -306,7 +306,7 @@ theorem lem_slack_core : lem_slack_core.statement := by
 def lem_slack_tie.statement : Prop :=
   ∀ (n : Count) (a b : Weight (Count0.of n)), (∀ (i : Idx (Count0.of n)), Mass0.of (a i) ≤ Mass0.of (b i)) → (Idx.sum (Count0.of n) (fun i => Mass0.of (a i)) = Idx.sum (Count0.of n) (fun i => Mass0.of (b i))) → ∀ (j : Idx (Count0.of n)), Mass0.of (a j) = Mass0.of (b j)
 
-/-- [qpp:lem:slack] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_slack_tie through the bridge (generated) modules/theory/theory.qpp:62 -/
+/-- [qpp:lem:slack] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_slack_tie through the bridge (generated) modules/theory/theory.qpp:61 -/
 theorem lem_slack_tie : lem_slack_tie.statement := by
   intro n a b
   have hM := QppMathlib.lem_slack_tie n.toNat ((Idx.map Mass.toPos) a) ((Idx.map Mass.toPos) b)

@@ -40,7 +40,7 @@ namespace QppMathlib
 
 /-- Sizes capped at \(B\): each modulus lies in the dyadic interval of its size, or below it at the cap.
 
-relation (y #sized s #cap B) := r in NN, y in Point(r), s, B in Exponent(r), (forall X : s_(X) <= B_(X)), (forall X : y_(X) <= 1 / 2^(s_(X))), (forall X : s_(X) = B_(X) or 1 / 2^(s_(X) + 1) < y_(X)) (modules/sizes/sizes.qpp:47) -/
+relation (y #sized s #cap B) := r in NN, y in Point(r), s, B in Exponent(r), (forall X : s_(X) <= B_(X)), (forall X : y_(X) <= 1 / 2^(s_(X))), (forall X : s_(X) = B_(X) or 1 / 2^(s_(X) + 1) < y_(X)) (modules/sizes/sizes.qpp:46) -/
 structure sized_cap {r : ℕ} (y : Point r) (s B : Exponent r) : Prop where
   h1 : ∀ (X : Fin r), s X ≤ B X
   h2 : ∀ (X : Fin r), (y X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X
@@ -56,7 +56,7 @@ theorem sized_cap_iff {r : ℕ} (y : Point r) (s B : Exponent r) : sized_cap y s
 def lem_rules_core_weigh.statement : Prop :=
   ∀ (K l : ℕ), (l ≤ K) → (1 : ℚ) / (2 : ℚ) ^ K ≤ (1 : ℚ) / (2 : ℚ) ^ l
 
-/-- [qpp:lem:rules] (core weigh) (generated) modules/sizes/sizes.qpp:36 -/
+/-- [qpp:lem:rules] (core weigh) (generated) modules/sizes/sizes.qpp:35 -/
 theorem lem_rules_core_weigh : lem_rules_core_weigh.statement := by
   intro K l h_1
   first | (exact (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by norm_num) _) (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast h_1)))) 
@@ -65,7 +65,7 @@ theorem lem_rules_core_weigh : lem_rules_core_weigh.statement := by
 def lem_rules_sum.statement : Prop :=
   ∀ (a b c : ℚ), (0 < a) → (0 < b) → (0 < c) → (a = b + c) → (c ≤ b) → (b ≤ a) ∧ (c ≤ a) ∧ (a ≤ (2 : ℚ) * b)
 
-/-- [qpp:lem:rules] (sum) (generated) modules/sizes/sizes.qpp:37 -/
+/-- [qpp:lem:rules] (sum) (generated) modules/sizes/sizes.qpp:36 -/
 theorem lem_rules_sum : lem_rules_sum.statement := by
   intro a b c hp_a hp_b hp_c h_1 h_2
   refine ⟨?_, ?_, ?_⟩
@@ -77,7 +77,7 @@ theorem lem_rules_sum : lem_rules_sum.statement := by
 def lem_rules_least.statement : Prop :=
   ∀ (X Y a b : ℚ), (0 < X) → (0 < Y) → (0 < a) → (0 < b) → (b ≤ a) → (a ≤ (1 : ℚ) / X) → ((1 : ℚ) / ((2 : ℚ) * Y) < b) → X < (2 : ℚ) * Y
 
-/-- [qpp:lem:rules] (least) (generated) modules/sizes/sizes.qpp:38 -/
+/-- [qpp:lem:rules] (least) (generated) modules/sizes/sizes.qpp:37 -/
 theorem lem_rules_least : lem_rules_least.statement := by
   intro X Y a b hp_X hp_Y hp_a hp_b h_1 h_2 h_3
   first | (linear_combination mul_le_mul_of_nonneg_left h_1 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_2 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + ((2 : ℚ) * Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < X from hp_X)) + (-(2 : ℚ) * X * Y * ((X)⁻¹) - X + (2 : ℚ) * Y) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * Y from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_Y))))) 
@@ -86,7 +86,7 @@ theorem lem_rules_least : lem_rules_least.statement := by
 def lem_rules_twice.statement : Prop :=
   ∀ (X Y Z a b c : ℚ), (0 < X) → (0 < Y) → (0 < Z) → (0 < a) → (0 < b) → (0 < c) → (a = b + c) → (Y ≤ Z) → ((1 : ℚ) / ((2 : ℚ) * X) < a) → (b ≤ (1 : ℚ) / Y) → (c ≤ (1 : ℚ) / Z) → Y < (4 : ℚ) * X
 
-/-- [qpp:lem:rules] (twice) (generated) modules/sizes/sizes.qpp:39 -/
+/-- [qpp:lem:rules] (twice) (generated) modules/sizes/sizes.qpp:38 -/
 theorem lem_rules_twice : lem_rules_twice.statement := by
   intro X Y Z a b c hp_X hp_Y hp_Z hp_a hp_b hp_c h_1 h_2 h_3 h_4 h_5
   first | (linear_combination ((2 : ℚ) * X * Y) * h_1 + mul_le_mul_of_nonneg_left h_2 (div_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Z.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + mul_le_mul_of_nonneg_left h_4 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_5 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + ((2 : ℚ) * X ^ 2 * Y * ((X)⁻¹) * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Z from hp_Z)) + ((2 : ℚ) * X * Y * ((Y)⁻¹) - (2 : ℚ) * X * Y * Z * ((Y)⁻¹) * ((Z)⁻¹) - Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * X from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_X)))) + (X * Y * ((X)⁻¹) - (2 : ℚ) * X * Z * ((Z)⁻¹) + (4 : ℚ) * X - Y) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Y from hp_Y))) 
@@ -95,7 +95,7 @@ theorem lem_rules_twice : lem_rules_twice.statement := by
 def lem_rules_size.statement : Prop :=
   ∀ (m : ℚ) (B : ℕ), (0 ≤ m) → (m ≤ (1 : ℚ)) → ∃ x : ℕ, (x ≤ B) ∧ (m ≤ (1 : ℚ) / (2 : ℚ) ^ x) ∧ ((x = B) ∨ ((1 : ℚ) / (2 : ℚ) ^ (x + (1 : ℕ)) < m))
 
-/-- [qpp:lem:rules] (size) (generated) modules/sizes/sizes.qpp:40 -/
+/-- [qpp:lem:rules] (size) (generated) modules/sizes/sizes.qpp:39 -/
 theorem lem_rules_size : lem_rules_size.statement := by
   intro m B h_1 h_2
   rcases em (m ≤ (1 : ℚ) / (2 : ℚ) ^ B) with hc1 | hc1
@@ -130,7 +130,7 @@ theorem lem_rules_size : lem_rules_size.statement := by
 def lem_rules_several.statement : Prop :=
   ∀ (r : ℕ) (M D : ℚ) (m : Point r), (0 ≤ M) → (0 ≤ D) → (M ≤ (∑ i : Fin r, (m i : ℚ))) → (∀ (i : Fin r), (m i : ℚ) ≤ D) → M ≤ (r : ℚ) * D
 
-/-- [qpp:lem:rules] (several) (generated) modules/sizes/sizes.qpp:41 -/
+/-- [qpp:lem:rules] (several) (generated) modules/sizes/sizes.qpp:40 -/
 theorem lem_rules_several : lem_rules_several.statement := by
   intro r M D m h_1 h_2 h_3 h_4
   have hw1 : (∑ i : Fin r, (m i : ℚ)) ≤ (r : ℚ) * D := by
@@ -144,7 +144,7 @@ theorem lem_rules_several : lem_rules_several.statement := by
 def lem_rules_sides.statement : Prop :=
   ∀ (a b c X Y Z : ℚ), (0 < a) → (0 < b) → (0 < c) → (0 < X) → (0 < Y) → (0 < Z) → (((a = b + c) ∨ (b = a + c)) ∨ (c = a + b)) → (X ≤ Y) → (Y ≤ Z) → ((1 : ℚ) / ((2 : ℚ) * X) < a) → (a ≤ (1 : ℚ) / X) → ((1 : ℚ) / ((2 : ℚ) * Y) < b) → (b ≤ (1 : ℚ) / Y) → ((1 : ℚ) / ((2 : ℚ) * Z) < c) → (c ≤ (1 : ℚ) / Z) → Y < (4 : ℚ) * X
 
-/-- [qpp:lem:rules] (sides) (generated) modules/sizes/sizes.qpp:42 -/
+/-- [qpp:lem:rules] (sides) (generated) modules/sizes/sizes.qpp:41 -/
 theorem lem_rules_sides : lem_rules_sides.statement := by
   intro a b c X Y Z hp_a hp_b hp_c hp_X hp_Y hp_Z h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   rcases em (a = b + c) with hc1 | hc1
@@ -169,7 +169,7 @@ theorem lem_rules_sides : lem_rules_sides.statement := by
 def lem_rules_core_scale.statement : Prop :=
   ∀ (N s p W : ℕ), (N = s + (1 : ℕ) + p) → (W + (1 : ℕ) = (2 : ℕ) ^ p) → (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))
 
-/-- [qpp:lem:rules] (core scale) (generated) modules/sizes/sizes.qpp:43 -/
+/-- [qpp:lem:rules] (core scale) (generated) modules/sizes/sizes.qpp:42 -/
 theorem lem_rules_core_scale : lem_rules_core_scale.statement := by
   intro N s p W h_1 h_2
   have hw1 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (2 : ℕ) ^ p := by
@@ -181,7 +181,7 @@ theorem lem_rules_core_scale : lem_rules_core_scale.statement := by
 def lem_rules_window.statement : Prop :=
   ∀ (N s W v : ℕ) (f : ℚ), (0 ≤ f) → ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → ((2 : ℚ) ^ N * f = (W : ℚ) + (2 : ℚ) + (v : ℚ)) → (v ≤ W) → ((1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) < f) ∧ (f ≤ (1 : ℚ) / (2 : ℚ) ^ s)
 
-/-- [qpp:lem:rules] (window) (generated) modules/sizes/sizes.qpp:44 -/
+/-- [qpp:lem:rules] (window) (generated) modules/sizes/sizes.qpp:43 -/
 theorem lem_rules_window : lem_rules_window.statement := by
   intro N s W v f h_1 h_2 h_3 h_4
   have hw1 : (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * f = (W : ℚ) + (2 : ℚ) + (v : ℚ) := by
@@ -216,7 +216,7 @@ namespace Qpp.Modules
 
 /-- Sizes capped at \(B\): each modulus lies in the dyadic interval of its size, or below it at the cap.
 
-relation (y #sized s #cap B) := r in NN, y in Point(r), s, B in Exponent(r), (forall X : s_(X) <= B_(X)), (forall X : y_(X) <= 1 / 2^(s_(X))), (forall X : s_(X) = B_(X) or 1 / 2^(s_(X) + 1) < y_(X)) (modules/sizes/sizes.qpp:47), over the kernel -/
+relation (y #sized s #cap B) := r in NN, y in Point(r), s, B in Exponent(r), (forall X : s_(X) <= B_(X)), (forall X : y_(X) <= 1 / 2^(s_(X))), (forall X : s_(X) = B_(X) or 1 / 2^(s_(X) + 1) < y_(X)) (modules/sizes/sizes.qpp:46), over the kernel -/
 structure sized_cap {r : Count0} (y : Point r) (s B : Exponent r) : Prop where
   h1 : ∀ (X : Idx r), s X ≤ B X
   h2 : ∀ (X : Idx r), y X ≤ (1 : Mass0) / (2 : Mass0) ^ s X
@@ -237,7 +237,7 @@ noncomputable instance sized_cap.decidable {r : Count0} (y : Point r) (s B : Exp
 def lem_rules_core_weigh.statement : Prop :=
   ∀ (K l : Count0), (l ≤ K) → (1 : Mass0) / (2 : Mass0) ^ K ≤ (1 : Mass0) / (2 : Mass0) ^ l
 
-/-- [qpp:lem:rules] (core weigh) over the kernel: from its Mathlib reading QppMathlib.lem_rules_core_weigh through the bridge (generated) modules/sizes/sizes.qpp:36 -/
+/-- [qpp:lem:rules] (core weigh) over the kernel: from its Mathlib reading QppMathlib.lem_rules_core_weigh through the bridge (generated) modules/sizes/sizes.qpp:35 -/
 theorem lem_rules_core_weigh : lem_rules_core_weigh.statement := by
   intro K l
   have hM := QppMathlib.lem_rules_core_weigh K.toNat l.toNat
@@ -248,7 +248,7 @@ theorem lem_rules_core_weigh : lem_rules_core_weigh.statement := by
 def lem_rules_sum.statement : Prop :=
   ∀ (a b c : Mass), (a = b + c) → (c ≤ b) → (b ≤ a) ∧ (c ≤ a) ∧ (a ≤ (2 : Mass) * b)
 
-/-- [qpp:lem:rules] (sum) over the kernel: from its Mathlib reading QppMathlib.lem_rules_sum through the bridge (generated) modules/sizes/sizes.qpp:37 -/
+/-- [qpp:lem:rules] (sum) over the kernel: from its Mathlib reading QppMathlib.lem_rules_sum through the bridge (generated) modules/sizes/sizes.qpp:36 -/
 theorem lem_rules_sum : lem_rules_sum.statement := by
   intro a b c
   have hM := QppMathlib.lem_rules_sum a.toRat b.toRat c.toRat
@@ -259,7 +259,7 @@ theorem lem_rules_sum : lem_rules_sum.statement := by
 def lem_rules_least.statement : Prop :=
   ∀ (X Y a b : Mass), (b ≤ a) → (a ≤ (1 : Mass) / X) → ((1 : Mass) / ((2 : Mass) * Y) < b) → X < (2 : Mass) * Y
 
-/-- [qpp:lem:rules] (least) over the kernel: from its Mathlib reading QppMathlib.lem_rules_least through the bridge (generated) modules/sizes/sizes.qpp:38 -/
+/-- [qpp:lem:rules] (least) over the kernel: from its Mathlib reading QppMathlib.lem_rules_least through the bridge (generated) modules/sizes/sizes.qpp:37 -/
 theorem lem_rules_least : lem_rules_least.statement := by
   intro X Y a b
   have hM := QppMathlib.lem_rules_least X.toRat Y.toRat a.toRat b.toRat
@@ -270,7 +270,7 @@ theorem lem_rules_least : lem_rules_least.statement := by
 def lem_rules_twice.statement : Prop :=
   ∀ (X Y Z a b c : Mass), (a = b + c) → (Y ≤ Z) → ((1 : Mass) / ((2 : Mass) * X) < a) → (b ≤ (1 : Mass) / Y) → (c ≤ (1 : Mass) / Z) → Y < (4 : Mass) * X
 
-/-- [qpp:lem:rules] (twice) over the kernel: from its Mathlib reading QppMathlib.lem_rules_twice through the bridge (generated) modules/sizes/sizes.qpp:39 -/
+/-- [qpp:lem:rules] (twice) over the kernel: from its Mathlib reading QppMathlib.lem_rules_twice through the bridge (generated) modules/sizes/sizes.qpp:38 -/
 theorem lem_rules_twice : lem_rules_twice.statement := by
   intro X Y Z a b c
   have hM := QppMathlib.lem_rules_twice X.toRat Y.toRat Z.toRat a.toRat b.toRat c.toRat
@@ -281,7 +281,7 @@ theorem lem_rules_twice : lem_rules_twice.statement := by
 def lem_rules_size.statement : Prop :=
   ∀ (m : Mass0) (B : Count0), (m ≤ (1 : Mass0)) → ∃ x : Count0, (x ≤ B) ∧ (m ≤ (1 : Mass0) / (2 : Mass0) ^ x) ∧ ((x = B) ∨ ((1 : Mass0) / (2 : Mass0) ^ (x + (1 : Count0)) < m))
 
-/-- [qpp:lem:rules] (size) over the kernel: from its Mathlib reading QppMathlib.lem_rules_size through the bridge (generated) modules/sizes/sizes.qpp:40 -/
+/-- [qpp:lem:rules] (size) over the kernel: from its Mathlib reading QppMathlib.lem_rules_size through the bridge (generated) modules/sizes/sizes.qpp:39 -/
 theorem lem_rules_size : lem_rules_size.statement := by
   intro m B
   have hM := QppMathlib.lem_rules_size m.toRat B.toNat
@@ -292,7 +292,7 @@ theorem lem_rules_size : lem_rules_size.statement := by
 def lem_rules_several.statement : Prop :=
   ∀ (r : Count0) (M D : Mass0) (m : Point r), (M ≤ Idx.sum r (fun i => m i)) → (∀ (i : Idx r), m i ≤ D) → M ≤ Mass0.ofCount0 r * D
 
-/-- [qpp:lem:rules] (several) over the kernel: from its Mathlib reading QppMathlib.lem_rules_several through the bridge (generated) modules/sizes/sizes.qpp:41 -/
+/-- [qpp:lem:rules] (several) over the kernel: from its Mathlib reading QppMathlib.lem_rules_several through the bridge (generated) modules/sizes/sizes.qpp:40 -/
 theorem lem_rules_several : lem_rules_several.statement := by
   intro r M D m
   have hM := QppMathlib.lem_rules_several r.toNat M.toRat D.toRat ((Idx.map Mass0.toNNRat) m)
@@ -303,7 +303,7 @@ theorem lem_rules_several : lem_rules_several.statement := by
 def lem_rules_sides.statement : Prop :=
   ∀ (a b c X Y Z : Mass), (((a = b + c) ∨ (b = a + c)) ∨ (c = a + b)) → (X ≤ Y) → (Y ≤ Z) → ((1 : Mass) / ((2 : Mass) * X) < a) → (a ≤ (1 : Mass) / X) → ((1 : Mass) / ((2 : Mass) * Y) < b) → (b ≤ (1 : Mass) / Y) → ((1 : Mass) / ((2 : Mass) * Z) < c) → (c ≤ (1 : Mass) / Z) → Y < (4 : Mass) * X
 
-/-- [qpp:lem:rules] (sides) over the kernel: from its Mathlib reading QppMathlib.lem_rules_sides through the bridge (generated) modules/sizes/sizes.qpp:42 -/
+/-- [qpp:lem:rules] (sides) over the kernel: from its Mathlib reading QppMathlib.lem_rules_sides through the bridge (generated) modules/sizes/sizes.qpp:41 -/
 theorem lem_rules_sides : lem_rules_sides.statement := by
   intro a b c X Y Z
   have hM := QppMathlib.lem_rules_sides a.toRat b.toRat c.toRat X.toRat Y.toRat Z.toRat
@@ -314,7 +314,7 @@ theorem lem_rules_sides : lem_rules_sides.statement := by
 def lem_rules_core_scale.statement : Prop :=
   ∀ (N s p W : Count0), (N = s + (1 : Count0) + p) → (W + (1 : Count0) = (2 : Count0) ^ p) → (2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))
 
-/-- [qpp:lem:rules] (core scale) over the kernel: from its Mathlib reading QppMathlib.lem_rules_core_scale through the bridge (generated) modules/sizes/sizes.qpp:43 -/
+/-- [qpp:lem:rules] (core scale) over the kernel: from its Mathlib reading QppMathlib.lem_rules_core_scale through the bridge (generated) modules/sizes/sizes.qpp:42 -/
 theorem lem_rules_core_scale : lem_rules_core_scale.statement := by
   intro N s p W
   have hM := QppMathlib.lem_rules_core_scale N.toNat s.toNat p.toNat W.toNat
@@ -325,7 +325,7 @@ theorem lem_rules_core_scale : lem_rules_core_scale.statement := by
 def lem_rules_window.statement : Prop :=
   ∀ (N s W v : Count0) (f : Mass0), ((2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))) → ((2 : Mass0) ^ N * f = Mass0.ofCount0 W + (2 : Mass0) + Mass0.ofCount0 v) → (v ≤ W) → ((1 : Mass0) / (2 : Mass0) ^ (s + (1 : Count0)) < f) ∧ (f ≤ (1 : Mass0) / (2 : Mass0) ^ s)
 
-/-- [qpp:lem:rules] (window) over the kernel: from its Mathlib reading QppMathlib.lem_rules_window through the bridge (generated) modules/sizes/sizes.qpp:44 -/
+/-- [qpp:lem:rules] (window) over the kernel: from its Mathlib reading QppMathlib.lem_rules_window through the bridge (generated) modules/sizes/sizes.qpp:43 -/
 theorem lem_rules_window : lem_rules_window.statement := by
   intro N s W v f
   have hM := QppMathlib.lem_rules_window N.toNat s.toNat W.toNat v.toNat f.toRat

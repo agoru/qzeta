@@ -41,7 +41,7 @@ namespace QppMathlib
 def lem_costs_core_swap.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (w : Weight n), (1 ≤ n) → (1 ≤ r) → (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ)))
 
-/-- [qpp:lem:costs] (core swap) (generated) modules/costs/costs.qpp:47 -/
+/-- [qpp:lem:costs] (core swap) (generated) modules/costs/costs.qpp:46 -/
 theorem lem_costs_core_swap : lem_costs_core_swap.statement := by
   intro n r z c w hp_n hp_r
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ i : Fin n, (∑ k : Fin r, (w i : ℚ) * ((c k : ℚ) * (z k i : ℚ)))) := by
@@ -62,7 +62,7 @@ theorem lem_costs_core_swap : lem_costs_core_swap.statement := by
 def lem_costs_core_pairing.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (p : Point n) (w : Weight n), (1 ≤ n) → (1 ≤ r) → (∀ (i : Fin n), (p i : ℚ) = (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) → (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ)))
 
-/-- [qpp:lem:costs] (core pairing) (generated) modules/costs/costs.qpp:48 -/
+/-- [qpp:lem:costs] (core pairing) (generated) modules/costs/costs.qpp:47 -/
 theorem lem_costs_core_pairing : lem_costs_core_pairing.statement := by
   intro n r z c p w hp_n hp_r h_1
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) = (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) := by
@@ -77,7 +77,7 @@ theorem lem_costs_core_pairing : lem_costs_core_pairing.statement := by
 def lem_costs_core_below.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (p : Point n) (w : Weight n), (1 ≤ n) → (1 ≤ r) → (∀ (i : Fin n), (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ)) ≤ (p i : ℚ)) → (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) ≤ (∑ i : Fin n, (w i : ℚ) * (p i : ℚ))
 
-/-- [qpp:lem:costs] (core below) (generated) modules/costs/costs.qpp:49 -/
+/-- [qpp:lem:costs] (core below) (generated) modules/costs/costs.qpp:48 -/
 theorem lem_costs_core_below : lem_costs_core_below.statement := by
   intro n r z c p w hp_n hp_r h_1
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
@@ -92,7 +92,7 @@ theorem lem_costs_core_below : lem_costs_core_below.statement := by
 def lem_costs_core_balance.statement : Prop :=
   ∀ (n r s : ℕ) (z : Forms r n) (y : Forms s n) (c : Weight r) (g : Weight s) (p : Point n) (w : Weight n), (1 ≤ n) → (1 ≤ r) → (1 ≤ s) → (∀ (i : Fin n), (p i : ℚ) + (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) → (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) + (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ)))
 
-/-- [qpp:lem:costs] (core balance) (generated) modules/costs/costs.qpp:50 -/
+/-- [qpp:lem:costs] (core balance) (generated) modules/costs/costs.qpp:49 -/
 theorem lem_costs_core_balance : lem_costs_core_balance.statement := by
   intro n r s z y c g p w hp_n hp_r hp_s h_1
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ))) = (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) := by
@@ -114,7 +114,7 @@ theorem lem_costs_core_balance : lem_costs_core_balance.statement := by
 def lem_costs_core_level.statement : Prop :=
   ∀ (r : ℕ) (c : Weight r) (e : Point r) (M : ℚ), (1 ≤ r) → (0 < M) → (∑ k : Fin r, (c k : ℚ) * (M + (e k : ℚ))) = (∑ k : Fin r, (c k : ℚ)) * M + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ))
 
-/-- [qpp:lem:costs] (core level) (generated) modules/costs/costs.qpp:51 -/
+/-- [qpp:lem:costs] (core level) (generated) modules/costs/costs.qpp:50 -/
 theorem lem_costs_core_level : lem_costs_core_level.statement := by
   intro r c e M hp_r hp_M
   have hw1 : (∑ k : Fin r, (c k : ℚ) * M) = (∑ k : Fin r, (c k : ℚ)) * M := by
@@ -132,7 +132,7 @@ theorem lem_costs_core_level : lem_costs_core_level.statement := by
 def lem_costs_gap.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (e : Point r) (p : Point n) (w : Weight n) (M t : ℚ), (1 ≤ n) → (1 ≤ r) → (0 < M) → (0 < t) → (∀ (i : Fin n), (p i : ℚ) = (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) → (t = (∑ k : Fin r, (c k : ℚ))) → (∀ (k : Fin r), (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ)) = M + (e k : ℚ)) → (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) = t * M + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ))
 
-/-- [qpp:lem:costs] (gap) (generated) modules/costs/costs.qpp:52 -/
+/-- [qpp:lem:costs] (gap) (generated) modules/costs/costs.qpp:51 -/
 theorem lem_costs_gap : lem_costs_gap.statement := by
   intro n r z c e p w M t hp_n hp_r hp_M hp_t h_1 h_2 h_3
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
@@ -149,7 +149,7 @@ theorem lem_costs_gap : lem_costs_gap.statement := by
 def lem_costs_balance.statement : Prop :=
   ∀ (n r s : ℕ) (z : Forms r n) (y : Forms s n) (c : Weight r) (g : Weight s) (ez : Point r) (ey : Point s) (p : Point n) (w : Weight n) (M t : ℚ), (1 ≤ n) → (1 ≤ r) → (1 ≤ s) → (0 < M) → (0 < t) → (∀ (i : Fin n), (p i : ℚ) + (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) → (t + (∑ l : Fin s, (g l : ℚ)) = (∑ k : Fin r, (c k : ℚ))) → (∀ (k : Fin r), (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ)) = M + (ez k : ℚ)) → (∀ (l : Fin s), (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ)) = M + (ey l : ℚ)) → (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) + (∑ l : Fin s, (g l : ℚ) * (ey l : ℚ)) = t * M + (∑ k : Fin r, (c k : ℚ) * (ez k : ℚ))
 
-/-- [qpp:lem:costs] (balance) (generated) modules/costs/costs.qpp:53 -/
+/-- [qpp:lem:costs] (balance) (generated) modules/costs/costs.qpp:52 -/
 theorem lem_costs_balance : lem_costs_balance.statement := by
   intro n r s z y c g ez ey p w M t hp_n hp_r hp_s hp_M hp_t h_1 h_2 h_3 h_4
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) + (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
@@ -172,7 +172,7 @@ theorem lem_costs_balance : lem_costs_balance.statement := by
 def lem_costs_tie.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (p : Point n) (u : Weight n) (N t : ℚ), (1 ≤ n) → (1 ≤ r) → (0 < N) → (0 < t) → (∀ (i : Fin n), (p i : ℚ) = (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) → (t = (∑ k : Fin r, (c k : ℚ))) → (∀ (k : Fin r), (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ)) = N) → (∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) = t * N
 
-/-- [qpp:lem:costs] (tie) (generated) modules/costs/costs.qpp:54 -/
+/-- [qpp:lem:costs] (tie) (generated) modules/costs/costs.qpp:53 -/
 theorem lem_costs_tie : lem_costs_tie.statement := by
   intro n r z c p u N t hp_n hp_r hp_N hp_t h_1 h_2 h_3
   have hw1 : (∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
@@ -190,7 +190,7 @@ theorem lem_costs_tie : lem_costs_tie.statement := by
 def lem_costs_weak.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (c : Weight r) (p : Point n) (w : Weight n) (M t : ℚ), (1 ≤ n) → (1 ≤ r) → (0 < M) → (0 < t) → (∀ (i : Fin n), (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ)) ≤ (p i : ℚ)) → (t = (∑ k : Fin r, (c k : ℚ))) → (∀ (k : Fin r), M ≤ (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) → t * M ≤ (∑ i : Fin n, (w i : ℚ) * (p i : ℚ))
 
-/-- [qpp:lem:costs] (weak) (generated) modules/costs/costs.qpp:55 -/
+/-- [qpp:lem:costs] (weak) (generated) modules/costs/costs.qpp:54 -/
 theorem lem_costs_weak : lem_costs_weak.statement := by
   intro n r z c p w M t hp_n hp_r hp_M hp_t h_1 h_2 h_3
   have hw1 : (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) ≤ (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) := by
@@ -208,7 +208,7 @@ theorem lem_costs_weak : lem_costs_weak.statement := by
 def lem_costs_box.statement : Prop :=
   ∀ (n r : ℕ) (z : Forms r n) (f g : Weight r) (p q : Point n) (u : Weight n) (N : ℚ), (1 ≤ n) → (1 ≤ r) → (0 < N) → (∀ (i : Fin n), (p i : ℚ) = (∑ k : Fin r, (f k : ℚ) * (z k i : ℚ))) → (∀ (i : Fin n), (q i : ℚ) = (∑ k : Fin r, (g k : ℚ) * (z k i : ℚ))) → (∀ (k : Fin r), (f k : ℚ) + (g k : ℚ) = (1 : ℚ)) → (∀ (k : Fin r), (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ)) = N) → (∀ (i : Fin n), (p i : ℚ) + (q i : ℚ) = (∑ k : Fin r, (z k i : ℚ))) ∧ ((∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) + (∑ i : Fin n, (u i : ℚ) * (q i : ℚ)) = (r : ℚ) * N)
 
-/-- [qpp:lem:costs] (box) (generated) modules/costs/costs.qpp:56 -/
+/-- [qpp:lem:costs] (box) (generated) modules/costs/costs.qpp:55 -/
 theorem lem_costs_box : lem_costs_box.statement := by
   intro n r z f g p q u N hp_n hp_r hp_N h_1 h_2 h_3 h_4
   have hw1 : (∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (f k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
@@ -258,7 +258,7 @@ namespace Qpp.Modules
 def lem_costs_core_swap.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (w : Weight (Count0.of n)), Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i))
 
-/-- [qpp:lem:costs] (core swap) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_swap through the bridge (generated) modules/costs/costs.qpp:47 -/
+/-- [qpp:lem:costs] (core swap) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_swap through the bridge (generated) modules/costs/costs.qpp:46 -/
 theorem lem_costs_core_swap : lem_costs_core_swap.statement := by
   intro n r z c w
   have hM := QppMathlib.lem_costs_core_swap n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass.toPos) w)
@@ -269,7 +269,7 @@ theorem lem_costs_core_swap : lem_costs_core_swap.statement := by
 def lem_costs_core_pairing.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)), (∀ (i : Idx (Count0.of n)), p i = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) → Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i))
 
-/-- [qpp:lem:costs] (core pairing) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_pairing through the bridge (generated) modules/costs/costs.qpp:48 -/
+/-- [qpp:lem:costs] (core pairing) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_pairing through the bridge (generated) modules/costs/costs.qpp:47 -/
 theorem lem_costs_core_pairing : lem_costs_core_pairing.statement := by
   intro n r z c p w
   have hM := QppMathlib.lem_costs_core_pairing n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w)
@@ -280,7 +280,7 @@ theorem lem_costs_core_pairing : lem_costs_core_pairing.statement := by
 def lem_costs_core_below.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)), (∀ (i : Idx (Count0.of n)), Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i) ≤ p i) → Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i)) ≤ Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i)
 
-/-- [qpp:lem:costs] (core below) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_below through the bridge (generated) modules/costs/costs.qpp:49 -/
+/-- [qpp:lem:costs] (core below) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_below through the bridge (generated) modules/costs/costs.qpp:48 -/
 theorem lem_costs_core_below : lem_costs_core_below.statement := by
   intro n r z c p w
   have hM := QppMathlib.lem_costs_core_below n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w)
@@ -291,7 +291,7 @@ theorem lem_costs_core_below : lem_costs_core_below.statement := by
 def lem_costs_core_balance.statement : Prop :=
   ∀ (n r s : Count) (z : Forms (Count0.of r) (Count0.of n)) (y : Forms (Count0.of s) (Count0.of n)) (c : Weight (Count0.of r)) (g : Weight (Count0.of s)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)), (∀ (i : Idx (Count0.of n)), p i + Idx.sum (Count0.of s) (fun l => Mass0.of (g l) * y l i) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) → Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i) + Idx.sum (Count0.of s) (fun l => Mass0.of (g l) * Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * y l i)) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i))
 
-/-- [qpp:lem:costs] (core balance) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_balance through the bridge (generated) modules/costs/costs.qpp:50 -/
+/-- [qpp:lem:costs] (core balance) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_balance through the bridge (generated) modules/costs/costs.qpp:49 -/
 theorem lem_costs_core_balance : lem_costs_core_balance.statement := by
   intro n r s z y c g p w
   have hM := QppMathlib.lem_costs_core_balance n.toNat r.toNat s.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map (Idx.map Mass0.toNNRat)) y) ((Idx.map Mass.toPos) c) ((Idx.map Mass.toPos) g) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w)
@@ -302,7 +302,7 @@ theorem lem_costs_core_balance : lem_costs_core_balance.statement := by
 def lem_costs_core_level.statement : Prop :=
   ∀ (r : Count) (c : Weight (Count0.of r)) (e : Point (Count0.of r)) (M : Mass), Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * (Mass0.of M + e k)) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k)) * Mass0.of M + Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * e k)
 
-/-- [qpp:lem:costs] (core level) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_level through the bridge (generated) modules/costs/costs.qpp:51 -/
+/-- [qpp:lem:costs] (core level) over the kernel: from its Mathlib reading QppMathlib.lem_costs_core_level through the bridge (generated) modules/costs/costs.qpp:50 -/
 theorem lem_costs_core_level : lem_costs_core_level.statement := by
   intro r c e M
   have hM := QppMathlib.lem_costs_core_level r.toNat ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) e) M.toRat
@@ -313,7 +313,7 @@ theorem lem_costs_core_level : lem_costs_core_level.statement := by
 def lem_costs_gap.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (e : Point (Count0.of r)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)) (M t : Mass), (∀ (i : Idx (Count0.of n)), p i = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) → (Mass0.of t = Idx.sum (Count0.of r) (fun k => Mass0.of (c k))) → (∀ (k : Idx (Count0.of r)), Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i) = Mass0.of M + e k) → Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i) = Mass0.of t * Mass0.of M + Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * e k)
 
-/-- [qpp:lem:costs] (gap) over the kernel: from its Mathlib reading QppMathlib.lem_costs_gap through the bridge (generated) modules/costs/costs.qpp:52 -/
+/-- [qpp:lem:costs] (gap) over the kernel: from its Mathlib reading QppMathlib.lem_costs_gap through the bridge (generated) modules/costs/costs.qpp:51 -/
 theorem lem_costs_gap : lem_costs_gap.statement := by
   intro n r z c e p w M t
   have hM := QppMathlib.lem_costs_gap n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) e) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w) M.toRat t.toRat
@@ -324,7 +324,7 @@ theorem lem_costs_gap : lem_costs_gap.statement := by
 def lem_costs_balance.statement : Prop :=
   ∀ (n r s : Count) (z : Forms (Count0.of r) (Count0.of n)) (y : Forms (Count0.of s) (Count0.of n)) (c : Weight (Count0.of r)) (g : Weight (Count0.of s)) (ez : Point (Count0.of r)) (ey : Point (Count0.of s)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)) (M t : Mass), (∀ (i : Idx (Count0.of n)), p i + Idx.sum (Count0.of s) (fun l => Mass0.of (g l) * y l i) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) → (Mass0.of t + Idx.sum (Count0.of s) (fun l => Mass0.of (g l)) = Idx.sum (Count0.of r) (fun k => Mass0.of (c k))) → (∀ (k : Idx (Count0.of r)), Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i) = Mass0.of M + ez k) → (∀ (l : Idx (Count0.of s)), Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * y l i) = Mass0.of M + ey l) → Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i) + Idx.sum (Count0.of s) (fun l => Mass0.of (g l) * ey l) = Mass0.of t * Mass0.of M + Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * ez k)
 
-/-- [qpp:lem:costs] (balance) over the kernel: from its Mathlib reading QppMathlib.lem_costs_balance through the bridge (generated) modules/costs/costs.qpp:53 -/
+/-- [qpp:lem:costs] (balance) over the kernel: from its Mathlib reading QppMathlib.lem_costs_balance through the bridge (generated) modules/costs/costs.qpp:52 -/
 theorem lem_costs_balance : lem_costs_balance.statement := by
   intro n r s z y c g ez ey p w M t
   have hM := QppMathlib.lem_costs_balance n.toNat r.toNat s.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map (Idx.map Mass0.toNNRat)) y) ((Idx.map Mass.toPos) c) ((Idx.map Mass.toPos) g) ((Idx.map Mass0.toNNRat) ez) ((Idx.map Mass0.toNNRat) ey) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w) M.toRat t.toRat
@@ -335,7 +335,7 @@ theorem lem_costs_balance : lem_costs_balance.statement := by
 def lem_costs_tie.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (p : Point (Count0.of n)) (u : Weight (Count0.of n)) (N t : Mass), (∀ (i : Idx (Count0.of n)), p i = Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i)) → (Mass0.of t = Idx.sum (Count0.of r) (fun k => Mass0.of (c k))) → (∀ (k : Idx (Count0.of r)), Idx.sum (Count0.of n) (fun i => Mass0.of (u i) * z k i) = Mass0.of N) → Idx.sum (Count0.of n) (fun i => Mass0.of (u i) * p i) = Mass0.of t * Mass0.of N
 
-/-- [qpp:lem:costs] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_costs_tie through the bridge (generated) modules/costs/costs.qpp:54 -/
+/-- [qpp:lem:costs] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_costs_tie through the bridge (generated) modules/costs/costs.qpp:53 -/
 theorem lem_costs_tie : lem_costs_tie.statement := by
   intro n r z c p u N t
   have hM := QppMathlib.lem_costs_tie n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) u) N.toRat t.toRat
@@ -346,7 +346,7 @@ theorem lem_costs_tie : lem_costs_tie.statement := by
 def lem_costs_weak.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (c : Weight (Count0.of r)) (p : Point (Count0.of n)) (w : Weight (Count0.of n)) (M t : Mass), (∀ (i : Idx (Count0.of n)), Idx.sum (Count0.of r) (fun k => Mass0.of (c k) * z k i) ≤ p i) → (Mass0.of t = Idx.sum (Count0.of r) (fun k => Mass0.of (c k))) → (∀ (k : Idx (Count0.of r)), Mass0.of M ≤ Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * z k i)) → Mass0.of t * Mass0.of M ≤ Idx.sum (Count0.of n) (fun i => Mass0.of (w i) * p i)
 
-/-- [qpp:lem:costs] (weak) over the kernel: from its Mathlib reading QppMathlib.lem_costs_weak through the bridge (generated) modules/costs/costs.qpp:55 -/
+/-- [qpp:lem:costs] (weak) over the kernel: from its Mathlib reading QppMathlib.lem_costs_weak through the bridge (generated) modules/costs/costs.qpp:54 -/
 theorem lem_costs_weak : lem_costs_weak.statement := by
   intro n r z c p w M t
   have hM := QppMathlib.lem_costs_weak n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) c) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass.toPos) w) M.toRat t.toRat
@@ -357,7 +357,7 @@ theorem lem_costs_weak : lem_costs_weak.statement := by
 def lem_costs_box.statement : Prop :=
   ∀ (n r : Count) (z : Forms (Count0.of r) (Count0.of n)) (f g : Weight (Count0.of r)) (p q : Point (Count0.of n)) (u : Weight (Count0.of n)) (N : Mass), (∀ (i : Idx (Count0.of n)), p i = Idx.sum (Count0.of r) (fun k => Mass0.of (f k) * z k i)) → (∀ (i : Idx (Count0.of n)), q i = Idx.sum (Count0.of r) (fun k => Mass0.of (g k) * z k i)) → (∀ (k : Idx (Count0.of r)), Mass0.of (f k) + Mass0.of (g k) = (1 : Mass0)) → (∀ (k : Idx (Count0.of r)), Idx.sum (Count0.of n) (fun i => Mass0.of (u i) * z k i) = Mass0.of N) → (∀ (i : Idx (Count0.of n)), p i + q i = Idx.sum (Count0.of r) (fun k => z k i)) ∧ (Idx.sum (Count0.of n) (fun i => Mass0.of (u i) * p i) + Idx.sum (Count0.of n) (fun i => Mass0.of (u i) * q i) = Mass0.ofCount0 (Count0.of r) * Mass0.of N)
 
-/-- [qpp:lem:costs] (box) over the kernel: from its Mathlib reading QppMathlib.lem_costs_box through the bridge (generated) modules/costs/costs.qpp:56 -/
+/-- [qpp:lem:costs] (box) over the kernel: from its Mathlib reading QppMathlib.lem_costs_box through the bridge (generated) modules/costs/costs.qpp:55 -/
 theorem lem_costs_box : lem_costs_box.statement := by
   intro n r z f g p q u N
   have hM := QppMathlib.lem_costs_box n.toNat r.toNat ((Idx.map (Idx.map Mass0.toNNRat)) z) ((Idx.map Mass.toPos) f) ((Idx.map Mass.toPos) g) ((Idx.map Mass0.toNNRat) p) ((Idx.map Mass0.toNNRat) q) ((Idx.map Mass.toPos) u) N.toRat

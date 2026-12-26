@@ -47,7 +47,7 @@ abbrev Pairs (n : ℕ) : Type := Fin n -> (Fin n -> {x : Rat // 0 < x})
 def lem_cell_pair.statement : Prop :=
   ∀ (a b u v : ℚ), (0 < a) → (0 < b) → (0 < u) → (0 < v) → (a + u = (1 : ℚ)) → (b + v = (1 : ℚ)) → a * b + u + v = (1 : ℚ) + u * v
 
-/-- [qpp:lem:cell] (pair) (generated) modules/cell/cell.qpp:37 -/
+/-- [qpp:lem:cell] (pair) (generated) modules/cell/cell.qpp:36 -/
 theorem lem_cell_pair : lem_cell_pair.statement := by
   intro a b u v hp_a hp_b hp_u hp_v h_1 h_2
   have hw1 : (1 : ℚ) = u + a := by
@@ -62,7 +62,7 @@ theorem lem_cell_pair : lem_cell_pair.statement := by
 def lem_cell_cell.statement : Prop :=
   ∀ (k : ℕ) (o K : ℚ) (x y c d : Weight k) (T : Pairs k), (1 ≤ k) → (0 < o) → (0 < K) → (∀ (i : Fin k), (x i : ℚ) + (y i : ℚ) = (1 : ℚ)) → (∀ (i : Fin k), (d i : ℚ) = (c i : ℚ) + (∑ j : Fin k, ((T i j : ℚ) + (T j i : ℚ)))) → (K = o + (∑ i : Fin k, (c i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (T i j : ℚ)))) → o + (∑ i : Fin k, (c i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (T i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (d i : ℚ) * (y i : ℚ)) = K + (∑ i : Fin k, (∑ j : Fin k, (T i j : ℚ) * (y i : ℚ) * (y j : ℚ)))
 
-/-- [qpp:lem:cell] (cell) (generated) modules/cell/cell.qpp:38 -/
+/-- [qpp:lem:cell] (cell) (generated) modules/cell/cell.qpp:37 -/
 theorem lem_cell_cell : lem_cell_cell.statement := by
   intro k o K x y c d T hp_k hp_o hp_K h_1 h_2 h_3
   have hw1 : (∑ i : Fin k, (d i : ℚ) * (y i : ℚ)) = (∑ i : Fin k, ((c i : ℚ) * (y i : ℚ) + (∑ j : Fin k, ((T i j : ℚ) + (T j i : ℚ))) * (y i : ℚ))) := by
@@ -125,7 +125,7 @@ theorem lem_cell_cell : lem_cell_cell.statement := by
 def lem_cell_balance.statement : Prop :=
   ∀ (k : ℕ) (oP oM KP KM : ℚ) (x y cP cM dP dM : Weight k) (TP TM : Pairs k), (1 ≤ k) → (0 < oP) → (0 < oM) → (0 < KP) → (0 < KM) → (∀ (i : Fin k), (x i : ℚ) + (y i : ℚ) = (1 : ℚ)) → (∀ (i : Fin k), (dP i : ℚ) = (cP i : ℚ) + (∑ j : Fin k, ((TP i j : ℚ) + (TP j i : ℚ)))) → (∀ (i : Fin k), (dM i : ℚ) = (cM i : ℚ) + (∑ j : Fin k, ((TM i j : ℚ) + (TM j i : ℚ)))) → (KP = oP + (∑ i : Fin k, (cP i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ)))) → (KM = oM + (∑ i : Fin k, (cM i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TM i j : ℚ)))) → oP + (∑ i : Fin k, (cP i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (dP i : ℚ) * (y i : ℚ)) + KM + (∑ i : Fin k, (∑ j : Fin k, (TM i j : ℚ) * (y i : ℚ) * (y j : ℚ))) = KP + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (y i : ℚ) * (y j : ℚ))) + oM + (∑ i : Fin k, (cM i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TM i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (dM i : ℚ) * (y i : ℚ))
 
-/-- [qpp:lem:cell] (balance) (generated) modules/cell/cell.qpp:39 -/
+/-- [qpp:lem:cell] (balance) (generated) modules/cell/cell.qpp:38 -/
 theorem lem_cell_balance : lem_cell_balance.statement := by
   intro k oP oM KP KM x y cP cM dP dM TP TM hp_k hp_oP hp_oM hp_KP hp_KM h_1 h_2 h_3 h_4 h_5
   have hw1 : oP + (∑ i : Fin k, (cP i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (dP i : ℚ) * (y i : ℚ)) = KP + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (y i : ℚ) * (y j : ℚ))) := by
@@ -145,7 +145,7 @@ abbrev Pairs (n : Count0) : Type := Idx n → Idx n → Mass
 def lem_cell_pair.statement : Prop :=
   ∀ (a b u v : Mass), (a + u = (1 : Mass)) → (b + v = (1 : Mass)) → a * b + u + v = (1 : Mass) + u * v
 
-/-- [qpp:lem:cell] (pair) over the kernel: from its Mathlib reading QppMathlib.lem_cell_pair through the bridge (generated) modules/cell/cell.qpp:37 -/
+/-- [qpp:lem:cell] (pair) over the kernel: from its Mathlib reading QppMathlib.lem_cell_pair through the bridge (generated) modules/cell/cell.qpp:36 -/
 theorem lem_cell_pair : lem_cell_pair.statement := by
   intro a b u v
   have hM := QppMathlib.lem_cell_pair a.toRat b.toRat u.toRat v.toRat
@@ -156,7 +156,7 @@ theorem lem_cell_pair : lem_cell_pair.statement := by
 def lem_cell_cell.statement : Prop :=
   ∀ (k : Count) (o K : Mass) (x y c d : Weight (Count0.of k)) (T : Pairs (Count0.of k)), (∀ (i : Idx (Count0.of k)), Mass0.of (x i) + Mass0.of (y i) = (1 : Mass0)) → (∀ (i : Idx (Count0.of k)), Mass0.of (d i) = Mass0.of (c i) + Idx.sum (Count0.of k) (fun j => Mass0.of (T i j) + Mass0.of (T j i))) → (Mass0.of K = Mass0.of o + Idx.sum (Count0.of k) (fun i => Mass0.of (c i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (T i j)))) → Mass0.of o + Idx.sum (Count0.of k) (fun i => Mass0.of (c i) * Mass0.of (x i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (T i j) * Mass0.of (x i) * Mass0.of (x j))) + Idx.sum (Count0.of k) (fun i => Mass0.of (d i) * Mass0.of (y i)) = Mass0.of K + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (T i j) * Mass0.of (y i) * Mass0.of (y j)))
 
-/-- [qpp:lem:cell] (cell) over the kernel: from its Mathlib reading QppMathlib.lem_cell_cell through the bridge (generated) modules/cell/cell.qpp:38 -/
+/-- [qpp:lem:cell] (cell) over the kernel: from its Mathlib reading QppMathlib.lem_cell_cell through the bridge (generated) modules/cell/cell.qpp:37 -/
 theorem lem_cell_cell : lem_cell_cell.statement := by
   intro k o K x y c d T
   have hM := QppMathlib.lem_cell_cell k.toNat o.toRat K.toRat ((Idx.map Mass.toPos) x) ((Idx.map Mass.toPos) y) ((Idx.map Mass.toPos) c) ((Idx.map Mass.toPos) d) ((Idx.map (Idx.map Mass.toPos)) T)
@@ -167,7 +167,7 @@ theorem lem_cell_cell : lem_cell_cell.statement := by
 def lem_cell_balance.statement : Prop :=
   ∀ (k : Count) (oP oM KP KM : Mass) (x y cP cM dP dM : Weight (Count0.of k)) (TP TM : Pairs (Count0.of k)), (∀ (i : Idx (Count0.of k)), Mass0.of (x i) + Mass0.of (y i) = (1 : Mass0)) → (∀ (i : Idx (Count0.of k)), Mass0.of (dP i) = Mass0.of (cP i) + Idx.sum (Count0.of k) (fun j => Mass0.of (TP i j) + Mass0.of (TP j i))) → (∀ (i : Idx (Count0.of k)), Mass0.of (dM i) = Mass0.of (cM i) + Idx.sum (Count0.of k) (fun j => Mass0.of (TM i j) + Mass0.of (TM j i))) → (Mass0.of KP = Mass0.of oP + Idx.sum (Count0.of k) (fun i => Mass0.of (cP i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TP i j)))) → (Mass0.of KM = Mass0.of oM + Idx.sum (Count0.of k) (fun i => Mass0.of (cM i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TM i j)))) → Mass0.of oP + Idx.sum (Count0.of k) (fun i => Mass0.of (cP i) * Mass0.of (x i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TP i j) * Mass0.of (x i) * Mass0.of (x j))) + Idx.sum (Count0.of k) (fun i => Mass0.of (dP i) * Mass0.of (y i)) + Mass0.of KM + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TM i j) * Mass0.of (y i) * Mass0.of (y j))) = Mass0.of KP + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TP i j) * Mass0.of (y i) * Mass0.of (y j))) + Mass0.of oM + Idx.sum (Count0.of k) (fun i => Mass0.of (cM i) * Mass0.of (x i)) + Idx.sum (Count0.of k) (fun i => Idx.sum (Count0.of k) (fun j => Mass0.of (TM i j) * Mass0.of (x i) * Mass0.of (x j))) + Idx.sum (Count0.of k) (fun i => Mass0.of (dM i) * Mass0.of (y i))
 
-/-- [qpp:lem:cell] (balance) over the kernel: from its Mathlib reading QppMathlib.lem_cell_balance through the bridge (generated) modules/cell/cell.qpp:39 -/
+/-- [qpp:lem:cell] (balance) over the kernel: from its Mathlib reading QppMathlib.lem_cell_balance through the bridge (generated) modules/cell/cell.qpp:38 -/
 theorem lem_cell_balance : lem_cell_balance.statement := by
   intro k oP oM KP KM x y cP cM dP dM TP TM
   have hM := QppMathlib.lem_cell_balance k.toNat oP.toRat oM.toRat KP.toRat KM.toRat ((Idx.map Mass.toPos) x) ((Idx.map Mass.toPos) y) ((Idx.map Mass.toPos) cP) ((Idx.map Mass.toPos) cM) ((Idx.map Mass.toPos) dP) ((Idx.map Mass.toPos) dM) ((Idx.map (Idx.map Mass.toPos)) TP) ((Idx.map (Idx.map Mass.toPos)) TM)

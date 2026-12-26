@@ -51,7 +51,7 @@ structure Chart (n : ℕ) where
 
 /-- The words of the pair on points of \cref{def:pair}: a potential has the pair \((\lambda,m)\) on a box when the number of points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, both from above and from below; the bound from above alone is the outer bound, and the bound from below alone the inner bound.
 
-type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77) -/
+type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:76) -/
 abbrev Potential (n : ℕ) : Type := Point n -> NNRat
 
 /-- relation (Ch #carries G #join T #sizes S #cap B #level L #box b) := n, r, L in NN, Ch in Chart(n), G in Grid(n), T in IntForms(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall j : (sum X, T_(j)_(X) * B_(X)) <= Ch.N), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s => forall x in Point(n) : Ch.F(u) = x => forall j : x_(j) <= 1 / 2^(sum X, T_(j)_(X) * s_(X))), (forall j : forall u, w in Exponent(n) : (forall i : Ch.lam_(i) < Ch.lam_(j) => u_(i) = w_(i)), (forall i : u_(i) <= b_(i)), (forall i : w_(i) <= b_(i)), G(u) <= 1 / 2^L, G(w) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s, S(w) = s => forall x in Point(n) : Ch.F(u) = x => forall z in Point(n) : Ch.F(w) = z => u_(j) <= w_(j) + 2^(Ch.N) * (x_(j) + z_(j))) (modules/pivots/pivots.qpp:10) -/
@@ -77,7 +77,7 @@ noncomputable instance windows_box.decidable {n : ℕ} (Ch : Chart n) (M : Sizes
 theorem windows_box_iff {n : ℕ} (Ch : Chart n) (M : Sizes n n) (b : Exponent n) : windows_box Ch M b ↔ (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (Ch.lam i < Ch.lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, (Ch.F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Fin n), (z j ≤ u j) → ((2 : ℚ) ^ Ch.N * (y j : ℚ) + (z j : ℚ) = (u j : ℚ)))))) :=
   ⟨fun h => ⟨h.h1, h.h2⟩, fun h => ⟨h.1, h.2⟩⟩
 
-/-- relation (u #sublevel K #depth N #level L) := n, N, L in NN, u in Exponent(n), K in Potential(n), (exists w in Point(n) : (forall i : 2^N * w_(i) = u_(i)), K(w) <= 1 / 2^L) (modules/pivots/pivots.qpp:78) -/
+/-- relation (u #sublevel K #depth N #level L) := n, N, L in NN, u in Exponent(n), K in Potential(n), (exists w in Point(n) : (forall i : 2^N * w_(i) = u_(i)), K(w) <= 1 / 2^L) (modules/pivots/pivots.qpp:77) -/
 structure sublevel_depth_level {n : ℕ} (u : Exponent n) (K : Potential n) (N L : ℕ) : Prop where
   h1 : ∃ w : Point n, (∀ (i : Fin n), (2 : ℚ) ^ N * (w i : ℚ) = (u i : ℚ)) ∧ ((K w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)
 
@@ -87,7 +87,7 @@ noncomputable instance sublevel_depth_level.decidable {n : ℕ} (u : Exponent n)
 theorem sublevel_depth_level_iff {n : ℕ} (u : Exponent n) (K : Potential n) (N L : ℕ) : sublevel_depth_level u K N L ↔ (∃ w : Point n, (∀ (i : Fin n), (2 : ℚ) ^ N * (w i : ℚ) = (u i : ℚ)) ∧ ((K w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) :=
   ⟨fun h => h.h1, fun h => ⟨h⟩⟩
 
-/-- relation (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => c * L^m * 2^(n * N) <= L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L)))) (modules/pivots/pivots.qpp:79) -/
+/-- relation (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => c * L^m * 2^(n * N) <= L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L)))) (modules/pivots/pivots.qpp:78) -/
 structure inner_multiplicity_box_at_from_depth_plus {n : ℕ} (K : Potential n) (lambda : ℚ) (m : ℕ) (rho : Weight n) (c : ℚ) (Lz a h : ℕ) : Prop where
   h1 : lambda ≥ (0 : ℚ)
   h2 : m ≥ (1 : ℕ)
@@ -100,7 +100,7 @@ noncomputable instance inner_multiplicity_box_at_from_depth_plus.decidable {n : 
 theorem inner_multiplicity_box_at_from_depth_plus_iff {n : ℕ} (K : Potential n) (lambda : ℚ) (m : ℕ) (rho : Weight n) (c : ℚ) (Lz a h : ℕ) : inner_multiplicity_box_at_from_depth_plus K lambda m rho c Lz a h ↔ (lambda ≥ (0 : ℚ)) ∧ (m ≥ (1 : ℕ)) ∧ (c > (0 : ℚ)) ∧ (∀ L N kappa : ℕ, ∀ b : Exponent n, ((L ≥ Lz) ∧ (N ≥ a * L + h) ∧ ((kappa : ℚ) ≤ lambda * (L : ℚ)) ∧ (lambda * (L : ℚ) < (kappa : ℚ) + (1 : ℚ)) ∧ (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ)))) → (c * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)))) :=
   ⟨fun h => ⟨h.h1, h.h2, h.h3, h.h4⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-/-- relation (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), C in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L))) <= C * L^m * 2^(n * N)) (modules/pivots/pivots.qpp:80) -/
+/-- relation (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), C in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L))) <= C * L^m * 2^(n * N)) (modules/pivots/pivots.qpp:79) -/
 structure outer_multiplicity_box_at_from_depth_plus {n : ℕ} (K : Potential n) (lambda : ℚ) (m : ℕ) (rho : Weight n) (C : ℚ) (Lz a h : ℕ) : Prop where
   h1 : lambda ≥ (0 : ℚ)
   h2 : m ≥ (1 : ℕ)
@@ -113,7 +113,7 @@ noncomputable instance outer_multiplicity_box_at_from_depth_plus.decidable {n : 
 theorem outer_multiplicity_box_at_from_depth_plus_iff {n : ℕ} (K : Potential n) (lambda : ℚ) (m : ℕ) (rho : Weight n) (C : ℚ) (Lz a h : ℕ) : outer_multiplicity_box_at_from_depth_plus K lambda m rho C Lz a h ↔ (lambda ≥ (0 : ℚ)) ∧ (m ≥ (1 : ℕ)) ∧ (C > (0 : ℚ)) ∧ (∀ L N kappa : ℕ, ∀ b : Exponent n, ((L ≥ Lz) ∧ (N ≥ a * L + h) ∧ ((kappa : ℚ) ≤ lambda * (L : ℚ)) ∧ (lambda * (L : ℚ) < (kappa : ℚ) + (1 : ℚ)) ∧ (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ)))) → ((L : ℚ) * (2 : ℚ) ^ kappa * (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ C * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N))) :=
   ⟨fun h => ⟨h.h1, h.h2, h.h3, h.h4⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-/-- relation (K #points lambda #multiplicity m #box rho #between c #and C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c, C in QQ>0, Lz, a, h in NN, (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h), (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) (modules/pivots/pivots.qpp:81) -/
+/-- relation (K #points lambda #multiplicity m #box rho #between c #and C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c, C in QQ>0, Lz, a, h in NN, (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h), (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) (modules/pivots/pivots.qpp:80) -/
 structure points_multiplicity_box_between_and_from_depth_plus {n : ℕ} (K : Potential n) (lambda : ℚ) (m : ℕ) (rho : Weight n) (c C : ℚ) (Lz a h : ℕ) : Prop where
   h1 : lambda ≥ (0 : ℚ)
   h2 : m ≥ (1 : ℕ)
@@ -141,7 +141,7 @@ theorem fact_boxsplit_core.holds : fact_boxsplit_core.statement := by
 def thm_pivots_core_weight.statement : Prop :=
   ∀ (n r N : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (w : Grid r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (w s : ℚ))) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (w s : ℚ))
 
-/-- [qpp:thm:pivots] (core weight) (generated) modules/pivots/pivots.qpp:54 -/
+/-- [qpp:thm:pivots] (core weight) (generated) modules/pivots/pivots.qpp:53 -/
 theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
   intro n r N b B G S e C w h_1 h_2 h_3 h_4
   have hw1 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X)) := by
@@ -182,7 +182,7 @@ theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
 def thm_pivots_core_cover.statement : Prop :=
   ∀ (n r P N : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (W : ℕ → Grid r) (U : ℕ → ℚ), (0 ≤ e) → (0 ≤ C) → (∀ i, 0 ≤ (U i)) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ)))) → (∀ p : ℕ, (1 ≤ p) → (p ≤ P) → ((∑ s ∈ Finset.Icc 0 B, (W p s : ℚ)) ≤ U p)) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ p ∈ Finset.Icc (1 : ℕ) P, U p)
 
-/-- [qpp:thm:pivots] (core cover) (generated) modules/pivots/pivots.qpp:55 -/
+/-- [qpp:thm:pivots] (core cover) (generated) modules/pivots/pivots.qpp:54 -/
 theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
   intro n r P N b B G S e C W U h_1 h_2 h_3 h_4 h_5 h_6
   have hw1 : (∑ s ∈ Finset.Icc 0 B, (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ))) = (∑ p ∈ Finset.Icc (1 : ℕ) P, (∑ s ∈ Finset.Icc 0 B, (W p s : ℚ))) := by
@@ -206,7 +206,7 @@ theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
 def thm_pivots_core_split.statement : Prop :=
   ∀ (n1 n2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2), (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ)))
 
-/-- [qpp:thm:pivots] (core split) (generated) modules/pivots/pivots.qpp:56 -/
+/-- [qpp:thm:pivots] (core split) (generated) modules/pivots/pivots.qpp:55 -/
 theorem thm_pivots_core_split : thm_pivots_core_split.statement := by
   intro n1 n2 b1 b2 f g
   conv_lhs => rw [Finset.mul_sum]
@@ -220,7 +220,7 @@ theorem thm_pivots_core_split : thm_pivots_core_split.statement := by
 def thm_pivots_core_product.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : ℚ), (0 ≤ K1) → (0 ≤ K2) → ((∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) ≤ K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1) → ((∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) ≤ K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) → (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) ≤ K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2)
 
-/-- [qpp:thm:pivots] (core product) (generated) modules/pivots/pivots.qpp:57 -/
+/-- [qpp:thm:pivots] (core product) (generated) modules/pivots/pivots.qpp:56 -/
 theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
   intro n1 n2 L d1 d2 k1 k2 b1 b2 f g K1 K2 h_1 h_2 h_3 h_4
   have hw1 : (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) := by
@@ -235,7 +235,7 @@ theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
 def thm_pivots_core_productin.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : ℕ) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : ℚ), (0 ≤ K1) → (0 ≤ K2) → (K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 ≤ (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ))) → (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2 ≤ (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ))) → K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2) ≤ (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ)))
 
-/-- [qpp:thm:pivots] (core productin) (generated) modules/pivots/pivots.qpp:58 -/
+/-- [qpp:thm:pivots] (core productin) (generated) modules/pivots/pivots.qpp:57 -/
 theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
   intro n1 n2 L d1 d2 k1 k2 b1 b2 f g K1 K2 h_1 h_2 h_3 h_4
   have hw1 : (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) := by
@@ -250,7 +250,7 @@ theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
 def thm_pivots_core_out.statement : Prop :=
   ∀ (n r k L N : ℕ) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (Pr : Chamber k r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → ((∀ (X : Fin r), s X ≤ B X) ∧ (feasible_level s Pr L)))) → (∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:thm:pivots] (core out) (generated) modules/pivots/pivots.qpp:59 -/
+/-- [qpp:thm:pivots] (core out) (generated) modules/pivots/pivots.qpp:58 -/
 theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
   intro n r k L N b B c G S e C Pr h_1 h_2 h_3 h_4
   have hw1 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X)) := by
@@ -324,7 +324,7 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
 def thm_pivots_core_in.statement : Prop :=
   ∀ (n r k L N : ℕ) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : ℚ) (Pr : Chamber k r), (0 ≤ e) → (0 ≤ C) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X))) → (∀ s : Exponent r, ((∀ (X : Fin r), s X ≤ B X) ∧ (feasible_level s Pr L)) → (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))) → C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pivots] (core in) (generated) modules/pivots/pivots.qpp:60 -/
+/-- [qpp:thm:pivots] (core in) (generated) modules/pivots/pivots.qpp:59 -/
 theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
   intro n r k L N b B c G S e C Pr h_1 h_2 h_3 h_4
   have hw1 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Fin r), s X ≤ B X)) := by
@@ -385,7 +385,7 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
 def thm_pivots_core_dyadic.statement : Prop :=
   ∀ (N t p : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) ^ t * (2 : ℕ) ^ p) → ((2 : ℕ) * (2 : ℕ) ^ N ≤ (1 : ℕ) * ((2 : ℕ) * (2 : ℕ) ^ p) * (2 : ℕ) ^ t) ∧ (((2 : ℕ) * (2 : ℕ) ^ p + (1 : ℕ)) * (2 : ℕ) ^ t ≤ (3 : ℕ) * (2 : ℕ) ^ N)
 
-/-- [qpp:thm:pivots] (core dyadic) (generated) modules/pivots/pivots.qpp:61 -/
+/-- [qpp:thm:pivots] (core dyadic) (generated) modules/pivots/pivots.qpp:60 -/
 theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
   intro N t p h_1
   have hw1 : (1 : ℕ) ≤ (2 : ℕ) ^ p := by
@@ -400,7 +400,7 @@ theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
 def thm_pivots_core_capped.statement : Prop :=
   ∀ (r : ℕ) (y : Point r) (s B : Exponent r), (sized_cap y s B) → ∀ (X : Fin r), s X ≤ B X
 
-/-- [qpp:thm:pivots] (core capped) (generated) modules/pivots/pivots.qpp:62 -/
+/-- [qpp:thm:pivots] (core capped) (generated) modules/pivots/pivots.qpp:61 -/
 theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
   intro r y s B h_1
   have h_1_1 := h_1.h1; have h_1_2 := h_1.h2; have h_1_3 := h_1.h3
@@ -414,7 +414,7 @@ theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
 def thm_pivots_core_classabove.statement : Prop :=
   ∀ (n r N L : ℕ) (b lam : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (F : Moduli n n) (S : Sizes n r), (∀ (j : Fin n), (∑ X : Fin r, T j X * B X) ≤ N) → (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, (S u = s) → (∀ x : Point n, (F u = x) → (∀ (j : Fin n), (x j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ X : Fin r, T j X * s X))))) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ ((G w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, ((S u = s) ∧ (S w = s)) → (∀ x : Point n, (F u = x) → (∀ z : Point n, (F w = z) → ((u j : ℚ) ≤ (w j : ℚ) + (2 : ℚ) ^ N * ((x j : ℚ) + (z j : ℚ))))))) → (∀ (X : Fin r), c X ≤ (∑ j : Fin n, T j X)) → ∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:thm:pivots] (core classabove) (generated) modules/pivots/pivots.qpp:63 -/
+/-- [qpp:thm:pivots] (core classabove) (generated) modules/pivots/pivots.qpp:62 -/
 theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
   intro n r N L b lam B c T G F S h_1 h_2 h_3 h_4
   intro s
@@ -547,7 +547,7 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
 def thm_pivots_core_half.statement : Prop :=
   ∀ (N s W : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (1 / 2 : ℚ) * (2 : ℚ) ^ N ≤ ((W : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ s
 
-/-- [qpp:thm:pivots] (core half) (generated) modules/pivots/pivots.qpp:64 -/
+/-- [qpp:thm:pivots] (core half) (generated) modules/pivots/pivots.qpp:63 -/
 theorem thm_pivots_core_half : thm_pivots_core_half.statement := by
   intro N s W h_1
   linear_combination ((1 : ℚ) / 2) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)))
@@ -556,7 +556,7 @@ theorem thm_pivots_core_half : thm_pivots_core_half.statement := by
 def thm_pivots_core_winlow.statement : Prop :=
   ∀ (N s W y x : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (y + (W + (2 : ℕ)) ≤ x) → y * (2 : ℕ) ^ (s + (1 : ℕ)) + (2 : ℕ) ^ N < x * (2 : ℕ) ^ (s + (1 : ℕ))
 
-/-- [qpp:thm:pivots] (core winlow) (generated) modules/pivots/pivots.qpp:65 -/
+/-- [qpp:thm:pivots] (core winlow) (generated) modules/pivots/pivots.qpp:64 -/
 theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
   intro N s W y x h_1 h_2
   have hw1 : y * (2 : ℕ) ^ (s + (1 : ℕ)) = (2 : ℕ) * (2 : ℕ) ^ s * y := by
@@ -573,7 +573,7 @@ theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
 def thm_pivots_core_winup.statement : Prop :=
   ∀ (N s W y x : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (x ≤ y + (W + (2 : ℕ)) + W) → x * (2 : ℕ) ^ s ≤ y * (2 : ℕ) ^ s + (2 : ℕ) ^ N
 
-/-- [qpp:thm:pivots] (core winup) (generated) modules/pivots/pivots.qpp:66 -/
+/-- [qpp:thm:pivots] (core winup) (generated) modules/pivots/pivots.qpp:65 -/
 theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
   intro N s W y x h_1 h_2
   have hw1 : x * (2 : ℕ) ^ s ≤ (y + (W + (2 : ℕ)) + W) * (2 : ℕ) ^ s := by
@@ -584,7 +584,7 @@ theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
 def thm_pivots_core_winend.statement : Prop :=
   ∀ (N s W y b : ℕ), ((2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ))) → (y * (2 : ℕ) ^ s + (2 : ℕ) ^ N ≤ b * (2 : ℕ) ^ s) → y + (W + (2 : ℕ)) + W ≤ b
 
-/-- [qpp:thm:pivots] (core winend) (generated) modules/pivots/pivots.qpp:67 -/
+/-- [qpp:thm:pivots] (core winend) (generated) modules/pivots/pivots.qpp:66 -/
 theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
   intro N s W y b h_1 h_2
   rcases em (y + (W + (2 : ℕ)) + W ≤ b) with hc1 | hc1
@@ -602,7 +602,7 @@ theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
 def thm_pivots_core_unique.statement : Prop :=
   ∀ (r : ℕ) (y : Point r) (s s2 B : Exponent r), (∀ (X : Fin r), s X ≤ B X) → (∀ (X : Fin r), ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (y X : ℚ)) ∧ ((y X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X)) → (sized_cap y s2 B) → ∀ (X : Fin r), s2 X = s X
 
-/-- [qpp:thm:pivots] (core unique) (generated) modules/pivots/pivots.qpp:68 -/
+/-- [qpp:thm:pivots] (core unique) (generated) modules/pivots/pivots.qpp:67 -/
 theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
   intro r y s s2 B h_1 h_2 h_3
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3
@@ -640,7 +640,7 @@ theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
 def thm_pivots_core_classbelow.statement : Prop :=
   ∀ (n k N L Lp H : ℕ) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Fin n), (z j ≤ u j) → ((2 : ℚ) ^ N * (y j : ℚ) + (z j : ℚ) = (u j : ℚ)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X)) ∧ (∀ (j : Fin n), s j + (1 : ℕ) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j))))) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)))
 
-/-- [qpp:thm:pivots] (core classbelow) (generated) modules/pivots/pivots.qpp:69 -/
+/-- [qpp:thm:pivots] (core classbelow) (generated) modules/pivots/pivots.qpp:68 -/
 theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
   intro n k N L Lp H b B c lam G F S M Te h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have h_1_1 := h_1.h1
@@ -1061,7 +1061,7 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
 def thm_pivots_core_classfeasible.statement : Prop :=
   ∀ (n k m N L Lp H : ℕ) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n) (Pr : Chamber m n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Fin n), (z j ≤ u j) → ((2 : ℚ) ^ N * (y j : ℚ) + (z j : ℚ) = (u j : ℚ)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Fin n), s j + (1 : ℕ) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j)))))) → ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)))
 
-/-- [qpp:thm:pivots] (core classfeasible) (generated) modules/pivots/pivots.qpp:70 -/
+/-- [qpp:thm:pivots] (core classfeasible) (generated) modules/pivots/pivots.qpp:69 -/
 theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement := by
   intro n k m N L Lp H b B c lam G F S M Te Pr h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   have h_1_1 := h_1.h1
@@ -1083,7 +1083,7 @@ theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement 
 def thm_pivots_above.statement : Prop :=
   ∀ (n r k m L : ℕ) (b : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (Ch : Chart n) (Pr : Chamber m r), (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Fin k), ∀ (X : Fin r), ((1 : ℕ) ≤ Te.E kappa X) → (L + (1 : ℕ) ≤ Te.E kappa X * B X + (∑ Z : Fin r, Te.E kappa Z) + Te.A kappa)) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa)) → (feasible_level s Pr L))) → (carries_join_sizes_cap_level_box Ch G T S B L b) → (∀ (X : Fin r), c X ≤ (∑ j : Fin n, T j X)) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:thm:pivots] (above) (generated) modules/pivots/pivots.qpp:71 -/
+/-- [qpp:thm:pivots] (above) (generated) modules/pivots/pivots.qpp:70 -/
 theorem thm_pivots_above : thm_pivots_above.statement := by
   intro n r k m L b B c T G Y S Te Ch Pr h_1 h_2 h_3 h_4 h_5 h_6
   have h_1_1 := h_1.h1
@@ -1135,7 +1135,7 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
 def thm_pivots_below.statement : Prop :=
   ∀ (n k m L Lp H : ℕ) (b B c : Exponent n) (G : Grid n) (S M : Sizes n n) (Te : Terms k n) (Ch : Chart n) (Pr : Chamber m n), (sizes_cap_box Ch.F S B b) → (atmost_moduli_box G Te Ch.F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (windows_box Ch M b) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Fin n), s j + (1 : ℕ) ≤ Ch.N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (Ch.lam i < Ch.lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ Ch.N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ Ch.N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ Ch.N ≤ b j * (2 : ℕ) ^ s j)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → (1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pivots] (below) (generated) modules/pivots/pivots.qpp:72 -/
+/-- [qpp:thm:pivots] (below) (generated) modules/pivots/pivots.qpp:71 -/
 theorem thm_pivots_below : thm_pivots_below.statement := by
   intro n k m L Lp H b B c G S M Te Ch Pr h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8
   have h_1_1 := h_1.h1
@@ -1208,7 +1208,7 @@ theorem Chart.ofMath_toMath {n : Count0} (x : Chart n) : Chart.ofMath (Chart.toM
 
 /-- The words of the pair on points of \cref{def:pair}: a potential has the pair \((\lambda,m)\) on a box when the number of points of depth \(N\) where \(K\le2^{-L}\) is \(2^{nN}L^{m-1}2^{-\lfloor\lambda L\rfloor}\) up to constants, both from above and from below; the bound from above alone is the outer bound, and the bound from below alone the inner bound.
 
-type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:77), over the kernel -/
+type Potential(n) := Point(n) -> QQ>=0 (modules/pivots/pivots.qpp:76), over the kernel -/
 abbrev Potential (n : Count0) : Type := Point n → Mass0
 
 /-- relation (Ch #carries G #join T #sizes S #cap B #level L #box b) := n, r, L in NN, Ch in Chart(n), G in Grid(n), T in IntForms(n, r), S in Sizes(n, r), B in Exponent(r), b in Exponent(n), (forall j : (sum X, T_(j)_(X) * B_(X)) <= Ch.N), (forall u in Exponent(n) : (forall i : u_(i) <= b_(i)), G(u) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s => forall x in Point(n) : Ch.F(u) = x => forall j : x_(j) <= 1 / 2^(sum X, T_(j)_(X) * s_(X))), (forall j : forall u, w in Exponent(n) : (forall i : Ch.lam_(i) < Ch.lam_(j) => u_(i) = w_(i)), (forall i : u_(i) <= b_(i)), (forall i : w_(i) <= b_(i)), G(u) <= 1 / 2^L, G(w) <= 1 / 2^L => forall s in Exponent(r) : S(u) = s, S(w) = s => forall x in Point(n) : Ch.F(u) = x => forall z in Point(n) : Ch.F(w) = z => u_(j) <= w_(j) + 2^(Ch.N) * (x_(j) + z_(j))) (modules/pivots/pivots.qpp:10), over the kernel -/
@@ -1244,7 +1244,7 @@ noncomputable instance windows_box.decidable {n : Count0} (Ch : Chart n) (M : Si
   · intro h
     exact ⟨(by have hf := h.h1; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h2; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf)⟩
 
-/-- relation (u #sublevel K #depth N #level L) := n, N, L in NN, u in Exponent(n), K in Potential(n), (exists w in Point(n) : (forall i : 2^N * w_(i) = u_(i)), K(w) <= 1 / 2^L) (modules/pivots/pivots.qpp:78), over the kernel -/
+/-- relation (u #sublevel K #depth N #level L) := n, N, L in NN, u in Exponent(n), K in Potential(n), (exists w in Point(n) : (forall i : 2^N * w_(i) = u_(i)), K(w) <= 1 / 2^L) (modules/pivots/pivots.qpp:77), over the kernel -/
 structure sublevel_depth_level {n : Count0} (u : Exponent n) (K : Potential n) (N L : Count0) : Prop where
   h1 : ∃ w : Point n, (∀ (i : Idx n), (2 : Mass0) ^ N * w i = Mass0.ofCount0 (u i)) ∧ (K w ≤ (1 : Mass0) / (2 : Mass0) ^ L)
 
@@ -1259,7 +1259,7 @@ noncomputable instance sublevel_depth_level.decidable {n : Count0} (u : Exponent
   · intro h
     exact ⟨(by have hf := h.h1; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf)⟩
 
-/-- relation (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => c * L^m * 2^(n * N) <= L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L)))) (modules/pivots/pivots.qpp:79), over the kernel -/
+/-- relation (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => c * L^m * 2^(n * N) <= L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L)))) (modules/pivots/pivots.qpp:78), over the kernel -/
 structure inner_multiplicity_box_at_from_depth_plus {n : Count0} (K : Potential n) (lambda : Mass0) (m : Count0) (rho : Weight n) (c : Mass0) (Lz a h : Count0) : Prop where
   h1 : lambda ≥ (0 : Mass0)
   h2 : m ≥ (1 : Count0)
@@ -1277,7 +1277,7 @@ noncomputable instance inner_multiplicity_box_at_from_depth_plus.decidable {n : 
   · intro h
     exact ⟨(by have hf := h.h1; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h2; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h3; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h4; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf)⟩
 
-/-- relation (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), C in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L))) <= C * L^m * 2^(n * N)) (modules/pivots/pivots.qpp:80), over the kernel -/
+/-- relation (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), C in QQ>0, Lz, a, h in NN, (forall L, N, kappa in NN, b in Exponent(n) : L >= Lz, N >= a * L + h, kappa <= lambda * L, lambda * L < kappa + 1, (forall i : b_(i) <= 2^N * rho_(i), 2^N * rho_(i) < b_(i) + 1) => L * 2^kappa * (sum u <= b, iverson((u #sublevel K #depth N #level L))) <= C * L^m * 2^(n * N)) (modules/pivots/pivots.qpp:79), over the kernel -/
 structure outer_multiplicity_box_at_from_depth_plus {n : Count0} (K : Potential n) (lambda : Mass0) (m : Count0) (rho : Weight n) (C : Mass0) (Lz a h : Count0) : Prop where
   h1 : lambda ≥ (0 : Mass0)
   h2 : m ≥ (1 : Count0)
@@ -1295,7 +1295,7 @@ noncomputable instance outer_multiplicity_box_at_from_depth_plus.decidable {n : 
   · intro h
     exact ⟨(by have hf := h.h1; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h2; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h3; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf), (by have hf := h.h4; (simp -failIfUnchanged only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hf ⊢) <;> exact hf)⟩
 
-/-- relation (K #points lambda #multiplicity m #box rho #between c #and C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c, C in QQ>0, Lz, a, h in NN, (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h), (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) (modules/pivots/pivots.qpp:81), over the kernel -/
+/-- relation (K #points lambda #multiplicity m #box rho #between c #and C #from Lz #depth a #plus h) := n in NN, lambda in QQ>=0, m in NN>=1, K in Potential(n), rho in Weight(n), c, C in QQ>0, Lz, a, h in NN, (K #inner lambda #multiplicity m #box rho #at c #from Lz #depth a #plus h), (K #outer lambda #multiplicity m #box rho #at C #from Lz #depth a #plus h) (modules/pivots/pivots.qpp:80), over the kernel -/
 structure points_multiplicity_box_between_and_from_depth_plus {n : Count0} (K : Potential n) (lambda : Mass0) (m : Count0) (rho : Weight n) (c C : Mass0) (Lz a h : Count0) : Prop where
   h1 : lambda ≥ (0 : Mass0)
   h2 : m ≥ (1 : Count0)
@@ -1330,7 +1330,7 @@ theorem fact_boxsplit_core.holds : fact_boxsplit_core.statement := fact_boxsplit
 def thm_pivots_core_weight.statement : Prop :=
   ∀ (n r N : Count0) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : Mass0) (w : Grid r), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Idx r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Idx r), s X ≤ B X) → (boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))) ≤ C * (2 : Mass0) ^ (n * N) * w s)) → boxSum n b (fun u => iverson (G u ≤ e)) ≤ C * (2 : Mass0) ^ (n * N) * boxSum r B (fun s => w s)
 
-/-- [qpp:thm:pivots] (core weight) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_weight through the bridge (generated) modules/pivots/pivots.qpp:54 -/
+/-- [qpp:thm:pivots] (core weight) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_weight through the bridge (generated) modules/pivots/pivots.qpp:53 -/
 theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
   intro n r N b B G S e C w
   have hM := QppMathlib.thm_pivots_core_weight n.toNat r.toNat N.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat C.toRat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) w)
@@ -1341,7 +1341,7 @@ theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
 def thm_pivots_core_cover.statement : Prop :=
   ∀ (n r P N : Count0) (b : Exponent n) (B : Exponent r) (G : Grid n) (S : Sizes n r) (e C : Mass0) (W : Count0 → Grid r) (U : Count0 → Mass0), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Idx r), s X ≤ B X))) → (∀ s : Exponent r, (∀ (X : Idx r), s X ≤ B X) → (boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))) ≤ C * (2 : Mass0) ^ (n * N) * rangeSum (1 : Count0) P (fun p => W p s))) → (∀ p : Count, (Count0.of p ≤ P) → (boxSum r B (fun s => W (Count0.of p) s) ≤ U (Count0.of p))) → boxSum n b (fun u => iverson (G u ≤ e)) ≤ C * (2 : Mass0) ^ (n * N) * rangeSum (1 : Count0) P (fun p => U p)
 
-/-- [qpp:thm:pivots] (core cover) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_cover through the bridge (generated) modules/pivots/pivots.qpp:55 -/
+/-- [qpp:thm:pivots] (core cover) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_cover through the bridge (generated) modules/pivots/pivots.qpp:54 -/
 theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
   intro n r P N b B G S e C W U
   have hM := QppMathlib.thm_pivots_core_cover n.toNat r.toNat P.toNat N.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat C.toRat (fun i => (fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) (W (Count0.ofNat i))) (fun i => Mass0.toRat (U (Count0.ofNat i)))
@@ -1352,7 +1352,7 @@ theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
 def thm_pivots_core_split.statement : Prop :=
   ∀ (n1 n2 : Count0) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2), boxSum n1 b1 (fun u => f u) * boxSum n2 b2 (fun w => g w) = boxSum n2 b2 (fun w => boxSum n1 b1 (fun u => f u * g w))
 
-/-- [qpp:thm:pivots] (core split) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_split through the bridge (generated) modules/pivots/pivots.qpp:56 -/
+/-- [qpp:thm:pivots] (core split) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_split through the bridge (generated) modules/pivots/pivots.qpp:55 -/
 theorem thm_pivots_core_split : thm_pivots_core_split.statement := by
   intro n1 n2 b1 b2 f g
   have hM := QppMathlib.thm_pivots_core_split n1.toNat n2.toNat ((Idx.map Count0.toNat) b1) ((Idx.map Count0.toNat) b2) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) f) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) g)
@@ -1363,7 +1363,7 @@ theorem thm_pivots_core_split : thm_pivots_core_split.statement := by
 def thm_pivots_core_product.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : Count0) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : Mass0), (boxSum n1 b1 (fun u => f u) ≤ K1 * Mass0.ofCount0 L ^ d1 / (2 : Mass0) ^ k1) → (boxSum n2 b2 (fun w => g w) ≤ K2 * Mass0.ofCount0 L ^ d2 / (2 : Mass0) ^ k2) → boxSum n2 b2 (fun w => boxSum n1 b1 (fun u => f u * g w)) ≤ K1 * K2 * Mass0.ofCount0 L ^ (d1 + d2) / (2 : Mass0) ^ (k1 + k2)
 
-/-- [qpp:thm:pivots] (core product) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_product through the bridge (generated) modules/pivots/pivots.qpp:57 -/
+/-- [qpp:thm:pivots] (core product) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_product through the bridge (generated) modules/pivots/pivots.qpp:56 -/
 theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
   intro n1 n2 L d1 d2 k1 k2 b1 b2 f g K1 K2
   have hM := QppMathlib.thm_pivots_core_product n1.toNat n2.toNat L.toNat d1.toNat d2.toNat k1.toNat k2.toNat ((Idx.map Count0.toNat) b1) ((Idx.map Count0.toNat) b2) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) f) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) g) K1.toRat K2.toRat
@@ -1374,7 +1374,7 @@ theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
 def thm_pivots_core_productin.statement : Prop :=
   ∀ (n1 n2 L d1 d2 k1 k2 : Count0) (b1 : Exponent n1) (b2 : Exponent n2) (f : Grid n1) (g : Grid n2) (K1 K2 : Mass0), (K1 * Mass0.ofCount0 L ^ d1 / (2 : Mass0) ^ k1 ≤ boxSum n1 b1 (fun u => f u)) → (K2 * Mass0.ofCount0 L ^ d2 / (2 : Mass0) ^ k2 ≤ boxSum n2 b2 (fun w => g w)) → K1 * K2 * Mass0.ofCount0 L ^ (d1 + d2) / (2 : Mass0) ^ (k1 + k2) ≤ boxSum n2 b2 (fun w => boxSum n1 b1 (fun u => f u * g w))
 
-/-- [qpp:thm:pivots] (core productin) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_productin through the bridge (generated) modules/pivots/pivots.qpp:58 -/
+/-- [qpp:thm:pivots] (core productin) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_productin through the bridge (generated) modules/pivots/pivots.qpp:57 -/
 theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
   intro n1 n2 L d1 d2 k1 k2 b1 b2 f g K1 K2
   have hM := QppMathlib.thm_pivots_core_productin n1.toNat n2.toNat L.toNat d1.toNat d2.toNat k1.toNat k2.toNat ((Idx.map Count0.toNat) b1) ((Idx.map Count0.toNat) b2) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) f) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) g) K1.toRat K2.toRat
@@ -1385,7 +1385,7 @@ theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
 def thm_pivots_core_out.statement : Prop :=
   ∀ (n r k L N : Count0) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : Mass0) (Pr : Chamber k r), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e)) → (∀ s : Exponent r, (S u = s) → ((∀ (X : Idx r), s X ≤ B X) ∧ (feasible_level s Pr L)))) → (∀ s : Exponent r, (∀ (X : Idx r), s X ≤ B X) → (boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))) ≤ C * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))) → boxSum n b (fun u => iverson (G u ≤ e)) ≤ C * (2 : Mass0) ^ (n * N) * boxSum r B (fun s => iverson (feasible_level s Pr L) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:thm:pivots] (core out) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_out through the bridge (generated) modules/pivots/pivots.qpp:59 -/
+/-- [qpp:thm:pivots] (core out) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_out through the bridge (generated) modules/pivots/pivots.qpp:58 -/
 theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
   intro n r k L N b B c G S e C Pr
   have hM := QppMathlib.thm_pivots_core_out n.toNat r.toNat k.toNat L.toNat N.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat C.toRat (Chamber.toMath Pr)
@@ -1396,7 +1396,7 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
 def thm_pivots_core_in.statement : Prop :=
   ∀ (n r k L N : Count0) (b : Exponent n) (B c : Exponent r) (G : Grid n) (S : Sizes n r) (e C : Mass0) (Pr : Chamber k r), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (X : Idx r), s X ≤ B X))) → (∀ s : Exponent r, ((∀ (X : Idx r), s X ≤ B X) ∧ (feasible_level s Pr L)) → (C * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X) ≤ boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))))) → C * (2 : Mass0) ^ (n * N) * boxSum r B (fun s => iverson (feasible_level s Pr L) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X)) ≤ boxSum n b (fun u => iverson (G u ≤ e))
 
-/-- [qpp:thm:pivots] (core in) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_in through the bridge (generated) modules/pivots/pivots.qpp:60 -/
+/-- [qpp:thm:pivots] (core in) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_in through the bridge (generated) modules/pivots/pivots.qpp:59 -/
 theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
   intro n r k L N b B c G S e C Pr
   have hM := QppMathlib.thm_pivots_core_in n.toNat r.toNat k.toNat L.toNat N.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat C.toRat (Chamber.toMath Pr)
@@ -1407,7 +1407,7 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
 def thm_pivots_core_dyadic.statement : Prop :=
   ∀ (N t p : Count0), ((2 : Count0) ^ N = (2 : Count0) ^ t * (2 : Count0) ^ p) → ((2 : Count0) * (2 : Count0) ^ N ≤ (1 : Count0) * ((2 : Count0) * (2 : Count0) ^ p) * (2 : Count0) ^ t) ∧ (((2 : Count0) * (2 : Count0) ^ p + (1 : Count0)) * (2 : Count0) ^ t ≤ (3 : Count0) * (2 : Count0) ^ N)
 
-/-- [qpp:thm:pivots] (core dyadic) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_dyadic through the bridge (generated) modules/pivots/pivots.qpp:61 -/
+/-- [qpp:thm:pivots] (core dyadic) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_dyadic through the bridge (generated) modules/pivots/pivots.qpp:60 -/
 theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
   intro N t p
   have hM := QppMathlib.thm_pivots_core_dyadic N.toNat t.toNat p.toNat
@@ -1418,7 +1418,7 @@ theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
 def thm_pivots_core_capped.statement : Prop :=
   ∀ (r : Count0) (y : Point r) (s B : Exponent r), (sized_cap y s B) → ∀ (X : Idx r), s X ≤ B X
 
-/-- [qpp:thm:pivots] (core capped) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_capped through the bridge (generated) modules/pivots/pivots.qpp:62 -/
+/-- [qpp:thm:pivots] (core capped) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_capped through the bridge (generated) modules/pivots/pivots.qpp:61 -/
 theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
   intro r y s B
   have hM := QppMathlib.thm_pivots_core_capped r.toNat ((Idx.map Mass0.toNNRat) y) ((Idx.map Count0.toNat) s) ((Idx.map Count0.toNat) B)
@@ -1429,7 +1429,7 @@ theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
 def thm_pivots_core_classabove.statement : Prop :=
   ∀ (n r N L : Count0) (b lam : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (F : Moduli n n) (S : Sizes n r), (∀ (j : Idx n), Idx.sum r (fun X => T j X * B X) ≤ N) → (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → (∀ s : Exponent r, (S u = s) → (∀ x : Point n, (F u = x) → (∀ (j : Idx n), x j ≤ (1 : Mass0) / (2 : Mass0) ^ Idx.sum r (fun X => T j X * s X))))) → (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L) ∧ (G w ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → (∀ s : Exponent r, ((S u = s) ∧ (S w = s)) → (∀ x : Point n, (F u = x) → (∀ z : Point n, (F w = z) → (Mass0.ofCount0 (u j) ≤ Mass0.ofCount0 (w j) + (2 : Mass0) ^ N * (x j + z j)))))) → (∀ (X : Idx r), c X ≤ Idx.sum n (fun j => T j X)) → ∀ s : Exponent r, (∀ (X : Idx r), s X ≤ B X) → (boxSum n b (fun u => iverson ((G u ≤ (1 : Mass0) / (2 : Mass0) ^ L) ∧ (S u = s))) ≤ (3 : Mass0) ^ n * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:thm:pivots] (core classabove) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classabove through the bridge (generated) modules/pivots/pivots.qpp:63 -/
+/-- [qpp:thm:pivots] (core classabove) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classabove through the bridge (generated) modules/pivots/pivots.qpp:62 -/
 theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
   intro n r N L b lam B c T G F S
   have hM := QppMathlib.thm_pivots_core_classabove n.toNat r.toNat N.toNat L.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((Idx.map (Idx.map Count0.toNat)) T) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) F) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S)
@@ -1440,7 +1440,7 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
 def thm_pivots_core_half.statement : Prop :=
   ∀ (N s W : Count0), ((2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))) → (1 : Mass0) / (2 : Mass0) * (2 : Mass0) ^ N ≤ (Mass0.ofCount0 W + (1 : Mass0)) * (2 : Mass0) ^ s
 
-/-- [qpp:thm:pivots] (core half) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_half through the bridge (generated) modules/pivots/pivots.qpp:64 -/
+/-- [qpp:thm:pivots] (core half) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_half through the bridge (generated) modules/pivots/pivots.qpp:63 -/
 theorem thm_pivots_core_half : thm_pivots_core_half.statement := by
   intro N s W
   have hM := QppMathlib.thm_pivots_core_half N.toNat s.toNat W.toNat
@@ -1451,7 +1451,7 @@ theorem thm_pivots_core_half : thm_pivots_core_half.statement := by
 def thm_pivots_core_winlow.statement : Prop :=
   ∀ (N s W y x : Count0), ((2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))) → (y + (W + (2 : Count0)) ≤ x) → y * (2 : Count0) ^ (s + (1 : Count0)) + (2 : Count0) ^ N < x * (2 : Count0) ^ (s + (1 : Count0))
 
-/-- [qpp:thm:pivots] (core winlow) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winlow through the bridge (generated) modules/pivots/pivots.qpp:65 -/
+/-- [qpp:thm:pivots] (core winlow) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winlow through the bridge (generated) modules/pivots/pivots.qpp:64 -/
 theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
   intro N s W y x
   have hM := QppMathlib.thm_pivots_core_winlow N.toNat s.toNat W.toNat y.toNat x.toNat
@@ -1462,7 +1462,7 @@ theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
 def thm_pivots_core_winup.statement : Prop :=
   ∀ (N s W y x : Count0), ((2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))) → (x ≤ y + (W + (2 : Count0)) + W) → x * (2 : Count0) ^ s ≤ y * (2 : Count0) ^ s + (2 : Count0) ^ N
 
-/-- [qpp:thm:pivots] (core winup) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winup through the bridge (generated) modules/pivots/pivots.qpp:66 -/
+/-- [qpp:thm:pivots] (core winup) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winup through the bridge (generated) modules/pivots/pivots.qpp:65 -/
 theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
   intro N s W y x
   have hM := QppMathlib.thm_pivots_core_winup N.toNat s.toNat W.toNat y.toNat x.toNat
@@ -1473,7 +1473,7 @@ theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
 def thm_pivots_core_winend.statement : Prop :=
   ∀ (N s W y b : Count0), ((2 : Count0) ^ N = (2 : Count0) * (2 : Count0) ^ s * (W + (1 : Count0))) → (y * (2 : Count0) ^ s + (2 : Count0) ^ N ≤ b * (2 : Count0) ^ s) → y + (W + (2 : Count0)) + W ≤ b
 
-/-- [qpp:thm:pivots] (core winend) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winend through the bridge (generated) modules/pivots/pivots.qpp:67 -/
+/-- [qpp:thm:pivots] (core winend) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_winend through the bridge (generated) modules/pivots/pivots.qpp:66 -/
 theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
   intro N s W y b
   have hM := QppMathlib.thm_pivots_core_winend N.toNat s.toNat W.toNat y.toNat b.toNat
@@ -1484,7 +1484,7 @@ theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
 def thm_pivots_core_unique.statement : Prop :=
   ∀ (r : Count0) (y : Point r) (s s2 B : Exponent r), (∀ (X : Idx r), s X ≤ B X) → (∀ (X : Idx r), ((1 : Mass0) / (2 : Mass0) ^ (s X + (1 : Count0)) < y X) ∧ (y X ≤ (1 : Mass0) / (2 : Mass0) ^ s X)) → (sized_cap y s2 B) → ∀ (X : Idx r), s2 X = s X
 
-/-- [qpp:thm:pivots] (core unique) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_unique through the bridge (generated) modules/pivots/pivots.qpp:68 -/
+/-- [qpp:thm:pivots] (core unique) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_unique through the bridge (generated) modules/pivots/pivots.qpp:67 -/
 theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
   intro r y s s2 B
   have hM := QppMathlib.thm_pivots_core_unique r.toNat ((Idx.map Mass0.toNNRat) y) ((Idx.map Count0.toNat) s) ((Idx.map Count0.toNat) s2) ((Idx.map Count0.toNat) B)
@@ -1495,7 +1495,7 @@ theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
 def thm_pivots_core_classbelow.statement : Prop :=
   ∀ (n k N L Lp H : Count0) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : Count0) ^ H) → (L ≤ Lp) → (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (∀ (i : Idx n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Idx n), (z j ≤ u j) → ((2 : Mass0) ^ N * y j + Mass0.ofCount0 (z j) = Mass0.ofCount0 (u j)))))) → (∀ (j : Idx n), (1 : Count0) ≤ c j) → ∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (∀ (kappa : Idx k), Lp + Te.A kappa + H ≤ Idx.sum n (fun X => Te.E kappa X * s X)) ∧ (∀ (j : Idx n), s j + (1 : Count0) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → ((y i * (2 : Count0) ^ (s i + (1 : Count0)) + (2 : Count0) ^ N < u i * (2 : Count0) ^ (s i + (1 : Count0))) ∧ (u i * (2 : Count0) ^ s i ≤ y i * (2 : Count0) ^ s i + (2 : Count0) ^ N))) → (y j * (2 : Count0) ^ s j + (2 : Count0) ^ N ≤ b j * (2 : Count0) ^ s j))))) → (((1 : Mass0) / (2 : Mass0)) ^ n * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum n (fun X => c X * s X) ≤ boxSum n b (fun u => iverson ((G u ≤ (1 : Mass0) / (2 : Mass0) ^ L) ∧ (S u = s))))
 
-/-- [qpp:thm:pivots] (core classbelow) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classbelow through the bridge (generated) modules/pivots/pivots.qpp:69 -/
+/-- [qpp:thm:pivots] (core classbelow) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classbelow through the bridge (generated) modules/pivots/pivots.qpp:68 -/
 theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
   intro n k N L Lp H b B c lam G F S M Te
   have hM := QppMathlib.thm_pivots_core_classbelow n.toNat k.toNat N.toNat L.toNat Lp.toNat H.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((Idx.map Count0.toNat) lam) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) F) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) (Terms.toMath Te)
@@ -1506,7 +1506,7 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
 def thm_pivots_core_classfeasible.statement : Prop :=
   ∀ (n k m N L Lp H : Count0) (b B c lam : Exponent n) (G : Grid n) (F : Moduli n n) (S M : Sizes n n) (Te : Terms k n) (Pr : Chamber m n), (sizes_cap_box F S B b) → (atmost_moduli_box G Te F b) → (k ≤ (2 : Count0) ^ H) → (L ≤ Lp) → (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (∀ (i : Idx n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Point n, (F u = y) → (∀ z : Exponent n, (M u = z) → (∀ (j : Idx n), (z j ≤ u j) → ((2 : Mass0) ^ N * y j + Mass0.ofCount0 (z j) = Mass0.ofCount0 (u j)))))) → (∀ (j : Idx n), (1 : Count0) ≤ c j) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Idx k), Lp + Te.A kappa + H ≤ Idx.sum n (fun X => Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Idx n), s j + (1 : Count0) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → ((y i * (2 : Count0) ^ (s i + (1 : Count0)) + (2 : Count0) ^ N < u i * (2 : Count0) ^ (s i + (1 : Count0))) ∧ (u i * (2 : Count0) ^ s i ≤ y i * (2 : Count0) ^ s i + (2 : Count0) ^ N))) → (y j * (2 : Count0) ^ s j + (2 : Count0) ^ N ≤ b j * (2 : Count0) ^ s j)))))) → ∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (((1 : Mass0) / (2 : Mass0)) ^ n * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum n (fun X => c X * s X) ≤ boxSum n b (fun u => iverson ((G u ≤ (1 : Mass0) / (2 : Mass0) ^ L) ∧ (S u = s))))
 
-/-- [qpp:thm:pivots] (core classfeasible) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classfeasible through the bridge (generated) modules/pivots/pivots.qpp:70 -/
+/-- [qpp:thm:pivots] (core classfeasible) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_core_classfeasible through the bridge (generated) modules/pivots/pivots.qpp:69 -/
 theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement := by
   intro n k m N L Lp H b B c lam G F S M Te Pr
   have hM := QppMathlib.thm_pivots_core_classfeasible n.toNat k.toNat m.toNat N.toNat L.toNat Lp.toNat H.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((Idx.map Count0.toNat) lam) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) F) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) (Terms.toMath Te) (Chamber.toMath Pr)
@@ -1517,7 +1517,7 @@ theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement 
 def thm_pivots_above.statement : Prop :=
   ∀ (n r k m L : Count0) (b : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (Ch : Chart n) (Pr : Chamber m r), (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Idx k), ∀ (X : Idx r), ((1 : Count0) ≤ Te.E kappa X) → (L + (1 : Count0) ≤ Te.E kappa X * B X + Idx.sum r (fun Z => Te.E kappa Z) + Te.A kappa)) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Idx k), L + (1 : Count0) ≤ Idx.sum r (fun X => Te.E kappa X * (s X + (1 : Count0))) + Te.A kappa)) → (feasible_level s Pr L))) → (carries_join_sizes_cap_level_box Ch G T S B L b) → (∀ (X : Idx r), c X ≤ Idx.sum n (fun j => T j X)) → boxSum n b (fun u => iverson (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) ≤ (3 : Mass0) ^ n * (2 : Mass0) ^ (n * Ch.N) * boxSum r B (fun s => iverson (feasible_level s Pr L) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:thm:pivots] (above) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_above through the bridge (generated) modules/pivots/pivots.qpp:71 -/
+/-- [qpp:thm:pivots] (above) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_above through the bridge (generated) modules/pivots/pivots.qpp:70 -/
 theorem thm_pivots_above : thm_pivots_above.statement := by
   intro n r k m L b B c T G Y S Te Ch Pr
   have hM := QppMathlib.thm_pivots_above n.toNat r.toNat k.toNat m.toNat L.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((Idx.map (Idx.map Count0.toNat)) T) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) Y) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) (Terms.toMath Te) (Chart.toMath Ch) (Chamber.toMath Pr)
@@ -1528,7 +1528,7 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
 def thm_pivots_below.statement : Prop :=
   ∀ (n k m L Lp H : Count0) (b B c : Exponent n) (G : Grid n) (S M : Sizes n n) (Te : Terms k n) (Ch : Chart n) (Pr : Chamber m n), (sizes_cap_box Ch.F S B b) → (atmost_moduli_box G Te Ch.F b) → (k ≤ (2 : Count0) ^ H) → (L ≤ Lp) → (windows_box Ch M b) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Idx k), Lp + Te.A kappa + H ≤ Idx.sum n (fun X => Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Idx n), s j + (1 : Count0) ≤ Ch.N) ∧ (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (Ch.lam i < Ch.lam j) → ((y i * (2 : Count0) ^ (s i + (1 : Count0)) + (2 : Count0) ^ Ch.N < u i * (2 : Count0) ^ (s i + (1 : Count0))) ∧ (u i * (2 : Count0) ^ s i ≤ y i * (2 : Count0) ^ s i + (2 : Count0) ^ Ch.N))) → (y j * (2 : Count0) ^ s j + (2 : Count0) ^ Ch.N ≤ b j * (2 : Count0) ^ s j)))))) → (∀ (j : Idx n), (1 : Count0) ≤ c j) → ((1 : Mass0) / (2 : Mass0)) ^ n * (2 : Mass0) ^ (n * Ch.N) * boxSum n B (fun s => iverson (feasible_level s Pr Lp) / (2 : Mass0) ^ Idx.sum n (fun X => c X * s X)) ≤ boxSum n b (fun u => iverson (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L))
 
-/-- [qpp:thm:pivots] (below) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_below through the bridge (generated) modules/pivots/pivots.qpp:72 -/
+/-- [qpp:thm:pivots] (below) over the kernel: from its Mathlib reading QppMathlib.thm_pivots_below through the bridge (generated) modules/pivots/pivots.qpp:71 -/
 theorem thm_pivots_below : thm_pivots_below.statement := by
   intro n k m L Lp H b B c G S M Te Ch Pr
   have hM := QppMathlib.thm_pivots_below n.toNat k.toNat m.toNat L.toNat Lp.toNat H.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) (Terms.toMath Te) (Chart.toMath Ch) (Chamber.toMath Pr)

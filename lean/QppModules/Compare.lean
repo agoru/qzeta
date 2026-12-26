@@ -86,7 +86,7 @@ theorem atmost_moduli_box_iff {n k r : ℕ} (G : Grid n) (Te : Terms k r) (Y : M
 def lem_compare_core_unit.statement : Prop :=
   ∀ (s : ℕ) (y : ℚ), (0 ≤ y) → ((1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) < y) → (1 : ℚ) < y * (2 : ℚ) ^ (s + (1 : ℕ))
 
-/-- [qpp:lem:compare] (core unit) (generated) modules/compare/compare.qpp:42 -/
+/-- [qpp:lem:compare] (core unit) (generated) modules/compare/compare.qpp:41 -/
 theorem lem_compare_core_unit : lem_compare_core_unit.statement := by
   intro s y h_1 h_2
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) * (2 : ℚ) ^ (s + (1 : ℕ)) = (1 : ℚ) := by
@@ -99,7 +99,7 @@ theorem lem_compare_core_unit : lem_compare_core_unit.statement := by
 def lem_compare_core_lift.statement : Prop :=
   ∀ (d E : ℕ) (t : ℚ), (0 ≤ t) → (d ≤ (1 : ℕ)) → (((1 : ℕ) ≤ E) → ((1 : ℚ) ≤ t)) → t ^ (E * d) ≤ t ^ E
 
-/-- [qpp:lem:compare] (core lift) (generated) modules/compare/compare.qpp:43 -/
+/-- [qpp:lem:compare] (core lift) (generated) modules/compare/compare.qpp:42 -/
 theorem lem_compare_core_lift : lem_compare_core_lift.statement := by
   intro d E t h_1 h_2 h_3
   rcases em ((1 : ℕ) ≤ E) with hc1 | hc1
@@ -119,7 +119,7 @@ theorem lem_compare_core_lift : lem_compare_core_lift.statement := by
 def lem_compare_core_term.statement : Prop :=
   ∀ (L m a : ℕ) (c t : ℚ), (0 ≤ c) → (0 ≤ t) → ((1 : ℚ) ≤ c * (2 : ℚ) ^ a) → ((1 : ℚ) < t) → (c * ((1 / 2 : ℚ) ^ m * t) ≤ (1 : ℚ) / (2 : ℚ) ^ L) → L + (1 : ℕ) ≤ m + a
 
-/-- [qpp:lem:compare] (core term) (generated) modules/compare/compare.qpp:44 -/
+/-- [qpp:lem:compare] (core term) (generated) modules/compare/compare.qpp:43 -/
 theorem lem_compare_core_term : lem_compare_core_term.statement := by
   intro L m a c t h_1 h_2 h_3 h_4 h_5
   rcases em (L + (1 : ℕ) ≤ m + a) with hc1 | hc1
@@ -145,7 +145,7 @@ theorem lem_compare_core_term : lem_compare_core_term.statement := by
 def lem_compare_core_single.statement : Prop :=
   ∀ (r : ℕ) (E s : Exponent r), ∀ (X : Fin r), E X * s X ≤ (∑ Z : Fin r, E Z * s Z)
 
-/-- [qpp:lem:compare] (core single) (generated) modules/compare/compare.qpp:45 -/
+/-- [qpp:lem:compare] (core single) (generated) modules/compare/compare.qpp:44 -/
 theorem lem_compare_core_single : lem_compare_core_single.statement := by
   intro r E s
   intro X
@@ -157,7 +157,7 @@ theorem lem_compare_core_single : lem_compare_core_single.statement := by
 def lem_compare_core_point.statement : Prop :=
   ∀ (r L a : ℕ) (B E s : Exponent r) (y : Point r) (c g e : ℚ), (0 ≤ c) → (0 ≤ g) → (0 ≤ e) → (∃ (X0 : Fin r), (1 : ℕ) ≤ E X0) → (∀ (X : Fin r), ((1 : ℕ) ≤ E X) → (L + (1 : ℕ) ≤ E X * B X + (∑ Z : Fin r, E Z) + a)) → ((1 : ℚ) ≤ c * (2 : ℚ) ^ a) → (e ≤ (1 : ℚ) / (2 : ℚ) ^ L) → (c * (∏ X : Fin r, (y X : ℚ) ^ E X) ≤ g) → (g ≤ e) → (sized_cap y s B) → L + (1 : ℕ) ≤ (∑ X : Fin r, E X * (s X + (1 : ℕ))) + a
 
-/-- [qpp:lem:compare] (core point) (generated) modules/compare/compare.qpp:46 -/
+/-- [qpp:lem:compare] (core point) (generated) modules/compare/compare.qpp:45 -/
 theorem lem_compare_core_point : lem_compare_core_point.statement := by
   intro r L a B E s y c g e h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10
   have h_10_1 := h_10.h1; have h_10_2 := h_10.h2; have h_10_3 := h_10.h3
@@ -265,7 +265,7 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
 def lem_compare_above.statement : Prop :=
   ∀ (n r k L : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (e : ℚ), (0 ≤ e) → (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Fin k), ∀ (X : Fin r), ((1 : ℕ) ≤ Te.E kappa X) → (L + (1 : ℕ) ≤ Te.E kappa X * B X + (∑ Z : Fin r, Te.E kappa Z) + Te.A kappa)) → (e ≤ (1 : ℚ) / (2 : ℚ) ^ L) → ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa))
 
-/-- [qpp:lem:compare] (above) (generated) modules/compare/compare.qpp:47 -/
+/-- [qpp:lem:compare] (above) (generated) modules/compare/compare.qpp:46 -/
 theorem lem_compare_above : lem_compare_above.statement := by
   intro n r k L b B G Y S Te e h_1 h_2 h_3 h_4 h_5
   have h_2_1 := h_2.h1
@@ -294,7 +294,7 @@ theorem lem_compare_above : lem_compare_above.statement := by
 def lem_compare_core_down.statement : Prop :=
   ∀ (E s : ℕ) (y : ℚ), (0 ≤ y) → (y ≤ (1 : ℚ) / (2 : ℚ) ^ s) → y ^ E ≤ (1 / 2 : ℚ) ^ (E * s)
 
-/-- [qpp:lem:compare] (core down) (generated) modules/compare/compare.qpp:48 -/
+/-- [qpp:lem:compare] (core down) (generated) modules/compare/compare.qpp:47 -/
 theorem lem_compare_core_down : lem_compare_core_down.statement := by
   intro E s y h_1 h_2
   have hw1 : (1 / 2 : ℚ) ^ (E * s) = ((1 : ℚ) / (2 : ℚ) ^ s) ^ E := by
@@ -307,7 +307,7 @@ theorem lem_compare_core_down : lem_compare_core_down.statement := by
 def lem_compare_core_power.statement : Prop :=
   ∀ (E A d : ℕ) (w y : ℚ), (0 ≤ w) → (0 ≤ y) → (w ≤ (2 : ℚ) ^ A * y ^ d) → w ^ E ≤ (2 : ℚ) ^ (A * E) * y ^ (d * E)
 
-/-- [qpp:lem:compare] (core power) (generated) modules/compare/compare.qpp:49 -/
+/-- [qpp:lem:compare] (core power) (generated) modules/compare/compare.qpp:48 -/
 theorem lem_compare_core_power : lem_compare_core_power.statement := by
   intro E A d w y h_1 h_2 h_3
   have hw1 : w ^ E ≤ ((2 : ℚ) ^ A * y ^ d) ^ E := by
@@ -320,7 +320,7 @@ theorem lem_compare_core_power : lem_compare_core_power.statement := by
 def lem_compare_core_termup.statement : Prop :=
   ∀ (r A : ℕ) (d E D : Exponent r) (w y : Point r) (q p : ℚ), (0 ≤ q) → (0 ≤ p) → (∀ (X : Fin r), (w X : ℚ) ≤ (2 : ℚ) ^ A * (y X : ℚ) ^ d X) → (∀ (X : Fin r), D X = d X * E X) → (p = q * (2 : ℚ) ^ (A * (∑ X : Fin r, E X))) → q * (∏ X : Fin r, (w X : ℚ) ^ E X) ≤ p * (∏ X : Fin r, (y X : ℚ) ^ D X)
 
-/-- [qpp:lem:compare] (core termup) (generated) modules/compare/compare.qpp:50 -/
+/-- [qpp:lem:compare] (core termup) (generated) modules/compare/compare.qpp:49 -/
 theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
   intro r A d E D w y q p h_1 h_2 h_3 h_4 h_5
   have hw1 : (∏ X : Fin r, (w X : ℚ) ^ E X) ≤ (∏ X : Fin r, (2 : ℚ) ^ (A * E X) * (y X : ℚ) ^ (d X * E X)) := by
@@ -364,7 +364,7 @@ theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
 def lem_compare_core_mass.statement : Prop :=
   ∀ (a b m : ℕ) (q p : ℚ), (0 ≤ q) → (0 ≤ p) → (q ≤ (2 : ℚ) ^ a) → (p = q * (2 : ℚ) ^ m) → (b = a + m) → p ≤ (2 : ℚ) ^ b
 
-/-- [qpp:lem:compare] (core mass) (generated) modules/compare/compare.qpp:51 -/
+/-- [qpp:lem:compare] (core mass) (generated) modules/compare/compare.qpp:50 -/
 theorem lem_compare_core_mass : lem_compare_core_mass.statement := by
   intro a b m q p h_1 h_2 h_3 h_4 h_5
   have hw1 : q * (2 : ℚ) ^ m ≤ (2 : ℚ) ^ a * (2 : ℚ) ^ m := by
@@ -383,7 +383,7 @@ theorem lem_compare_core_mass : lem_compare_core_mass.statement := by
 def lem_compare_core_dominate.statement : Prop :=
   ∀ (n r k A : ℕ) (b : Exponent n) (d : Exponent r) (G : Grid n) (Y F : Moduli n r) (Te Tf : Terms k r), (atmost_moduli_box G Te Y b) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point r, (Y u = y) → (∀ z : Point r, ((F u = z) ∧ (∀ (X : Fin r), (0 : ℚ) < (z X : ℚ))) → (∀ (X : Fin r), ((0 : ℚ) < (y X : ℚ)) ∧ ((y X : ℚ) ≤ (2 : ℚ) ^ A * (z X : ℚ) ^ d X))))) → (∀ (kappa : Fin k), ∀ (X : Fin r), Tf.E kappa X = d X * Te.E kappa X) → (∀ (kappa : Fin k), (Tf.q kappa : ℚ) = (Te.q kappa : ℚ) * (2 : ℚ) ^ (A * (∑ X : Fin r, Te.E kappa X))) → (∀ (kappa : Fin k), Tf.A kappa = Te.A kappa + A * (∑ X : Fin r, Te.E kappa X)) → atmost_moduli_box G Tf F b
 
-/-- [qpp:lem:compare] (core dominate) (generated) modules/compare/compare.qpp:52 -/
+/-- [qpp:lem:compare] (core dominate) (generated) modules/compare/compare.qpp:51 -/
 theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
   intro n r k A b d G Y F Te Tf h_1 h_2 h_3 h_4 h_5
   have h_1_1 := h_1.h1; have h_1_2 := h_1.h2
@@ -455,7 +455,7 @@ theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
 def lem_compare_core_termdown.statement : Prop :=
   ∀ (m A L h : ℕ) (c p : ℚ), (0 ≤ c) → (0 ≤ p) → (c ≤ (2 : ℚ) ^ A) → (p ≤ (1 / 2 : ℚ) ^ m) → (L + A + h ≤ m) → c * p ≤ (1 / 2 : ℚ) ^ (L + h)
 
-/-- [qpp:lem:compare] (core termdown) (generated) modules/compare/compare.qpp:53 -/
+/-- [qpp:lem:compare] (core termdown) (generated) modules/compare/compare.qpp:52 -/
 theorem lem_compare_core_termdown : lem_compare_core_termdown.statement := by
   intro m A L h c p h_1 h_2 h_3 h_4 h_5
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ m ≤ (1 : ℚ) / (2 : ℚ) ^ (L + A + h) := by
@@ -473,7 +473,7 @@ theorem lem_compare_core_termdown : lem_compare_core_termdown.statement := by
 def lem_compare_core_pointdown.statement : Prop :=
   ∀ (r k L h : ℕ) (A : Exponent k) (E : IntForms k r) (s B : Exponent r) (y : Point r) (q : Point k) (g e : ℚ), (0 ≤ g) → (0 ≤ e) → (k ≤ (2 : ℕ) ^ h) → (∀ (kappa : Fin k), (q kappa : ℚ) ≤ (2 : ℚ) ^ A kappa) → ((1 : ℚ) / (2 : ℚ) ^ L ≤ e) → (g ≤ (∑ kappa : Fin k, (q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X))) → (sized_cap y s B) → (∀ (kappa : Fin k), L + A kappa + h ≤ (∑ X : Fin r, E kappa X * s X)) → g ≤ e
 
-/-- [qpp:lem:compare] (core pointdown) (generated) modules/compare/compare.qpp:54 -/
+/-- [qpp:lem:compare] (core pointdown) (generated) modules/compare/compare.qpp:53 -/
 theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
   intro r k L h A E s B y q g e h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8
   have h_7_1 := h_7.h1; have h_7_2 := h_7.h2; have h_7_3 := h_7.h3
@@ -547,7 +547,7 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
 def lem_compare_below.statement : Prop :=
   ∀ (n r k L h : ℕ) (b : Exponent n) (B : Exponent r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (e : ℚ), (0 ≤ e) → (sizes_cap_box Y S B b) → (atmost_moduli_box G Te Y b) → (k ≤ (2 : ℕ) ^ h) → ((1 : ℚ) / (2 : ℚ) ^ L ≤ e) → ∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point r, ((Y u = y) ∧ (∀ (X : Fin r), (0 : ℚ) < (y X : ℚ))) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Fin k), L + Te.A kappa + h ≤ (∑ X : Fin r, Te.E kappa X * s X))) → ((G u : ℚ) ≤ e)))
 
-/-- [qpp:lem:compare] (below) (generated) modules/compare/compare.qpp:55 -/
+/-- [qpp:lem:compare] (below) (generated) modules/compare/compare.qpp:54 -/
 theorem lem_compare_below : lem_compare_below.statement := by
   intro n r k L h b B G Y S Te e h_1 h_2 h_3 h_4 h_5
   have h_2_1 := h_2.h1
@@ -657,7 +657,7 @@ noncomputable instance atmost_moduli_box.decidable {n k r : Count0} (G : Grid n)
 def lem_compare_core_unit.statement : Prop :=
   ∀ (s : Count0) (y : Mass0), ((1 : Mass0) / (2 : Mass0) ^ (s + (1 : Count0)) < y) → (1 : Mass0) < y * (2 : Mass0) ^ (s + (1 : Count0))
 
-/-- [qpp:lem:compare] (core unit) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_unit through the bridge (generated) modules/compare/compare.qpp:42 -/
+/-- [qpp:lem:compare] (core unit) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_unit through the bridge (generated) modules/compare/compare.qpp:41 -/
 theorem lem_compare_core_unit : lem_compare_core_unit.statement := by
   intro s y
   have hM := QppMathlib.lem_compare_core_unit s.toNat y.toRat
@@ -668,7 +668,7 @@ theorem lem_compare_core_unit : lem_compare_core_unit.statement := by
 def lem_compare_core_lift.statement : Prop :=
   ∀ (d E : Count0) (t : Mass0), (d ≤ (1 : Count0)) → (((1 : Count0) ≤ E) → ((1 : Mass0) ≤ t)) → t ^ (E * d) ≤ t ^ E
 
-/-- [qpp:lem:compare] (core lift) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_lift through the bridge (generated) modules/compare/compare.qpp:43 -/
+/-- [qpp:lem:compare] (core lift) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_lift through the bridge (generated) modules/compare/compare.qpp:42 -/
 theorem lem_compare_core_lift : lem_compare_core_lift.statement := by
   intro d E t
   have hM := QppMathlib.lem_compare_core_lift d.toNat E.toNat t.toRat
@@ -679,7 +679,7 @@ theorem lem_compare_core_lift : lem_compare_core_lift.statement := by
 def lem_compare_core_term.statement : Prop :=
   ∀ (L m a : Count0) (c t : Mass0), ((1 : Mass0) ≤ c * (2 : Mass0) ^ a) → ((1 : Mass0) < t) → (c * (((1 : Mass0) / (2 : Mass0)) ^ m * t) ≤ (1 : Mass0) / (2 : Mass0) ^ L) → L + (1 : Count0) ≤ m + a
 
-/-- [qpp:lem:compare] (core term) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_term through the bridge (generated) modules/compare/compare.qpp:44 -/
+/-- [qpp:lem:compare] (core term) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_term through the bridge (generated) modules/compare/compare.qpp:43 -/
 theorem lem_compare_core_term : lem_compare_core_term.statement := by
   intro L m a c t
   have hM := QppMathlib.lem_compare_core_term L.toNat m.toNat a.toNat c.toRat t.toRat
@@ -690,7 +690,7 @@ theorem lem_compare_core_term : lem_compare_core_term.statement := by
 def lem_compare_core_single.statement : Prop :=
   ∀ (r : Count0) (E s : Exponent r), ∀ (X : Idx r), E X * s X ≤ Idx.sum r (fun Z => E Z * s Z)
 
-/-- [qpp:lem:compare] (core single) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_single through the bridge (generated) modules/compare/compare.qpp:45 -/
+/-- [qpp:lem:compare] (core single) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_single through the bridge (generated) modules/compare/compare.qpp:44 -/
 theorem lem_compare_core_single : lem_compare_core_single.statement := by
   intro r E s
   have hM := QppMathlib.lem_compare_core_single r.toNat ((Idx.map Count0.toNat) E) ((Idx.map Count0.toNat) s)
@@ -701,7 +701,7 @@ theorem lem_compare_core_single : lem_compare_core_single.statement := by
 def lem_compare_core_point.statement : Prop :=
   ∀ (r L a : Count0) (B E s : Exponent r) (y : Point r) (c g e : Mass0), (∃ (X0 : Idx r), (1 : Count0) ≤ E X0) → (∀ (X : Idx r), ((1 : Count0) ≤ E X) → (L + (1 : Count0) ≤ E X * B X + Idx.sum r (fun Z => E Z) + a)) → ((1 : Mass0) ≤ c * (2 : Mass0) ^ a) → (e ≤ (1 : Mass0) / (2 : Mass0) ^ L) → (c * Idx.prod r (fun X => y X ^ E X) ≤ g) → (g ≤ e) → (sized_cap y s B) → L + (1 : Count0) ≤ Idx.sum r (fun X => E X * (s X + (1 : Count0))) + a
 
-/-- [qpp:lem:compare] (core point) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_point through the bridge (generated) modules/compare/compare.qpp:46 -/
+/-- [qpp:lem:compare] (core point) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_point through the bridge (generated) modules/compare/compare.qpp:45 -/
 theorem lem_compare_core_point : lem_compare_core_point.statement := by
   intro r L a B E s y c g e
   have hM := QppMathlib.lem_compare_core_point r.toNat L.toNat a.toNat ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) E) ((Idx.map Count0.toNat) s) ((Idx.map Mass0.toNNRat) y) c.toRat g.toRat e.toRat
@@ -712,7 +712,7 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
 def lem_compare_above.statement : Prop :=
   ∀ (n r k L : Count0) (b : Exponent n) (B : Exponent r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (e : Mass0), (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Idx k), ∀ (X : Idx r), ((1 : Count0) ≤ Te.E kappa X) → (L + (1 : Count0) ≤ Te.E kappa X * B X + Idx.sum r (fun Z => Te.E kappa Z) + Te.A kappa)) → (e ≤ (1 : Mass0) / (2 : Mass0) ^ L) → ∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e)) → (∀ s : Exponent r, (S u = s) → (∀ (kappa : Idx k), L + (1 : Count0) ≤ Idx.sum r (fun X => Te.E kappa X * (s X + (1 : Count0))) + Te.A kappa))
 
-/-- [qpp:lem:compare] (above) over the kernel: from its Mathlib reading QppMathlib.lem_compare_above through the bridge (generated) modules/compare/compare.qpp:47 -/
+/-- [qpp:lem:compare] (above) over the kernel: from its Mathlib reading QppMathlib.lem_compare_above through the bridge (generated) modules/compare/compare.qpp:46 -/
 theorem lem_compare_above : lem_compare_above.statement := by
   intro n r k L b B G Y S Te e
   have hM := QppMathlib.lem_compare_above n.toNat r.toNat k.toNat L.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) Y) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) (Terms.toMath Te) e.toRat
@@ -723,7 +723,7 @@ theorem lem_compare_above : lem_compare_above.statement := by
 def lem_compare_core_down.statement : Prop :=
   ∀ (E s : Count0) (y : Mass0), (y ≤ (1 : Mass0) / (2 : Mass0) ^ s) → y ^ E ≤ ((1 : Mass0) / (2 : Mass0)) ^ (E * s)
 
-/-- [qpp:lem:compare] (core down) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_down through the bridge (generated) modules/compare/compare.qpp:48 -/
+/-- [qpp:lem:compare] (core down) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_down through the bridge (generated) modules/compare/compare.qpp:47 -/
 theorem lem_compare_core_down : lem_compare_core_down.statement := by
   intro E s y
   have hM := QppMathlib.lem_compare_core_down E.toNat s.toNat y.toRat
@@ -734,7 +734,7 @@ theorem lem_compare_core_down : lem_compare_core_down.statement := by
 def lem_compare_core_power.statement : Prop :=
   ∀ (E A d : Count0) (w y : Mass0), (w ≤ (2 : Mass0) ^ A * y ^ d) → w ^ E ≤ (2 : Mass0) ^ (A * E) * y ^ (d * E)
 
-/-- [qpp:lem:compare] (core power) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_power through the bridge (generated) modules/compare/compare.qpp:49 -/
+/-- [qpp:lem:compare] (core power) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_power through the bridge (generated) modules/compare/compare.qpp:48 -/
 theorem lem_compare_core_power : lem_compare_core_power.statement := by
   intro E A d w y
   have hM := QppMathlib.lem_compare_core_power E.toNat A.toNat d.toNat w.toRat y.toRat
@@ -745,7 +745,7 @@ theorem lem_compare_core_power : lem_compare_core_power.statement := by
 def lem_compare_core_termup.statement : Prop :=
   ∀ (r A : Count0) (d E D : Exponent r) (w y : Point r) (q p : Mass0), (∀ (X : Idx r), w X ≤ (2 : Mass0) ^ A * y X ^ d X) → (∀ (X : Idx r), D X = d X * E X) → (p = q * (2 : Mass0) ^ (A * Idx.sum r (fun X => E X))) → q * Idx.prod r (fun X => w X ^ E X) ≤ p * Idx.prod r (fun X => y X ^ D X)
 
-/-- [qpp:lem:compare] (core termup) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_termup through the bridge (generated) modules/compare/compare.qpp:50 -/
+/-- [qpp:lem:compare] (core termup) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_termup through the bridge (generated) modules/compare/compare.qpp:49 -/
 theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
   intro r A d E D w y q p
   have hM := QppMathlib.lem_compare_core_termup r.toNat A.toNat ((Idx.map Count0.toNat) d) ((Idx.map Count0.toNat) E) ((Idx.map Count0.toNat) D) ((Idx.map Mass0.toNNRat) w) ((Idx.map Mass0.toNNRat) y) q.toRat p.toRat
@@ -756,7 +756,7 @@ theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
 def lem_compare_core_mass.statement : Prop :=
   ∀ (a b m : Count0) (q p : Mass0), (q ≤ (2 : Mass0) ^ a) → (p = q * (2 : Mass0) ^ m) → (b = a + m) → p ≤ (2 : Mass0) ^ b
 
-/-- [qpp:lem:compare] (core mass) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_mass through the bridge (generated) modules/compare/compare.qpp:51 -/
+/-- [qpp:lem:compare] (core mass) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_mass through the bridge (generated) modules/compare/compare.qpp:50 -/
 theorem lem_compare_core_mass : lem_compare_core_mass.statement := by
   intro a b m q p
   have hM := QppMathlib.lem_compare_core_mass a.toNat b.toNat m.toNat q.toRat p.toRat
@@ -767,7 +767,7 @@ theorem lem_compare_core_mass : lem_compare_core_mass.statement := by
 def lem_compare_core_dominate.statement : Prop :=
   ∀ (n r k A : Count0) (b : Exponent n) (d : Exponent r) (G : Grid n) (Y F : Moduli n r) (Te Tf : Terms k r), (atmost_moduli_box G Te Y b) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Point r, (Y u = y) → (∀ z : Point r, ((F u = z) ∧ (∀ (X : Idx r), (0 : Mass0) < z X)) → (∀ (X : Idx r), ((0 : Mass0) < y X) ∧ (y X ≤ (2 : Mass0) ^ A * z X ^ d X))))) → (∀ (kappa : Idx k), ∀ (X : Idx r), Tf.E kappa X = d X * Te.E kappa X) → (∀ (kappa : Idx k), Tf.q kappa = Te.q kappa * (2 : Mass0) ^ (A * Idx.sum r (fun X => Te.E kappa X))) → (∀ (kappa : Idx k), Tf.A kappa = Te.A kappa + A * Idx.sum r (fun X => Te.E kappa X)) → atmost_moduli_box G Tf F b
 
-/-- [qpp:lem:compare] (core dominate) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_dominate through the bridge (generated) modules/compare/compare.qpp:52 -/
+/-- [qpp:lem:compare] (core dominate) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_dominate through the bridge (generated) modules/compare/compare.qpp:51 -/
 theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
   intro n r k A b d G Y F Te Tf
   have hM := QppMathlib.lem_compare_core_dominate n.toNat r.toNat k.toNat A.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) d) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) Y) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) F) (Terms.toMath Te) (Terms.toMath Tf)
@@ -778,7 +778,7 @@ theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
 def lem_compare_core_termdown.statement : Prop :=
   ∀ (m A L h : Count0) (c p : Mass0), (c ≤ (2 : Mass0) ^ A) → (p ≤ ((1 : Mass0) / (2 : Mass0)) ^ m) → (L + A + h ≤ m) → c * p ≤ ((1 : Mass0) / (2 : Mass0)) ^ (L + h)
 
-/-- [qpp:lem:compare] (core termdown) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_termdown through the bridge (generated) modules/compare/compare.qpp:53 -/
+/-- [qpp:lem:compare] (core termdown) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_termdown through the bridge (generated) modules/compare/compare.qpp:52 -/
 theorem lem_compare_core_termdown : lem_compare_core_termdown.statement := by
   intro m A L h c p
   have hM := QppMathlib.lem_compare_core_termdown m.toNat A.toNat L.toNat h.toNat c.toRat p.toRat
@@ -789,7 +789,7 @@ theorem lem_compare_core_termdown : lem_compare_core_termdown.statement := by
 def lem_compare_core_pointdown.statement : Prop :=
   ∀ (r k L h : Count0) (A : Exponent k) (E : IntForms k r) (s B : Exponent r) (y : Point r) (q : Point k) (g e : Mass0), (k ≤ (2 : Count0) ^ h) → (∀ (kappa : Idx k), q kappa ≤ (2 : Mass0) ^ A kappa) → ((1 : Mass0) / (2 : Mass0) ^ L ≤ e) → (g ≤ Idx.sum k (fun kappa => q kappa * Idx.prod r (fun X => y X ^ E kappa X))) → (sized_cap y s B) → (∀ (kappa : Idx k), L + A kappa + h ≤ Idx.sum r (fun X => E kappa X * s X)) → g ≤ e
 
-/-- [qpp:lem:compare] (core pointdown) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_pointdown through the bridge (generated) modules/compare/compare.qpp:54 -/
+/-- [qpp:lem:compare] (core pointdown) over the kernel: from its Mathlib reading QppMathlib.lem_compare_core_pointdown through the bridge (generated) modules/compare/compare.qpp:53 -/
 theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
   intro r k L h A E s B y q g e
   have hM := QppMathlib.lem_compare_core_pointdown r.toNat k.toNat L.toNat h.toNat ((Idx.map Count0.toNat) A) ((Idx.map (Idx.map Count0.toNat)) E) ((Idx.map Count0.toNat) s) ((Idx.map Count0.toNat) B) ((Idx.map Mass0.toNNRat) y) ((Idx.map Mass0.toNNRat) q) g.toRat e.toRat
@@ -800,7 +800,7 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
 def lem_compare_below.statement : Prop :=
   ∀ (n r k L h : Count0) (b : Exponent n) (B : Exponent r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (e : Mass0), (sizes_cap_box Y S B b) → (atmost_moduli_box G Te Y b) → (k ≤ (2 : Count0) ^ h) → ((1 : Mass0) / (2 : Mass0) ^ L ≤ e) → ∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Point r, ((Y u = y) ∧ (∀ (X : Idx r), (0 : Mass0) < y X)) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Idx k), L + Te.A kappa + h ≤ Idx.sum r (fun X => Te.E kappa X * s X))) → (G u ≤ e)))
 
-/-- [qpp:lem:compare] (below) over the kernel: from its Mathlib reading QppMathlib.lem_compare_below through the bridge (generated) modules/compare/compare.qpp:55 -/
+/-- [qpp:lem:compare] (below) over the kernel: from its Mathlib reading QppMathlib.lem_compare_below through the bridge (generated) modules/compare/compare.qpp:54 -/
 theorem lem_compare_below : lem_compare_below.statement := by
   intro n r k L h b B G Y S Te e
   have hM := QppMathlib.lem_compare_below n.toNat r.toNat k.toNat L.toNat h.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) Y) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) (Terms.toMath Te) e.toRat

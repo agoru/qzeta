@@ -38,7 +38,7 @@ namespace QppMathlib
 def lem_zeta_glue.statement : Prop :=
   ∀ (x y Z_1 E_1 O_1 Z_2 E_2 O_2 : ℚ), (0 < x) → (0 < y) → (0 < Z_1) → (0 < E_1) → (0 < O_1) → (0 < Z_2) → (0 < E_2) → (0 < O_2) → ((1 : ℚ) = y + x) → (E_1 = O_1 + Z_1) → (E_2 = O_2 + Z_2) → E_1 + E_2 + y * O_2 = O_1 + O_2 + y * E_2 + (Z_1 + x * Z_2)
 
-/-- [qpp:lem:zeta] (glue) (generated) modules/zeta/zeta.qpp:39 -/
+/-- [qpp:lem:zeta] (glue) (generated) modules/zeta/zeta.qpp:38 -/
 theorem lem_zeta_glue : lem_zeta_glue.statement := by
   intro x y Z_1 E_1 O_1 Z_2 E_2 O_2 hp_x hp_y hp_Z_1 hp_E_1 hp_O_1 hp_Z_2 hp_E_2 hp_O_2 h_1 h_2 h_3
   have hw1 : E_2 * (1 : ℚ) + O_2 * y = E_2 * y + O_2 * (1 : ℚ) + Z_2 * x := by
@@ -49,7 +49,7 @@ theorem lem_zeta_glue : lem_zeta_glue.statement := by
 def lem_zeta_spoke.statement : Prop :=
   ∀ (a b x y : ℚ), (0 < a) → (0 < b) → (0 < x) → (0 < y) → ((1 : ℚ) = y + x) → a + b = y * b + (a + x * b)
 
-/-- [qpp:lem:zeta] (spoke) (generated) modules/zeta/zeta.qpp:40 -/
+/-- [qpp:lem:zeta] (spoke) (generated) modules/zeta/zeta.qpp:39 -/
 theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
   intro a b x y hp_a hp_b hp_x hp_y h_1
   have hw1 : (2 : ℚ) * a + (2 : ℚ) * b + y * b = a + b + y * ((2 : ℚ) * b) + (a + x * b) := by
@@ -64,7 +64,7 @@ theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
 def lem_zeta_onstratum.statement : Prop :=
   ∀ (b x y Z E O : ℚ), (0 < b) → (0 < x) → (0 < y) → (0 < Z) → (0 < E) → (0 < O) → ((1 : ℚ) = y + x) → (E = O + Z) → E + b = O + y * b + (Z + x * b)
 
-/-- [qpp:lem:zeta] (onstratum) (generated) modules/zeta/zeta.qpp:41 -/
+/-- [qpp:lem:zeta] (onstratum) (generated) modules/zeta/zeta.qpp:40 -/
 theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
   intro b x y Z E O hp_b hp_x hp_y hp_Z hp_E hp_O h_1 h_2
   have hw1 : E + (2 : ℚ) * b + y * b = O + b + y * ((2 : ℚ) * b) + (Z + x * b) := by
@@ -77,7 +77,7 @@ theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
 def lem_zeta_offstratum.statement : Prop :=
   ∀ (a x y Z E O : ℚ), (0 < a) → (0 < x) → (0 < y) → (0 < Z) → (0 < E) → (0 < O) → ((1 : ℚ) = y + x) → (E = O + Z) → a + E + y * O = O + y * E + (a + x * Z)
 
-/-- [qpp:lem:zeta] (offstratum) (generated) modules/zeta/zeta.qpp:42 -/
+/-- [qpp:lem:zeta] (offstratum) (generated) modules/zeta/zeta.qpp:41 -/
 theorem lem_zeta_offstratum : lem_zeta_offstratum.statement := by
   intro a x y Z E O hp_a hp_x hp_y hp_Z hp_E hp_O h_1 h_2
   have hw1 : (2 : ℚ) * a + E + y * O = a + O + y * E + (a + x * Z) := by
@@ -94,7 +94,7 @@ namespace Qpp.Modules
 def lem_zeta_glue.statement : Prop :=
   ∀ (x y Z_1 E_1 O_1 Z_2 E_2 O_2 : Mass), ((1 : Mass) = y + x) → (E_1 = O_1 + Z_1) → (E_2 = O_2 + Z_2) → E_1 + E_2 + y * O_2 = O_1 + O_2 + y * E_2 + (Z_1 + x * Z_2)
 
-/-- [qpp:lem:zeta] (glue) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_glue through the bridge (generated) modules/zeta/zeta.qpp:39 -/
+/-- [qpp:lem:zeta] (glue) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_glue through the bridge (generated) modules/zeta/zeta.qpp:38 -/
 theorem lem_zeta_glue : lem_zeta_glue.statement := by
   intro x y Z_1 E_1 O_1 Z_2 E_2 O_2
   have hM := QppMathlib.lem_zeta_glue x.toRat y.toRat Z_1.toRat E_1.toRat O_1.toRat Z_2.toRat E_2.toRat O_2.toRat
@@ -105,7 +105,7 @@ theorem lem_zeta_glue : lem_zeta_glue.statement := by
 def lem_zeta_spoke.statement : Prop :=
   ∀ (a b x y : Mass), ((1 : Mass) = y + x) → a + b = y * b + (a + x * b)
 
-/-- [qpp:lem:zeta] (spoke) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_spoke through the bridge (generated) modules/zeta/zeta.qpp:40 -/
+/-- [qpp:lem:zeta] (spoke) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_spoke through the bridge (generated) modules/zeta/zeta.qpp:39 -/
 theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
   intro a b x y
   have hM := QppMathlib.lem_zeta_spoke a.toRat b.toRat x.toRat y.toRat
@@ -116,7 +116,7 @@ theorem lem_zeta_spoke : lem_zeta_spoke.statement := by
 def lem_zeta_onstratum.statement : Prop :=
   ∀ (b x y Z E O : Mass), ((1 : Mass) = y + x) → (E = O + Z) → E + b = O + y * b + (Z + x * b)
 
-/-- [qpp:lem:zeta] (onstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_onstratum through the bridge (generated) modules/zeta/zeta.qpp:41 -/
+/-- [qpp:lem:zeta] (onstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_onstratum through the bridge (generated) modules/zeta/zeta.qpp:40 -/
 theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
   intro b x y Z E O
   have hM := QppMathlib.lem_zeta_onstratum b.toRat x.toRat y.toRat Z.toRat E.toRat O.toRat
@@ -127,7 +127,7 @@ theorem lem_zeta_onstratum : lem_zeta_onstratum.statement := by
 def lem_zeta_offstratum.statement : Prop :=
   ∀ (a x y Z E O : Mass), ((1 : Mass) = y + x) → (E = O + Z) → a + E + y * O = O + y * E + (a + x * Z)
 
-/-- [qpp:lem:zeta] (offstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_offstratum through the bridge (generated) modules/zeta/zeta.qpp:42 -/
+/-- [qpp:lem:zeta] (offstratum) over the kernel: from its Mathlib reading QppMathlib.lem_zeta_offstratum through the bridge (generated) modules/zeta/zeta.qpp:41 -/
 theorem lem_zeta_offstratum : lem_zeta_offstratum.statement := by
   intro a x y Z E O
   have hM := QppMathlib.lem_zeta_offstratum a.toRat x.toRat y.toRat Z.toRat E.toRat O.toRat

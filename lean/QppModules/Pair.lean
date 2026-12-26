@@ -99,7 +99,7 @@ theorem pair_multiplicity_content_iff {k r : ℕ} (Pr : Chamber k r) (lambda : �
 def thm_pair_core_read.statement : Prop :=
   ∀ (n k r Lz a h L N : ℕ) (K : Potential n) (Pr : Chamber k r) (c : Exponent r) (C : ℚ) (rho : Weight n) (b : Exponent n), (0 < C) → (counted_content_by_from_depth_plus_box K Pr c C Lz a h rho) → (L ≥ Lz) → (N ≥ a * L + h) → (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ))) → ∃ B : Exponent r, (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:thm:pair] (core read) (generated) modules/pair/pair.qpp:57 -/
+/-- [qpp:thm:pair] (core read) (generated) modules/pair/pair.qpp:56 -/
 theorem thm_pair_core_read : thm_pair_core_read.statement := by
   intro n k r Lz a h L N K Pr c C rho b hp_C h_1 h_2 h_3 h_4
   have h_1_1 := h_1.h1; have h_1_2 := h_1.h2
@@ -112,7 +112,7 @@ theorem thm_pair_core_read : thm_pair_core_read.statement := by
 def thm_pair_core_readin.statement : Prop :=
   ∀ (n k r Lz a h L N Lp : ℕ) (K : Potential n) (Pr : Chamber k r) (c : Exponent r) (C : ℚ) (rho : Weight n) (b : Exponent n) (B : Exponent r), (0 < C) → (countedin_content_by_from_depth_plus_box K Pr c C Lz a h rho) → (L ≥ Lz) → (N ≥ a * L + h) → (L ≤ Lp) → (∀ (X : Fin r), B X + (1 : ℕ) ≤ N) → (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ))) → C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pair] (core readin) (generated) modules/pair/pair.qpp:58 -/
+/-- [qpp:thm:pair] (core readin) (generated) modules/pair/pair.qpp:57 -/
 theorem thm_pair_core_readin : thm_pair_core_readin.statement := by
   intro n k r Lz a h L N Lp K Pr c C rho b B hp_C h_1 h_2 h_3 h_4 h_5 h_6
   have h_1_1 := h_1.h1; have h_1_2 := h_1.h2
@@ -125,7 +125,7 @@ theorem thm_pair_core_readin : thm_pair_core_readin.statement := by
 def thm_pair_core_outlevel.statement : Prop :=
   ∀ (n N L kappa f d m Kc : ℕ) (S W Q C : ℚ), (0 ≤ S) → (0 ≤ W) → (0 ≤ Q) → (0 < C) → (S ≤ C * (2 : ℚ) ^ (n * N) * W) → (W ≤ (Kc : ℚ) * Q * (L : ℚ) ^ f / (2 : ℚ) ^ kappa) → (f ≤ d) → (m = d + (1 : ℕ)) → ((1 : ℕ) ≤ L) → (L : ℚ) * (2 : ℚ) ^ kappa * S ≤ C * ((Kc : ℚ) + (1 : ℚ)) * Q * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N)
 
-/-- [qpp:thm:pair] (core outlevel) (generated) modules/pair/pair.qpp:59 -/
+/-- [qpp:thm:pair] (core outlevel) (generated) modules/pair/pair.qpp:58 -/
 theorem thm_pair_core_outlevel : thm_pair_core_outlevel.statement := by
   intro n N L kappa f d m Kc S W Q C h_1 h_2 h_3 hp_C h_4 h_5 h_6 h_7 h_8
   have hw1 : L ^ f ≤ L ^ d := by
@@ -153,7 +153,7 @@ theorem thm_pair_core_outlevel : thm_pair_core_outlevel.statement := by
 def thm_pair_core_ceil.statement : Prop :=
   ∀ (L q : ℕ), (1 ≤ q) → ∃ t : ℕ, (L ≤ q * t) ∧ (q * t ≤ L + q)
 
-/-- [qpp:thm:pair] (core ceil) (generated) modules/pair/pair.qpp:60 -/
+/-- [qpp:thm:pair] (core ceil) (generated) modules/pair/pair.qpp:59 -/
 theorem thm_pair_core_ceil : thm_pair_core_ceil.statement := by
   intro L q hp_q
   have hw1 : ∃ t0 : ℕ, ((t0 : ℚ) ≤ (L : ℚ) / (q : ℚ)) ∧ ((L : ℚ) / (q : ℚ) < (t0 : ℚ) + (1 : ℚ)) := by
@@ -174,7 +174,7 @@ theorem thm_pair_core_ceil : thm_pair_core_ceil.statement := by
 def thm_pair_core_levels.statement : Prop :=
   ∀ (L Lp q kappa kp E : ℕ) (lambda : ℚ), (0 ≤ lambda) → (Lp ≤ L + q) → ((kp : ℚ) ≤ lambda * (Lp : ℚ)) → (lambda * (L : ℚ) < (kappa : ℚ) + (1 : ℚ)) → (lambda * (q : ℚ) + (1 : ℚ) ≤ (E : ℚ)) → kp ≤ kappa + E
 
-/-- [qpp:thm:pair] (core levels) (generated) modules/pair/pair.qpp:61 -/
+/-- [qpp:thm:pair] (core levels) (generated) modules/pair/pair.qpp:60 -/
 theorem thm_pair_core_levels : thm_pair_core_levels.statement := by
   intro L Lp q kappa kp E lambda h_1 h_2 h_3 h_4 h_5
   have hw1 : lambda * (Lp : ℚ) ≤ lambda * ((L : ℚ) + (q : ℚ)) := by
@@ -185,7 +185,7 @@ theorem thm_pair_core_levels : thm_pair_core_levels.statement := by
 def thm_pair_core_fit.statement : Prop :=
   ∀ (r p N L t a h q : ℕ) (u0 B : Exponent r) (R : IntForms p r), (1 ≤ q) → (∀ (X : Fin r), B X = u0 X + t * (∑ l : Fin p, R l X)) → (q * t ≤ L + q) → (N ≥ a * L + h) → (∀ (X : Fin r), u0 X + (∑ l : Fin p, R l X) + (1 : ℕ) ≤ h) → (∀ (X : Fin r), (∑ l : Fin p, R l X) ≤ a) → ∀ (X : Fin r), B X + (1 : ℕ) ≤ N
 
-/-- [qpp:thm:pair] (core fit) (generated) modules/pair/pair.qpp:62 -/
+/-- [qpp:thm:pair] (core fit) (generated) modules/pair/pair.qpp:61 -/
 theorem thm_pair_core_fit : thm_pair_core_fit.statement := by
   intro r p N L t a h q u0 B R hp_q h_1 h_2 h_3 h_4 h_5
   intro X
@@ -206,7 +206,7 @@ theorem thm_pair_core_fit : thm_pair_core_fit.statement := by
 def thm_pair_core_scale.statement : Prop :=
   ∀ (r L : ℕ) (e : Exponent r), ((1 : ℕ) ≤ L) → ∀ (alpha : Fin r), e alpha ≤ e alpha * L
 
-/-- [qpp:thm:pair] (core scale) (generated) modules/pair/pair.qpp:63 -/
+/-- [qpp:thm:pair] (core scale) (generated) modules/pair/pair.qpp:62 -/
 theorem thm_pair_core_scale : thm_pair_core_scale.statement := by
   intro r L e h_1
   intro alpha
@@ -216,7 +216,7 @@ theorem thm_pair_core_scale : thm_pair_core_scale.statement := by
 def thm_pair_core_grid.statement : Prop :=
   ∀ (n N L : ℕ) (K : Potential n) (G : Grid n) (b : Exponent n), (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (sublevel_depth_level u K N L)) → ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pair] (core grid) (generated) modules/pair/pair.qpp:64 -/
+/-- [qpp:thm:pair] (core grid) (generated) modules/pair/pair.qpp:63 -/
 theorem thm_pair_core_grid : thm_pair_core_grid.statement := by
   intro n N L K G b h_1
   refine Finset.sum_le_sum (fun u u_mem => ?_)
@@ -260,7 +260,7 @@ theorem thm_pair_core_grid : thm_pair_core_grid.statement := by
 def thm_pair_core_gridin.statement : Prop :=
   ∀ (n N L : ℕ) (K : Potential n) (G : Grid n) (b : Exponent n), (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (sublevel_depth_level u K N L)) → (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pair] (core gridin) (generated) modules/pair/pair.qpp:65 -/
+/-- [qpp:thm:pair] (core gridin) (generated) modules/pair/pair.qpp:64 -/
 theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
   intro n N L K G b h_1
   refine Finset.sum_le_sum (fun u u_mem => ?_)
@@ -302,7 +302,7 @@ theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
 def thm_pair_core_cap.statement : Prop :=
   ∀ (r p t : ℕ) (u0 : Exponent r) (R : IntForms p r), ∃ B : Exponent r, (∀ (X : Fin r), B X = u0 X + t * (∑ l : Fin p, R l X)) ∧ (∀ (i : Fin r), u0 i + (∑ l : Fin p, t * R l i) ≤ B i)
 
-/-- [qpp:thm:pair] (core cap) (generated) modules/pair/pair.qpp:66 -/
+/-- [qpp:thm:pair] (core cap) (generated) modules/pair/pair.qpp:65 -/
 theorem thm_pair_core_cap : thm_pair_core_cap.statement := by
   intro r p t u0 R
   refine ⟨(fun X => (u0 X + t * (∑ l : Fin p, R l X))), ?_⟩
@@ -320,7 +320,7 @@ theorem thm_pair_core_cap : thm_pair_core_cap.statement := by
 def thm_pair_core_inlevel.statement : Prop :=
   ∀ (n N L Lp kappa kp E K0 d m : ℕ) (D S W Wr C : ℚ), (0 ≤ D) → (0 ≤ S) → (0 ≤ W) → (0 ≤ Wr) → (0 < C) → (C * (2 : ℚ) ^ (n * N) * W ≤ S) → ((Lp : ℚ) ^ d / (2 : ℚ) ^ (kp + K0) ≤ D * Wr) → (Wr ≤ W) → (L ≤ Lp) → (kp ≤ kappa + E) → (m = d + (1 : ℕ)) → C / ((D + (1 : ℚ)) * (2 : ℚ) ^ (E + K0)) * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * S
 
-/-- [qpp:thm:pair] (core inlevel) (generated) modules/pair/pair.qpp:67 -/
+/-- [qpp:thm:pair] (core inlevel) (generated) modules/pair/pair.qpp:66 -/
 theorem thm_pair_core_inlevel : thm_pair_core_inlevel.statement := by
   intro n N L Lp kappa kp E K0 d m D S W Wr C h_1 h_2 h_3 h_4 hp_C h_5 h_6 h_7 h_8 h_9 h_10
   have hw1 : L ^ d ≤ Lp ^ d := by
@@ -349,7 +349,7 @@ theorem thm_pair_core_inlevel : thm_pair_core_inlevel.statement := by
 def thm_pair_outer.statement : Prop :=
   ∀ (n k r p d Lz a h m : ℕ) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (pi sig : Point k) (R : IntForms p r) (c : Exponent r) (lambda lambda2 C : ℚ), (1 ≤ m) → (0 ≤ lambda) → (0 ≤ lambda2) → (0 < C) → (counted_content_by_from_depth_plus_box K Pr c C Lz a h rho) → ((1 : ℕ) ≤ Lz) → (prices_content_value pi Pr c lambda) → (prices_content_value sig Pr c lambda2) → (p = d + (1 : ℕ)) → (m = d + (1 : ℕ)) → (∀ (j : Fin r), ∃ yP yM : Point k, (∀ (iota : Fin k), ((pi iota : ℚ) + (sig iota : ℚ) = (0 : ℚ)) → ((yP iota : ℚ) + (yM iota : ℚ) = (0 : ℚ))) ∧ (∀ x : Exponent r, (x j : ℚ) + (∑ iota : Fin k, (yP iota : ℚ) * ((∑ i : Fin r, Pr.N iota i * x i) : ℚ)) + (∑ iota : Fin k, (yM iota : ℚ) * ((∑ i : Fin r, Pr.P iota i * x i) : ℚ)) = (∑ iota : Fin k, (yP iota : ℚ) * ((∑ i : Fin r, Pr.P iota i * x i) : ℚ)) + (∑ iota : Fin k, (yM iota : ℚ) * ((∑ i : Fin r, Pr.N iota i * x i) : ℚ)))) → (∀ vP vM : Point r, (∀ (iota : Fin k), ((0 : ℚ) < (pi iota : ℚ)) → ((∑ i : Fin r, (Pr.P iota i : ℚ) * (vP i : ℚ)) + (∑ i : Fin r, (Pr.N iota i : ℚ) * (vM i : ℚ)) = (∑ i : Fin r, (Pr.N iota i : ℚ) * (vP i : ℚ)) + (∑ i : Fin r, (Pr.P iota i : ℚ) * (vM i : ℚ)))) → (∃ zP zM : Point p, ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ))) ∧ (∀ (i : Fin r), (vP i : ℚ) + (∑ l : Fin p, (zM l : ℚ) * (R l i : ℚ)) = (vM i : ℚ) + (∑ l : Fin p, (zP l : ℚ) * (R l i : ℚ))))) → (∀ zP zM : Point p, ((∀ (i : Fin r), (∑ l : Fin p, (zP l : ℚ) * (R l i : ℚ)) = (∑ l : Fin p, (zM l : ℚ) * (R l i : ℚ))) ∧ ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ)))) → (∀ (l : Fin p), (zP l : ℚ) = (zM l : ℚ))) → ∃ Cp : ℚ, (0 < Cp) ∧ outer_multiplicity_box_at_from_depth_plus K lambda m rho Cp Lz a h
 
-/-- [qpp:thm:pair] (outer) (generated) modules/pair/pair.qpp:68 -/
+/-- [qpp:thm:pair] (outer) (generated) modules/pair/pair.qpp:67 -/
 theorem thm_pair_outer : thm_pair_outer.statement := by
   intro n k r p d Lz a h m K rho Pr pi sig R c lambda lambda2 C hp_m h_1 h_2 hp_C h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2
@@ -398,7 +398,7 @@ theorem thm_pair_outer : thm_pair_outer.statement := by
 def thm_pair_inner.statement : Prop :=
   ∀ (n k r p d Lz a h K0 m q : ℕ) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (pi : Point k) (u0 c : Exponent r) (R : IntForms p r) (lambda C : ℚ), (1 ≤ m) → (1 ≤ q) → (0 ≤ lambda) → (0 < C) → (countedin_content_by_from_depth_plus_box K Pr c C Lz a h rho) → (prices_content_value pi Pr c lambda) → (∀ (iota : Fin k), (∑ i : Fin r, Pr.P iota i * u0 i) + Pr.op iota ≥ (∑ i : Fin r, Pr.N iota i * u0 i) + Pr.om iota) → (∀ (iota : Fin k), ∀ (l : Fin p), (∑ i : Fin r, Pr.P iota i * R l i) + q * Pr.epsP iota ≥ (∑ i : Fin r, Pr.N iota i * R l i) + q * Pr.epsM iota) → (∀ (l : Fin p), ∀ (iota : Fin k), (pi iota : ℚ) * (((∑ i : Fin r, Pr.P iota i * R l i) : ℚ) + (q : ℚ) * (Pr.epsP iota : ℚ)) = (pi iota : ℚ) * (((∑ i : Fin r, Pr.N iota i * R l i) : ℚ) + (q : ℚ) * (Pr.epsM iota : ℚ))) → (∀ zP zM : Point p, ((∀ (i : Fin r), (∑ l : Fin p, (zP l : ℚ) * (R l i : ℚ)) = (∑ l : Fin p, (zM l : ℚ) * (R l i : ℚ))) ∧ ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ)))) → (∀ (l : Fin p), (zP l : ℚ) = (zM l : ℚ))) → (p = d + (1 : ℕ)) → (m = d + (1 : ℕ)) → ((∑ i : Fin r, c i * u0 i) ≤ K0) → (∀ (i : Fin r), u0 i + (∑ l : Fin p, R l i) + (1 : ℕ) ≤ h) → (∀ (i : Fin r), (∑ l : Fin p, R l i) ≤ a) → ∃ cp : ℚ, (0 < cp) ∧ inner_multiplicity_box_at_from_depth_plus K lambda m rho cp Lz a h
 
-/-- [qpp:thm:pair] (inner) (generated) modules/pair/pair.qpp:69 -/
+/-- [qpp:thm:pair] (inner) (generated) modules/pair/pair.qpp:68 -/
 theorem thm_pair_inner : thm_pair_inner.statement := by
   intro n k r p d Lz a h K0 m q K rho Pr pi u0 c R lambda C hp_m hp_q h_1 hp_C h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2
@@ -469,7 +469,7 @@ theorem thm_pair_inner : thm_pair_inner.statement := by
 def thm_pair_core_points.statement : Prop :=
   ∀ (n k ku r p d Lz a h K0 m q : ℕ) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (Pru : Chamber ku r) (pi sig : Point k) (piu : Point ku) (u0 c cu : Exponent r) (R Ru : IntForms p r) (lambda lambda2 C Ci : ℚ), (1 ≤ m) → (1 ≤ q) → (0 ≤ lambda) → (0 ≤ lambda2) → (0 < C) → (0 < Ci) → (counted_content_by_from_depth_plus_box K Pr c C Lz a h rho) → ((1 : ℕ) ≤ Lz) → (prices_content_value pi Pr c lambda) → (prices_content_value sig Pr c lambda2) → (p = d + (1 : ℕ)) → (m = d + (1 : ℕ)) → (∀ (j : Fin r), ∃ yP yM : Point k, (∀ (iota : Fin k), ((pi iota : ℚ) + (sig iota : ℚ) = (0 : ℚ)) → ((yP iota : ℚ) + (yM iota : ℚ) = (0 : ℚ))) ∧ (∀ x : Exponent r, (x j : ℚ) + (∑ iota : Fin k, (yP iota : ℚ) * ((∑ i : Fin r, Pr.N iota i * x i) : ℚ)) + (∑ iota : Fin k, (yM iota : ℚ) * ((∑ i : Fin r, Pr.P iota i * x i) : ℚ)) = (∑ iota : Fin k, (yP iota : ℚ) * ((∑ i : Fin r, Pr.P iota i * x i) : ℚ)) + (∑ iota : Fin k, (yM iota : ℚ) * ((∑ i : Fin r, Pr.N iota i * x i) : ℚ)))) → (∀ vP vM : Point r, (∀ (iota : Fin k), ((0 : ℚ) < (pi iota : ℚ)) → ((∑ i : Fin r, (Pr.P iota i : ℚ) * (vP i : ℚ)) + (∑ i : Fin r, (Pr.N iota i : ℚ) * (vM i : ℚ)) = (∑ i : Fin r, (Pr.N iota i : ℚ) * (vP i : ℚ)) + (∑ i : Fin r, (Pr.P iota i : ℚ) * (vM i : ℚ)))) → (∃ zP zM : Point p, ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ))) ∧ (∀ (i : Fin r), (vP i : ℚ) + (∑ l : Fin p, (zM l : ℚ) * (R l i : ℚ)) = (vM i : ℚ) + (∑ l : Fin p, (zP l : ℚ) * (R l i : ℚ))))) → (∀ zP zM : Point p, ((∀ (i : Fin r), (∑ l : Fin p, (zP l : ℚ) * (R l i : ℚ)) = (∑ l : Fin p, (zM l : ℚ) * (R l i : ℚ))) ∧ ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ)))) → (∀ (l : Fin p), (zP l : ℚ) = (zM l : ℚ))) → (countedin_content_by_from_depth_plus_box K Pru cu Ci Lz a h rho) → (prices_content_value piu Pru cu lambda) → (∀ (iota : Fin ku), (∑ i : Fin r, Pru.P iota i * u0 i) + Pru.op iota ≥ (∑ i : Fin r, Pru.N iota i * u0 i) + Pru.om iota) → (∀ (iota : Fin ku), ∀ (l : Fin p), (∑ i : Fin r, Pru.P iota i * Ru l i) + q * Pru.epsP iota ≥ (∑ i : Fin r, Pru.N iota i * Ru l i) + q * Pru.epsM iota) → (∀ (l : Fin p), ∀ (iota : Fin ku), (piu iota : ℚ) * (((∑ i : Fin r, Pru.P iota i * Ru l i) : ℚ) + (q : ℚ) * (Pru.epsP iota : ℚ)) = (piu iota : ℚ) * (((∑ i : Fin r, Pru.N iota i * Ru l i) : ℚ) + (q : ℚ) * (Pru.epsM iota : ℚ))) → (∀ zP zM : Point p, ((∀ (i : Fin r), (∑ l : Fin p, (zP l : ℚ) * (Ru l i : ℚ)) = (∑ l : Fin p, (zM l : ℚ) * (Ru l i : ℚ))) ∧ ((∑ l : Fin p, (zP l : ℚ)) = (∑ l : Fin p, (zM l : ℚ)))) → (∀ (l : Fin p), (zP l : ℚ) = (zM l : ℚ))) → ((∑ i : Fin r, cu i * u0 i) ≤ K0) → (∀ (i : Fin r), u0 i + (∑ l : Fin p, Ru l i) + (1 : ℕ) ≤ h) → (∀ (i : Fin r), (∑ l : Fin p, Ru l i) ≤ a) → ∃ cp : ℚ, (0 < cp) ∧ ∃ Cp : ℚ, (0 < Cp) ∧ points_multiplicity_box_between_and_from_depth_plus K lambda m rho cp Cp Lz a h
 
-/-- [qpp:thm:pair] (core points) (generated) modules/pair/pair.qpp:70 -/
+/-- [qpp:thm:pair] (core points) (generated) modules/pair/pair.qpp:69 -/
 theorem thm_pair_core_points : thm_pair_core_points.statement := by
   intro n k ku r p d Lz a h K0 m q K rho Pr Pru pi sig piu u0 c cu R Ru lambda lambda2 C Ci hp_m hp_q h_1 h_2 hp_C hp_Ci h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12 h_13 h_14 h_15 h_16 h_17 h_18 h_19 h_20
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2
@@ -499,7 +499,7 @@ theorem thm_pair_core_points : thm_pair_core_points.statement := by
 def thm_pair_reading.statement : Prop :=
   ∀ (n k ku r p d Lz a h K0 m q qu : ℕ) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (Pru : Chamber ku r) (pi sig : Point k) (piu sigu : Point ku) (R Ru : IntForms p r) (u0 c cu : Exponent r) (lambda C Ci : ℚ), (1 ≤ m) → (1 ≤ q) → (1 ≤ qu) → (0 ≤ lambda) → (0 < C) → (0 < Ci) → (p = d + (1 : ℕ)) → (m = d + (1 : ℕ)) → (face_prices_bound_content_value_level R Pr pi sig c lambda q) → (counted_content_by_from_depth_plus_box K Pr c C Lz a h rho) → ((1 : ℕ) ≤ Lz) → (face_prices_bound_content_value_level Ru Pru piu sigu cu lambda qu) → (countedin_content_by_from_depth_plus_box K Pru cu Ci Lz a h rho) → (∀ (iota : Fin ku), (∑ i : Fin r, Pru.P iota i * u0 i) + Pru.op iota ≥ (∑ i : Fin r, Pru.N iota i * u0 i) + Pru.om iota) → ((∑ i : Fin r, cu i * u0 i) ≤ K0) → (∀ (i : Fin r), u0 i + (∑ l : Fin p, Ru l i) + (1 : ℕ) ≤ h) → (∀ (i : Fin r), (∑ l : Fin p, Ru l i) ≤ a) → ∃ cp : ℚ, (0 < cp) ∧ ∃ Cp : ℚ, (0 < Cp) ∧ points_multiplicity_box_between_and_from_depth_plus K lambda m rho cp Cp Lz a h
 
-/-- [qpp:thm:pair] (reading) (generated) modules/pair/pair.qpp:71 -/
+/-- [qpp:thm:pair] (reading) (generated) modules/pair/pair.qpp:70 -/
 theorem thm_pair_reading : thm_pair_reading.statement := by
   intro n k ku r p d Lz a h K0 m q qu K rho Pr Pru pi sig piu sigu R Ru u0 c cu lambda C Ci hp_m hp_q hp_qu h_1 hp_C hp_Ci h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12
   have h_4_1 := h_4.h1; have h_4_2 := h_4.h2; have h_4_3 := h_4.h3; have h_4_4 := h_4.h4; have h_4_5 := h_4.h5; have h_4_6 := h_4.h6; have h_4_7 := h_4.h7; have h_4_8 := h_4.h8; have h_4_9 := h_4.h9
@@ -537,7 +537,7 @@ theorem thm_pair_reading : thm_pair_reading.statement := by
 def thm_pair_chart.statement : Prop :=
   ∀ (n r k kk L : ℕ) (K : Potential n) (b : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (Ch : Chart n) (Pr : Chamber kk r), (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (sublevel_depth_level u K Ch.N L)) → ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Fin k), ∀ (X : Fin r), ((1 : ℕ) ≤ Te.E kappa X) → (L + (1 : ℕ) ≤ Te.E kappa X * B X + (∑ Z : Fin r, Te.E kappa Z) + Te.A kappa)) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa)) → (feasible_level s Pr L))) → (carries_join_sizes_cap_level_box Ch G T S B L b) → (∀ (X : Fin r), c X ≤ (∑ j : Fin n, T j X)) → (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:thm:pair] (chart) (generated) modules/pair/pair.qpp:72 -/
+/-- [qpp:thm:pair] (chart) (generated) modules/pair/pair.qpp:71 -/
 theorem thm_pair_chart : thm_pair_chart.statement := by
   intro n r k kk L K b B c T G Y S Te Ch Pr h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have h_2_1 := h_2.h1
@@ -557,7 +557,7 @@ theorem thm_pair_chart : thm_pair_chart.statement := by
 def thm_pair_chartin.statement : Prop :=
   ∀ (n k kk L Lp H : ℕ) (K : Potential n) (b B c : Exponent n) (G : Grid n) (S M : Sizes n n) (Te : Terms k n) (Ch : Chart n) (Pr : Chamber kk n), (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (sublevel_depth_level u K Ch.N L)) → (sizes_cap_box Ch.F S B b) → (atmost_moduli_box G Te Ch.F b) → (k ≤ (2 : ℕ) ^ H) → (L ≤ Lp) → (windows_box Ch M b) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Fin n), s j + (1 : ℕ) ≤ Ch.N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (Ch.lam i < Ch.lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ Ch.N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ Ch.N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ Ch.N ≤ b j * (2 : ℕ) ^ s j)))))) → (∀ (j : Fin n), (1 : ℕ) ≤ c j) → (1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:pair] (chartin) (generated) modules/pair/pair.qpp:73 -/
+/-- [qpp:thm:pair] (chartin) (generated) modules/pair/pair.qpp:72 -/
 theorem thm_pair_chartin : thm_pair_chartin.statement := by
   intro n k kk L Lp H K b B c G S M Te Ch Pr h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   have h_2_1 := h_2.h1
@@ -659,7 +659,7 @@ noncomputable instance pair_multiplicity_content.decidable {k r : Count0} (Pr : 
 def thm_pair_core_read.statement : Prop :=
   ∀ (n k r Lz a h L N : Count0) (K : Potential n) (Pr : Chamber k r) (c : Exponent r) (C : Mass) (rho : Weight n) (b : Exponent n), (counted_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → (L ≥ Lz) → (N ≥ a * L + h) → (∀ (i : Idx n), (Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) ∧ ((2 : Mass0) ^ N * Mass0.of (rho i) < Mass0.ofCount0 (b i) + (1 : Mass0))) → ∃ B : Exponent r, boxSum n b (fun u => iverson (sublevel_depth_level u K N L)) ≤ Mass0.of C * (2 : Mass0) ^ (n * N) * boxSum r B (fun s => iverson (feasible_level s Pr L) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:thm:pair] (core read) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_read through the bridge (generated) modules/pair/pair.qpp:57 -/
+/-- [qpp:thm:pair] (core read) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_read through the bridge (generated) modules/pair/pair.qpp:56 -/
 theorem thm_pair_core_read : thm_pair_core_read.statement := by
   intro n k r Lz a h L N K Pr c C rho b
   have hM := QppMathlib.thm_pair_core_read n.toNat k.toNat r.toNat Lz.toNat a.toNat h.toNat L.toNat N.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) (Chamber.toMath Pr) ((Idx.map Count0.toNat) c) C.toRat ((Idx.map Mass.toPos) rho) ((Idx.map Count0.toNat) b)
@@ -670,7 +670,7 @@ theorem thm_pair_core_read : thm_pair_core_read.statement := by
 def thm_pair_core_readin.statement : Prop :=
   ∀ (n k r Lz a h L N Lp : Count0) (K : Potential n) (Pr : Chamber k r) (c : Exponent r) (C : Mass) (rho : Weight n) (b : Exponent n) (B : Exponent r), (countedin_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → (L ≥ Lz) → (N ≥ a * L + h) → (L ≤ Lp) → (∀ (X : Idx r), B X + (1 : Count0) ≤ N) → (∀ (i : Idx n), (Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) ∧ ((2 : Mass0) ^ N * Mass0.of (rho i) < Mass0.ofCount0 (b i) + (1 : Mass0))) → Mass0.of C * (2 : Mass0) ^ (n * N) * boxSum r B (fun s => iverson (feasible_level s Pr Lp) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X)) ≤ boxSum n b (fun u => iverson (sublevel_depth_level u K N L))
 
-/-- [qpp:thm:pair] (core readin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_readin through the bridge (generated) modules/pair/pair.qpp:58 -/
+/-- [qpp:thm:pair] (core readin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_readin through the bridge (generated) modules/pair/pair.qpp:57 -/
 theorem thm_pair_core_readin : thm_pair_core_readin.statement := by
   intro n k r Lz a h L N Lp K Pr c C rho b B
   have hM := QppMathlib.thm_pair_core_readin n.toNat k.toNat r.toNat Lz.toNat a.toNat h.toNat L.toNat N.toNat Lp.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) (Chamber.toMath Pr) ((Idx.map Count0.toNat) c) C.toRat ((Idx.map Mass.toPos) rho) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B)
@@ -681,7 +681,7 @@ theorem thm_pair_core_readin : thm_pair_core_readin.statement := by
 def thm_pair_core_outlevel.statement : Prop :=
   ∀ (n N L kappa f d m Kc : Count0) (S W Q : Mass0) (C : Mass), (S ≤ Mass0.of C * (2 : Mass0) ^ (n * N) * W) → (W ≤ Mass0.ofCount0 Kc * Q * Mass0.ofCount0 L ^ f / (2 : Mass0) ^ kappa) → (f ≤ d) → (m = d + (1 : Count0)) → ((1 : Count0) ≤ L) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S ≤ Mass0.of C * (Mass0.ofCount0 Kc + (1 : Mass0)) * Q * Mass0.ofCount0 L ^ m * (2 : Mass0) ^ (n * N)
 
-/-- [qpp:thm:pair] (core outlevel) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_outlevel through the bridge (generated) modules/pair/pair.qpp:59 -/
+/-- [qpp:thm:pair] (core outlevel) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_outlevel through the bridge (generated) modules/pair/pair.qpp:58 -/
 theorem thm_pair_core_outlevel : thm_pair_core_outlevel.statement := by
   intro n N L kappa f d m Kc S W Q C
   have hM := QppMathlib.thm_pair_core_outlevel n.toNat N.toNat L.toNat kappa.toNat f.toNat d.toNat m.toNat Kc.toNat S.toRat W.toRat Q.toRat C.toRat
@@ -692,7 +692,7 @@ theorem thm_pair_core_outlevel : thm_pair_core_outlevel.statement := by
 def thm_pair_core_ceil.statement : Prop :=
   ∀ (L : Count0) (q : Count), ∃ t : Count0, (L ≤ Count0.of q * t) ∧ (Count0.of q * t ≤ L + Count0.of q)
 
-/-- [qpp:thm:pair] (core ceil) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_ceil through the bridge (generated) modules/pair/pair.qpp:60 -/
+/-- [qpp:thm:pair] (core ceil) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_ceil through the bridge (generated) modules/pair/pair.qpp:59 -/
 theorem thm_pair_core_ceil : thm_pair_core_ceil.statement := by
   intro L q
   have hM := QppMathlib.thm_pair_core_ceil L.toNat q.toNat
@@ -703,7 +703,7 @@ theorem thm_pair_core_ceil : thm_pair_core_ceil.statement := by
 def thm_pair_core_levels.statement : Prop :=
   ∀ (L Lp q kappa kp E : Count0) (lambda : Mass0), (Lp ≤ L + q) → (Mass0.ofCount0 kp ≤ lambda * Mass0.ofCount0 Lp) → (lambda * Mass0.ofCount0 L < Mass0.ofCount0 kappa + (1 : Mass0)) → (lambda * Mass0.ofCount0 q + (1 : Mass0) ≤ Mass0.ofCount0 E) → kp ≤ kappa + E
 
-/-- [qpp:thm:pair] (core levels) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_levels through the bridge (generated) modules/pair/pair.qpp:61 -/
+/-- [qpp:thm:pair] (core levels) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_levels through the bridge (generated) modules/pair/pair.qpp:60 -/
 theorem thm_pair_core_levels : thm_pair_core_levels.statement := by
   intro L Lp q kappa kp E lambda
   have hM := QppMathlib.thm_pair_core_levels L.toNat Lp.toNat q.toNat kappa.toNat kp.toNat E.toNat lambda.toRat
@@ -714,7 +714,7 @@ theorem thm_pair_core_levels : thm_pair_core_levels.statement := by
 def thm_pair_core_fit.statement : Prop :=
   ∀ (r p N L t a h : Count0) (q : Count) (u0 B : Exponent r) (R : IntForms p r), (∀ (X : Idx r), B X = u0 X + t * Idx.sum p (fun l => R l X)) → (Count0.of q * t ≤ L + Count0.of q) → (N ≥ a * L + h) → (∀ (X : Idx r), u0 X + Idx.sum p (fun l => R l X) + (1 : Count0) ≤ h) → (∀ (X : Idx r), Idx.sum p (fun l => R l X) ≤ a) → ∀ (X : Idx r), B X + (1 : Count0) ≤ N
 
-/-- [qpp:thm:pair] (core fit) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_fit through the bridge (generated) modules/pair/pair.qpp:62 -/
+/-- [qpp:thm:pair] (core fit) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_fit through the bridge (generated) modules/pair/pair.qpp:61 -/
 theorem thm_pair_core_fit : thm_pair_core_fit.statement := by
   intro r p N L t a h q u0 B R
   have hM := QppMathlib.thm_pair_core_fit r.toNat p.toNat N.toNat L.toNat t.toNat a.toNat h.toNat q.toNat ((Idx.map Count0.toNat) u0) ((Idx.map Count0.toNat) B) ((Idx.map (Idx.map Count0.toNat)) R)
@@ -725,7 +725,7 @@ theorem thm_pair_core_fit : thm_pair_core_fit.statement := by
 def thm_pair_core_scale.statement : Prop :=
   ∀ (r L : Count0) (e : Exponent r), ((1 : Count0) ≤ L) → ∀ (alpha : Idx r), e alpha ≤ e alpha * L
 
-/-- [qpp:thm:pair] (core scale) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_scale through the bridge (generated) modules/pair/pair.qpp:63 -/
+/-- [qpp:thm:pair] (core scale) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_scale through the bridge (generated) modules/pair/pair.qpp:62 -/
 theorem thm_pair_core_scale : thm_pair_core_scale.statement := by
   intro r L e
   have hM := QppMathlib.thm_pair_core_scale r.toNat L.toNat ((Idx.map Count0.toNat) e)
@@ -736,7 +736,7 @@ theorem thm_pair_core_scale : thm_pair_core_scale.statement := by
 def thm_pair_core_grid.statement : Prop :=
   ∀ (n N L : Count0) (K : Potential n) (G : Grid n) (b : Exponent n), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (sublevel_depth_level u K N L)) → (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → boxSum n b (fun u => iverson (sublevel_depth_level u K N L)) ≤ boxSum n b (fun u => iverson (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L))
 
-/-- [qpp:thm:pair] (core grid) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_grid through the bridge (generated) modules/pair/pair.qpp:64 -/
+/-- [qpp:thm:pair] (core grid) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_grid through the bridge (generated) modules/pair/pair.qpp:63 -/
 theorem thm_pair_core_grid : thm_pair_core_grid.statement := by
   intro n N L K G b
   have hM := QppMathlib.thm_pair_core_grid n.toNat N.toNat L.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((Idx.map Count0.toNat) b)
@@ -747,7 +747,7 @@ theorem thm_pair_core_grid : thm_pair_core_grid.statement := by
 def thm_pair_core_gridin.statement : Prop :=
   ∀ (n N L : Count0) (K : Potential n) (G : Grid n) (b : Exponent n), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → (sublevel_depth_level u K N L)) → boxSum n b (fun u => iverson (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) ≤ boxSum n b (fun u => iverson (sublevel_depth_level u K N L))
 
-/-- [qpp:thm:pair] (core gridin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_gridin through the bridge (generated) modules/pair/pair.qpp:65 -/
+/-- [qpp:thm:pair] (core gridin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_gridin through the bridge (generated) modules/pair/pair.qpp:64 -/
 theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
   intro n N L K G b
   have hM := QppMathlib.thm_pair_core_gridin n.toNat N.toNat L.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((Idx.map Count0.toNat) b)
@@ -758,7 +758,7 @@ theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
 def thm_pair_core_cap.statement : Prop :=
   ∀ (r p t : Count0) (u0 : Exponent r) (R : IntForms p r), ∃ B : Exponent r, (∀ (X : Idx r), B X = u0 X + t * Idx.sum p (fun l => R l X)) ∧ (∀ (i : Idx r), u0 i + Idx.sum p (fun l => t * R l i) ≤ B i)
 
-/-- [qpp:thm:pair] (core cap) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_cap through the bridge (generated) modules/pair/pair.qpp:66 -/
+/-- [qpp:thm:pair] (core cap) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_cap through the bridge (generated) modules/pair/pair.qpp:65 -/
 theorem thm_pair_core_cap : thm_pair_core_cap.statement := by
   intro r p t u0 R
   have hM := QppMathlib.thm_pair_core_cap r.toNat p.toNat t.toNat ((Idx.map Count0.toNat) u0) ((Idx.map (Idx.map Count0.toNat)) R)
@@ -769,7 +769,7 @@ theorem thm_pair_core_cap : thm_pair_core_cap.statement := by
 def thm_pair_core_inlevel.statement : Prop :=
   ∀ (n N L Lp kappa kp E K0 d m : Count0) (D S W Wr : Mass0) (C : Mass), (Mass0.of C * (2 : Mass0) ^ (n * N) * W ≤ S) → (Mass0.ofCount0 Lp ^ d / (2 : Mass0) ^ (kp + K0) ≤ D * Wr) → (Wr ≤ W) → (L ≤ Lp) → (kp ≤ kappa + E) → (m = d + (1 : Count0)) → Mass0.of C / ((D + (1 : Mass0)) * (2 : Mass0) ^ (E + K0)) * Mass0.ofCount0 L ^ m * (2 : Mass0) ^ (n * N) ≤ Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S
 
-/-- [qpp:thm:pair] (core inlevel) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_inlevel through the bridge (generated) modules/pair/pair.qpp:67 -/
+/-- [qpp:thm:pair] (core inlevel) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_inlevel through the bridge (generated) modules/pair/pair.qpp:66 -/
 theorem thm_pair_core_inlevel : thm_pair_core_inlevel.statement := by
   intro n N L Lp kappa kp E K0 d m D S W Wr C
   have hM := QppMathlib.thm_pair_core_inlevel n.toNat N.toNat L.toNat Lp.toNat kappa.toNat kp.toNat E.toNat K0.toNat d.toNat m.toNat D.toRat S.toRat W.toRat Wr.toRat C.toRat
@@ -780,7 +780,7 @@ theorem thm_pair_core_inlevel : thm_pair_core_inlevel.statement := by
 def thm_pair_outer.statement : Prop :=
   ∀ (n k r p d Lz a h : Count0) (m : Count) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (pi sig : Point k) (R : IntForms p r) (c : Exponent r) (lambda lambda2 : Mass0) (C : Mass), (counted_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → ((1 : Count0) ≤ Lz) → (prices_content_value pi Pr c lambda) → (prices_content_value sig Pr c lambda2) → (p = d + (1 : Count0)) → (Count0.of m = d + (1 : Count0)) → (∀ (j : Idx r), ∃ yP yM : Point k, (∀ (iota : Idx k), (pi iota + sig iota = (0 : Mass0)) → (yP iota + yM iota = (0 : Mass0))) ∧ (∀ x : Exponent r, Mass0.ofCount0 (x j) + Idx.sum k (fun iota => yP iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.N iota i * x i))) + Idx.sum k (fun iota => yM iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.P iota i * x i))) = Idx.sum k (fun iota => yP iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.P iota i * x i))) + Idx.sum k (fun iota => yM iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.N iota i * x i))))) → (∀ vP vM : Point r, (∀ (iota : Idx k), ((0 : Mass0) < pi iota) → (Idx.sum r (fun i => Mass0.ofCount0 (Pr.P iota i) * vP i) + Idx.sum r (fun i => Mass0.ofCount0 (Pr.N iota i) * vM i) = Idx.sum r (fun i => Mass0.ofCount0 (Pr.N iota i) * vP i) + Idx.sum r (fun i => Mass0.ofCount0 (Pr.P iota i) * vM i))) → (∃ zP zM : Point p, (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l)) ∧ (∀ (i : Idx r), vP i + Idx.sum p (fun l => zM l * Mass0.ofCount0 (R l i)) = vM i + Idx.sum p (fun l => zP l * Mass0.ofCount0 (R l i))))) → (∀ zP zM : Point p, ((∀ (i : Idx r), Idx.sum p (fun l => zP l * Mass0.ofCount0 (R l i)) = Idx.sum p (fun l => zM l * Mass0.ofCount0 (R l i))) ∧ (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l))) → (∀ (l : Idx p), zP l = zM l)) → ∃ Cp : Mass, outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of Cp) Lz a h
 
-/-- [qpp:thm:pair] (outer) over the kernel: from its Mathlib reading QppMathlib.thm_pair_outer through the bridge (generated) modules/pair/pair.qpp:68 -/
+/-- [qpp:thm:pair] (outer) over the kernel: from its Mathlib reading QppMathlib.thm_pair_outer through the bridge (generated) modules/pair/pair.qpp:67 -/
 theorem thm_pair_outer : thm_pair_outer.statement := by
   intro n k r p d Lz a h m K rho Pr pi sig R c lambda lambda2 C
   have hM := QppMathlib.thm_pair_outer n.toNat k.toNat r.toNat p.toNat d.toNat Lz.toNat a.toNat h.toNat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) (Chamber.toMath Pr) ((Idx.map Mass0.toNNRat) pi) ((Idx.map Mass0.toNNRat) sig) ((Idx.map (Idx.map Count0.toNat)) R) ((Idx.map Count0.toNat) c) lambda.toRat lambda2.toRat C.toRat
@@ -791,7 +791,7 @@ theorem thm_pair_outer : thm_pair_outer.statement := by
 def thm_pair_inner.statement : Prop :=
   ∀ (n k r p d Lz a h K0 : Count0) (m q : Count) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (pi : Point k) (u0 c : Exponent r) (R : IntForms p r) (lambda : Mass0) (C : Mass), (countedin_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → (prices_content_value pi Pr c lambda) → (∀ (iota : Idx k), Idx.sum r (fun i => Pr.P iota i * u0 i) + Pr.op iota ≥ Idx.sum r (fun i => Pr.N iota i * u0 i) + Pr.om iota) → (∀ (iota : Idx k), ∀ (l : Idx p), Idx.sum r (fun i => Pr.P iota i * R l i) + Count0.of q * Pr.epsP iota ≥ Idx.sum r (fun i => Pr.N iota i * R l i) + Count0.of q * Pr.epsM iota) → (∀ (l : Idx p), ∀ (iota : Idx k), pi iota * (Mass0.ofCount0 (Idx.sum r (fun i => Pr.P iota i * R l i)) + Mass0.ofCount0 (Count0.of q) * Mass0.ofCount0 (Pr.epsP iota)) = pi iota * (Mass0.ofCount0 (Idx.sum r (fun i => Pr.N iota i * R l i)) + Mass0.ofCount0 (Count0.of q) * Mass0.ofCount0 (Pr.epsM iota))) → (∀ zP zM : Point p, ((∀ (i : Idx r), Idx.sum p (fun l => zP l * Mass0.ofCount0 (R l i)) = Idx.sum p (fun l => zM l * Mass0.ofCount0 (R l i))) ∧ (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l))) → (∀ (l : Idx p), zP l = zM l)) → (p = d + (1 : Count0)) → (Count0.of m = d + (1 : Count0)) → (Idx.sum r (fun i => c i * u0 i) ≤ K0) → (∀ (i : Idx r), u0 i + Idx.sum p (fun l => R l i) + (1 : Count0) ≤ h) → (∀ (i : Idx r), Idx.sum p (fun l => R l i) ≤ a) → ∃ cp : Mass, inner_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of cp) Lz a h
 
-/-- [qpp:thm:pair] (inner) over the kernel: from its Mathlib reading QppMathlib.thm_pair_inner through the bridge (generated) modules/pair/pair.qpp:69 -/
+/-- [qpp:thm:pair] (inner) over the kernel: from its Mathlib reading QppMathlib.thm_pair_inner through the bridge (generated) modules/pair/pair.qpp:68 -/
 theorem thm_pair_inner : thm_pair_inner.statement := by
   intro n k r p d Lz a h K0 m q K rho Pr pi u0 c R lambda C
   have hM := QppMathlib.thm_pair_inner n.toNat k.toNat r.toNat p.toNat d.toNat Lz.toNat a.toNat h.toNat K0.toNat m.toNat q.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) (Chamber.toMath Pr) ((Idx.map Mass0.toNNRat) pi) ((Idx.map Count0.toNat) u0) ((Idx.map Count0.toNat) c) ((Idx.map (Idx.map Count0.toNat)) R) lambda.toRat C.toRat
@@ -802,7 +802,7 @@ theorem thm_pair_inner : thm_pair_inner.statement := by
 def thm_pair_core_points.statement : Prop :=
   ∀ (n k ku r p d Lz a h K0 : Count0) (m q : Count) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (Pru : Chamber ku r) (pi sig : Point k) (piu : Point ku) (u0 c cu : Exponent r) (R Ru : IntForms p r) (lambda lambda2 : Mass0) (C Ci : Mass), (counted_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → ((1 : Count0) ≤ Lz) → (prices_content_value pi Pr c lambda) → (prices_content_value sig Pr c lambda2) → (p = d + (1 : Count0)) → (Count0.of m = d + (1 : Count0)) → (∀ (j : Idx r), ∃ yP yM : Point k, (∀ (iota : Idx k), (pi iota + sig iota = (0 : Mass0)) → (yP iota + yM iota = (0 : Mass0))) ∧ (∀ x : Exponent r, Mass0.ofCount0 (x j) + Idx.sum k (fun iota => yP iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.N iota i * x i))) + Idx.sum k (fun iota => yM iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.P iota i * x i))) = Idx.sum k (fun iota => yP iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.P iota i * x i))) + Idx.sum k (fun iota => yM iota * Mass0.ofCount0 (Idx.sum r (fun i => Pr.N iota i * x i))))) → (∀ vP vM : Point r, (∀ (iota : Idx k), ((0 : Mass0) < pi iota) → (Idx.sum r (fun i => Mass0.ofCount0 (Pr.P iota i) * vP i) + Idx.sum r (fun i => Mass0.ofCount0 (Pr.N iota i) * vM i) = Idx.sum r (fun i => Mass0.ofCount0 (Pr.N iota i) * vP i) + Idx.sum r (fun i => Mass0.ofCount0 (Pr.P iota i) * vM i))) → (∃ zP zM : Point p, (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l)) ∧ (∀ (i : Idx r), vP i + Idx.sum p (fun l => zM l * Mass0.ofCount0 (R l i)) = vM i + Idx.sum p (fun l => zP l * Mass0.ofCount0 (R l i))))) → (∀ zP zM : Point p, ((∀ (i : Idx r), Idx.sum p (fun l => zP l * Mass0.ofCount0 (R l i)) = Idx.sum p (fun l => zM l * Mass0.ofCount0 (R l i))) ∧ (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l))) → (∀ (l : Idx p), zP l = zM l)) → (countedin_content_by_from_depth_plus_box K Pru cu (Mass0.of Ci) Lz a h rho) → (prices_content_value piu Pru cu lambda) → (∀ (iota : Idx ku), Idx.sum r (fun i => Pru.P iota i * u0 i) + Pru.op iota ≥ Idx.sum r (fun i => Pru.N iota i * u0 i) + Pru.om iota) → (∀ (iota : Idx ku), ∀ (l : Idx p), Idx.sum r (fun i => Pru.P iota i * Ru l i) + Count0.of q * Pru.epsP iota ≥ Idx.sum r (fun i => Pru.N iota i * Ru l i) + Count0.of q * Pru.epsM iota) → (∀ (l : Idx p), ∀ (iota : Idx ku), piu iota * (Mass0.ofCount0 (Idx.sum r (fun i => Pru.P iota i * Ru l i)) + Mass0.ofCount0 (Count0.of q) * Mass0.ofCount0 (Pru.epsP iota)) = piu iota * (Mass0.ofCount0 (Idx.sum r (fun i => Pru.N iota i * Ru l i)) + Mass0.ofCount0 (Count0.of q) * Mass0.ofCount0 (Pru.epsM iota))) → (∀ zP zM : Point p, ((∀ (i : Idx r), Idx.sum p (fun l => zP l * Mass0.ofCount0 (Ru l i)) = Idx.sum p (fun l => zM l * Mass0.ofCount0 (Ru l i))) ∧ (Idx.sum p (fun l => zP l) = Idx.sum p (fun l => zM l))) → (∀ (l : Idx p), zP l = zM l)) → (Idx.sum r (fun i => cu i * u0 i) ≤ K0) → (∀ (i : Idx r), u0 i + Idx.sum p (fun l => Ru l i) + (1 : Count0) ≤ h) → (∀ (i : Idx r), Idx.sum p (fun l => Ru l i) ≤ a) → ∃ cp : Mass, ∃ Cp : Mass, points_multiplicity_box_between_and_from_depth_plus K lambda (Count0.of m) rho (Mass0.of cp) (Mass0.of Cp) Lz a h
 
-/-- [qpp:thm:pair] (core points) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_points through the bridge (generated) modules/pair/pair.qpp:70 -/
+/-- [qpp:thm:pair] (core points) over the kernel: from its Mathlib reading QppMathlib.thm_pair_core_points through the bridge (generated) modules/pair/pair.qpp:69 -/
 theorem thm_pair_core_points : thm_pair_core_points.statement := by
   intro n k ku r p d Lz a h K0 m q K rho Pr Pru pi sig piu u0 c cu R Ru lambda lambda2 C Ci
   have hM := QppMathlib.thm_pair_core_points n.toNat k.toNat ku.toNat r.toNat p.toNat d.toNat Lz.toNat a.toNat h.toNat K0.toNat m.toNat q.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) (Chamber.toMath Pr) (Chamber.toMath Pru) ((Idx.map Mass0.toNNRat) pi) ((Idx.map Mass0.toNNRat) sig) ((Idx.map Mass0.toNNRat) piu) ((Idx.map Count0.toNat) u0) ((Idx.map Count0.toNat) c) ((Idx.map Count0.toNat) cu) ((Idx.map (Idx.map Count0.toNat)) R) ((Idx.map (Idx.map Count0.toNat)) Ru) lambda.toRat lambda2.toRat C.toRat Ci.toRat
@@ -813,7 +813,7 @@ theorem thm_pair_core_points : thm_pair_core_points.statement := by
 def thm_pair_reading.statement : Prop :=
   ∀ (n k ku r p d Lz a h K0 : Count0) (m q qu : Count) (K : Potential n) (rho : Weight n) (Pr : Chamber k r) (Pru : Chamber ku r) (pi sig : Point k) (piu sigu : Point ku) (R Ru : IntForms p r) (u0 c cu : Exponent r) (lambda : Mass0) (C Ci : Mass), (p = d + (1 : Count0)) → (Count0.of m = d + (1 : Count0)) → (face_prices_bound_content_value_level R Pr pi sig c lambda (Count0.of q)) → (counted_content_by_from_depth_plus_box K Pr c (Mass0.of C) Lz a h rho) → ((1 : Count0) ≤ Lz) → (face_prices_bound_content_value_level Ru Pru piu sigu cu lambda (Count0.of qu)) → (countedin_content_by_from_depth_plus_box K Pru cu (Mass0.of Ci) Lz a h rho) → (∀ (iota : Idx ku), Idx.sum r (fun i => Pru.P iota i * u0 i) + Pru.op iota ≥ Idx.sum r (fun i => Pru.N iota i * u0 i) + Pru.om iota) → (Idx.sum r (fun i => cu i * u0 i) ≤ K0) → (∀ (i : Idx r), u0 i + Idx.sum p (fun l => Ru l i) + (1 : Count0) ≤ h) → (∀ (i : Idx r), Idx.sum p (fun l => Ru l i) ≤ a) → ∃ cp : Mass, ∃ Cp : Mass, points_multiplicity_box_between_and_from_depth_plus K lambda (Count0.of m) rho (Mass0.of cp) (Mass0.of Cp) Lz a h
 
-/-- [qpp:thm:pair] (reading) over the kernel: from its Mathlib reading QppMathlib.thm_pair_reading through the bridge (generated) modules/pair/pair.qpp:71 -/
+/-- [qpp:thm:pair] (reading) over the kernel: from its Mathlib reading QppMathlib.thm_pair_reading through the bridge (generated) modules/pair/pair.qpp:70 -/
 theorem thm_pair_reading : thm_pair_reading.statement := by
   intro n k ku r p d Lz a h K0 m q qu K rho Pr Pru pi sig piu sigu R Ru u0 c cu lambda C Ci
   have hM := QppMathlib.thm_pair_reading n.toNat k.toNat ku.toNat r.toNat p.toNat d.toNat Lz.toNat a.toNat h.toNat K0.toNat m.toNat q.toNat qu.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) (Chamber.toMath Pr) (Chamber.toMath Pru) ((Idx.map Mass0.toNNRat) pi) ((Idx.map Mass0.toNNRat) sig) ((Idx.map Mass0.toNNRat) piu) ((Idx.map Mass0.toNNRat) sigu) ((Idx.map (Idx.map Count0.toNat)) R) ((Idx.map (Idx.map Count0.toNat)) Ru) ((Idx.map Count0.toNat) u0) ((Idx.map Count0.toNat) c) ((Idx.map Count0.toNat) cu) lambda.toRat C.toRat Ci.toRat
@@ -824,7 +824,7 @@ theorem thm_pair_reading : thm_pair_reading.statement := by
 def thm_pair_chart.statement : Prop :=
   ∀ (n r k kk L : Count0) (K : Potential n) (b : Exponent n) (B c : Exponent r) (T : IntForms n r) (G : Grid n) (Y : Moduli n r) (S : Sizes n r) (Te : Terms k r) (Ch : Chart n) (Pr : Chamber kk r), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (sublevel_depth_level u K Ch.N L)) → (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → (sizes_cap_box Y S B b) → (atleast_moduli_box G Te Y b) → (∀ (kappa : Idx k), ∀ (X : Idx r), ((1 : Count0) ≤ Te.E kappa X) → (L + (1 : Count0) ≤ Te.E kappa X * B X + Idx.sum r (fun Z => Te.E kappa Z) + Te.A kappa)) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ s : Exponent r, ((S u = s) ∧ (∀ (kappa : Idx k), L + (1 : Count0) ≤ Idx.sum r (fun X => Te.E kappa X * (s X + (1 : Count0))) + Te.A kappa)) → (feasible_level s Pr L))) → (carries_join_sizes_cap_level_box Ch G T S B L b) → (∀ (X : Idx r), c X ≤ Idx.sum n (fun j => T j X)) → boxSum n b (fun u => iverson (sublevel_depth_level u K Ch.N L)) ≤ (3 : Mass0) ^ n * (2 : Mass0) ^ (n * Ch.N) * boxSum r B (fun s => iverson (feasible_level s Pr L) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:thm:pair] (chart) over the kernel: from its Mathlib reading QppMathlib.thm_pair_chart through the bridge (generated) modules/pair/pair.qpp:72 -/
+/-- [qpp:thm:pair] (chart) over the kernel: from its Mathlib reading QppMathlib.thm_pair_chart through the bridge (generated) modules/pair/pair.qpp:71 -/
 theorem thm_pair_chart : thm_pair_chart.statement := by
   intro n r k kk L K b B c T G Y S Te Ch Pr
   have hM := QppMathlib.thm_pair_chart n.toNat r.toNat k.toNat kk.toNat L.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((Idx.map (Idx.map Count0.toNat)) T) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) Y) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) (Terms.toMath Te) (Chart.toMath Ch) (Chamber.toMath Pr)
@@ -835,7 +835,7 @@ theorem thm_pair_chart : thm_pair_chart.statement := by
 def thm_pair_chartin.statement : Prop :=
   ∀ (n k kk L Lp H : Count0) (K : Potential n) (b B c : Exponent n) (G : Grid n) (S M : Sizes n n) (Te : Terms k n) (Ch : Chart n) (Pr : Chamber kk n), (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ (1 : Mass0) / (2 : Mass0) ^ L)) → (sublevel_depth_level u K Ch.N L)) → (sizes_cap_box Ch.F S B b) → (atmost_moduli_box G Te Ch.F b) → (k ≤ (2 : Count0) ^ H) → (L ≤ Lp) → (windows_box Ch M b) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → (∀ (kappa : Idx k), Lp + Te.A kappa + H ≤ Idx.sum n (fun X => Te.E kappa X * s X))) → (∀ s : Exponent n, ((∀ (X : Idx n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((∀ (j : Idx n), s j + (1 : Count0) ≤ Ch.N) ∧ (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (Ch.lam i < Ch.lam j) → ((y i * (2 : Count0) ^ (s i + (1 : Count0)) + (2 : Count0) ^ Ch.N < u i * (2 : Count0) ^ (s i + (1 : Count0))) ∧ (u i * (2 : Count0) ^ s i ≤ y i * (2 : Count0) ^ s i + (2 : Count0) ^ Ch.N))) → (y j * (2 : Count0) ^ s j + (2 : Count0) ^ Ch.N ≤ b j * (2 : Count0) ^ s j)))))) → (∀ (j : Idx n), (1 : Count0) ≤ c j) → ((1 : Mass0) / (2 : Mass0)) ^ n * (2 : Mass0) ^ (n * Ch.N) * boxSum n B (fun s => iverson (feasible_level s Pr Lp) / (2 : Mass0) ^ Idx.sum n (fun X => c X * s X)) ≤ boxSum n b (fun u => iverson (sublevel_depth_level u K Ch.N L))
 
-/-- [qpp:thm:pair] (chartin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_chartin through the bridge (generated) modules/pair/pair.qpp:73 -/
+/-- [qpp:thm:pair] (chartin) over the kernel: from its Mathlib reading QppMathlib.thm_pair_chartin through the bridge (generated) modules/pair/pair.qpp:72 -/
 theorem thm_pair_chartin : thm_pair_chartin.statement := by
   intro n k kk L Lp H K b B c G S M Te Ch Pr
   have hM := QppMathlib.thm_pair_chartin n.toNat k.toNat kk.toNat L.toNat Lp.toNat H.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) (Terms.toMath Te) (Chart.toMath Ch) (Chamber.toMath Pr)

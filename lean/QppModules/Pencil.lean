@@ -38,7 +38,7 @@ namespace QppMathlib
 def thm_pencil_box.statement : Prop :=
   ∀ (m m1 b v : ℕ), (1 ≤ m) → (1 ≤ m1) → (1 ≤ b) → (1 ≤ v) → (m = m1 + (1 : ℕ)) → (b + v = m) → m1 * b + m = m * b + v
 
-/-- [qpp:thm:pencil] (box) (generated) modules/pencil/pencil.qpp:157 -/
+/-- [qpp:thm:pencil] (box) (generated) modules/pencil/pencil.qpp:156 -/
 theorem thm_pencil_box : thm_pencil_box.statement := by
   intro m m1 b v hp_m hp_m1 hp_b hp_v h_1 h_2
   exact_mod_cast (by linear_combination (-((b : ℚ))) * (by exact_mod_cast h_1 : (m : ℚ) = (m1 : ℚ) + (1 : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast h_2 : (b : ℚ) + (v : ℚ) = (m : ℚ)) : (m1 : ℚ) * (b : ℚ) + (m : ℚ) = (m : ℚ) * (b : ℚ) + (v : ℚ))
@@ -47,7 +47,7 @@ theorem thm_pencil_box : thm_pencil_box.statement := by
 def thm_pencil_period.statement : Prop :=
   ∀ (m m1 j c v : ℕ), (1 ≤ m) → (1 ≤ m1) → (1 ≤ j) → (1 ≤ c) → (1 ≤ v) → (m = m1 + (1 : ℕ)) → (m1 * j + m = m * c + v) → m1 * (j + m) + m = m * (c + m1) + v
 
-/-- [qpp:thm:pencil] (period) (generated) modules/pencil/pencil.qpp:158 -/
+/-- [qpp:thm:pencil] (period) (generated) modules/pencil/pencil.qpp:157 -/
 theorem thm_pencil_period : thm_pencil_period.statement := by
   intro m m1 j c v hp_m hp_m1 hp_j hp_c hp_v h_1 h_2
   exact_mod_cast (by linear_combination (by exact_mod_cast h_2 : (m1 : ℚ) * (j : ℚ) + (m : ℚ) = (m : ℚ) * (c : ℚ) + (v : ℚ)) : (m1 : ℚ) * ((j : ℚ) + (m : ℚ)) + (m : ℚ) = (m : ℚ) * ((c : ℚ) + (m1 : ℚ)) + (v : ℚ))
@@ -56,7 +56,7 @@ theorem thm_pencil_period : thm_pencil_period.statement := by
 def thm_pencil_exponent.statement : Prop :=
   ∀ (m m1 b t j c : ℕ), (1 ≤ m) → (1 ≤ m1) → (1 ≤ b) → (1 ≤ t) → (1 ≤ j) → (1 ≤ c) → (m = m1 + (1 : ℕ)) → (j = b + m * t) → (c = b + m1 * t) → (2 : ℕ) * j + c = (3 : ℕ) * b + (m + m + m1) * t
 
-/-- [qpp:thm:pencil] (exponent) (generated) modules/pencil/pencil.qpp:159 -/
+/-- [qpp:thm:pencil] (exponent) (generated) modules/pencil/pencil.qpp:158 -/
 theorem thm_pencil_exponent : thm_pencil_exponent.statement := by
   intro m m1 b t j c hp_m hp_m1 hp_b hp_t hp_j hp_c h_1 h_2 h_3
   exact_mod_cast (by linear_combination (2 : ℚ) * (by exact_mod_cast h_2 : (j : ℚ) = (b : ℚ) + (m : ℚ) * (t : ℚ)) + (by exact_mod_cast h_3 : (c : ℚ) = (b : ℚ) + (m1 : ℚ) * (t : ℚ)) : (2 : ℚ) * (j : ℚ) + (c : ℚ) = (3 : ℚ) * (b : ℚ) + ((m : ℚ) + (m : ℚ) + (m1 : ℚ)) * (t : ℚ))
@@ -65,7 +65,7 @@ theorem thm_pencil_exponent : thm_pencil_exponent.statement := by
 def thm_pencil_tie.statement : Prop :=
   ∀ (m m1 : ℕ), (1 ≤ m) → (1 ≤ m1) → (m = m1 + (1 : ℕ)) → ((3 : ℕ) * m1 = m + m1) → m = (2 : ℕ)
 
-/-- [qpp:thm:pencil] (tie) (generated) modules/pencil/pencil.qpp:160 -/
+/-- [qpp:thm:pencil] (tie) (generated) modules/pencil/pencil.qpp:159 -/
 theorem thm_pencil_tie : thm_pencil_tie.statement := by
   intro m m1 hp_m hp_m1 h_1 h_2
   exact_mod_cast (by linear_combination (2 : ℚ) * (by exact_mod_cast h_1 : (m : ℚ) = (m1 : ℚ) + (1 : ℚ)) + (by exact_mod_cast h_2 : (3 : ℚ) * (m1 : ℚ) = (m : ℚ) + (m1 : ℚ)) : (m : ℚ) = (2 : ℚ))
@@ -74,7 +74,7 @@ theorem thm_pencil_tie : thm_pencil_tie.statement := by
 def thm_pencil_gap.statement : Prop :=
   ∀ (m m1 m2 : ℕ), (1 ≤ m) → (1 ≤ m1) → (1 ≤ m2) → (m = m1 + (1 : ℕ)) → (m = m2 + (2 : ℕ)) → (3 : ℕ) * m1 = m + m1 + m2
 
-/-- [qpp:thm:pencil] (gap) (generated) modules/pencil/pencil.qpp:161 -/
+/-- [qpp:thm:pencil] (gap) (generated) modules/pencil/pencil.qpp:160 -/
 theorem thm_pencil_gap : thm_pencil_gap.statement := by
   intro m m1 m2 hp_m hp_m1 hp_m2 h_1 h_2
   exact_mod_cast (by linear_combination (-(2 : ℚ)) * (by exact_mod_cast h_1 : (m : ℚ) = (m1 : ℚ) + (1 : ℚ)) + (by exact_mod_cast h_2 : (m : ℚ) = (m2 : ℚ) + (2 : ℚ)) : (3 : ℚ) * (m1 : ℚ) = (m : ℚ) + (m1 : ℚ) + (m2 : ℚ))
@@ -83,7 +83,7 @@ theorem thm_pencil_gap : thm_pencil_gap.statement := by
 def thm_pencil_frames.statement : Prop :=
   ∀ (m m1 : ℕ), (1 ≤ m) → (1 ≤ m1) → (m = m1 + (1 : ℕ)) → (m1 + (3 : ℕ) = m + (2 : ℕ)) ∧ (m * m1 + (m + m + m1) = m * m + (m + m1))
 
-/-- [qpp:thm:pencil] (frames) (generated) modules/pencil/pencil.qpp:162 -/
+/-- [qpp:thm:pencil] (frames) (generated) modules/pencil/pencil.qpp:161 -/
 theorem thm_pencil_frames : thm_pencil_frames.statement := by
   intro m m1 hp_m hp_m1 h_1
   refine ⟨?_, ?_⟩
@@ -94,7 +94,7 @@ theorem thm_pencil_frames : thm_pencil_frames.statement := by
 def thm_pencil_residue.statement : Prop :=
   ∀ (q w a b : ℚ), (0 < q) → (0 < w) → (0 < a) → (0 < b) → (q = (1 : ℚ) + w) → (b = a * q) → b + q = a + (1 : ℚ) + ((1 : ℚ) + a) * w
 
-/-- [qpp:thm:pencil] (residue) (generated) modules/pencil/pencil.qpp:163 -/
+/-- [qpp:thm:pencil] (residue) (generated) modules/pencil/pencil.qpp:162 -/
 theorem thm_pencil_residue : thm_pencil_residue.statement := by
   intro q w a b hp_q hp_w hp_a hp_b h_1 h_2
   linear_combination h_2 + ((1 : ℚ) + a) * h_1
@@ -103,7 +103,7 @@ theorem thm_pencil_residue : thm_pencil_residue.statement := by
 def thm_pencil_nonroot.statement : Prop :=
   ∀ (q w U : ℚ), (0 < q) → (0 < w) → (0 < U) → (q = (1 : ℚ) + w) → (U = q * q * q) → U * U = q * q * q + q * q * q * (q * q + q + (1 : ℚ)) * w
 
-/-- [qpp:thm:pencil] (nonroot) (generated) modules/pencil/pencil.qpp:164 -/
+/-- [qpp:thm:pencil] (nonroot) (generated) modules/pencil/pencil.qpp:163 -/
 theorem thm_pencil_nonroot : thm_pencil_nonroot.statement := by
   intro q w U hp_q hp_w hp_U h_1 h_2
   linear_combination (U + (q * q * q)) * h_2 + ((q * q * q) + (q * q * q * q) + (q * q * q * q * q)) * h_1
@@ -112,7 +112,7 @@ theorem thm_pencil_nonroot : thm_pencil_nonroot.statement := by
 def thm_pencil_order.statement : Prop :=
   ∀ (k g e : ℕ), (1 ≤ k) → (1 ≤ g) → (1 ≤ e) → (e * g = (2 : ℕ) * k) → e * ((2 : ℕ) * g) = (4 : ℕ) * k
 
-/-- [qpp:thm:pencil] (order) (generated) modules/pencil/pencil.qpp:165 -/
+/-- [qpp:thm:pencil] (order) (generated) modules/pencil/pencil.qpp:164 -/
 theorem thm_pencil_order : thm_pencil_order.statement := by
   intro k g e hp_k hp_g hp_e h_1
   exact_mod_cast (by linear_combination (2 : ℚ) * (by exact_mod_cast h_1 : (e : ℚ) * (g : ℚ) = (2 : ℚ) * (k : ℚ)) : (e : ℚ) * ((2 : ℚ) * (g : ℚ)) = (4 : ℚ) * (k : ℚ))
@@ -121,7 +121,7 @@ theorem thm_pencil_order : thm_pencil_order.statement := by
 def thm_pencil_half.statement : Prop :=
   ∀ (e g r k : ℕ), (1 ≤ e) → (1 ≤ g) → (1 ≤ r) → (1 ≤ k) → (e * g = (2 : ℕ) * k) → (e * r = k) → g = (2 : ℕ) * r
 
-/-- [qpp:thm:pencil] (half) (generated) modules/pencil/pencil.qpp:166 -/
+/-- [qpp:thm:pencil] (half) (generated) modules/pencil/pencil.qpp:165 -/
 theorem thm_pencil_half : thm_pencil_half.statement := by
   intro e g r k hp_e hp_g hp_r hp_k h_1 h_2
   have hw1 : e * g = e * ((2 : ℕ) * r) := by
@@ -140,7 +140,7 @@ namespace Qpp.Modules
 def thm_pencil_box.statement : Prop :=
   ∀ (m m1 b v : Count), (m = m1 + (1 : Count)) → (b + v = m) → m1 * b + m = m * b + v
 
-/-- [qpp:thm:pencil] (box) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_box through the bridge (generated) modules/pencil/pencil.qpp:157 -/
+/-- [qpp:thm:pencil] (box) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_box through the bridge (generated) modules/pencil/pencil.qpp:156 -/
 theorem thm_pencil_box : thm_pencil_box.statement := by
   intro m m1 b v
   have hM := QppMathlib.thm_pencil_box m.toNat m1.toNat b.toNat v.toNat
@@ -151,7 +151,7 @@ theorem thm_pencil_box : thm_pencil_box.statement := by
 def thm_pencil_period.statement : Prop :=
   ∀ (m m1 j c v : Count), (m = m1 + (1 : Count)) → (m1 * j + m = m * c + v) → m1 * (j + m) + m = m * (c + m1) + v
 
-/-- [qpp:thm:pencil] (period) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_period through the bridge (generated) modules/pencil/pencil.qpp:158 -/
+/-- [qpp:thm:pencil] (period) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_period through the bridge (generated) modules/pencil/pencil.qpp:157 -/
 theorem thm_pencil_period : thm_pencil_period.statement := by
   intro m m1 j c v
   have hM := QppMathlib.thm_pencil_period m.toNat m1.toNat j.toNat c.toNat v.toNat
@@ -162,7 +162,7 @@ theorem thm_pencil_period : thm_pencil_period.statement := by
 def thm_pencil_exponent.statement : Prop :=
   ∀ (m m1 b t j c : Count), (m = m1 + (1 : Count)) → (j = b + m * t) → (c = b + m1 * t) → (2 : Count) * j + c = (3 : Count) * b + (m + m + m1) * t
 
-/-- [qpp:thm:pencil] (exponent) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_exponent through the bridge (generated) modules/pencil/pencil.qpp:159 -/
+/-- [qpp:thm:pencil] (exponent) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_exponent through the bridge (generated) modules/pencil/pencil.qpp:158 -/
 theorem thm_pencil_exponent : thm_pencil_exponent.statement := by
   intro m m1 b t j c
   have hM := QppMathlib.thm_pencil_exponent m.toNat m1.toNat b.toNat t.toNat j.toNat c.toNat
@@ -173,7 +173,7 @@ theorem thm_pencil_exponent : thm_pencil_exponent.statement := by
 def thm_pencil_tie.statement : Prop :=
   ∀ (m m1 : Count), (m = m1 + (1 : Count)) → ((3 : Count) * m1 = m + m1) → m = (2 : Count)
 
-/-- [qpp:thm:pencil] (tie) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_tie through the bridge (generated) modules/pencil/pencil.qpp:160 -/
+/-- [qpp:thm:pencil] (tie) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_tie through the bridge (generated) modules/pencil/pencil.qpp:159 -/
 theorem thm_pencil_tie : thm_pencil_tie.statement := by
   intro m m1
   have hM := QppMathlib.thm_pencil_tie m.toNat m1.toNat
@@ -184,7 +184,7 @@ theorem thm_pencil_tie : thm_pencil_tie.statement := by
 def thm_pencil_gap.statement : Prop :=
   ∀ (m m1 m2 : Count), (m = m1 + (1 : Count)) → (m = m2 + (2 : Count)) → (3 : Count) * m1 = m + m1 + m2
 
-/-- [qpp:thm:pencil] (gap) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_gap through the bridge (generated) modules/pencil/pencil.qpp:161 -/
+/-- [qpp:thm:pencil] (gap) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_gap through the bridge (generated) modules/pencil/pencil.qpp:160 -/
 theorem thm_pencil_gap : thm_pencil_gap.statement := by
   intro m m1 m2
   have hM := QppMathlib.thm_pencil_gap m.toNat m1.toNat m2.toNat
@@ -195,7 +195,7 @@ theorem thm_pencil_gap : thm_pencil_gap.statement := by
 def thm_pencil_frames.statement : Prop :=
   ∀ (m m1 : Count), (m = m1 + (1 : Count)) → (m1 + (3 : Count) = m + (2 : Count)) ∧ (m * m1 + (m + m + m1) = m * m + (m + m1))
 
-/-- [qpp:thm:pencil] (frames) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_frames through the bridge (generated) modules/pencil/pencil.qpp:162 -/
+/-- [qpp:thm:pencil] (frames) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_frames through the bridge (generated) modules/pencil/pencil.qpp:161 -/
 theorem thm_pencil_frames : thm_pencil_frames.statement := by
   intro m m1
   have hM := QppMathlib.thm_pencil_frames m.toNat m1.toNat
@@ -206,7 +206,7 @@ theorem thm_pencil_frames : thm_pencil_frames.statement := by
 def thm_pencil_residue.statement : Prop :=
   ∀ (q w a b : Mass), (q = (1 : Mass) + w) → (b = a * q) → b + q = a + (1 : Mass) + ((1 : Mass) + a) * w
 
-/-- [qpp:thm:pencil] (residue) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_residue through the bridge (generated) modules/pencil/pencil.qpp:163 -/
+/-- [qpp:thm:pencil] (residue) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_residue through the bridge (generated) modules/pencil/pencil.qpp:162 -/
 theorem thm_pencil_residue : thm_pencil_residue.statement := by
   intro q w a b
   have hM := QppMathlib.thm_pencil_residue q.toRat w.toRat a.toRat b.toRat
@@ -217,7 +217,7 @@ theorem thm_pencil_residue : thm_pencil_residue.statement := by
 def thm_pencil_nonroot.statement : Prop :=
   ∀ (q w U : Mass), (q = (1 : Mass) + w) → (U = q * q * q) → U * U = q * q * q + q * q * q * (q * q + q + (1 : Mass)) * w
 
-/-- [qpp:thm:pencil] (nonroot) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_nonroot through the bridge (generated) modules/pencil/pencil.qpp:164 -/
+/-- [qpp:thm:pencil] (nonroot) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_nonroot through the bridge (generated) modules/pencil/pencil.qpp:163 -/
 theorem thm_pencil_nonroot : thm_pencil_nonroot.statement := by
   intro q w U
   have hM := QppMathlib.thm_pencil_nonroot q.toRat w.toRat U.toRat
@@ -228,7 +228,7 @@ theorem thm_pencil_nonroot : thm_pencil_nonroot.statement := by
 def thm_pencil_order.statement : Prop :=
   ∀ (k g e : Count), (e * g = (2 : Count) * k) → e * ((2 : Count) * g) = (4 : Count) * k
 
-/-- [qpp:thm:pencil] (order) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_order through the bridge (generated) modules/pencil/pencil.qpp:165 -/
+/-- [qpp:thm:pencil] (order) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_order through the bridge (generated) modules/pencil/pencil.qpp:164 -/
 theorem thm_pencil_order : thm_pencil_order.statement := by
   intro k g e
   have hM := QppMathlib.thm_pencil_order k.toNat g.toNat e.toNat
@@ -239,7 +239,7 @@ theorem thm_pencil_order : thm_pencil_order.statement := by
 def thm_pencil_half.statement : Prop :=
   ∀ (e g r k : Count), (e * g = (2 : Count) * k) → (e * r = k) → g = (2 : Count) * r
 
-/-- [qpp:thm:pencil] (half) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_half through the bridge (generated) modules/pencil/pencil.qpp:166 -/
+/-- [qpp:thm:pencil] (half) over the kernel: from its Mathlib reading QppMathlib.thm_pencil_half through the bridge (generated) modules/pencil/pencil.qpp:165 -/
 theorem thm_pencil_half : thm_pencil_half.statement := by
   intro e g r k
   have hM := QppMathlib.thm_pencil_half e.toNat g.toNat r.toNat k.toNat

@@ -1,0 +1,31 @@
+-- Q++ 0.2
+paper walls
+uses igusa
+
+section sec:walls The two walls read at their letters
+
+-- At the wall \(\delta=n\) the letter \(q=T^{k_0}/p\) carries the two cuts, \(T^{k_0n}=p^nq^n\) and
+-- \(T^{N_S}=p^{\nu_S}q^{\nu_S}\) with \(N_S=k_0\nu_S\), and the terms of \(P_1\) are its powers \(q^{m_b}\), so that
+-- \(qP_1+x\sum_b\sum_{i\le m_b}q^i=\rho q\) for \(x+q=1\). At the wall \(s_S=-1\), where \(\kappa=1\) and
+-- \(n+\rho=N+d\), the letter \(c=T/p\) carries \(T^{N+d}=p^{\nu_S}c^{N+d}\) and \(pP_2=c^{N+d}\).
+lemma lem:walls [the two walls read at their letters]
+  (power): k, m in NN>=1, T, P, q in QQ>0, q * P = T^k : T^(k * m) = P^m * q^m
+  (shift): M in NN>=1, t in QQ>0 : t + t * (sum i in 1..M, t^i) = (sum i in 1..M, t^i) + t^(M + 1)
+  (qeq): a, b in NN>=1, z in QQ>0, a = b : z^a = z^b
+  (const): r in NN>=1, t in QQ>0 : (sum b in 1..r, t) = r * t
+  (ecut): k0, n in NN>=1, T, p, q in QQ>0, q * p = T^k0 : T^(k0 * n) = p^n * q^n
+  (scut): gamma, kappa, rho, n, k0 in NN>=1, T, p, q in QQ>0, k0 = gamma * kappa, q * p = T^k0 : T^(kappa * (k0 * n + gamma * rho)) = p^(n * kappa + rho) * q^(n * kappa + rho)
+  (sum): n, k0, rho in NN>=1, aa in Seq, T, p, q, x in QQ>0, q * p = T^k0, x + q = 1 : q * (sum b in 1..rho, T^(k0 * n * aa(b) + k0 * b) / p^(n * aa(b) + b)) + x * (sum b in 1..rho, (sum i in 1..n * aa(b) + b, q^i)) = rho * q
+  (mcut): N, d, n, rho in NN>=1, T, p, c in QQ>0, n + rho = N + d, c * p = T : T^(N + d) = p^(n + rho) * c^(N + d)
+  (mpole): N, d, n, rho, s, bv in NN>=1, T, p, c in QQ>0, n + rho = N + d, c * p = T, rho + s = bv, s <= 1 : p * T^(N + d) = p^(n + bv) * c^(N + d)
+
+proof lem:walls
+  (power) ind[m; V[ | 1 * h_1]; with[T^(k * m) = P^m * q^m by logic; V[T^k * hw1 | (P^m * q^m) * h_1]]]
+  (shift) ind[M; with[(sum i in 1..1, t^i) = t^1 by sum; V[t * hw1 | 1 * hw1]]; with[(sum i in 1..M + 1, t^i) = (sum i in 1..M, t^i) + t^(M + 1) by sum; with[t + t * (sum i in 1..M, t^i) = (sum i in 1..M, t^i) + t^(M + 1) by V; V[t * hw2, 1 * hw3 | 1 * hw2]]]]
+  (qeq) eq
+  (const) ind[r; with[(sum b in 1..1, t) = t by sum; V[1 * hw1]]; with[(sum b in 1..r + 1, t) = (sum b in 1..r, t) + t by sum; with[(sum b in 1..r, t) = r * t by V; eq[1 * hw2, 1 * hw3]]]]
+  (ecut) lem:walls(power)[k := k0, m := n, T := T, P := p, q := q]
+  (scut) with[1 <= n * kappa + rho by V[hp(rho)]; with[T^(k0 * (n * kappa + rho)) = p^(n * kappa + rho) * q^(n * kappa + rho) by lem:walls(power)[k := k0, m := n * kappa + rho, T := T, P := p, q := q]; with[T^(kappa * (k0 * n + gamma * rho)) = T^(k0 * (n * kappa + rho)) by eq; V[1 * hw3, 1 * hw2]]]]
+  (sum) with[(sum b in 1..rho, T^(k0 * n * aa(b) + k0 * b) / p^(n * aa(b) + b)) = (sum b in 1..rho, q^(n * aa(b) + b)) by sum[with[1 <= n * aa(b) + b by V; with[T^(k0 * (n * aa(b) + b)) = p^(n * aa(b) + b) * q^(n * aa(b) + b) by lem:walls(power)[k := k0, m := n * aa(b) + b, T := T, P := p, q := q]; with[T^(k0 * n * aa(b) + k0 * b) = T^(k0 * (n * aa(b) + b)) by eq; V[(1 / p^(n * aa(b) + b)) * hw4, (1 / p^(n * aa(b) + b)) * hw3]]]]]; with[(sum b in 1..rho, (q^(n * aa(b) + b + 1) + x * (sum i in 1..n * aa(b) + b, q^i))) = (sum b in 1..rho, q) by sum[with[1 <= n * aa(b) + b by V; with[q + q * (sum i in 1..n * aa(b) + b, q^i) = (sum i in 1..n * aa(b) + b, q^i) + q^(n * aa(b) + b + 1) by lem:walls(shift)[M := n * aa(b) + b, t := q]; V[(sum i in 1..n * aa(b) + b, q^i) * h_2, 1 * hw7]]]]; with[(sum b in 1..rho, q^(n * aa(b) + b + 1)) + (sum b in 1..rho, x * (sum i in 1..n * aa(b) + b, q^i)) = (sum b in 1..rho, (q^(n * aa(b) + b + 1) + x * (sum i in 1..n * aa(b) + b, q^i))) by eq; with[x * (sum b in 1..rho, (sum i in 1..n * aa(b) + b, q^i)) = (sum b in 1..rho, x * (sum i in 1..n * aa(b) + b, q^i)) by eq; with[q * (sum b in 1..rho, q^(n * aa(b) + b)) = (sum b in 1..rho, q^(n * aa(b) + b + 1)) by sum[eq]; with[(sum b in 1..rho, q) = rho * q by lem:walls(const)[r := rho, t := q]; eq[q * hw1, 1 * hw10, 1 * hw5, 1 * hw8, 1 * hw9, 1 * hw11]]]]]]]
+  (mcut) with[c * p = T^1 by eq; with[1 <= N + d by V; with[1 <= n + rho by V; with[T^(1 * (N + d)) = p^(N + d) * c^(N + d) by lem:walls(power)[k := 1, m := N + d, T := T, P := p, q := c]; with[p^(N + d) = p^(n + rho) by lem:walls(qeq)[a := N + d, b := n + rho, z := p; N + d = n + rho by V[1 * h_1]]; eq[1 * hw4, c^(N + d) * hw5]]]]]]
+  (mpole) with[s = 1 by V; with[bv = rho + 1 by V[1 * h_3, 1 * hw1]; with[T^(N + d) = p^(n + rho) * c^(N + d) by lem:walls(mcut)[N := N, d := d, n := n, rho := rho, T := T, p := p, c := c]; with[1 <= n + bv by V; with[1 <= n + rho + 1 by V; with[p^(n + bv) = p^(n + rho + 1) by lem:walls(qeq)[a := n + bv, b := n + rho + 1, z := p; n + bv = n + rho + 1 by V[1 * hw2]]; eq[p * hw3, c^(N + d) * hw6]]]]]]]

@@ -1,0 +1,19 @@
+# Palomar's preflight of this repository: the verifier that a Palomar submission runs (Comparator with Lean's kernel,
+# con-ron and NanoDa), on the pushed revision, with no submission. Run it by hand from the Actions tab; its report is an
+# artifact of the run. Both references below name the same revision of PalomarRegistry/PalomarSubmission.
+name: Palomar preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@b3d78093e93301e243d36678236afbfa3bced66a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: b3d78093e93301e243d36678236afbfa3bced66a
+      request_id: preflight001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"lean/palomar/comparator.json","project_path":"lean","authorization_relationship":"I am a responsible author or maintainer"}'

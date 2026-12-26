@@ -108,7 +108,7 @@ theorem lem_triangle_2 : lem_triangle_2.statement := by
   · first | linarith | (norm_num; done) | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> field_simp <;> ring1) | (field_simp <;> nlinarith) | nlinarith | ((try rw [ge_iff_le]) <;> (try rw [gt_iff_lt]) <;> (first | rw [le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [lt_div_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [eq_div_iff (ne_of_gt (show (0 : ℚ) < (2 : ℚ) from (by norm_num)))] | rw [div_eq_iff (ne_of_gt (show (0 : ℚ) < (2 : ℚ) from (by norm_num)))] | skip) <;> (first | linarith [((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_5), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_6), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_7)] | nlinarith [((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_5), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_6), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_7)]))
   · first | linarith | (norm_num; done) | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> field_simp <;> ring1) | (field_simp <;> nlinarith) | nlinarith | ((try rw [ge_iff_le]) <;> (try rw [gt_iff_lt]) <;> (first | rw [le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [lt_div_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))] | rw [eq_div_iff (ne_of_gt (show (0 : ℚ) < (2 : ℚ) from (by norm_num)))] | rw [div_eq_iff (ne_of_gt (show (0 : ℚ) < (2 : ℚ) from (by norm_num)))] | skip) <;> (first | linarith [((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_5), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_6), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_7)] | nlinarith [((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_5), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_6), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) from (by norm_num))).1 h_7)]))
 
-/-- The statement of lem:twonodeA(1), qpp/examples/programs.qpp:37: The two-node tree program, k = K + 2: the site vertex, where eta K >= 3. -/
+/-- The statement of lem:twonodeA(1), qpp/examples/programs.qpp:37: The program on two nodes, k = K + 2: the tied vertex, where eta K >= 3. -/
 def lem_twonodeA_1.statement : Prop :=
   ∀ (K eta y v_r v_B z : ℚ), (0 < K) → (0 < eta) → (eta * K ≥ (3 : ℚ)) → (0 ≤ y) → (0 ≤ v_r) → (0 ≤ v_B) → (0 ≤ z) → ((2 : ℚ) * y ≥ (1 : ℚ)) → (v_B ≥ v_r) → ((2 : ℚ) * z + (2 : ℚ) * v_B ≥ (1 : ℚ)) → ((3 : ℚ) * v_B + eta * v_r ≥ (1 : ℚ)) → y + v_r + (K + (1 : ℚ)) * v_B + z ≥ (1 : ℚ) + (K + (1 : ℚ)) / ((3 : ℚ) + eta)
 
@@ -117,7 +117,7 @@ theorem lem_twonodeA_1 : lem_twonodeA_1.statement := by
   intro K eta y v_r v_B z hp_K hp_eta h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   first | (linear_combination (norm := skip) (1 / 2 : ℚ) * h_6 + ((1 : ℚ) / ((3 : ℚ) + eta)) * (mul_nonneg (sub_nonneg.2 h_1) (sub_nonneg.2 h_7)) + (1 / 2 : ℚ) * h_8 + ((K + (1 : ℚ)) / ((3 : ℚ) + eta)) * h_9; all_goals first | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (field_simp <;> ring_nf <;> nlinarith) | linarith | nlinarith) | (have hlin1 := (sub_nonneg.2 h_6); have hlin2 := (mul_nonneg (sub_nonneg.2 h_1) (sub_nonneg.2 h_7)); have hlin3 := (sub_nonneg.2 h_8); have hlin4 := (sub_nonneg.2 h_9); try subst_vars; nlinarith [hlin1, hlin2, hlin3, hlin4])
 
-/-- The statement of lem:twonodeA(at), qpp/examples/programs.qpp:38: The two-node tree program, k = K + 2: the site vertex, where eta K >= 3. -/
+/-- The statement of lem:twonodeA(at), qpp/examples/programs.qpp:38: The program on two nodes, k = K + 2: the tied vertex, where eta K >= 3. -/
 def lem_twonodeA_at.statement : Prop :=
   ∀ (K eta : ℚ), (0 < K) → (0 < eta) → (eta * K ≥ (3 : ℚ)) → ((2 : ℚ) * (1 / 2 : ℚ) ≥ (1 : ℚ)) ∧ ((1 : ℚ) / ((3 : ℚ) + eta) ≥ (1 : ℚ) / ((3 : ℚ) + eta)) ∧ ((2 : ℚ) * (((1 : ℚ) + eta) / ((2 : ℚ) * ((3 : ℚ) + eta))) + (2 : ℚ) * ((1 : ℚ) / ((3 : ℚ) + eta)) ≥ (1 : ℚ)) ∧ ((3 : ℚ) * ((1 : ℚ) / ((3 : ℚ) + eta)) + eta * ((1 : ℚ) / ((3 : ℚ) + eta)) ≥ (1 : ℚ)) ∧ ((1 / 2 : ℚ) + (1 : ℚ) / ((3 : ℚ) + eta) + (K + (1 : ℚ)) * ((1 : ℚ) / ((3 : ℚ) + eta)) + ((1 : ℚ) + eta) / ((2 : ℚ) * ((3 : ℚ) + eta)) = (1 : ℚ) + (K + (1 : ℚ)) / ((3 : ℚ) + eta))
 
@@ -153,7 +153,7 @@ theorem lem_twonodeB_at : lem_twonodeB_at.statement := by
   · first | (linear_combination) | linarith | (norm_num; done) | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> field_simp <;> ring1) | (field_simp <;> nlinarith) | nlinarith
   · ring1
 
-/-- The statement of lem:silentprog(1), qpp/examples/programs.qpp:57: The silent program of a ladder step at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
+/-- The statement of lem:silentprog(1), qpp/examples/programs.qpp:57: A program at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
 def lem_silentprog_1.statement : Prop :=
   ∀ (E v_S v_e : ℚ), (0 < E) → (0 ≤ v_S) → (0 ≤ v_e) → ((2 : ℚ) * v_S + ((2 : ℚ) + E) * v_e ≥ (1 : ℚ)) → v_S + v_e ≥ (1 : ℚ) / ((2 : ℚ) + E)
 
@@ -162,7 +162,7 @@ theorem lem_silentprog_1 : lem_silentprog_1.statement := by
   intro E v_S v_e hp_E h_1 h_2 h_3
   first | (linear_combination (norm := skip) ((1 : ℚ) / ((2 : ℚ) + E)) * h_3 + (E / ((2 : ℚ) + E)) * h_1; all_goals first | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (field_simp <;> ring_nf <;> nlinarith) | linarith | nlinarith) | (have hlin1 := (sub_nonneg.2 h_3); have hlin2 := (sub_nonneg.2 h_1); try subst_vars; nlinarith [hlin1, hlin2])
 
-/-- The statement of lem:silentprog(at), qpp/examples/programs.qpp:58: The silent program of a ladder step at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
+/-- The statement of lem:silentprog(at), qpp/examples/programs.qpp:58: A program at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
 def lem_silentprog_at.statement : Prop :=
   ∀ (E : ℚ), (0 < E) → (((2 : ℚ) + E) * ((1 : ℚ) / ((2 : ℚ) + E)) ≥ (1 : ℚ)) ∧ ((1 : ℚ) / ((2 : ℚ) + E) = (1 : ℚ) / ((2 : ℚ) + E))
 
@@ -173,7 +173,7 @@ theorem lem_silentprog_at : lem_silentprog_at.statement := by
   · first | linarith | (norm_num; done) | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> field_simp <;> ring1) | (field_simp <;> nlinarith) | nlinarith
   · ring1
 
-/-- The statement of lem:silentprog(2), qpp/examples/programs.qpp:59: The silent program of a ladder step at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
+/-- The statement of lem:silentprog(2), qpp/examples/programs.qpp:59: A program at D = 2 + E > 2: the value 1/D at (0, 1/D), alone. -/
 def lem_silentprog_2.statement : Prop :=
   ∀ (E v_S v_e : ℚ), (0 < E) → (0 ≤ v_S) → (0 ≤ v_e) → ((2 : ℚ) * v_S + ((2 : ℚ) + E) * v_e ≥ (1 : ℚ)) → (v_S + v_e = (1 : ℚ) / ((2 : ℚ) + E)) → (v_S ≤ (0 : ℚ))
 

@@ -1,0 +1,296 @@
+-- Q++ 0.2
+module onevar
+uses theory
+
+subsection sec:onevar One variable without zero
+
+-- The q-number in sum form, \(S_l=\sum_{i=1}^lt^i=t[l]_t\), for every \(t\) in \(\mathbb Q_{>0}\). Lengths add,
+-- \(S_{l+m}=S_l+t^lS_m\) (add); at \(t=1\) the sum is the count \(l\) (count); and one more term is the geometric sum
+-- identity \(t+tS_M=S_M+t^{M+1}\) (shift). Lengths multiply: \(t^aS_{ab}=S_aS_b(t^a)\) (scale), that is
+-- \([ab]_t=[a]_t[b]_{t^a}\), the sum of \(b\) runs of length \(a\) read at the variable \(t^a\). At \(t=1\) these are
+-- identities of counts. At \(T=t^l\) and \(T=t^{-l}\), normalized by \(q=t^K\), the q-numbers of \cref{lem:qnumber} are
+-- \(S_l/S_K\) and \(t^{-l}S_l/S_K\), and each of its four identities is (add) at two lengths, times a power of \(t\),
+-- divided by \(S_K\); unlike that normalized form, (add) and (shift) have a value at \(t=1\).
+lemma lem:qsum [the q-number in sum form]
+  (add): l, m in NN>=1, t in QQ>0 : (sum i in 1..l + m, t^i) = (sum i in 1..l, t^i) + t^l * (sum i in 1..m, t^i)
+  fix (add) qsum.add
+  (count): l in NN>=1, t in QQ>0, t = 1 : (sum i in 1..l, t^i) = l
+  fix (count) qsum.count
+  neqfix (count) qsum.count.offcount
+  (shift): M in NN>=1, t in QQ>0 : t + t * (sum i in 1..M, t^i) = (sum i in 1..M, t^i) + t^(M + 1)
+  fix (shift) qsum.shift
+  (swap): l, m in NN>=1, t in QQ>0 : (sum i in 1..l, t^i) + t^l * (sum i in 1..m, t^i) = (sum i in 1..m, t^i) + t^m * (sum i in 1..l, t^i)
+  fix (swap) qsum.swap
+  (common): a, b, c in NN>=1, t in QQ>0 : (sum i in 1..a + b, t^i) * (sum i in 1..a + c, t^i) = (sum i in 1..a, t^i) * (sum i in 1..a + b + c, t^i) + t^a * (sum i in 1..b, t^i) * (sum i in 1..c, t^i)
+  fix (common) qsum.common
+  (star): a, b, c in NN>=1, t in QQ>0 : t^(a + b + c) * (sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) + (sum i in 1..a + b + c, t^i) * ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) + (sum i in 1..a, t^i) * (sum i in 1..c, t^i) + (sum i in 1..b, t^i) * (sum i in 1..c, t^i)) = 2 * (sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) + (sum i in 1..b + c, t^i) * (sum i in 1..a + c, t^i) * (sum i in 1..a + b, t^i)
+  fix (star) qsum.star
+  (scale): a, b in NN>=1, t in QQ>0 : t^a * (sum i in 1..a * b, t^i) = (sum i in 1..a, t^i) * (sum j in 1..b, (t^a)^j)
+  fix (scale) qsum.scale
+
+-- The range \(1..l+m\) splits at \(l\), and its second part is \(S_m\) shifted by \(l\), that is \(t^lS_m\) (add); at
+-- \(t=1\) every term is \(1\), one more on each side (count); (shift) by induction on \(M\), each step adds
+-- \(t^{M+2}\) to both sides; (scale) by induction on \(b\), each step one more block of length \(a\) by (add), shifted
+-- by \(t^{ab}\), so that \(t^at^{ab}=(t^a)^{b+1}\).
+proof lem:qsum
+  (add) with[(sum i in 1..l + m, t^i) = (sum i in 1..l, t^i) + (sum i in l + 1..l + m, t^i) by sum; with[(sum i in 1..m, t^(l + i)) = sum i in l + 1..l + m, t^i by sum; with[t^l * (sum i in 1..m, t^i) = sum i in 1..m, t^(l + i) by chain[t^l * (sum i in 1..m, t^i) = sum i in 1..m, t^l * t^i by eq; = sum i in 1..m, t^(l + i) by sum[eq]]; V[1 * hw1 | 1 * hw2, 1 * hw3]]]]
+  (count) ind[l; with[(sum i in 1..1, t^i) = t^1 by sum; V[1 * hw1, 1 * h_1]]; with[(sum i in 1..l + 1, t^i) = (sum i in 1..l, t^i) + t^(l + 1) by sum; with[(sum i in 1..l, t^i) = l by V; with[t^(l + 1) = 1 by eq; V[1 * hw2, 1 * hw3, 1 * hw4]]]]]
+  (shift) ind[M; with[(sum i in 1..1, t^i) = t^1 by sum; V[t * hw1 | 1 * hw1]]; with[(sum i in 1..M + 1, t^i) = (sum i in 1..M, t^i) + t^(M + 1) by sum; with[t + t * (sum i in 1..M, t^i) = (sum i in 1..M, t^i) + t^(M + 1) by V; V[t * hw2, 1 * hw3 | 1 * hw2]]]]
+  (swap) ind[m; with[(sum i in 1..1, t^i) = t^1 by sum; with[t + t * (sum i in 1..l, t^i) = (sum i in 1..l, t^i) + t^(l + 1) by lem:qsum(shift)[M := l, t := t]; V[t^l * hw1 | 1 * hw1, 1 * hw2]]]; with[(sum i in 1..m + 1, t^i) = (sum i in 1..m, t^i) + t^(m + 1) by sum; with[(sum i in 1..l, t^i) + t^l * (sum i in 1..m, t^i) = (sum i in 1..m, t^i) + t^m * (sum i in 1..l, t^i) by V; with[t + t * (sum i in 1..l, t^i) = (sum i in 1..l, t^i) + t^(l + 1) by lem:qsum(shift)[M := l, t := t]; V[1 * hw4, t^l * hw3 | t^m * hw5, 1 * hw3]]]]]
+  (common) with[(sum i in 1..a + b, t^i) = (sum i in 1..a, t^i) + t^a * (sum i in 1..b, t^i) by lem:qsum(add)[l := a, m := b, t := t]; with[(sum i in 1..a + c, t^i) = (sum i in 1..a, t^i) + t^a * (sum i in 1..c, t^i) by lem:qsum(add)[l := a, m := c, t := t]; with[1 <= a + b by V[hp(a)]; with[(sum i in 1..a + b + c, t^i) = (sum i in 1..a + b, t^i) + t^(a + b) * (sum i in 1..c, t^i) by lem:qsum(add)[l := a + b, m := c, t := t]; with[(sum i in 1..b, t^i) + t^b * (sum i in 1..a, t^i) = (sum i in 1..a, t^i) + t^a * (sum i in 1..b, t^i) by lem:qsum(swap)[l := b, m := a, t := t]; V[(sum i in 1..a + b, t^i) * hw2, (t^a * (sum i in 1..c, t^i)) * hw1 | (sum i in 1..a, t^i) * hw4, (t^a * (sum i in 1..c, t^i)) * hw5]]]]]]
+  (star) with[(sum i in 1..a + b, t^i) = (sum i in 1..a, t^i) + t^a * (sum i in 1..b, t^i) by lem:qsum(add)[l := a, m := b, t := t]; with[(sum i in 1..a + c, t^i) = (sum i in 1..a, t^i) + t^a * (sum i in 1..c, t^i) by lem:qsum(add)[l := a, m := c, t := t]; with[(sum i in 1..b + c, t^i) = (sum i in 1..b, t^i) + t^b * (sum i in 1..c, t^i) by lem:qsum(add)[l := b, m := c, t := t]; with[1 <= a + b by V[hp(a)]; with[(sum i in 1..a + b + c, t^i) = (sum i in 1..a + b, t^i) + t^(a + b) * (sum i in 1..c, t^i) by lem:qsum(add)[l := a + b, m := c, t := t]; with[t + t * (sum i in 1..a, t^i) = (sum i in 1..a, t^i) + t^(a + 1) by lem:qsum(shift)[M := a, t := t]; with[t + t * (sum i in 1..b, t^i) = (sum i in 1..b, t^i) + t^(b + 1) by lem:qsum(shift)[M := b, t := t]; with[1 <= a + b + c by V[hp(a)]; with[t + t * (sum i in 1..a + b + c, t^i) = (sum i in 1..a + b + c, t^i) + t^(a + b + c + 1) by lem:qsum(shift)[M := a + b + c, t := t]; V[((sum i in 1..a, t^i) * (sum i in 1..b, t^i)) * hw5, ((sum i in 1..a, t^i) * (sum i in 1..c, t^i)) * hw5, ((sum i in 1..b, t^i) * (sum i in 1..c, t^i)) * hw5, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i)) * hw5, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i)) * hw1, ((sum i in 1..a, t^i) * (sum i in 1..c, t^i)) * hw1, ((sum i in 1..b, t^i) * (sum i in 1..c, t^i)) * hw1, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i)) * hw1, ((sum i in 1..b, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) * t^a / t) * hw6, ((sum i in 1..b, t^i) * (sum i in 1..c, t^i) * (sum i in 1..c, t^i) * t^a * t^b / t) * hw6, ((sum i in 1..a, t^i) * (sum i in 1..a, t^i) * (sum i in 1..c, t^i) / t) * hw7 | ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) / t) * hw9, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) / t) * hw5, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * (sum i in 1..c, t^i) / t) * hw1, ((sum i in 1..a + c, t^i) * (sum i in 1..b + c, t^i)) * hw1, ((sum i in 1..a, t^i) * (sum i in 1..b + c, t^i)) * hw2, ((sum i in 1..b, t^i) * (sum i in 1..b + c, t^i) * t^a) * hw2, ((sum i in 1..a, t^i) * (sum i in 1..a, t^i)) * hw3, ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * t^a) * hw3, ((sum i in 1..a, t^i) * (sum i in 1..c, t^i) * t^a) * hw3, ((sum i in 1..b, t^i) * (sum i in 1..c, t^i) * t^a * t^a) * hw3]]]]]]]]]]
+  (scale) ind[b; with[(sum i in 1..a * 1, t^i) = (sum i in 1..a, t^i) by sum; with[(sum j in 1..1, (t^a)^j) = (t^a)^1 by sum; V[t^a * hw1 | (sum i in 1..a, t^i) * hw2]]]; with[(sum i in 1..a * (b + 1), t^i) = (sum i in 1..a * b + a, t^i) by sum; with[1 <= a * b by V[b * hp(a), 1 * hp(b)]; with[(sum i in 1..a * b + a, t^i) = (sum i in 1..a * b, t^i) + t^(a * b) * (sum i in 1..a, t^i) by lem:qsum(add)[l := a * b, m := a, t := t]; with[(sum j in 1..b + 1, (t^a)^j) = (sum j in 1..b, (t^a)^j) + (t^a)^(b + 1) by sum; with[t^a * (sum i in 1..a * b, t^i) = (sum i in 1..a, t^i) * (sum j in 1..b, (t^a)^j) by V; V[t^a * hw3, t^a * hw5, 1 * hw7 | (sum i in 1..a, t^i) * hw6]]]]]]]
+
+-- Congruences modulo a sum. Two sides are congruent modulo a sum \(S\) when they differ by \(S\) times a side,
+-- \(A+MS=B+M'S\), with \(M\) and \(M'\) polynomials in \(t\) and in sums \(S_l\), whose identities divide only by powers
+-- of \(t\) and by units modulo \(S\); at each non-zero root of \(S\), where the powers of \(t\) are units, the
+-- congruence reads \(A=B\). Write \(S_l(x)=\sum_{j=1}^lx^j=x[l]_x\), whose non-zero roots are the roots of \([l]_x\).
+-- The B\'ezout identity lifts to sums: \(ac=be+1\) gives \(t^eS_cS_a(t^c)=t^{c+1}(t^e+S_eS_b(t^e))\), that is
+-- \([c]_t[a]_{t^c}=1+t[e]_t[b]_{t^e}\), so \(S_c\) is a unit modulo \(S_e\) (unit). A sum of \(b\) powers of \(x\) is
+-- congruent to \(b\) modulo \(1-x\): \(xS_b(x)+H=bx+xH\), \(H=\sum_{j=1}^bS_j(x)\) (count). The factor of a cost,
+-- \(F=S_{gn}/S_{ga}\), satisfies \(FS_a(x)=S_n(x)\) at \(x=t^g\) (factor); it is congruent to \(0\) modulo \(S_n(x)\)
+-- when \(ua=vn+1\) (coprime), and to \(n/a\) modulo \(1-x\) (whole). On the line with three marks \(a\), \(b\), \(c\) and
+-- \(K=ab\), with the factors \(t^aF_a=S_b(t^a)\), \(t^bF_b=S_a(t^b)\), \(F_cS_c=S_K\) and the value
+-- \(W+2=t^K+F_a+F_b+F_c\), the sum \(W+1\) is congruent to \(b\) modulo \(S_a\) when \(b\) and \(c\) are prime to \(a\)
+-- (mark), and to \(0\) modulo the quotient \(X\), \(XS_aS_b=tS_{ab}\), when \(c\) is prime to \(ab\) (mixed).
+lemma lem:layer [congruences modulo a sum]
+  (unit): a, c, b, e in NN>=1, t in QQ>0, a * c = b * e + 1 : t^e * (sum i in 1..c, t^i) * (sum j in 1..a, (t^c)^j) = t^(c + 1) * (t^e + (sum i in 1..e, t^i) * (sum j in 1..b, (t^e)^j))
+  fix (unit) layer.unit
+  neqfix (unit) layer.unit.notie
+  (count): b in NN>=1, x in QQ>0 : x * (sum j in 1..b, x^j) + (sum j in 1..b, (sum i in 1..j, x^i)) = b * x + x * (sum j in 1..b, (sum i in 1..j, x^i))
+  fix (count) layer.count
+  (factor): g, a, n in NN>=1, t, F in QQ>0, F * (sum i in 1..g * a, t^i) = (sum i in 1..g * n, t^i) : F * (sum j in 1..a, (t^g)^j) = (sum j in 1..n, (t^g)^j)
+  fix (factor) layer.factor
+  neqfix (factor) layer.factor.nofactor
+  (coprime): a, n, u, v in NN>=1, x, F in QQ>0, u * a = v * n + 1, F * (sum j in 1..a, x^j) = (sum j in 1..n, x^j) : x^(a + n + 1) * F + x^(a + 1) * (sum j in 1..n, x^j) * (sum j in 1..v, (x^n)^j) * F = x^n * (sum j in 1..n, x^j) * (sum j in 1..u, (x^a)^j)
+  fix (coprime) layer.coprime
+  neqfix (coprime) layer.coprime.nounit
+  (whole): a, n in NN>=1, x, F in QQ>0, F * (sum j in 1..a, x^j) = (sum j in 1..n, x^j) : a * x * F + (sum j in 1..n, (sum i in 1..j, x^i)) + x * F * (sum j in 1..a, (sum i in 1..j, x^i)) = n * x + x * (sum j in 1..n, (sum i in 1..j, x^i)) + F * (sum j in 1..a, (sum i in 1..j, x^i))
+  fix (whole) layer.whole
+  neqfix (whole) layer.whole.nofactor
+  (mark): a, b, c, u, v, p, q in NN>=1, t, Fa, Fb, Fc, W in QQ>0, u * b = v * a + 1, p * c = q * a + 1, t^a * Fa = (sum j in 1..b, (t^a)^j), t^b * Fb = (sum j in 1..a, (t^b)^j), Fc * (sum i in 1..c, t^i) = (sum i in 1..a * b, t^i), W + 2 = t^(a * b) + Fa + Fb + Fc : (W + 1) * t^a * t^a * t^b * t^c * t + (sum i in 1..a, t^i) * ((sum j in 1..b, (t^a)^j) * t^a * t^b * t^c + (sum j in 1..b, (sum i in 1..j, (t^a)^i)) * t^b * t^c + b * t^a * t^b * t^c * t + t * (sum j in 1..v, (t^a)^j) * (sum j in 1..a, (t^b)^j) * t^a * t^c + Fc * t^c * t * (sum j in 1..q, (t^a)^j) * t^a * t^b) = b * t^a * t^a * t^b * t^c * t + (sum i in 1..a, t^i) * ((sum j in 1..b, (t^a)^j) * t^a * t^b * t^c * t + (sum j in 1..b, (sum i in 1..j, (t^a)^i)) * t^b * t^c * t + b * t^a * t^b * t^c + (sum j in 1..u, (t^b)^j) * (sum j in 1..b, (t^a)^j) * t^a * t^c + (sum j in 1..b, (t^a)^j) * (sum j in 1..p, (t^c)^j) * t^a * t^b)
+  fix (mark) layer.mark
+  neqfix (mark) layer.mark.nounit
+  (mixed): a, b, c, p, q in NN>=1, t, X, Fa, Fb, Fc, W in QQ>0, p * c = q * (a * b) + 1, X * (sum i in 1..a, t^i) * (sum i in 1..b, t^i) = t * (sum i in 1..a * b, t^i), t^a * Fa = (sum j in 1..b, (t^a)^j), t^b * Fb = (sum j in 1..a, (t^b)^j), Fc * (sum i in 1..c, t^i) = (sum i in 1..a * b, t^i), W + 2 = t^(a * b) + Fa + Fb + Fc : (W + 1) * t^(a * b) * t^c * t^2 + X * ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * t^(a * b) * t^c + (sum i in 1..a, t^i) * (sum i in 1..b, t^i) * Fc * t^c * t * (sum j in 1..q, (t^(a * b))^j)) = X * ((sum i in 1..a, t^i) * (sum i in 1..b, t^i) * t^(a * b) * t^c * t + ((sum i in 1..a, t^i) + (sum i in 1..b, t^i)) * t^(a * b) * t^c * t + (sum i in 1..a, t^i) * (sum i in 1..b, t^i) * t^(a * b) * (sum j in 1..p, (t^c)^j))
+  fix (mixed) layer.mixed
+  neqfix (mixed) layer.mixed.nounit
+
+-- (unit) by (scale) at \(c,a\) and at \(e,b\), the length \(ca=eb+1\) written two ways and (shift) at \(eb\); (count)
+-- by induction on \(b\), each step one (shift); (factor) by (scale) twice, divided by \(S_g\); (coprime) is (unit) at
+-- the letter \(x\) times \(F\); (whole) is (count) at \(a\) and at \(n\); (mark) and (mixed) by (scale), (shift),
+-- (count) and (unit), with \(S_b(t^a)\) and \(S_a(t^b)\) read through \(X\) after a division by \(S_a\) and \(S_b\).
+proof lem:layer
+  (unit) with[1 <= c * a by V[a * hp(c), 1 * hp(a)]; with[1 <= e * b by V[b * hp(e), 1 * hp(b)]; with[c * a = e * b + 1 by V[1 * h_1]; with[t^c * (sum i in 1..c * a, t^i) = (sum i in 1..c, t^i) * (sum j in 1..a, (t^c)^j) by lem:qsum(scale)[a := c, b := a, t := t]; with[t^e * (sum i in 1..e * b, t^i) = (sum i in 1..e, t^i) * (sum j in 1..b, (t^e)^j) by lem:qsum(scale)[a := e, b := b, t := t]; with[(sum i in 1..c * a, t^i) = (sum i in 1..e * b + 1, t^i) by eq; with[(sum i in 1..e * b + 1, t^i) = (sum i in 1..e * b, t^i) + t^(e * b + 1) by sum; with[t + t * (sum i in 1..e * b, t^i) = (sum i in 1..e * b, t^i) + t^(e * b + 1) by lem:qsum(shift)[M := e * b, t := t]; V[t^(c + 1) * hw5, (t^e * t^c) * hw6, (t^e * t^c) * hw7 | t^e * hw4, (t^e * t^c) * hw8]]]]]]]]]
+  (count) ind[b; with[(sum j in 1..1, (sum i in 1..j, x^i)) = (sum i in 1..1, x^i) by sum; with[(sum i in 1..1, x^i) = x^1 by sum; V[1 * hw1, 1 * hw2 | x * hw1]]]; with[(sum j in 1..b + 1, x^j) = (sum j in 1..b, x^j) + x^(b + 1) by sum; with[(sum j in 1..b + 1, (sum i in 1..j, x^i)) = (sum j in 1..b, (sum i in 1..j, x^i)) + (sum i in 1..b + 1, x^i) by sum; with[x + x * (sum i in 1..b, x^i) = (sum i in 1..b, x^i) + x^(b + 1) by lem:qsum(shift)[M := b, t := x]; with[x * (sum j in 1..b, x^j) + (sum j in 1..b, (sum i in 1..j, x^i)) = b * x + x * (sum j in 1..b, (sum i in 1..j, x^i)) by V; V[1 * hw3, 1 * hw4, 1 * hw6 | x * hw4, 1 * hw5]]]]]]
+  (factor) with[t^g * (sum i in 1..g * a, t^i) = (sum i in 1..g, t^i) * (sum j in 1..a, (t^g)^j) by lem:qsum(scale)[a := g, b := a, t := t]; with[t^g * (sum i in 1..g * n, t^i) = (sum i in 1..g, t^i) * (sum j in 1..n, (t^g)^j) by lem:qsum(scale)[a := g, b := n, t := t]; with[(sum i in 1..g, t^i) * (F * (sum j in 1..a, (t^g)^j)) = (sum i in 1..g, t^i) * (sum j in 1..n, (t^g)^j) by V[1 * hw2, t^g * h_1 | F * hw1]; div[(sum i in 1..g, t^i)]]]]
+  (coprime) with[x^n * (sum i in 1..a, x^i) * (sum j in 1..u, (x^a)^j) = x^(a + 1) * (x^n + (sum i in 1..n, x^i) * (sum j in 1..v, (x^n)^j)) by lem:layer(unit)[a := u, c := a, b := v, e := n, t := x; u * a = v * n + 1 by V[1 * h_1]]; V[(x^n * (sum j in 1..u, (x^a)^j)) * h_2 | F * hw1]]
+  (whole) with[x * (sum j in 1..a, x^j) + (sum j in 1..a, (sum i in 1..j, x^i)) = a * x + x * (sum j in 1..a, (sum i in 1..j, x^i)) by lem:layer(count)[b := a, x := x]; with[x * (sum j in 1..n, x^j) + (sum j in 1..n, (sum i in 1..j, x^i)) = n * x + x * (sum j in 1..n, (sum i in 1..j, x^i)) by lem:layer(count)[b := n, x := x]; V[1 * hw2, x * h_1 | F * hw1]]]
+  (mark) with[1 <= a * b by V[b * hp(a), 1 * hp(b)]; with[t^a * (sum i in 1..a * b, t^i) = (sum i in 1..a, t^i) * (sum j in 1..b, (t^a)^j) by lem:qsum(scale)[a := a, b := b, t := t]; with[t^b * (sum i in 1..b * a, t^i) = (sum i in 1..b, t^i) * (sum j in 1..a, (t^b)^j) by lem:qsum(scale)[a := b, b := a, t := t]; with[(sum i in 1..b * a, t^i) = (sum i in 1..a * b, t^i) by sum; with[t + t * (sum i in 1..a * b, t^i) = (sum i in 1..a * b, t^i) + t^(a * b + 1) by lem:qsum(shift)[M := a * b, t := t]; with[t + t * (sum i in 1..a, t^i) = (sum i in 1..a, t^i) + t^(a + 1) by lem:qsum(shift)[M := a, t := t]; with[t^a * (sum j in 1..b, (t^a)^j) + (sum j in 1..b, (sum i in 1..j, (t^a)^i)) = b * t^a + t^a * (sum j in 1..b, (sum i in 1..j, (t^a)^i)) by lem:layer(count)[b := b, x := t^a]; with[t^a * (sum i in 1..b, t^i) * (sum j in 1..u, (t^b)^j) = t^(b + 1) * (t^a + (sum i in 1..a, t^i) * (sum j in 1..v, (t^a)^j)) by lem:layer(unit)[a := u, c := b, b := v, e := a, t := t; u * b = v * a + 1 by V[1 * h_1]]; with[t^a * (sum i in 1..c, t^i) * (sum j in 1..p, (t^c)^j) = t^(c + 1) * (t^a + (sum i in 1..a, t^i) * (sum j in 1..q, (t^a)^j)) by lem:layer(unit)[a := p, c := c, b := q, e := a, t := t; p * c = q * a + 1 by V[1 * h_2]]; V[t * t^b * t^c * t^a * t^a * h_6, (t^a * ((sum j in 1..p, (t^c)^j) * t^b + (sum j in 1..u, (t^b)^j) * t^c + t * t^b * t^c)) * hw2, t * t^a * t^b * t^c * h_3, t * t^b * t^c * hw7, b * t^a * t^b * t^c * hw6, t * t^c * t^a * t^a * h_4, (sum j in 1..u, (t^b)^j) * t^c * t^a * t^a * hw4, (sum j in 1..p, (t^c)^j) * t^b * t^a * t^a * h_5 | t^b * t^c * t^a * t^a * hw5, t^a * t^b * t^c * hw2, (sum j in 1..b, (sum i in 1..j, (t^a)^i)) * t^b * t^c * hw6, ((sum j in 1..u, (t^b)^j) * t^c * t^a * t^a / t^b) * hw3, ((sum j in 1..a, (t^b)^j) * t^a * t^c / t^b) * hw8, Fc * t^a * t^b * hw9]]]]]]]]]]
+  (mixed) with[1 <= a * b by V[b * hp(a), 1 * hp(b)]; with[t^a * (sum i in 1..a * b, t^i) = (sum i in 1..a, t^i) * (sum j in 1..b, (t^a)^j) by lem:qsum(scale)[a := a, b := b, t := t]; with[t^b * (sum i in 1..b * a, t^i) = (sum i in 1..b, t^i) * (sum j in 1..a, (t^b)^j) by lem:qsum(scale)[a := b, b := a, t := t]; with[(sum i in 1..b * a, t^i) = (sum i in 1..a * b, t^i) by sum; with[t * (sum j in 1..b, (t^a)^j) = t^a * X * (sum i in 1..b, t^i) by with[(sum i in 1..a, t^i) * (t * (sum j in 1..b, (t^a)^j)) = (sum i in 1..a, t^i) * (t^a * X * (sum i in 1..b, t^i)) by V[ | t * hw2, t^a * h_2]; div[(sum i in 1..a, t^i)]]; with[t * (sum j in 1..a, (t^b)^j) = t^b * X * (sum i in 1..a, t^i) by with[(sum i in 1..b, t^i) * (t * (sum j in 1..a, (t^b)^j)) = (sum i in 1..b, t^i) * (t^b * X * (sum i in 1..a, t^i)) by V[(t * t^b) * hw4 | t * hw3, t^b * h_2]; div[(sum i in 1..b, t^i)]]; with[t + t * (sum i in 1..a * b, t^i) = (sum i in 1..a * b, t^i) + t^(a * b + 1) by lem:qsum(shift)[M := a * b, t := t]; with[t^(a * b) * (sum i in 1..c, t^i) * (sum j in 1..p, (t^c)^j) = t^(c + 1) * (t^(a * b) + (sum i in 1..a * b, t^i) * (sum j in 1..q, (t^(a * b))^j)) by lem:layer(unit)[a := p, c := c, b := q, e := a * b, t := t; p * c = q * (a * b) + 1 by V[1 * h_1]]; V[t^(a * b) * t^c * t^2 * h_6, (t^c * (Fc * (sum j in 1..q, (t^(a * b))^j) * t + t^(a * b))) * h_2, (t * t^(a * b) * t^c / t^a) * hw5, (t^(a * b) * t^c * t^2 / t^a) * h_3, (t * t^(a * b) * t^c / t^b) * hw7, (t^(a * b) * t^c * t^2 / t^b) * h_4, (sum j in 1..p, (t^c)^j) * t * t^(a * b) * h_5 | (t^(a * b) * ((sum j in 1..p, (t^c)^j) + t * t^c)) * h_2, t * t^(a * b) * t^c * hw9, Fc * t * hw10]]]]]]]]]
+
+-- The q-numbers of a positive rational. For positive rationals \(e\) and \(T\ne1\), the q-number \([T]\) is
+-- defined by \(e[T]+1=T\) when \(T>1\) (detached) and by \(e[T]+T=1\) when \(T<1\) (attached), so that \([T]=|T-1|/e\);
+-- at \(e=t-1\) and \(T=t^l\) it is the q-integer \([l]_t=1+t+\dots+t^{l-1}\). The case \(T<1\) is the case \(T>1\) read
+-- at \(1/T\), as \(e\frac{[T]}{T}+1=\frac1T\). For two rationals \(T\) and \(U\) the gaps \(e[T]\), \(Te[U]\) and
+-- \(e[TU]\) between the points \(1\), \(T\) and \(TU\) satisfy one identity: the gap of the two outer points is the sum
+-- of the other two. With \(T\) between \(1\) and \(TU\), \([TU]=[T]+T[U]\) (detached, attached); with \(T>1>U\),
+-- \(T[U]=[T]+[TU]\) when \(1\) lies between \(T\) and \(TU\) (crossing), and \([T]=[TU]+T[U]\) when \(TU\) lies between
+-- \(1\) and \(T\) (crossover). Three rationals satisfy \([T_1T_2][T_1T_3]=[T_1T_2T_3][T_1]+T_1[T_2][T_3]\) (product,
+-- productstar), each by three of these identities. At \(T=t^l\) and \(T=t^{-l}\), normalized by \(q=t^K\), the q-numbers
+-- are \(S_l/S_K\) and \(t^{-l}S_l/S_K\), with the sums of \cref{lem:qsum}, and the four identities are its (add).
+lemma lem:qnumber [the q-numbers of a positive rational]
+  (detached): e, T, U, u, w, v in QQ>0, u * e + 1 = T, w * e + 1 = U, v * e + 1 = T * U : v = u + T * w
+  fix (detached) qnumber.detached
+  neqfix (detached) qnumber.detached.nosum
+  (attached): e, T, U, u, w, v in QQ>0, u * e + T = 1, w * e + U = 1, v * e + T * U = 1 : v = u + T * w
+  fix (attached) qnumber.attached
+  neqfix (attached) qnumber.attached.nosum
+  (crossing): e, T, U, u, w, v in QQ>0, u * e + 1 = T, w * e + U = 1, v * e + T * U = 1 : T * w = u + v
+  fix (crossing) qnumber.crossing
+  neqfix (crossing) qnumber.crossing.nosum
+  (crossover): e, T, U, u, w, v in QQ>0, u * e + 1 = T, w * e + U = 1, v * e + 1 = T * U : u = v + T * w
+  fix (crossover) qnumber.crossover
+  neqfix (crossover) qnumber.crossover.nosum
+  (product): e, T1, T2, T3, A, B, C, r, m1, m in QQ>0, A * e + 1 = T1, B * e + 1 = T2, C * e + 1 = T3, r * e + 1 = T1 * T2, m1 * e + 1 = T1 * T3, m * e + 1 = T1 * T2 * T3 : r * m1 = m * A + T1 * C * B
+  fix (product) qnumber.product
+  neqfix (product) qnumber.product.nowhole
+  (productstar): e, T1, T2, T3, A, B, C, r, m1, m in QQ>0, A * e + T1 = 1, B * e + T2 = 1, C * e + T3 = 1, r * e + T1 * T2 = 1, m1 * e + T1 * T3 = 1, m * e + T1 * T2 * T3 = 1 : r * m1 = m * A + T1 * C * B
+  fix (productstar) qnumber.productstar
+  neqfix (productstar) qnumber.productstar.nowhole
+
+-- Each leg is the tie \(e[TU]=e[T]+Te[U]\) of three masses, divided by \(e\); a product is three such blocks,
+-- \([T_1T_2]=[T_2]+T_2[T_1]\), \([T_1T_3]=[T_1]+T_1[T_3]\) and \([T_1T_2T_3]=[T_1T_2]+T_1T_2[T_3]\).
+proof lem:qnumber
+  (detached) V[(1 / e) * h_3 | (1 / e) * h_1, (T / e) * h_2]
+  (attached) V[(1 / e) * h_3 | (1 / e) * h_1, (T / e) * h_2]
+  (crossing) V[(T / e) * h_2 | (1 / e) * h_1, (1 / e) * h_3]
+  (crossover) V[(1 / e) * h_1 | (1 / e) * h_3, (T / e) * h_2]
+  (product) with[r = B + T2 * A by lem:qnumber(detached)[e := e, T := T2, U := T1, u := B, w := A, v := r; r * e + 1 = T2 * T1 by V[1 * h_4]]; with[m1 = A + T1 * C by lem:qnumber(detached)[e := e, T := T1, U := T3, u := A, w := C, v := m1]; with[m = r + T1 * T2 * C by lem:qnumber(detached)[e := e, T := T1 * T2, U := T3, u := r, w := C, v := m]; V[r * hw2, (C * T1) * hw1 | A * hw3]]]]
+  (productstar) with[r = B + T2 * A by lem:qnumber(attached)[e := e, T := T2, U := T1, u := B, w := A, v := r; r * e + T2 * T1 = 1 by V[1 * h_4]]; with[m1 = A + T1 * C by lem:qnumber(attached)[e := e, T := T1, U := T3, u := A, w := C, v := m1]; with[m = r + T1 * T2 * C by lem:qnumber(attached)[e := e, T := T1 * T2, U := T3, u := r, w := C, v := m]; V[r * hw2, (C * T1) * hw1 | A * hw3]]]]
+
+-- The line with marks. At \(q=e+1\) a mark is a letter \(T\) above \(1\), and its value is \(1/[T]\). A mark and the
+-- mark of the inverse letter cancel against the frame, \(e+\frac1{[T]}=\frac1{[1/T]}\), with \([1/T]\) the mass
+-- below \(1\) (wall); two marks merge into the mark of their product, \(\frac1{[T]}\frac1{[U]}=\frac1{[TU]}\big(\frac1{[T]}+
+-- \frac1{[U]}+e\big)\) (mediant); and three marks whose letters multiply to \(q\) tie their masses to those of the
+-- complements \(q/T_i\) (star). A mark and the mark of its inverse letter collide in the product of the two, which is
+-- the frame letter \(q\) exactly at the unit \(T=q\) (collision), above \(q\) when \(T\) lies below \(q\)
+-- (collisionbelow), and below \(q\) when \(T\) lies above \(q\) (collisionabove), by the gap
+-- \(x((e+1)[T]+1)/[T]^2\), where \(x\) is the gap of \([T]\) to \(1\). For \(T\) above \(q\) the masses of \(T/q\),
+-- \(T\) and \(qT\) tie as the three consecutive q-numbers of Cassini's identity, \([T]^2=[T/q][qT]+T/q\) (cassini).
+-- On the projective space of dimension \(k\) with two hyperplanes of letters \(T\) and \(U\), the strata are
+-- counted by \(q^{k-1}e\), \(q^{k-1}\), \(q^{k-1}\) and \([k-1]_q\); with \(P=q^{k-1}\) of mass \(m=[k-1]_q\), on the tie
+-- \(PTU=1\) the strata cancel, the open part and the hyperplane of \(T\) against the hyperplane of \(U\) and their
+-- meet, for \(T\) above \(1\) and \(U\) below (bundle) and for both below (bundlebelow); both above cannot meet the
+-- tie, as \(TU=1/P\) lies below \(1\). On the line the two hyperplanes are two points that do not meet, and the
+-- same cancellation is the wall.
+-- At the cost \(1-a\) the mark takes the letter \(q/T\), and the masses \([T]\), \([1/T]\) and \([q/T]\) tie:
+-- \(\frac1{[T][1/T][q/T]}=\frac q{[q/T]}+\frac{q+1/[T]}{[1/T]}\) for \(T\) between \(1\) and \(q\) (endbelow); the
+-- same tie with \([q/T]\) the mass below \(1\) for \(T\) above \(q\) (endabove); and with \(1/T\) above \(1\) and
+-- \(T\) below for \(T\) below \(1\) (endinverse). Read on values, the value of the inverse mark times \(q\) plus the
+-- value of the mark is the value at \(q/T\) times \(q\) plus the product of the two values.
+-- At the letters \(t^l\) in the frame \(q=t^K\) these are rows of \cref{lem:qsum}: the wall is (swap), the
+-- mediant is the split of \cref{lem:cone}, the collisions and (cassini) are (common) at \(b=c\), the star is (star)
+-- and the end is (add).
+lemma lem:qline [the line law of marks in a frame]
+  (wall): e, T, U, u, w in QQ>0, u * e + 1 = T, T * U = 1, w * e + U = 1 : e + 1 / u = 1 / w
+  fix (wall) qline.wall
+  neqfix (wall) qline.wall.noinverse
+  (mediant): e, T, U, u, w, v in QQ>0, u * e + 1 = T, w * e + 1 = U, v * e + 1 = T * U : 1 / u * (1 / w) = 1 / v * (1 / u + 1 / w + e)
+  fix (mediant) qline.mediant
+  neqfix (mediant) qline.mediant.nosum
+  (star): e, T1, T2, T3, A, B, C, F, G, K in QQ>0, T1 * T2 * T3 = e + 1, A * e + 1 = T1, B * e + 1 = T2, C * e + 1 = T3, F * e + 1 = T2 * T3, G * e + 1 = T1 * T3, K * e + 1 = T1 * T2 : e * A * B * C + B * C + A * C + A * B = A * B * C + F * G * K
+  fix (star) qline.star
+  neqfix (star) qline.star.noframe
+  (collision): e, T, U, u, w in QQ>0, u * e + 1 = T, T * U = 1, w * e + U = 1, u = 1 : 1 / u * (1 / w) = e + 1
+  fix (collision) qline.collision
+  neqfix (collision) qline.collision.nounit
+  (collisionbelow): e, T, U, u, w, x in QQ>0, u * e + 1 = T, T * U = 1, w * e + U = 1, u + x = 1 : e + 1 + x * ((e + 1) * u + 1) / u^2 = 1 / u * (1 / w)
+  fix (collisionbelow) qline.collisionbelow
+  neqfix (collisionbelow) qline.collisionbelow.nounit
+  (collisionabove): e, T, U, u, w, x in QQ>0, u * e + 1 = T, T * U = 1, w * e + U = 1, u = 1 + x : 1 / u * (1 / w) + x * ((e + 1) * u + 1) / u^2 = e + 1
+  fix (collisionabove) qline.collisionabove
+  neqfix (collisionabove) qline.collisionabove.nounit
+  (cassini): e, T, u, a, b in QQ>0, u * e + 1 = T, a * e * (e + 1) + e + 1 = T, b * e + 1 = (e + 1) * T : (e + 1) * u^2 = (e + 1) * a * b + T
+  fix (cassini) qline.cassini
+  neqfix (cassini) qline.cassini.noshift
+  (bundle): e, T, U, P, u, w, m in QQ>0, u * e + 1 = T, w * e + U = 1, m * e + 1 = P, P * T * U = 1 : P * e + P / u = P / w + m / (u * w)
+  fix (bundle) qline.bundle
+  neqfix (bundle) qline.bundle.notie
+  (bundlebelow): e, T, U, P, v, w, m in QQ>0, v * e + T = 1, w * e + U = 1, m * e + 1 = P, P * T * U = 1 : P * e + m / (v * w) = P / v + P / w
+  fix (bundlebelow) qline.bundlebelow
+  neqfix (bundlebelow) qline.bundlebelow.notie
+  (endbelow): e, T, U, Q, u, w, v in QQ>0, u * e + 1 = T, w * e + U = 1, T * U = 1, v * e + 1 = Q, Q * T = e + 1 : 1 / (u * w * v) = (e + 1) / v + (e + 1 + 1 / u) / w
+  fix (endbelow) qline.endbelow
+  neqfix (endbelow) qline.endbelow.noend
+  (endabove): e, T, U, Q, u, w, z in QQ>0, u * e + 1 = T, w * e + U = 1, T * U = 1, z * e + Q = 1, Q * T = e + 1 : (e + 1 + 1 / u) / w + 1 / (u * w * z) = (e + 1) / z
+  fix (endabove) qline.endabove
+  neqfix (endabove) qline.endabove.noend
+  (endinverse): e, T, U, u, w, y in QQ>0, u * e + 1 = U, w * e + T = 1, U * T = 1, y * e + 1 = (e + 1) * U : (e + 1) / u + 1 / (u * w * y) = (e + 1) / y + 1 / (u * w)
+  fix (endinverse) qline.endinverse
+  neqfix (endinverse) qline.endinverse.noend
+
+-- The wall is the frame tie of \(T\) over \([T]\); the mediant is the detached leg with \(T=e[T]+1\); in the star the
+-- frame letter \(q\) has mass \(1\), so the detached leg gives \(1=A+T_1F\) and \(F=B+T_2C\), and the product of three
+-- sections at the mass \(1\) gives \(KG=A+T_1CB\) (\cref{lem:qnumber}(product)); then \(FGK+ABC=AF+BC\), which is the
+-- star, with no division.
+proof lem:qline
+  (wall) V[(1 / u) * h_1, (T / (e * u * w)) * h_3, (1 / (e * u * w)) * h_1 | (1 / (e * u * w)) * h_2]
+  (mediant) with[v = u + T * w by lem:qnumber(detached)[e := e, T := T, U := U, u := u, w := w, v := v]; V[(1 / (u * v * w)) * hw1 | (1 / (u * v)) * h_1]]
+  (star) with[1 = A + T1 * F by lem:qnumber(detached)[e := e, T := T1, U := T2 * T3, u := A, w := F, v := 1; 1 * e + 1 = T1 * (T2 * T3) by V[1 * h_1]]; with[F = B + T2 * C by lem:qnumber(detached)[e := e, T := T2, U := T3, u := B, w := C, v := F]; with[K * G = 1 * A + T1 * C * B by lem:qnumber(product)[e := e, T1 := T1, T2 := T2, T3 := T3, A := A, B := B, C := C, r := K, m1 := G, m := 1; 1 * e + 1 = T1 * T2 * T3 by V[1 * h_1]]; V[(C * B) * hw1, (A * C) * h_3 | F * hw3, A * hw2]]]]
+  (collision) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := T, U := U, u := u, w := w]; V[(1 / u) * hw1, (((e + 1) * u + 1) / u^2) * h_4]]
+  (collisionbelow) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := T, U := U, u := u, w := w]; V[| (1 / u) * hw1, (((e + 1) * u + 1) / u^2) * h_4]]
+  (collisionabove) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := T, U := U, u := u, w := w]; V[(1 / u) * hw1, (((e + 1) * u + 1) / u^2) * h_4]]
+  (cassini) V[(((e + 1) * u + 1) / e) * h_2, ((e + 1) * a / e) * h_3 | ((e + 1) * (a * (e + 1) + 1 + u) / e) * h_1]
+  (bundle) with[T * w = u + m / P by lem:qnumber(crossing)[e := e, T := T, U := U, u := u, w := w, v := m / P; m / P * e + T * U = 1 by V[(1 / P) * h_3, (1 / P) * h_4]]; V[(P / u) * h_1, (P / (u * w)) * hw1]]
+  (bundlebelow) with[m / P = v + T * w by lem:qnumber(attached)[e := e, T := T, U := U, u := v, w := w, v := m / P; m / P * e + T * U = 1 by V[(1 / P) * h_3, (1 / P) * h_4]]; V[(P / v) * h_1, (P / (v * w)) * hw1]]
+  (endbelow) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := T, U := U, u := u, w := w]; with[v * T + u = 1 by V[(T / e) * h_4, (1 / e) * h_5, (1 / e) * h_1]; V[(1 / u) * hw1, 1 * hw1, e * hw1 | (1 / (u * v)) * hw1, (1 / (u^2 * v)) * hw2, (1 / (u * v)) * hw2, (e / (u * v)) * hw2, (1 / u^2) * h_1, (1 / u) * h_1, (e / u) * h_1]]]
+  (endabove) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := T, U := U, u := u, w := w]; with[u = z * T + 1 by V[(1 / e) * h_5, (1 / e) * h_1 | (T / e) * h_4]; V[(1 / u^2) * h_1, (1 / u) * h_1, (e / u) * h_1 | (1 / (u * z)) * hw1, (1 / u) * hw1, 1 * hw1, e * hw1, (1 / (u^2 * z)) * hw2, (1 / (u * z)) * hw2, (e / (u * z)) * hw2]]]
+  (endinverse) with[e + 1 / u = 1 / w by lem:qline(wall)[e := e, T := U, U := T, u := u, w := w]; with[y = (e + 1) * u + 1 by V[(1 / e) * h_4 | (1 / e) * h_1, 1 * h_1]; V[(1 / u) * hw1, (1 / (u * y)) * hw2 | (1 / (u * y)) * hw1, (1 / (u^2 * y)) * hw2]]]
+
+-- The cone of two rays. Counted on its open lattice points with the weight \(t\) to the minus cost, and multiplied
+-- by \((1-t)^2\), a cone of index \(b\) whose rays cost \(c\) and \(d\) has the value \(b/(cd)\) at \(t=1\); a ray that
+-- splits it into cones of index \(b_1\) and \(b_2\) costs \(w\) with \(bw=b_2c+b_1d\), and the values of the two parts
+-- add up to the whole (countsplit); the identity holds for any positive weights, and along a chain each component is
+-- one such split. The apex. Let a facet of a Newton polyhedron have the normal \(R\), and let its compact part be an edge
+-- \([P,Q]\) whose apex \(Q\) is \(t^qv\), with the variable \(v\) of weight \(1\), and whose base \(P\) is free of \(v\):
+-- the facet is B1 for \(v\) \cite[Definition~1.4.2]{LarsonPayneStapledon2026}. A cone \(C'\) of the dual cone of the
+-- edge, of index \(\mu\), whose rays have costs of product \(X\), spans with the ray \(e_v\) a cone \(C\) of the same
+-- index. At the cost of \(P\) the ray \(e_v\) costs \(1\) and the term of \(C\) is \(\mu/X\); at the cost of \(Q\) it
+-- costs \(V=1+s\); and the term of \(C\) at \(P\) is its term at \(Q\) plus the share \(s\mu/(VX)\) that the edge
+-- takes back (apex). So the terms of the cones through \(R\) add up to terms free of the cost \(\sigma_R\) of \(R\), and
+-- \(R\) gives no pole: the elimination of the B1 faces \cite[Lemma~5.4.1]{LarsonPayneStapledon2026} and
+-- \cite[Lemma~3.3]{EsterovLemahieuTakeuchi2022} (\cref{fact:apex}), read on whole terms and at the weights of the form,
+-- of which only the weight \(1\) of \(v\) enters. When \(R\) lies in a face of dimension two of the orthant, with two
+-- nonzero coordinates, the cones of \(Q\) and \(C\) through it share their other rays and merge by (countsplit) at the
+-- cost of \(Q\); with more nonzero coordinates the removal of \(R\) is the independence of the subdivision
+-- \cite[Theorem~5.3]{DenefLoeser1992}. The face polynomial of the edge is linear in \(v\), and at a prime \(p\) at
+-- which \(f\) is nondegenerate over \(\mathbb F_p\) with respect to its Newton polyhedron
+-- \cite[Theorem~4.2]{DenefHoornaert2001} the factor \(F=(1-T)/(1-p^{-1}T)\) of the vertex and the term \((p-1)T/(p-T)\)
+-- of the edge add up to \(1\): at \(q=p\), with \(e+1=q\), \(a+T=1\), \(b+T=q\) and \(Fb=qa\), \(F+eT/b=1\)
+-- (qapex).
+lemma lem:cone [the cone of two rays, its split and its apex]
+  (split): l, m in NN>=1, t in QQ>0 : t / ((sum i in 1..l, t^i) * (sum i in 1..m, t^i)) + 1 / (sum i in 1..l + m, t^i) = t / ((sum i in 1..l, t^i) * (sum i in 1..l + m, t^i)) + t / (sum i in 1..l + m, t^i) + t / ((sum i in 1..m, t^i) * (sum i in 1..l + m, t^i))
+  fix (split) cone.split
+  (count): l, m in NN>=1 : 1 / (l * (l + m)) + 1 / ((l + m) * m) = 1 / (l * m)
+  fix (count) cone.count
+  (countsplit): b, b1, b2, c, d, w in QQ>0, b * w = b2 * c + b1 * d : b1 / (c * w) + b2 / (w * d) = b / (c * d)
+  fix (countsplit) cone.countsplit
+  fix (countsplit) cone.countsplit.chain
+  neqfix (countsplit) cone.countsplit.notie
+  (apex): mu, X, s, V in QQ>0, V = 1 + s : mu / X = mu / (V * X) + s * mu / (V * X)
+  fix (apex) cone.apex
+  neqfix (apex) cone.apex.noweight
+  neqfix (apex) cone.apex.nosquare
+  fix (apex) cone.apex.uface
+  (qapex): q, e, T, a, b, F in QQ>0, e + 1 = q, a + T = 1, b + T = q, F * b = q * a : F + e * T / b = 1
+  fix (qapex) cone.qapex
+  neqfix (qapex) cone.qapex.noweight
+
+-- (countsplit) is the tie \(bw=b_2c+b_1d\) divided by \(cwd\). At \(t=1\) the value of a cone, its index over the
+-- product of the costs of its rays, is the term of a two-dimensional cone in the formula on the Newton polyhedron
+-- \cite[Theorem~5.3]{DenefLoeser1992}. (apex) is the tie \(V=1+s\) times \(\mu/(VX)\), and (qapex) is \(Fb=qa\) with
+-- the tie \(qa+eT=b\), read as \(qa+eT+T=q(a+T)=q=b+T\), divided by \(b\).
+proof lem:cone
+  (split) with[(sum i in 1..l + m, t^i) = (sum i in 1..l, t^i) + t^l * (sum i in 1..m, t^i) by lem:qsum(add)[l := l, m := m, t := t]; with[t + t * (sum i in 1..l, t^i) = (sum i in 1..l, t^i) + t^(l + 1) by lem:qsum(shift)[M := l, t := t]; with[1 <= l + m by V[hp(l)]; V[(t / ((sum i in 1..l, t^i) * (sum i in 1..m, t^i) * (sum i in 1..l + m, t^i))) * hw1 | (1 / ((sum i in 1..l, t^i) * (sum i in 1..l + m, t^i))) * hw2]]]]
+  (count) with[1 <= l + m by V[hp(l)]; with[1 / ((sum i in 1..l, 1^i) * (sum i in 1..m, 1^i)) + 1 / (sum i in 1..l + m, 1^i) = 1 / ((sum i in 1..l, 1^i) * (sum i in 1..l + m, 1^i)) + 1 / (sum i in 1..l + m, 1^i) + 1 / ((sum i in 1..m, 1^i) * (sum i in 1..l + m, 1^i)) by lem:cone(split)[l := l, m := m, t := 1]; with[(sum i in 1..l, 1^i) = l by lem:qsum(count)[l := l, t := 1]; with[(sum i in 1..m, 1^i) = m by lem:qsum(count)[l := m, t := 1]; with[(sum i in 1..l + m, 1^i) = l + m by lem:qsum(count)[l := l + m, t := 1]; V[1 * hw2, (1 / ((sum i in 1..l, 1^i) * l * m)) * hw3, (1 / ((sum i in 1..l, 1^i) * (sum i in 1..m, 1^i) * m)) * hw4 | (1 / ((sum i in 1..l, 1^i) * (sum i in 1..l + m, 1^i) * l)) * hw3, (1 / ((sum i in 1..m, 1^i) * (sum i in 1..l + m, 1^i) * m)) * hw4, (1 / ((sum i in 1..l + m, 1^i) * l * m)) * hw5]]]]]]
+  (countsplit) V[(1 / (c * w * d)) * h_1]
+  (apex) V[(mu / (V * X)) * h_1]
+  (qapex) V[(1 / b) * h_4, (q / b) * h_2, (T / b) * h_1, (1 / b) * h_3]
+
+-- Let \(f\) be non-degenerate with respect to its Newton polyhedron, and let a face \(F\) of it, a polytope, be B1 with
+-- apex \(A\), base \(G\) and base direction \(e_\ell^*\): \(F\) is spanned by \(G\) and \(A\), with
+-- \(\langle e_\ell^*,A\rangle=1\) and \(\langle e_\ell^*,V\rangle=0\) for every other generator \(V\) of \(F\). For a
+-- cone \(C'\) of the dual cone of \(F\) and the cone \(C\) spanned by \(C'\) and \(e_\ell^*\), which lies in the dual
+-- cone of \(G\), the terms of the open cones \(C\) and \(C'\) in the formula on the Newton polyhedron add up to the term
+-- of the open cone \(C\) read at the apex, for the form \(dx\) \cite[Lemma~5.4.1]{LarsonPayneStapledon2026}; for the
+-- topological zeta function and a B1 segment this is \cite[Lemma~3.3]{EsterovLemahieuTakeuchi2022}.
+cit fact:apex [the apex of a B1 face]
+  doi: 10.1090/cams/68
+  stmt: Lemma 5.4.1, of arXiv:2209.03553v3
+
+-- A chain of cones, each split from the next by one ray: the rays cost \(A_1,\dots,A_{m+2}\), the ray of cost
+-- \(A_{j+1}\) has the number \(\kappa_{j+1}\) with \(\kappa_{j+1}A_{j+1}=A_j+A_{j+2}\), and the continuants
+-- \(c_1=1\), \(c_2=\kappa_2\), \(c_{j+2}+c_j=\kappa_{j+2}c_{j+1}\) are the indices of the cones that the first ray spans
+-- with the others. This is the string of \cref{lem:string} read on cones, with the costs \(A_j\) of the rays in the place
+-- of its costs and the \(\kappa_{j+1}\) in the place of its weights: \(A_1+c_nA_{n+2}=c_{n+1}A_{n+1}\) (walk) is its
+-- (edge), and the sum of the corners \(1/(A_jA_{j+1})\) up to \(n+1\), the index \(c_{n+1}\) over the costs of the two
+-- ends (chain), is its (share): the cone of the two ends, split by every ray between them. A chain of two cones or more that stops,
+-- with the relation \(\kappa_{m+2}A_{m+2}=A_{m+1}+1\) of a free end at its last ray, has its sum with the term
+-- \(1/A_{m+2}\) equal to the last continuant over the cost of the one end (free); one cone is (countsplit) at
+-- \(d=1\).
+lemma lem:conechain [a chain of cones is its index over the costs of its two ends]
+  (walk): m, n in NN>=1, A_(1..m + 2) in QQ>0, kappa_(1..m + 1), c_(1..m + 1) in NN>=1, c_(1) = 1, c_(1 + 1) = kappa_(1 + 1), (forall j in NN>=1 : j <= m => kappa_(j + 1) * A_(j + 1) = A_(j) + A_(j + 1 + 1)), (forall j in NN>=1 : j + 1 <= m => c_(j + 1 + 1) + c_(j) = kappa_(j + 1 + 1) * c_(j + 1)) : n <= m => A_(1) + c_(n) * A_(n + 1 + 1) = c_(n + 1) * A_(n + 1)
+  fix (walk) conechain.walk
+  (chain): m, n in NN>=1, A_(1..m + 2) in QQ>0, kappa_(1..m + 1), c_(1..m + 1) in NN>=1, c_(1) = 1, c_(1 + 1) = kappa_(1 + 1), (forall j in NN>=1 : j <= m => kappa_(j + 1) * A_(j + 1) = A_(j) + A_(j + 1 + 1)), (forall j in NN>=1 : j + 1 <= m => c_(j + 1 + 1) + c_(j) = kappa_(j + 1 + 1) * c_(j + 1)) : n <= m => (sum j in 1..n + 1, 1 / (A_(j) * A_(j + 1))) = c_(n + 1) / (A_(1) * A_(n + 1 + 1))
+  fix (chain) conechain.chain
+  neqfix (chain) conechain.chain.nocontinuant
+  (free): m in NN>=1, A_(1..m + 2) in QQ>0, kappa_(1..m + 2), c_(1..m + 2) in NN>=1, c_(1) = 1, c_(1 + 1) = kappa_(1 + 1), (forall j in NN>=1 : j <= m => kappa_(j + 1) * A_(j + 1) = A_(j) + A_(j + 1 + 1)), kappa_(m + 1 + 1) * A_(m + 1 + 1) = A_(m + 1) + 1, (forall j in NN>=1 : j <= m => c_(j + 1 + 1) + c_(j) = kappa_(j + 1 + 1) * c_(j + 1)) : (sum j in 1..m + 1, 1 / (A_(j) * A_(j + 1))) + 1 / A_(m + 1 + 1) = c_(m + 1 + 1) / A_(1)
+  fix (free) conechain.free
+  neqfix (free) conechain.free.noend
+
+-- (walk) and (chain) are \cref{lem:string}(edge) and (share) on the costs of the rays. (free) is (chain) and (walk)
+-- at \(n=m\), with the tie of the free end.
+proof lem:conechain
+  (walk) ind[n; with[kappa_(1 + 1) * A_(1 + 1) = A_(1) + A_(1 + 1 + 1) by logic; V[A_(1 + 1 + 1) * h_1, A_(1 + 1) * h_2, 1 * hw1]]; with[n <= m by V[1 * hi2]; with[A_(1) + c_(n) * A_(n + 1 + 1) = c_(n + 1) * A_(n + 1) by logic; with[kappa_(n + 1 + 1) * A_(n + 1 + 1) = A_(n + 1) + A_(n + 1 + 1 + 1) by logic; with[c_(n + 1 + 1) + c_(n) = kappa_(n + 1 + 1) * c_(n + 1) by logic; V[1 * hw3, c_(n + 1) * hw4, A_(n + 1 + 1) * hw5]]]]]]
+  (chain) ind[n; with[(sum j in 1..1 + 1, 1 / (A_(j) * A_(j + 1))) = (sum j in 1..1, 1 / (A_(j) * A_(j + 1))) + 1 / (A_(1 + 1) * A_(1 + 1 + 1)) by sum; with[(sum j in 1..1, 1 / (A_(j) * A_(j + 1))) = 1 / (A_(1) * A_(1 + 1)) by sum; with[kappa_(1 + 1) * A_(1 + 1) = A_(1) + A_(1 + 1 + 1) by logic; V[1 * hw1, 1 * hw2, (1 / (A_(1) * A_(1 + 1) * A_(1 + 1 + 1))) * hw3, (1 / (A_(1) * A_(1 + 1 + 1))) * h_2]]]]; with[n <= m by V[1 * hi2]; with[(sum j in 1..n + 1, 1 / (A_(j) * A_(j + 1))) = c_(n + 1) / (A_(1) * A_(n + 1 + 1)) by logic; with[(sum j in 1..n + 1 + 1, 1 / (A_(j) * A_(j + 1))) = (sum j in 1..n + 1, 1 / (A_(j) * A_(j + 1))) + 1 / (A_(n + 1 + 1) * A_(n + 1 + 1 + 1)) by sum; with[1 <= n + 1 by V[1 * hp(n)]; with[A_(1) + c_(n + 1) * A_(n + 1 + 1 + 1) = c_(n + 1 + 1) * A_(n + 1 + 1) by lem:conechain(walk)[m := m, n := n + 1, A := A, kappa := kappa, c := c]; V[1 * hw6, 1 * hw5, (1 / (A_(1) * A_(n + 1 + 1) * A_(n + 1 + 1 + 1))) * hw8]]]]]]]
+  (free) with[forall j in NN>=1 : j + 1 <= m => c_(j + 1 + 1) + c_(j) = kappa_(j + 1 + 1) * c_(j + 1) by with[j <= m by V[1 * hi2]; logic]; with[m <= m by V[0]; with[(sum j in 1..m + 1, 1 / (A_(j) * A_(j + 1))) = c_(m + 1) / (A_(1) * A_(m + 1 + 1)) by lem:conechain(chain)[m := m, n := m, A := A, kappa := kappa, c := c]; with[A_(1) + c_(m) * A_(m + 1 + 1) = c_(m + 1) * A_(m + 1) by lem:conechain(walk)[m := m, n := m, A := A, kappa := kappa, c := c]; with[c_(m + 1 + 1) + c_(m) = kappa_(m + 1 + 1) * c_(m + 1) by logic; V[1 * hw4, (1 / (A_(1) * A_(m + 1 + 1))) * hw5, (c_(m + 1) / (A_(1) * A_(m + 1 + 1))) * h_4, (1 / A_(1)) * hw6]]]]]]

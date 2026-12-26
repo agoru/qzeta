@@ -41,7 +41,7 @@ namespace QppMathlib
 def thm_cover_core_read.statement : Prop :=
   ∀ (n Lz a h L N kappa : ℕ) (lambda : ℚ) (m : ℕ) (K : Potential n) (rho : Weight n) (C : ℚ) (b : Exponent n), (0 ≤ lambda) → (1 ≤ m) → (0 < C) → (outer_multiplicity_box_at_from_depth_plus K lambda m rho C Lz a h) → (L ≥ Lz) → (N ≥ a * L + h) → ((kappa : ℚ) ≤ lambda * (L : ℚ)) → (lambda * (L : ℚ) < (kappa : ℚ) + (1 : ℚ)) → (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ))) → (L : ℚ) * (2 : ℚ) ^ kappa * (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ C * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N)
 
-/-- [qpp:thm:cover] (core read) (generated) modules/cover/cover.qpp:44 -/
+/-- [qpp:thm:cover] (core read) (generated) modules/cover/cover.qpp:43 -/
 theorem thm_cover_core_read : thm_cover_core_read.statement := by
   intro n Lz a h L N kappa lambda m K rho C b h_1 hp_m hp_C h_2 h_3 h_4 h_5 h_6 h_7
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3; have h_2_4 := h_2.h4
@@ -54,7 +54,7 @@ theorem thm_cover_core_read : thm_cover_core_read.statement := by
 def thm_cover_core_readin.statement : Prop :=
   ∀ (n Lz a h L N kappa : ℕ) (lambda : ℚ) (m : ℕ) (K : Potential n) (rho : Weight n) (c : ℚ) (b : Exponent n), (0 ≤ lambda) → (1 ≤ m) → (0 < c) → (inner_multiplicity_box_at_from_depth_plus K lambda m rho c Lz a h) → (L ≥ Lz) → (N ≥ a * L + h) → ((kappa : ℚ) ≤ lambda * (L : ℚ)) → (lambda * (L : ℚ) < (kappa : ℚ) + (1 : ℚ)) → (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ))) → c * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:cover] (core readin) (generated) modules/cover/cover.qpp:45 -/
+/-- [qpp:thm:cover] (core readin) (generated) modules/cover/cover.qpp:44 -/
 theorem thm_cover_core_readin : thm_cover_core_readin.statement := by
   intro n Lz a h L N kappa lambda m K rho c b h_1 hp_m hp_c h_2 h_3 h_4 h_5 h_6 h_7
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3; have h_2_4 := h_2.h4
@@ -67,7 +67,7 @@ theorem thm_cover_core_readin : thm_cover_core_readin.statement := by
 def thm_cover_core_union.statement : Prop :=
   ∀ (n N L Lp D P : ℕ) (rho : Weight n) (b : Exponent n) (K : Potential n) (Kc : ℕ → Potential n), (L = Lp + D) → (∀ (i : Fin n), (b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → (∃ j : ℕ, (1 ≤ j) ∧ (j ≤ P) ∧ ((Kc j w : ℚ) ≤ (2 : ℚ) ^ D * (K w : ℚ)))) → (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ (∑ p ∈ Finset.Icc (1 : ℕ) P, (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u (Kc p) N Lp then (1 : ℚ) else 0)))
 
-/-- [qpp:thm:cover] (core union) (generated) modules/cover/cover.qpp:46 -/
+/-- [qpp:thm:cover] (core union) (generated) modules/cover/cover.qpp:45 -/
 theorem thm_cover_core_union : thm_cover_core_union.statement := by
   intro n N L Lp D P rho b K Kc h_1 h_2 h_3
   have hw1 : (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (∑ p ∈ Finset.Icc (1 : ℕ) P, (if sublevel_depth_level u (Kc p) N Lp then (1 : ℚ) else 0))) := by
@@ -159,7 +159,7 @@ theorem thm_cover_core_union : thm_cover_core_union.statement := by
 def thm_cover_core_sub.statement : Prop :=
   ∀ (n N L Lp D : ℕ) (rho : Weight n) (b : Exponent n) (K Ku : Potential n), (Lp = L + D) → (∀ (i : Fin n), (b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → ((K w : ℚ) ≤ (2 : ℚ) ^ D * (Ku w : ℚ))) → (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u Ku N Lp then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0))
 
-/-- [qpp:thm:cover] (core sub) (generated) modules/cover/cover.qpp:47 -/
+/-- [qpp:thm:cover] (core sub) (generated) modules/cover/cover.qpp:46 -/
 theorem thm_cover_core_sub : thm_cover_core_sub.statement := by
   intro n N L Lp D rho b K Ku h_1 h_2 h_3
   refine Finset.sum_le_sum (fun u u_mem => ?_)
@@ -235,7 +235,7 @@ theorem thm_cover_core_sub : thm_cover_core_sub.statement := by
 def thm_cover_core_ratio.statement : Prop :=
   ∀ (a b : ℚ) (m : ℕ), (0 < a) → (0 < b) → (1 ≤ m) → (b ≤ a) → a * b ^ m ≤ b * a ^ m
 
-/-- [qpp:thm:cover] (core ratio) (generated) modules/cover/cover.qpp:48 -/
+/-- [qpp:thm:cover] (core ratio) (generated) modules/cover/cover.qpp:47 -/
 theorem thm_cover_core_ratio : thm_cover_core_ratio.statement := by
   intro a b m hp_a hp_b hp_m h_1
   induction m, hp_m using Nat.le_induction with
@@ -262,7 +262,7 @@ theorem thm_cover_core_ratio : thm_cover_core_ratio.statement := by
 def thm_cover_core_lower.statement : Prop :=
   ∀ (L Lp D kappa kp E F m : ℕ) (S Cc : ℚ), (1 ≤ m) → (0 ≤ S) → (0 ≤ Cc) → (L = Lp + D) → ((1 : ℕ) ≤ Lp) → (kappa ≤ kp + E) → ((Lp : ℚ) * (2 : ℚ) ^ kp * S ≤ Cc * (Lp : ℚ) ^ m * (2 : ℚ) ^ F) → (L : ℚ) * (2 : ℚ) ^ kappa * S ≤ (2 : ℚ) ^ E * Cc * (L : ℚ) ^ m * (2 : ℚ) ^ F
 
-/-- [qpp:thm:cover] (core lower) (generated) modules/cover/cover.qpp:49 -/
+/-- [qpp:thm:cover] (core lower) (generated) modules/cover/cover.qpp:48 -/
 theorem thm_cover_core_lower : thm_cover_core_lower.statement := by
   intro L Lp D kappa kp E F m S Cc hp_m h_1 h_2 h_3 h_4 h_5 h_6
   have hw1 : Lp ≤ L := by
@@ -302,7 +302,7 @@ theorem thm_cover_core_lower : thm_cover_core_lower.statement := by
 def thm_cover_core_raise.statement : Prop :=
   ∀ (L Lp D kappa kp E F m : ℕ) (Su S c cu : ℚ), (1 ≤ m) → (0 ≤ Su) → (0 ≤ S) → (0 ≤ c) → (0 ≤ cu) → (Lp = L + D) → (kp ≤ kappa + E) → (Su ≤ S) → ((2 : ℚ) ^ E * c ≤ cu) → (cu * (Lp : ℚ) ^ m * (2 : ℚ) ^ F ≤ (Lp : ℚ) * (2 : ℚ) ^ kp * Su) → c * (L : ℚ) ^ m * (2 : ℚ) ^ F ≤ (L : ℚ) * (2 : ℚ) ^ kappa * S
 
-/-- [qpp:thm:cover] (core raise) (generated) modules/cover/cover.qpp:50 -/
+/-- [qpp:thm:cover] (core raise) (generated) modules/cover/cover.qpp:49 -/
 theorem thm_cover_core_raise : thm_cover_core_raise.statement := by
   intro L Lp D kappa kp E F m Su S c cu hp_m h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   rcases em (L = (0 : ℕ)) with hc1 | hc1
@@ -362,7 +362,7 @@ theorem thm_cover_core_raise : thm_cover_core_raise.statement := by
 def thm_cover_core_shift.statement : Prop :=
   ∀ (L kappa k2 q : ℕ) (lambda lambda2 : ℚ), (1 ≤ q) → (0 ≤ lambda) → (0 ≤ lambda2) → (lambda + (1 : ℚ) / (q : ℚ) ≤ lambda2) → ((kappa : ℚ) ≤ lambda * (L : ℚ)) → (lambda2 * (L : ℚ) < (k2 : ℚ) + (1 : ℚ)) → ∃ t : ℕ, (kappa + t = k2) ∧ (L < q * (t + (1 : ℕ)))
 
-/-- [qpp:thm:cover] (core shift) (generated) modules/cover/cover.qpp:51 -/
+/-- [qpp:thm:cover] (core shift) (generated) modules/cover/cover.qpp:50 -/
 theorem thm_cover_core_shift : thm_cover_core_shift.statement := by
   intro L kappa k2 q lambda lambda2 hp_q h_1 h_2 h_3 h_4 h_5
   have hw1 : (q : ℚ) * (lambda + (1 : ℚ) / (q : ℚ)) ≤ (q : ℚ) * lambda2 := by
@@ -396,7 +396,7 @@ theorem thm_cover_core_shift : thm_cover_core_shift.statement := by
 def thm_cover_core_decay.statement : Prop :=
   ∀ (L t m q : ℕ), (1 ≤ q) → (L < q * (t + (1 : ℕ))) → (L : ℚ) ^ m / (2 : ℚ) ^ t ≤ (q : ℚ) ^ m * ((∏ i ∈ Finset.Icc (1 : ℕ) m, i) : ℚ) * (2 : ℚ) ^ (m + (1 : ℕ))
 
-/-- [qpp:thm:cover] (core decay) (generated) modules/cover/cover.qpp:52 -/
+/-- [qpp:thm:cover] (core decay) (generated) modules/cover/cover.qpp:51 -/
 theorem thm_cover_core_decay : thm_cover_core_decay.statement := by
   intro L t m q hp_q h_1
   have hw1 : (∑ j ∈ Finset.Icc (0 : ℕ) t, ((j : ℚ) + (1 : ℚ)) ^ m / (2 : ℚ) ^ j) ≤ ((∏ i ∈ Finset.Icc (1 : ℕ) m, i) : ℚ) * (2 : ℚ) ^ (m + (1 : ℕ)) := by
@@ -422,7 +422,7 @@ theorem thm_cover_core_decay : thm_cover_core_decay.statement := by
 def thm_cover_core_same.statement : Prop :=
   ∀ (L m m2 kappa E : ℕ) (S C2 : ℚ), (0 ≤ S) → (0 ≤ C2) → (m2 ≤ m) → ((L : ℚ) * (2 : ℚ) ^ kappa * S ≤ C2 * (L : ℚ) ^ m2 * (2 : ℚ) ^ E) → (L : ℚ) * (2 : ℚ) ^ kappa * S ≤ C2 * (L : ℚ) ^ m * (2 : ℚ) ^ E
 
-/-- [qpp:thm:cover] (core same) (generated) modules/cover/cover.qpp:53 -/
+/-- [qpp:thm:cover] (core same) (generated) modules/cover/cover.qpp:52 -/
 theorem thm_cover_core_same : thm_cover_core_same.statement := by
   intro L m m2 kappa E S C2 h_1 h_2 h_3 h_4
   rcases em (L = (0 : ℕ)) with hc1 | hc1
@@ -447,7 +447,7 @@ theorem thm_cover_core_same : thm_cover_core_same.statement := by
 def thm_cover_core_lift.statement : Prop :=
   ∀ (L t kappa k2 m m2 E q : ℕ) (S C2 : ℚ), (1 ≤ q) → (0 ≤ S) → (0 ≤ C2) → (kappa + t = k2) → (L < q * (t + (1 : ℕ))) → ((L : ℚ) * (2 : ℚ) ^ k2 * S ≤ C2 * (L : ℚ) ^ m2 * (2 : ℚ) ^ E) → (L : ℚ) * (2 : ℚ) ^ kappa * S ≤ C2 * (q : ℚ) ^ m2 * ((∏ i ∈ Finset.Icc (1 : ℕ) m2, i) : ℚ) * (2 : ℚ) ^ (m2 + (1 : ℕ)) * (L : ℚ) ^ m * (2 : ℚ) ^ E
 
-/-- [qpp:thm:cover] (core lift) (generated) modules/cover/cover.qpp:54 -/
+/-- [qpp:thm:cover] (core lift) (generated) modules/cover/cover.qpp:53 -/
 theorem thm_cover_core_lift : thm_cover_core_lift.statement := by
   intro L t kappa k2 m m2 E q S C2 hp_q h_1 h_2 h_3 h_4 h_5
   have hw1 : (L : ℚ) ^ m2 / (2 : ℚ) ^ t ≤ (q : ℚ) ^ m2 * ((∏ i ∈ Finset.Icc (1 : ℕ) m2, i) : ℚ) * (2 : ℚ) ^ (m2 + (1 : ℕ)) := by
@@ -487,7 +487,7 @@ theorem thm_cover_core_lift : thm_cover_core_lift.statement := by
 def thm_cover_core_outlevel.statement : Prop :=
   ∀ (n P D E Lc a h L Lp N kappa kp : ℕ) (lambda : ℚ) (m : ℕ) (K : Potential n) (Kc : ℕ → Potential n) (rho : Weight n) (C : ℚ) (Cc : ℕ → ℚ) (b : Exponent n), (0 ≤ lambda) → (1 ≤ m) → (0 < C) → (∀ i, 0 < (Cc i)) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → (∃ j : ℕ, (1 ≤ j) ∧ (j ≤ P) ∧ ((Kc j w : ℚ) ≤ (2 : ℚ) ^ D * (K w : ℚ)))) → (∀ j : ℕ, (1 ≤ j) → (j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc j) lambda m rho (Cc j) Lc a h)) → (L = Lp + D) → (Lp ≥ Lc) → ((1 : ℕ) ≤ Lp) → (N ≥ a * Lp + h) → ((kp : ℚ) ≤ lambda * (Lp : ℚ)) → (lambda * (Lp : ℚ) < (kp : ℚ) + (1 : ℚ)) → (kappa ≤ kp + E) → (∀ (i : Fin n), ((b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ)) ∧ ((2 : ℚ) ^ N * (rho i : ℚ) < (b i : ℚ) + (1 : ℚ))) → ((2 : ℚ) ^ E * (∑ p ∈ Finset.Icc (1 : ℕ) P, Cc p) ≤ C) → (L : ℚ) * (2 : ℚ) ^ kappa * (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ C * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N)
 
-/-- [qpp:thm:cover] (core outlevel) (generated) modules/cover/cover.qpp:55 -/
+/-- [qpp:thm:cover] (core outlevel) (generated) modules/cover/cover.qpp:54 -/
 theorem thm_cover_core_outlevel : thm_cover_core_outlevel.statement := by
   intro n P D E Lc a h L Lp N kappa kp lambda m K Kc rho C Cc b h_1 hp_m hp_C hp_Cc h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12
   have hw1 : ∀ (i : Fin n), (b i : ℚ) ≤ (2 : ℚ) ^ N * (rho i : ℚ) := by
@@ -531,7 +531,7 @@ theorem thm_cover_core_outlevel : thm_cover_core_outlevel.statement := by
 def thm_cover_same.statement : Prop :=
   ∀ (n Lz a h : ℕ) (lambda : ℚ) (m m2 : ℕ) (K : Potential n) (rho : Weight n) (C C2 : ℚ), (0 ≤ lambda) → (1 ≤ m) → (1 ≤ m2) → (0 < C) → (0 < C2) → (outer_multiplicity_box_at_from_depth_plus K lambda m2 rho C2 Lz a h) → (m2 ≤ m) → (C2 ≤ C) → outer_multiplicity_box_at_from_depth_plus K lambda m rho C Lz a h
 
-/-- [qpp:thm:cover] (same) (generated) modules/cover/cover.qpp:56 -/
+/-- [qpp:thm:cover] (same) (generated) modules/cover/cover.qpp:55 -/
 theorem thm_cover_same : thm_cover_same.statement := by
   intro n Lz a h lambda m m2 K rho C C2 h_1 hp_m hp_m2 hp_C hp_C2 h_2 h_3 h_4
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3; have h_2_4 := h_2.h4
@@ -558,7 +558,7 @@ theorem thm_cover_same : thm_cover_same.statement := by
 def thm_cover_gap.statement : Prop :=
   ∀ (n Lz a h : ℕ) (lambda lambda2 : ℚ) (m m2 q : ℕ) (K : Potential n) (rho : Weight n) (C C2 : ℚ), (0 ≤ lambda) → (0 ≤ lambda2) → (1 ≤ m) → (1 ≤ m2) → (1 ≤ q) → (0 < C) → (0 < C2) → (outer_multiplicity_box_at_from_depth_plus K lambda2 m2 rho C2 Lz a h) → (lambda + (1 : ℚ) / (q : ℚ) ≤ lambda2) → (C2 * (q : ℚ) ^ m2 * ((∏ i ∈ Finset.Icc (1 : ℕ) m2, i) : ℚ) * (2 : ℚ) ^ (m2 + (1 : ℕ)) ≤ C) → outer_multiplicity_box_at_from_depth_plus K lambda m rho C Lz a h
 
-/-- [qpp:thm:cover] (gap) (generated) modules/cover/cover.qpp:57 -/
+/-- [qpp:thm:cover] (gap) (generated) modules/cover/cover.qpp:56 -/
 theorem thm_cover_gap : thm_cover_gap.statement := by
   intro n Lz a h lambda lambda2 m m2 q K rho C C2 h_1 h_2 hp_m hp_m2 hp_q hp_C hp_C2 h_3 h_4 h_5
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3; have h_3_4 := h_3.h4
@@ -590,7 +590,7 @@ theorem thm_cover_gap : thm_cover_gap.statement := by
 def thm_cover_outer.statement : Prop :=
   ∀ (n P D E Lz Lc a h : ℕ) (lambda : ℚ) (m : ℕ) (K : Potential n) (Kc : ℕ → Potential n) (rho : Weight n) (C : ℚ) (Cc : ℕ → ℚ), (0 ≤ lambda) → (1 ≤ m) → (0 < C) → (∀ i, 0 < (Cc i)) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → (∃ j : ℕ, (1 ≤ j) ∧ (j ≤ P) ∧ ((Kc j w : ℚ) ≤ (2 : ℚ) ^ D * (K w : ℚ)))) → (∀ j : ℕ, (1 ≤ j) → (j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc j) lambda m rho (Cc j) Lc a h)) → (Lc + D + (1 : ℕ) ≤ Lz) → (lambda * (D : ℚ) ≤ (E : ℚ)) → ((2 : ℚ) ^ E * (∑ p ∈ Finset.Icc (1 : ℕ) P, Cc p) ≤ C) → outer_multiplicity_box_at_from_depth_plus K lambda m rho C Lz a h
 
-/-- [qpp:thm:cover] (outer) (generated) modules/cover/cover.qpp:58 -/
+/-- [qpp:thm:cover] (outer) (generated) modules/cover/cover.qpp:57 -/
 theorem thm_cover_outer : thm_cover_outer.statement := by
   intro n P D E Lz Lc a h lambda m K Kc rho C Cc h_1 hp_m hp_C hp_Cc h_2 h_3 h_4 h_5 h_6
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -655,7 +655,7 @@ theorem thm_cover_outer : thm_cover_outer.statement := by
 def thm_cover_inner.statement : Prop :=
   ∀ (n D E Lz a h hu : ℕ) (lambda : ℚ) (m : ℕ) (K Ku : Potential n) (rho : Weight n) (c cu : ℚ), (0 ≤ lambda) → (1 ≤ m) → (0 < c) → (0 < cu) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → ((K w : ℚ) ≤ (2 : ℚ) ^ D * (Ku w : ℚ))) → (inner_multiplicity_box_at_from_depth_plus Ku lambda m rho cu Lz a hu) → (hu + a * D ≤ h) → (lambda * (D : ℚ) ≤ (E : ℚ)) → ((2 : ℚ) ^ E * c ≤ cu) → inner_multiplicity_box_at_from_depth_plus K lambda m rho c Lz a h
 
-/-- [qpp:thm:cover] (inner) (generated) modules/cover/cover.qpp:59 -/
+/-- [qpp:thm:cover] (inner) (generated) modules/cover/cover.qpp:58 -/
 theorem thm_cover_inner : thm_cover_inner.statement := by
   intro n D E Lz a h hu lambda m K Ku rho c cu h_1 hp_m hp_c hp_cu h_2 h_3 h_4 h_5 h_6
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3; have h_3_4 := h_3.h4
@@ -706,7 +706,7 @@ theorem thm_cover_inner : thm_cover_inner.statement := by
 def thm_cover_points.statement : Prop :=
   ∀ (n P D E Du Eu Lz Lc a h hu : ℕ) (lambda : ℚ) (m : ℕ) (K Ku : Potential n) (Kc : ℕ → Potential n) (rho : Weight n) (c C cu : ℚ) (Cc : ℕ → ℚ), (0 ≤ lambda) → (1 ≤ m) → (0 < c) → (0 < C) → (0 < cu) → (∀ i, 0 < (Cc i)) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → (∃ j : ℕ, (1 ≤ j) ∧ (j ≤ P) ∧ ((Kc j w : ℚ) ≤ (2 : ℚ) ^ D * (K w : ℚ)))) → (∀ j : ℕ, (1 ≤ j) → (j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc j) lambda m rho (Cc j) Lc a h)) → (Lc + D + (1 : ℕ) ≤ Lz) → (lambda * (D : ℚ) ≤ (E : ℚ)) → ((2 : ℚ) ^ E * (∑ p ∈ Finset.Icc (1 : ℕ) P, Cc p) ≤ C) → (∀ w : Point n, (∀ (i : Fin n), (w i : ℚ) ≤ (rho i : ℚ)) → ((K w : ℚ) ≤ (2 : ℚ) ^ Du * (Ku w : ℚ))) → (inner_multiplicity_box_at_from_depth_plus Ku lambda m rho cu Lz a hu) → (hu + a * Du ≤ h) → (lambda * (Du : ℚ) ≤ (Eu : ℚ)) → ((2 : ℚ) ^ Eu * c ≤ cu) → points_multiplicity_box_between_and_from_depth_plus K lambda m rho c C Lz a h
 
-/-- [qpp:thm:cover] (points) (generated) modules/cover/cover.qpp:60 -/
+/-- [qpp:thm:cover] (points) (generated) modules/cover/cover.qpp:59 -/
 theorem thm_cover_points : thm_cover_points.statement := by
   intro n P D E Du Eu Lz Lc a h hu lambda m K Ku Kc rho c C cu Cc h_1 hp_m hp_c hp_C hp_cu hp_Cc h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11
   have h_8_1 := h_8.h1; have h_8_2 := h_8.h2; have h_8_3 := h_8.h3; have h_8_4 := h_8.h4
@@ -726,7 +726,7 @@ namespace Qpp.Modules
 def thm_cover_core_read.statement : Prop :=
   ∀ (n Lz a h L N kappa : Count0) (lambda : Mass0) (m : Count) (K : Potential n) (rho : Weight n) (C : Mass) (b : Exponent n), (outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of C) Lz a h) → (L ≥ Lz) → (N ≥ a * L + h) → (Mass0.ofCount0 kappa ≤ lambda * Mass0.ofCount0 L) → (lambda * Mass0.ofCount0 L < Mass0.ofCount0 kappa + (1 : Mass0)) → (∀ (i : Idx n), (Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) ∧ ((2 : Mass0) ^ N * Mass0.of (rho i) < Mass0.ofCount0 (b i) + (1 : Mass0))) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * boxSum n b (fun u => iverson (sublevel_depth_level u K N L)) ≤ Mass0.of C * Mass0.ofCount0 L ^ Count0.of m * (2 : Mass0) ^ (n * N)
 
-/-- [qpp:thm:cover] (core read) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_read through the bridge (generated) modules/cover/cover.qpp:44 -/
+/-- [qpp:thm:cover] (core read) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_read through the bridge (generated) modules/cover/cover.qpp:43 -/
 theorem thm_cover_core_read : thm_cover_core_read.statement := by
   intro n Lz a h L N kappa lambda m K rho C b
   have hM := QppMathlib.thm_cover_core_read n.toNat Lz.toNat a.toNat h.toNat L.toNat N.toNat kappa.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) C.toRat ((Idx.map Count0.toNat) b)
@@ -737,7 +737,7 @@ theorem thm_cover_core_read : thm_cover_core_read.statement := by
 def thm_cover_core_readin.statement : Prop :=
   ∀ (n Lz a h L N kappa : Count0) (lambda : Mass0) (m : Count) (K : Potential n) (rho : Weight n) (c : Mass) (b : Exponent n), (inner_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of c) Lz a h) → (L ≥ Lz) → (N ≥ a * L + h) → (Mass0.ofCount0 kappa ≤ lambda * Mass0.ofCount0 L) → (lambda * Mass0.ofCount0 L < Mass0.ofCount0 kappa + (1 : Mass0)) → (∀ (i : Idx n), (Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) ∧ ((2 : Mass0) ^ N * Mass0.of (rho i) < Mass0.ofCount0 (b i) + (1 : Mass0))) → Mass0.of c * Mass0.ofCount0 L ^ Count0.of m * (2 : Mass0) ^ (n * N) ≤ Mass0.ofCount0 L * (2 : Mass0) ^ kappa * boxSum n b (fun u => iverson (sublevel_depth_level u K N L))
 
-/-- [qpp:thm:cover] (core readin) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_readin through the bridge (generated) modules/cover/cover.qpp:45 -/
+/-- [qpp:thm:cover] (core readin) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_readin through the bridge (generated) modules/cover/cover.qpp:44 -/
 theorem thm_cover_core_readin : thm_cover_core_readin.statement := by
   intro n Lz a h L N kappa lambda m K rho c b
   have hM := QppMathlib.thm_cover_core_readin n.toNat Lz.toNat a.toNat h.toNat L.toNat N.toNat kappa.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) c.toRat ((Idx.map Count0.toNat) b)
@@ -748,7 +748,7 @@ theorem thm_cover_core_readin : thm_cover_core_readin.statement := by
 def thm_cover_core_union.statement : Prop :=
   ∀ (n N L Lp D P : Count0) (rho : Weight n) (b : Exponent n) (K : Potential n) (Kc : Count0 → Potential n), (L = Lp + D) → (∀ (i : Idx n), Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) → (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (∃ j : Count, (Count0.of j ≤ P) ∧ (Kc (Count0.of j) w ≤ (2 : Mass0) ^ D * K w))) → boxSum n b (fun u => iverson (sublevel_depth_level u K N L)) ≤ rangeSum (1 : Count0) P (fun p => boxSum n b (fun u => iverson (sublevel_depth_level u (Kc p) N Lp)))
 
-/-- [qpp:thm:cover] (core union) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_union through the bridge (generated) modules/cover/cover.qpp:46 -/
+/-- [qpp:thm:cover] (core union) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_union through the bridge (generated) modules/cover/cover.qpp:45 -/
 theorem thm_cover_core_union : thm_cover_core_union.statement := by
   intro n N L Lp D P rho b K Kc
   have hM := QppMathlib.thm_cover_core_union n.toNat N.toNat L.toNat Lp.toNat D.toNat P.toNat ((Idx.map Mass.toPos) rho) ((Idx.map Count0.toNat) b) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) (fun i => (fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) (Kc (Count0.ofNat i)))
@@ -759,7 +759,7 @@ theorem thm_cover_core_union : thm_cover_core_union.statement := by
 def thm_cover_core_sub.statement : Prop :=
   ∀ (n N L Lp D : Count0) (rho : Weight n) (b : Exponent n) (K Ku : Potential n), (Lp = L + D) → (∀ (i : Idx n), Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) → (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (K w ≤ (2 : Mass0) ^ D * Ku w)) → boxSum n b (fun u => iverson (sublevel_depth_level u Ku N Lp)) ≤ boxSum n b (fun u => iverson (sublevel_depth_level u K N L))
 
-/-- [qpp:thm:cover] (core sub) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_sub through the bridge (generated) modules/cover/cover.qpp:47 -/
+/-- [qpp:thm:cover] (core sub) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_sub through the bridge (generated) modules/cover/cover.qpp:46 -/
 theorem thm_cover_core_sub : thm_cover_core_sub.statement := by
   intro n N L Lp D rho b K Ku
   have hM := QppMathlib.thm_cover_core_sub n.toNat N.toNat L.toNat Lp.toNat D.toNat ((Idx.map Mass.toPos) rho) ((Idx.map Count0.toNat) b) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) Ku)
@@ -770,7 +770,7 @@ theorem thm_cover_core_sub : thm_cover_core_sub.statement := by
 def thm_cover_core_ratio.statement : Prop :=
   ∀ (a b : Mass) (m : Count), (b ≤ a) → a * b ^ m ≤ b * a ^ m
 
-/-- [qpp:thm:cover] (core ratio) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_ratio through the bridge (generated) modules/cover/cover.qpp:48 -/
+/-- [qpp:thm:cover] (core ratio) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_ratio through the bridge (generated) modules/cover/cover.qpp:47 -/
 theorem thm_cover_core_ratio : thm_cover_core_ratio.statement := by
   intro a b m
   have hM := QppMathlib.thm_cover_core_ratio a.toRat b.toRat m.toNat
@@ -781,7 +781,7 @@ theorem thm_cover_core_ratio : thm_cover_core_ratio.statement := by
 def thm_cover_core_lower.statement : Prop :=
   ∀ (L Lp D kappa kp E F : Count0) (m : Count) (S Cc : Mass0), (L = Lp + D) → ((1 : Count0) ≤ Lp) → (kappa ≤ kp + E) → (Mass0.ofCount0 Lp * (2 : Mass0) ^ kp * S ≤ Cc * Mass0.ofCount0 Lp ^ Count0.of m * (2 : Mass0) ^ F) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S ≤ (2 : Mass0) ^ E * Cc * Mass0.ofCount0 L ^ Count0.of m * (2 : Mass0) ^ F
 
-/-- [qpp:thm:cover] (core lower) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_lower through the bridge (generated) modules/cover/cover.qpp:49 -/
+/-- [qpp:thm:cover] (core lower) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_lower through the bridge (generated) modules/cover/cover.qpp:48 -/
 theorem thm_cover_core_lower : thm_cover_core_lower.statement := by
   intro L Lp D kappa kp E F m S Cc
   have hM := QppMathlib.thm_cover_core_lower L.toNat Lp.toNat D.toNat kappa.toNat kp.toNat E.toNat F.toNat m.toNat S.toRat Cc.toRat
@@ -792,7 +792,7 @@ theorem thm_cover_core_lower : thm_cover_core_lower.statement := by
 def thm_cover_core_raise.statement : Prop :=
   ∀ (L Lp D kappa kp E F : Count0) (m : Count) (Su S c cu : Mass0), (Lp = L + D) → (kp ≤ kappa + E) → (Su ≤ S) → ((2 : Mass0) ^ E * c ≤ cu) → (cu * Mass0.ofCount0 Lp ^ Count0.of m * (2 : Mass0) ^ F ≤ Mass0.ofCount0 Lp * (2 : Mass0) ^ kp * Su) → c * Mass0.ofCount0 L ^ Count0.of m * (2 : Mass0) ^ F ≤ Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S
 
-/-- [qpp:thm:cover] (core raise) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_raise through the bridge (generated) modules/cover/cover.qpp:50 -/
+/-- [qpp:thm:cover] (core raise) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_raise through the bridge (generated) modules/cover/cover.qpp:49 -/
 theorem thm_cover_core_raise : thm_cover_core_raise.statement := by
   intro L Lp D kappa kp E F m Su S c cu
   have hM := QppMathlib.thm_cover_core_raise L.toNat Lp.toNat D.toNat kappa.toNat kp.toNat E.toNat F.toNat m.toNat Su.toRat S.toRat c.toRat cu.toRat
@@ -803,7 +803,7 @@ theorem thm_cover_core_raise : thm_cover_core_raise.statement := by
 def thm_cover_core_shift.statement : Prop :=
   ∀ (L kappa k2 : Count0) (q : Count) (lambda lambda2 : Mass0), (lambda + (1 : Mass0) / Mass0.ofCount0 (Count0.of q) ≤ lambda2) → (Mass0.ofCount0 kappa ≤ lambda * Mass0.ofCount0 L) → (lambda2 * Mass0.ofCount0 L < Mass0.ofCount0 k2 + (1 : Mass0)) → ∃ t : Count0, (kappa + t = k2) ∧ (L < Count0.of q * (t + (1 : Count0)))
 
-/-- [qpp:thm:cover] (core shift) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_shift through the bridge (generated) modules/cover/cover.qpp:51 -/
+/-- [qpp:thm:cover] (core shift) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_shift through the bridge (generated) modules/cover/cover.qpp:50 -/
 theorem thm_cover_core_shift : thm_cover_core_shift.statement := by
   intro L kappa k2 q lambda lambda2
   have hM := QppMathlib.thm_cover_core_shift L.toNat kappa.toNat k2.toNat q.toNat lambda.toRat lambda2.toRat
@@ -814,7 +814,7 @@ theorem thm_cover_core_shift : thm_cover_core_shift.statement := by
 def thm_cover_core_decay.statement : Prop :=
   ∀ (L t m : Count0) (q : Count), (L < Count0.of q * (t + (1 : Count0))) → Mass0.ofCount0 L ^ m / (2 : Mass0) ^ t ≤ Mass0.ofCount0 (Count0.of q) ^ m * Mass0.ofCount0 (rangeProd (1 : Count0) m (fun i => i)) * (2 : Mass0) ^ (m + (1 : Count0))
 
-/-- [qpp:thm:cover] (core decay) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_decay through the bridge (generated) modules/cover/cover.qpp:52 -/
+/-- [qpp:thm:cover] (core decay) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_decay through the bridge (generated) modules/cover/cover.qpp:51 -/
 theorem thm_cover_core_decay : thm_cover_core_decay.statement := by
   intro L t m q
   have hM := QppMathlib.thm_cover_core_decay L.toNat t.toNat m.toNat q.toNat
@@ -825,7 +825,7 @@ theorem thm_cover_core_decay : thm_cover_core_decay.statement := by
 def thm_cover_core_same.statement : Prop :=
   ∀ (L m m2 kappa E : Count0) (S C2 : Mass0), (m2 ≤ m) → (Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S ≤ C2 * Mass0.ofCount0 L ^ m2 * (2 : Mass0) ^ E) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S ≤ C2 * Mass0.ofCount0 L ^ m * (2 : Mass0) ^ E
 
-/-- [qpp:thm:cover] (core same) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_same through the bridge (generated) modules/cover/cover.qpp:53 -/
+/-- [qpp:thm:cover] (core same) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_same through the bridge (generated) modules/cover/cover.qpp:52 -/
 theorem thm_cover_core_same : thm_cover_core_same.statement := by
   intro L m m2 kappa E S C2
   have hM := QppMathlib.thm_cover_core_same L.toNat m.toNat m2.toNat kappa.toNat E.toNat S.toRat C2.toRat
@@ -836,7 +836,7 @@ theorem thm_cover_core_same : thm_cover_core_same.statement := by
 def thm_cover_core_lift.statement : Prop :=
   ∀ (L t kappa k2 m m2 E : Count0) (q : Count) (S C2 : Mass0), (kappa + t = k2) → (L < Count0.of q * (t + (1 : Count0))) → (Mass0.ofCount0 L * (2 : Mass0) ^ k2 * S ≤ C2 * Mass0.ofCount0 L ^ m2 * (2 : Mass0) ^ E) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * S ≤ C2 * Mass0.ofCount0 (Count0.of q) ^ m2 * Mass0.ofCount0 (rangeProd (1 : Count0) m2 (fun i => i)) * (2 : Mass0) ^ (m2 + (1 : Count0)) * Mass0.ofCount0 L ^ m * (2 : Mass0) ^ E
 
-/-- [qpp:thm:cover] (core lift) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_lift through the bridge (generated) modules/cover/cover.qpp:54 -/
+/-- [qpp:thm:cover] (core lift) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_lift through the bridge (generated) modules/cover/cover.qpp:53 -/
 theorem thm_cover_core_lift : thm_cover_core_lift.statement := by
   intro L t kappa k2 m m2 E q S C2
   have hM := QppMathlib.thm_cover_core_lift L.toNat t.toNat kappa.toNat k2.toNat m.toNat m2.toNat E.toNat q.toNat S.toRat C2.toRat
@@ -847,7 +847,7 @@ theorem thm_cover_core_lift : thm_cover_core_lift.statement := by
 def thm_cover_core_outlevel.statement : Prop :=
   ∀ (n P D E Lc a h L Lp N kappa kp : Count0) (lambda : Mass0) (m : Count) (K : Potential n) (Kc : Count0 → Potential n) (rho : Weight n) (C : Mass) (Cc : Count0 → Mass) (b : Exponent n), (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (∃ j : Count, (Count0.of j ≤ P) ∧ (Kc (Count0.of j) w ≤ (2 : Mass0) ^ D * K w))) → (∀ j : Count, (Count0.of j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc (Count0.of j)) lambda (Count0.of m) rho (Mass0.of (Cc (Count0.of j))) Lc a h)) → (L = Lp + D) → (Lp ≥ Lc) → ((1 : Count0) ≤ Lp) → (N ≥ a * Lp + h) → (Mass0.ofCount0 kp ≤ lambda * Mass0.ofCount0 Lp) → (lambda * Mass0.ofCount0 Lp < Mass0.ofCount0 kp + (1 : Mass0)) → (kappa ≤ kp + E) → (∀ (i : Idx n), (Mass0.ofCount0 (b i) ≤ (2 : Mass0) ^ N * Mass0.of (rho i)) ∧ ((2 : Mass0) ^ N * Mass0.of (rho i) < Mass0.ofCount0 (b i) + (1 : Mass0))) → ((2 : Mass0) ^ E * rangeSum (1 : Count0) P (fun p => Mass0.of (Cc p)) ≤ Mass0.of C) → Mass0.ofCount0 L * (2 : Mass0) ^ kappa * boxSum n b (fun u => iverson (sublevel_depth_level u K N L)) ≤ Mass0.of C * Mass0.ofCount0 L ^ Count0.of m * (2 : Mass0) ^ (n * N)
 
-/-- [qpp:thm:cover] (core outlevel) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_outlevel through the bridge (generated) modules/cover/cover.qpp:55 -/
+/-- [qpp:thm:cover] (core outlevel) over the kernel: from its Mathlib reading QppMathlib.thm_cover_core_outlevel through the bridge (generated) modules/cover/cover.qpp:54 -/
 theorem thm_cover_core_outlevel : thm_cover_core_outlevel.statement := by
   intro n P D E Lc a h L Lp N kappa kp lambda m K Kc rho C Cc b
   have hM := QppMathlib.thm_cover_core_outlevel n.toNat P.toNat D.toNat E.toNat Lc.toNat a.toNat h.toNat L.toNat Lp.toNat N.toNat kappa.toNat kp.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) (fun i => (fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) (Kc (Count0.ofNat i))) ((Idx.map Mass.toPos) rho) C.toRat (fun i => Mass.toRat (Cc (Count0.ofNat i))) ((Idx.map Count0.toNat) b)
@@ -858,7 +858,7 @@ theorem thm_cover_core_outlevel : thm_cover_core_outlevel.statement := by
 def thm_cover_same.statement : Prop :=
   ∀ (n Lz a h : Count0) (lambda : Mass0) (m m2 : Count) (K : Potential n) (rho : Weight n) (C C2 : Mass), (outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m2) rho (Mass0.of C2) Lz a h) → (Count0.of m2 ≤ Count0.of m) → (Mass0.of C2 ≤ Mass0.of C) → outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of C) Lz a h
 
-/-- [qpp:thm:cover] (same) over the kernel: from its Mathlib reading QppMathlib.thm_cover_same through the bridge (generated) modules/cover/cover.qpp:56 -/
+/-- [qpp:thm:cover] (same) over the kernel: from its Mathlib reading QppMathlib.thm_cover_same through the bridge (generated) modules/cover/cover.qpp:55 -/
 theorem thm_cover_same : thm_cover_same.statement := by
   intro n Lz a h lambda m m2 K rho C C2
   have hM := QppMathlib.thm_cover_same n.toNat Lz.toNat a.toNat h.toNat lambda.toRat m.toNat m2.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) C.toRat C2.toRat
@@ -869,7 +869,7 @@ theorem thm_cover_same : thm_cover_same.statement := by
 def thm_cover_gap.statement : Prop :=
   ∀ (n Lz a h : Count0) (lambda lambda2 : Mass0) (m m2 q : Count) (K : Potential n) (rho : Weight n) (C C2 : Mass), (outer_multiplicity_box_at_from_depth_plus K lambda2 (Count0.of m2) rho (Mass0.of C2) Lz a h) → (lambda + (1 : Mass0) / Mass0.ofCount0 (Count0.of q) ≤ lambda2) → (Mass0.of C2 * Mass0.ofCount0 (Count0.of q) ^ Count0.of m2 * Mass0.ofCount0 (rangeProd (1 : Count0) (Count0.of m2) (fun i => i)) * (2 : Mass0) ^ (Count0.of m2 + (1 : Count0)) ≤ Mass0.of C) → outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of C) Lz a h
 
-/-- [qpp:thm:cover] (gap) over the kernel: from its Mathlib reading QppMathlib.thm_cover_gap through the bridge (generated) modules/cover/cover.qpp:57 -/
+/-- [qpp:thm:cover] (gap) over the kernel: from its Mathlib reading QppMathlib.thm_cover_gap through the bridge (generated) modules/cover/cover.qpp:56 -/
 theorem thm_cover_gap : thm_cover_gap.statement := by
   intro n Lz a h lambda lambda2 m m2 q K rho C C2
   have hM := QppMathlib.thm_cover_gap n.toNat Lz.toNat a.toNat h.toNat lambda.toRat lambda2.toRat m.toNat m2.toNat q.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((Idx.map Mass.toPos) rho) C.toRat C2.toRat
@@ -880,7 +880,7 @@ theorem thm_cover_gap : thm_cover_gap.statement := by
 def thm_cover_outer.statement : Prop :=
   ∀ (n P D E Lz Lc a h : Count0) (lambda : Mass0) (m : Count) (K : Potential n) (Kc : Count0 → Potential n) (rho : Weight n) (C : Mass) (Cc : Count0 → Mass), (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (∃ j : Count, (Count0.of j ≤ P) ∧ (Kc (Count0.of j) w ≤ (2 : Mass0) ^ D * K w))) → (∀ j : Count, (Count0.of j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc (Count0.of j)) lambda (Count0.of m) rho (Mass0.of (Cc (Count0.of j))) Lc a h)) → (Lc + D + (1 : Count0) ≤ Lz) → (lambda * Mass0.ofCount0 D ≤ Mass0.ofCount0 E) → ((2 : Mass0) ^ E * rangeSum (1 : Count0) P (fun p => Mass0.of (Cc p)) ≤ Mass0.of C) → outer_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of C) Lz a h
 
-/-- [qpp:thm:cover] (outer) over the kernel: from its Mathlib reading QppMathlib.thm_cover_outer through the bridge (generated) modules/cover/cover.qpp:58 -/
+/-- [qpp:thm:cover] (outer) over the kernel: from its Mathlib reading QppMathlib.thm_cover_outer through the bridge (generated) modules/cover/cover.qpp:57 -/
 theorem thm_cover_outer : thm_cover_outer.statement := by
   intro n P D E Lz Lc a h lambda m K Kc rho C Cc
   have hM := QppMathlib.thm_cover_outer n.toNat P.toNat D.toNat E.toNat Lz.toNat Lc.toNat a.toNat h.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) (fun i => (fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) (Kc (Count0.ofNat i))) ((Idx.map Mass.toPos) rho) C.toRat (fun i => Mass.toRat (Cc (Count0.ofNat i)))
@@ -891,7 +891,7 @@ theorem thm_cover_outer : thm_cover_outer.statement := by
 def thm_cover_inner.statement : Prop :=
   ∀ (n D E Lz a h hu : Count0) (lambda : Mass0) (m : Count) (K Ku : Potential n) (rho : Weight n) (c cu : Mass), (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (K w ≤ (2 : Mass0) ^ D * Ku w)) → (inner_multiplicity_box_at_from_depth_plus Ku lambda (Count0.of m) rho (Mass0.of cu) Lz a hu) → (hu + a * D ≤ h) → (lambda * Mass0.ofCount0 D ≤ Mass0.ofCount0 E) → ((2 : Mass0) ^ E * Mass0.of c ≤ Mass0.of cu) → inner_multiplicity_box_at_from_depth_plus K lambda (Count0.of m) rho (Mass0.of c) Lz a h
 
-/-- [qpp:thm:cover] (inner) over the kernel: from its Mathlib reading QppMathlib.thm_cover_inner through the bridge (generated) modules/cover/cover.qpp:59 -/
+/-- [qpp:thm:cover] (inner) over the kernel: from its Mathlib reading QppMathlib.thm_cover_inner through the bridge (generated) modules/cover/cover.qpp:58 -/
 theorem thm_cover_inner : thm_cover_inner.statement := by
   intro n D E Lz a h hu lambda m K Ku rho c cu
   have hM := QppMathlib.thm_cover_inner n.toNat D.toNat E.toNat Lz.toNat a.toNat h.toNat hu.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) Ku) ((Idx.map Mass.toPos) rho) c.toRat cu.toRat
@@ -902,7 +902,7 @@ theorem thm_cover_inner : thm_cover_inner.statement := by
 def thm_cover_points.statement : Prop :=
   ∀ (n P D E Du Eu Lz Lc a h hu : Count0) (lambda : Mass0) (m : Count) (K Ku : Potential n) (Kc : Count0 → Potential n) (rho : Weight n) (c C cu : Mass) (Cc : Count0 → Mass), (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (∃ j : Count, (Count0.of j ≤ P) ∧ (Kc (Count0.of j) w ≤ (2 : Mass0) ^ D * K w))) → (∀ j : Count, (Count0.of j ≤ P) → (outer_multiplicity_box_at_from_depth_plus (Kc (Count0.of j)) lambda (Count0.of m) rho (Mass0.of (Cc (Count0.of j))) Lc a h)) → (Lc + D + (1 : Count0) ≤ Lz) → (lambda * Mass0.ofCount0 D ≤ Mass0.ofCount0 E) → ((2 : Mass0) ^ E * rangeSum (1 : Count0) P (fun p => Mass0.of (Cc p)) ≤ Mass0.of C) → (∀ w : Point n, (∀ (i : Idx n), w i ≤ Mass0.of (rho i)) → (K w ≤ (2 : Mass0) ^ Du * Ku w)) → (inner_multiplicity_box_at_from_depth_plus Ku lambda (Count0.of m) rho (Mass0.of cu) Lz a hu) → (hu + a * Du ≤ h) → (lambda * Mass0.ofCount0 Du ≤ Mass0.ofCount0 Eu) → ((2 : Mass0) ^ Eu * Mass0.of c ≤ Mass0.of cu) → points_multiplicity_box_between_and_from_depth_plus K lambda (Count0.of m) rho (Mass0.of c) (Mass0.of C) Lz a h
 
-/-- [qpp:thm:cover] (points) over the kernel: from its Mathlib reading QppMathlib.thm_cover_points through the bridge (generated) modules/cover/cover.qpp:60 -/
+/-- [qpp:thm:cover] (points) over the kernel: from its Mathlib reading QppMathlib.thm_cover_points through the bridge (generated) modules/cover/cover.qpp:59 -/
 theorem thm_cover_points : thm_cover_points.statement := by
   intro n P D E Du Eu Lz Lc a h hu lambda m K Ku Kc rho c C cu Cc
   have hM := QppMathlib.thm_cover_points n.toNat P.toNat D.toNat E.toNat Du.toNat Eu.toNat Lz.toNat Lc.toNat a.toNat h.toNat hu.toNat lambda.toRat m.toNat ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) K) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) Ku) (fun i => (fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Mass0.ofNNRat) u))) (Kc (Count0.ofNat i))) ((Idx.map Mass.toPos) rho) c.toRat C.toRat cu.toRat (fun i => Mass.toRat (Cc (Count0.ofNat i)))

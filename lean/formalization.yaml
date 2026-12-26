@@ -1,26 +1,57 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# formalization.yaml v0.4: the Palomar metadata of the Lake project lean/. Its entries are the sections of the article
-# that print rows, one Comparator configuration lean/QppPalomar/NAME/comparator.json for each, each submitted as an
-# entry of its own: qpp/modlean.py --palomar generates the Challenge, the Solution and the configuration of each from
-# the generated Lean of the modules, and writes status.scope and the alignment here. The fields on authorship,
-# automation and review are declarations of the author: check them before any submission.
+# formalization.yaml v0.4: the Palomar metadata of the Lake project lean/. Its entry is palomar/, written by hand:
+# its Challenge states the theorems over Mathlib, and its Solution proves them, those on the formed corner from the Q++
+# sources of the formed corner, and those on the pencil in QppBridge/Pencil. Results are named by the labels of
+# latex/article.tex.
+# The alignment lists the theorems of the entry and the rows of the modules, generated and proved in QppModules.
 version: "v0.4"
 
 project:
-  name: "Formal sources of \"Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings\""
+  name: "Igusa's local zeta functions of the formed corner and of a pencil with one base point: rational forms and poles"
   description: >-
-    Q++ is the expression language of the article, over the counts (the
-    positive integers) and the masses (the positive rationals). Its kernel
-    has three symbols, 1, + and /. There is no zero: NN and QQ>=0 add an
-    absent value to the counts and the masses, and a difference is the
-    deficit max(a - b, 0), absent when a <= b. The kernel builds the counts
-    as an inductive type and the masses as pairs of counts, on Lean core
-    alone; a bridge shows them equivalent to Mathlib's positive naturals and
-    rationals. Each module of the article is written in Q++, and its rows
-    are generated in Lean, each proved over Mathlib and stated again over
-    the kernel. The Palomar entries are the sections of the article that
-    print rows: each states the rows that its section prints over Mathlib's
-    rationals and naturals.
+    Theorems on Igusa's local zeta functions of two families of germs at a
+    prime p. The monodromy conjecture asks that every pole of Z_0 give an
+    eigenvalue of the monodromy; a resolution gives a list of candidate poles,
+    many of which are not poles, and the work on a family is to decide which
+    candidates are poles and of which order. The theorems decide it for the
+    candidate poles named below, at every prime at which the hypotheses hold
+    at the points over F_p, while Denef's formula on an embedded resolution
+    reads Z_0 at almost all primes. (1) The formed corner f = h^k0 (1 + e) + g
+    + t, a polynomial in n >= 2 variables with integer coefficients whose
+    tangent cone is the power h^k0 (k0 >= 2) of a form h of degree delta,
+    perturbed by a form g of degree k0 delta + d. For n >= 3 with delta >= 2,
+    and for n = 2 with delta >= 3, when h = 0 is smooth, h is not a monomial
+    in any linear coordinates, so the germ is degenerate for its Newton
+    polyhedron in every system of coordinates at the origin and the formula of
+    Denef and Hoornaert for non-degenerate polynomials does not apply; the
+    cases delta = 1 (semiquasihomogeneous) and n = 2 (plane curves) are
+    classical, and the theorems include them. At every prime p that does not
+    divide gcd(k0, d) and at which the hypersurface h = 0 is smooth, and meets
+    g = 0 transversally, at its points over F_p: Z_0 is a rational function of
+    T = p^(-s) with an explicit numerator read on three numbers of points over
+    F_p, and so extends to a meromorphic function on the complex plane; for
+    delta > n, and for delta < n with s_S > -1, the candidate pole s_S =
+    -nu_S/N_S of the corner is a pole exactly when h has a nonzero zero modulo
+    p, which for delta < n holds at every such prime; at the walls delta = n
+    and s_S = -1, where s_S meets another candidate pole, the pole has order
+    two exactly when an explicit count of points over F_p is not zero. (2) The
+    product f of k >= 2 members y^(m-1) z - x^m + c_i y^m of a pencil of plane
+    curves with one base point, with the c_i in Z_p, and its zeta functions
+    with a character omega of Z_p^x trivial on 1 + pZ_p, at every prime: the
+    reduction of Z_f(omega) to the zeta function of one member in the variable
+    T^k and two zeta functions in one variable, the closed forms of the zeta
+    functions of one member, the meromorphic continuation of Z_0(s, omega),
+    and that the candidate pole -3/(mk) of the exceptional plane is a pole
+    exactly when m = 2 and omega^(2k) = 1. The theorems are stated over
+    Mathlib (the Haar measure of Z_p^n, the meromorphic order, the
+    multiplicative characters of Z/p). Those on the formed corner are proved
+    from a development in Q++, an expression language over the positive
+    integers and the positive rationals whose Lean is generated from it; a
+    one-way bridge reads its theorems as statements on Mathlib's polynomials,
+    Haar measure and meromorphic functions. Those on the pencil are proved
+    over Mathlib. The repository also holds the Lean of the rows of every
+    section of the article, generated from the Q++ modules and proved, which
+    the entry does not compare.
   authors:
     - name: "Agostino Russo"
       orcid: "0009-0004-5240-9403"
@@ -33,8 +64,8 @@ project:
       github: "agoru"
 
 classification:
-  arxiv: ["math.AG", "math.NT", "math.LO"]
-  msc2020: ["14B05", "11S40", "32S40", "03B35", "68V15"]
+  arxiv: ["math.AG", "math.NT"]
+  msc2020: ["14B05", "11S40", "32S40"]
 
 sources:
   - title: "Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings"
@@ -46,26 +77,272 @@ sources:
     relationship: "formalizes"
     license: "CC-BY-4.0"
     author_endorsement: "participated"
+    note: >-
+      The record of all versions of the article. The Lean of the modules
+      states the rows that its sections print. This file names the results of
+      the article by the labels of its LaTeX source, latex/article.tex
+      (thm:corner, cor:wall, ...); in the printed article thm:corner is
+      Theorem 5.2, cor:wall Corollary 5.4, thm:everyprime Theorem 5.10 and
+      thm:pencil Theorem 5.28, and a source written label(key) is the row key
+      of the item with that label in its Q++ module.
+  - title: "Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings"
+    authors:
+      - "Agostino Russo"
+    type: "paper"
+    id: "doi:10.5281/zenodo.24716719"
+    location: "https://doi.org/10.5281/zenodo.24716719"
+    relationship: "adapts"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: >-
+      The version of the article that these sources follow. The entry adapts
+      its clauses on Z_0: integer coefficients in place of p-integral
+      rational ones, and the hypotheses at the points over F_p without those
+      over the rationals (fidelity).
+  - title: "Report on Igusa's local zeta function"
+    authors:
+      - "J. Denef"
+    type: "paper"
+    id: "Seminaire Bourbaki, Vol. 1990/91, Exp. No. 741, Asterisque 201-203 (1991), 359-386"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The definition of Igusa's local zeta function Z_0 and its relation to
+      the Poincare series of the numbers of solutions modulo p^k, which the
+      entry states and uses.
+  - title: "Newton polyhedra and Igusa's local zeta function"
+    authors:
+      - "J. Denef"
+      - "K. Hoornaert"
+    type: "paper"
+    id: "doi:10.1006/jnth.2000.2606"
+    location: "https://doi.org/10.1006/jnth.2000.2606"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The method of the article for Z_0 of the formed corner (the charts of
+      one blow-up and the positivity argument for the largest candidate
+      pole); its theorem on non-degenerate polynomials does not apply to the
+      formed corner, whose initial form on the face of weight one is h^k0.
+  - title: "Igusa's local zeta functions of semiquasihomogeneous polynomials"
+    authors:
+      - "W. A. Zuniga-Galindo"
+    type: "paper"
+    id: "doi:10.1090/S0002-9947-01-02323-6"
+    location: "https://doi.org/10.1090/S0002-9947-01-02323-6"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Its theorem 3.5 gives Igusa's zeta function of a semiquasihomogeneous
+      polynomial on Z_p^n, with its rationality at every prime; the article
+      cites it for h = x_1, the case delta = 1 of the formed corner, where f
+      is semiquasihomogeneous. The theorems of the entry on the formed corner
+      include that case, which is classical.
+  - title: "Demonstration d'une hypothese de M. Artin; Bemerkung zur vorstehenden Arbeit von Herrn Chevalley"
+    authors:
+      - "C. Chevalley"
+      - "E. Warning"
+    type: "paper"
+    id: "Abh. Math. Sem. Univ. Hamburg 11 (1935), 73-75 and 76-83"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      The theorem of Chevalley and Warning, used through Mathlib's
+      char_dvd_card_solutions: a form of degree delta < n has a nonzero zero
+      modulo p, which gives the clause alwaysPole from thm:corner (iii). The
+      article does not cite it.
+  - title: "Monodromy conjecture for some surface singularities"
+    authors:
+      - "E. Artal Bartolo"
+      - "P. Cassou-Nogues"
+      - "I. Luengo"
+      - "A. Melle Hernandez"
+    type: "paper"
+    id: "doi:10.1016/S0012-9593(02)01100-X"
+    location: "https://doi.org/10.1016/S0012-9593(02)01100-X"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The superisolated surface singularities, whose tangent cone is reduced;
+      the tangent cone h^k0 of the formed corner, with k0 >= 2, is not. The
+      article quotes it for the zeta function of the monodromy of a
+      homogeneous polynomial in three variables, which gives the candidate
+      pole of the exceptional plane of the pencil its root of unity.
+  - title: "Denef-Loeser zeta functions of suspensions and Le-Yomdin singularities"
+    authors:
+      - "E. Artal Bartolo"
+      - "P. D. Gonzalez Perez"
+      - "M. Gonzalez Villa"
+      - "E. Leon-Cardenal"
+    type: "paper"
+    id: "arXiv:2604.24523v1"
+    location: "https://doi.org/10.48550/arXiv.2604.24523"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Preprint. The Le-Yomdin singularities, whose tangent cone is reduced for
+      n >= 2; the tangent cone h^k0 of the formed corner is not.
+  - title: "Fonctions d'Igusa p-adiques et polynomes de Bernstein"
+    authors:
+      - "F. Loeser"
+    type: "paper"
+    id: "doi:10.2307/2374537"
+    location: "https://doi.org/10.2307/2374537"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The poles of Igusa's zeta function of plane curves and the monodromy
+      conjecture for them; the case n = 2 of the formed corner is a plane
+      curve, which the theorems of the entry include.
+  - title: "Holomorphy of Igusa's and topological zeta functions for homogeneous polynomials"
+    authors:
+      - "B. Rodrigues"
+      - "W. Veys"
+    type: "paper"
+    id: "doi:10.2140/pjm.2001.201.429"
+    location: "https://doi.org/10.2140/pjm.2001.201.429"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The article cites its theorem 4.2 for the monodromy conjecture for
+      Igusa's zeta functions with a character of the pencil with k >= 3, where
+      the Euler characteristic of the complement of the curve is not zero, at
+      almost all primes; the entry gives these zeta functions at every prime
+      and decides the candidate -3/(mk).
 
 related_formalizations: []
 
 status:
   scope: >-
-    The 4 Comparator configurations, one for each section of the article that prints rows, each a Palomar entry of its
-    own: QppPalomar/Theory/comparator.json, the 87 rows of the section "Least action over the positive rationals"
-    (modules sizes, root, costs); QppPalomar/Counts/comparator.json, the 79 rows of the section "The pair read on
-    counts" (modules charts, compare, pivots, cover, pair); QppPalomar/Tools/comparator.json, the 75 rows of the
-    section "Tools on a resolution" (modules onevar, lifts, twist, frames, dual, string, parity, cell, zeta);
-    QppPalomar/Across/comparator.json, the 96 rows of the section "Germs with a degenerate tangent cone" (modules
-    corner, everyprime, corner, pencil). Each row is a closed statement over the positive rationals and the counts (an
-    identity, an inequality, or the value of a pole or of its residue), stated over Mathlib's rationals and naturals
-    with the hypotheses that the row names. The geometric statements that the article reads on these rows (the zeta
-    functions of a polynomial on a resolution, the monodromy of its Milnor fibre, the number of points of a reduction
-    at a good prime) rest on the cited facts of the modules (fact:zetatop, fact:acampo, fact:suspension and the
-    others), which are not formalized.
+    palomar/comparator.json, the entry (results of the article named by their printed numbers and by the labels of
+    latex/article.tex): seventeen theorems on Igusa's local zeta functions of two families of germs at a prime p, stated
+    over Mathlib (Haar integrals over Z_p^n and (pZ_p)^n, meromorphicOrderAt, MulChar (ZMod p) C). Seven are on the
+    local zeta function Z_0(s) of the formed corner f = h^k0 (1 + e) + g + t (IgusaCorner): its rational form in T =
+    p^(-s), its meromorphic continuation, whether the candidate pole s_S = -nu_S/N_S is a pole (for delta > n, and for
+    delta < n with s_S > -1), that it is one at every such prime for delta < n, and whether the walls delta = n and
+    s_S = -1 are poles of order two; each is proved from the Q++ sources of the formed corner by a one-way bridge over
+    Mathlib. Of the article, they state the rational form of Z_0 (Theorem 5.10 (iii), thm:everyprime, and the part on
+    Z_0 of Theorem 5.2 (i), thm:corner) and the dichotomies of Theorem 5.2 (iii), Corollary 5.4, cor:wall, and Theorem
+    5.2 (vii) at s_S = -1, whether a pole and of which order, each at a prime where the hypotheses hold at the points
+    over F_p; the clause alwaysPole adds to Theorem 5.2 (iii) the theorem of Chevalley and Warning. Ten are on the
+    product of k >= 2 members of a pencil of plane curves with one base point and its zeta functions with a character
+    (IgusaPencil), Theorem 5.28 (i) to (iii), thm:pencil, at every prime: the homogeneity Z_0(s, omega) = p^(-3)
+    T^(mk) Z_f(omega), the vanishing and the reduction to one member of (i), the zeta functions in one variable of
+    (i), the three closed forms of one member of (ii), the meromorphic continuation of Z_0(s, omega) and the dichotomy
+    of (iii); they are proved over Mathlib in QppBridge/Pencil. Every theorem and corollary of the article has its
+    rows generated from the Q++ modules and proved in QppModules (the alignment below), which the entry does not
+    compare; its other statements are declared gaps, not formalized: the values at the poles that these clauses give,
+    although they follow from the rational form (the value of (1 - X_S) Z_0 at s_S in thm:corner (iii), its closed
+    form and signs for gamma = 1 and the criteria for s_S < -1 at gamma = 1, the leading coefficient of cor:wall, the
+    value at T = p in thm:corner (vii) and its value for s_S < -1); the statements of thm:pivots, thm:cover and
+    thm:pair on the numbers of points, and the roots of thm:multiroot (i), beyond their rows; the other statements on
+    Igusa's zeta functions, of the formed corner with a character or at every prime, and of the families of the other
+    sections (thm:corner (vi), thm:everyprime (i) and (ii), thm:level (i), thm:strata (iii), thm:contact (d) and (e));
+    the statements on the topological zeta function (in thm:corner (i), (ii), (iv), (vi) and (vii), thm:level (ii),
+    (iv) and (vi), thm:strata (i) and (ii), thm:contact (a) to (c), thm:multiroot (ii) and (iii)); the monodromy, its
+    zeta function, the Milnor fibre, the Milnor number, the log canonical threshold and the Bernstein-Sato polynomial
+    (thm:corner (v), thm:level (iii) to (vii), cor:cornermonodromy, cor:levelmonodromy, cor:levelthree, cor:levelfour,
+    cor:towerreach, cor:contactmonodromy, thm:contact (a) and (c), thm:multiroot (ii) and (iii), thm:pencil (iv),
+    thm:strata (ii)), which Mathlib cannot state today (no embedded resolution, no Euler characteristic of a complex
+    variety, no Milnor fibration, no Weyl algebra); and the clauses at every large prime (the points of Sigma over F_p
+    in thm:corner (iii) and cor:wall for n >= 3, the signs of thm:corner (vii) for s_S < -1), which need the Weil
+    bounds. The case delta = 1 of thm:corner (vii) on Z_0 is a theorem of Zuniga-Galindo, cited and not entered. The
+    main results of the article on the topological zeta function, on the monodromy and on the local monodromy
+    conjecture are not in the entry: Mathlib has no embedded resolution of singularities, no Euler characteristic of a
+    complex variety, no Milnor fibration and no Bernstein-Sato polynomial, and a definition of these objects written
+    for the entry from the data of a resolution would stand in for the standard notion. The rational identities and
+    inequalities on which the article reads them are their rows, generated and proved in QppModules (Corner for
+    thm:corner and cor:cornermonodromy, Pencil for thm:pencil, and the others by module), and listed in the alignment
+    below.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "IgusaCorner.rational"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.continuation"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.pole"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.above"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.alwaysPole"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.wall"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaCorner.minusOne"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.pencilHomogeneous"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.pencilVanish"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.pencilReduction"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.vpow"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.etaChar"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.memberVanish"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.memberChar"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.memberOne"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.pencilContinuation"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
+    - declaration: "IgusaPencil.pencilPole"
+      file: "palomar/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/comparator.json"
 
 automation:
   methods:
@@ -93,16 +370,55 @@ fidelity:
     None in the rows: the Lean statements are generated from the Q++ source by
     qpp/kernel.py. The article states each row under the hypotheses of its
     item, in words; the Lean statement of a row takes the hypotheses that the
-    row names and no other.
+    row names and no other. The entry (palomar/) adapts the clauses of the
+    article on Igusa's local zeta function Z_0 of the formed corner. (1) The
+    polynomial has integer coefficients, where the article allows p-integral
+    rational ones. (2) The hypotheses are those of a good prime at the points
+    over F_p (p does not divide gamma; h has a gradient prime to p at each
+    nonzero zero of h modulo p; the gradients of h and g are independent
+    modulo p at each nonzero common zero), without the hypotheses of the
+    article's setting over the rationals (Sigma smooth, Z a smooth complete
+    intersection), so that the Lean theorems also cover data that the article
+    excludes. (3) The counts S1, C1 and U1 are taken in F_p^n, the origin
+    included: S1 = 1 + (p - 1) #Sigma(F_p), C1 = 1 + (p - 1) #Z(F_p) and U1 =
+    (p - 1)(S1 - #V), with #V the number of pairs of a point xi of Sigma over
+    F_p and a unit v of F_p with v^gamma = -g(xi). (4) The numerator is that
+    of Z_0 itself, not that of the Poincare series of thm:everyprime (iii), to
+    which Denef's relation ties it. (5) The entry states whether the
+    candidates are poles and of which order, not the values at the poles. (6)
+    The clause alwaysPole is thm:corner (iii) for delta < n with the theorem
+    of Chevalley and Warning, which the article does not cite. Its Challenge
+    defines Z_0 through Mathlib's Haar measure on Z_p^n and states each pole
+    through meromorphicOrderAt of every meromorphic extension of Z_0. For the
+    pencil, thm:pencil (i) to (iii): (7) the c_i are taken in Z_p, which holds
+    the p-integral rationals of the article, and the polynomials have
+    coefficients in Z_p; the distinctness of the c_i, which the article
+    assumes throughout, is a hypothesis only where it is used: in Z_p for the
+    continuation and the pole, and modulo p for Z_eta(omega), as in the
+    article. (8) A character omega of Z_p^x trivial on 1 + pZ_p is a
+    multiplicative character of Z/p (Mathlib's MulChar (ZMod p) C), read on
+    the angular component ac; Mathlib's characters vanish at 0, so the zeros
+    of the polynomial, a set of measure zero, contribute nothing. (9) The zeta
+    functions are functions of s, where the article writes them in T = p^(-s):
+    the article's Z_G(lambda)(U), with U = T^k, is the zeta function of G with
+    the character omega^k at k s. (10) The meromorphic continuation of Z_0(s,
+    omega), which the article reads off the closed forms, is stated, and the
+    pole of (iii) is stated through meromorphicOrderAt of every meromorphic
+    extension. The bridges use, among the theorems of Mathlib, the
+    irreducibility of X^N - p by the criterion of Eisenstein, which the
+    article cites, the theorem of Chevalley and Warning and Lagrange's bound
+    on the number of roots of a polynomial over a field, which its proofs use,
+    the uniqueness of the Haar measure and the identity theorem for
+    meromorphic functions.
 
 review:
   status: "not independently reviewed"
   reviewers: []
   notes: >-
-    No human referee has reviewed the formalization. The Challenge repeats the
-    statement of each row as the library defines it, verbatim, and Comparator
-    checks that the Solution proves the same statements with propext,
-    Quot.sound and Classical.choice only.
+    No human referee has reviewed the formalization. The Challenge of the
+    entry imports Mathlib alone and states its seventeen theorems with sorry;
+    Comparator checks that the Solution proves the
+    same statements with propext, Quot.sound and Classical.choice only.
 
 alignment:
   namespace: "QppMathlib"
@@ -1454,6 +1770,74 @@ alignment:
     - source: "thm:pencil(half)"
       lean: "QppMathlib.thm_pencil_half"
       module: "QppModules.Pencil"
+      status: "proved"
+    - source: "thm:everyprime(iii), thm:corner(i) on Z_0"
+      lean: "IgusaCorner.rational"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:corner(i), Z_0 a quotient of polynomials in T"
+      lean: "IgusaCorner.continuation"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:corner(iii), delta < n and s_S > -1"
+      lean: "IgusaCorner.pole"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:corner(iii), delta > n"
+      lean: "IgusaCorner.above"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:corner(iii), delta < n and s_S > -1, with the theorem of Chevalley and Warning"
+      lean: "IgusaCorner.alwaysPole"
+      module: "Solution"
+      status: "proved"
+    - source: "cor:wall"
+      lean: "IgusaCorner.wall"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:corner(vii), the wall s_S = -1"
+      lean: "IgusaCorner.minusOne"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil, Z_0(s, omega) = p^(-3) T^(mk) Z_f(omega)"
+      lean: "IgusaPencil.pencilHomogeneous"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(i), Z_f(omega) = 0 when omega^(mk) != 1"
+      lean: "IgusaPencil.pencilVanish"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(i), the reduction to one member"
+      lean: "IgusaPencil.pencilReduction"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(i), Z_{v^k}(omega)"
+      lean: "IgusaPencil.vpow"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(i), Z_eta(omega) for omega != 1"
+      lean: "IgusaPencil.etaChar"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(ii), Z_G(lambda) = 0 when lambda^m != 1"
+      lean: "IgusaPencil.memberVanish"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(ii), Z_G(lambda) for lambda != 1 and lambda^m = 1"
+      lean: "IgusaPencil.memberChar"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(ii), Z_G(1)"
+      lean: "IgusaPencil.memberOne"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(i) and (ii), Z_0(s, omega) a rational function of T"
+      lean: "IgusaPencil.pencilContinuation"
+      module: "Solution"
+      status: "proved"
+    - source: "thm:pencil(iii)"
+      lean: "IgusaPencil.pencilPole"
+      module: "Solution"
       status: "proved"
 
 acknowledgements: >-

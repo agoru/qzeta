@@ -42,17 +42,17 @@ namespace QppMathlib
 
 /-- A chart: one member of degree one per coordinate, ordered by levels, each read only at lower levels. The class of a size vector is the set of counted points with those sizes.
 
-type Sizes(n, r) := Exponent(n) -> Exponent(r) (modules/charts/charts.qpp:24) -/
+type Sizes(n, r) := Exponent(n) -> Exponent(r) (modules/charts/charts.qpp:23) -/
 abbrev Sizes (n r : ℕ) : Type := Exponent n -> Exponent r
 
-/-- type Moduli(n, r) := Exponent(n) -> Point(r) (modules/charts/charts.qpp:25) -/
+/-- type Moduli(n, r) := Exponent(n) -> Point(r) (modules/charts/charts.qpp:24) -/
 abbrev Moduli (n r : ℕ) : Type := Exponent n -> Point r
 
-/-- The statement of lem:chart(core residue), modules/charts/charts.qpp:30: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core residue), modules/charts/charts.qpp:29: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_residue.statement : Prop :=
   ∀ (x y v D : ℕ), (∃ q : ℕ, x = q * (D + (1 : ℕ)) + v) → (∃ q : ℕ, y = q * (D + (1 : ℕ)) + v) → (x ≤ y + D) → (y ≤ x + D) → x = y
 
-/-- [qpp:lem:chart] (core residue) (generated) modules/charts/charts.qpp:53 -/
+/-- [qpp:lem:chart] (core residue) (generated) modules/charts/charts.qpp:51 -/
 theorem lem_chart_core_residue : lem_chart_core_residue.statement := by
   intro x y v D h_1 h_2 h_3 h_4
   obtain ⟨q, hx⟩ := id h_1
@@ -65,11 +65,11 @@ theorem lem_chart_core_residue : lem_chart_core_residue.statement := by
   · have hn1 : q_2 < q := (not_le.mp hc1)
     first | nlinarith [(show (x : ℚ) ≤ (y : ℚ) + (D : ℚ) by exact_mod_cast h_3), (show (y : ℚ) ≤ (x : ℚ) + (D : ℚ) by exact_mod_cast h_4)] 
 
-/-- The statement of lem:chart(core lex), modules/charts/charts.qpp:31: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core lex), modules/charts/charts.qpp:30: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_lex.statement : Prop :=
   ∀ (k n : ℕ) (D lam v u w : Exponent n), (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → (u i = w i)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j))) → (∀ (j : Fin n), ∃ q : ℕ, u j = q * (D j + (1 : ℕ)) + v j) → (∀ (j : Fin n), ∃ q : ℕ, w j = q * (D j + (1 : ℕ)) + v j) → ∀ (j : Fin n), (lam j ≤ k) → (u j = w j)
 
-/-- [qpp:lem:chart] (core lex) (generated) modules/charts/charts.qpp:54 -/
+/-- [qpp:lem:chart] (core lex) (generated) modules/charts/charts.qpp:52 -/
 theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
   intro k n D lam v u w h_1 h_2 h_3
   induction k with
@@ -130,11 +130,11 @@ theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
       obtain ⟨hx_3, hx_4⟩ := hw4
       first | exact lem_chart_core_residue (u j) (w j) (v j) (D j) (by first | exact_mod_cast h_2_j ) (by first | exact_mod_cast h_3_j ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast hx_4 ) 
 
-/-- The statement of lem:chart(core divide), modules/charts/charts.qpp:32: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core divide), modules/charts/charts.qpp:31: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_divide.statement : Prop :=
   ∀ (x D : ℕ), ∃ v : ℕ, (v ≤ D) ∧ (∃ q : ℕ, x = q * (D + (1 : ℕ)) + v)
 
-/-- [qpp:lem:chart] (core divide) (generated) modules/charts/charts.qpp:55 -/
+/-- [qpp:lem:chart] (core divide) (generated) modules/charts/charts.qpp:53 -/
 theorem lem_chart_core_divide : lem_chart_core_divide.statement := by
   intro x D
   have hw1 : ∃ q : ℕ, ((q : ℚ) ≤ (x : ℚ) / ((D : ℚ) + (1 : ℚ))) ∧ ((x : ℚ) / ((D : ℚ) + (1 : ℚ)) < (q : ℚ) + (1 : ℚ)) := by
@@ -150,11 +150,11 @@ theorem lem_chart_core_divide : lem_chart_core_divide.statement := by
   · refine ⟨q, ?_⟩
     exact_mod_cast (by linear_combination (-(1 : ℚ)) * (((1 : ℚ)) * (by exact_mod_cast (show (max (x - q * (D + (1 : ℕ))) 0) + (q * (D + (1 : ℕ))) = x from (congrArg (· + (q * (D + (1 : ℕ)))) (max_eq_left (Nat.zero_le (x - (q * (D + (1 : ℕ))))))).trans (Nat.sub_add_cancel (by exact_mod_cast hw2 : (q * (D + (1 : ℕ))) ≤ x))) : (((max (x - q * (D + (1 : ℕ))) 0) : ℕ) : ℚ) + ((q : ℚ) * ((D : ℚ) + (1 : ℚ))) = (x : ℚ))) : (x : ℚ) = (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (((max (x - q * (D + (1 : ℕ))) 0) : ℕ) : ℚ))
 
-/-- The statement of lem:chart(core lexcount), modules/charts/charts.qpp:33: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core lexcount), modules/charts/charts.qpp:32: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_lexcount.statement : Prop :=
   ∀ (n r : ℕ) (b D lam : Exponent n) (G : Grid n) (S : Sizes n r) (e : ℚ), (0 ≤ e) → ∀ s : Exponent r, (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ ((G w : ℚ) ≤ e) ∧ (S u = s) ∧ (S w = s)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j))) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ))
 
-/-- [qpp:lem:chart] (core lexcount) (generated) modules/charts/charts.qpp:56 -/
+/-- [qpp:lem:chart] (core lexcount) (generated) modules/charts/charts.qpp:54 -/
 theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
   intro n r b D lam G S e h_1
   intro s
@@ -312,11 +312,11 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
     | exact (Trans.trans hw8 hw9)
     
 
-/-- The statement of lem:chart(core pivotstep), modules/charts/charts.qpp:34: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core pivotstep), modules/charts/charts.qpp:33: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_pivotstep.statement : Prop :=
   ∀ (N x x2 D t : ℕ) (a y z : ℚ), (0 < a) → (0 ≤ y) → (0 ≤ z) → (a * (x : ℚ) ≤ a * (x2 : ℚ) + (2 : ℚ) ^ N * (y + z)) → (y ≤ (1 : ℚ) / (2 : ℚ) ^ t) → (z ≤ (1 : ℚ) / (2 : ℚ) ^ t) → ((2 : ℚ) * (2 : ℚ) ^ N ≤ a * (D : ℚ) * (2 : ℚ) ^ t) → x ≤ x2 + D
 
-/-- [qpp:lem:chart] (core pivotstep) (generated) modules/charts/charts.qpp:57 -/
+/-- [qpp:lem:chart] (core pivotstep) (generated) modules/charts/charts.qpp:55 -/
 theorem lem_chart_core_pivotstep : lem_chart_core_pivotstep.statement := by
   intro N x x2 D t a y z hp_a h_1 h_2 h_3 h_4 h_5 h_6
   have hw1 : (2 : ℚ) ^ N * (y + z) ≤ (2 : ℚ) ^ N * ((2 : ℚ) / (2 : ℚ) ^ t) := by
@@ -332,11 +332,11 @@ theorem lem_chart_core_pivotstep : lem_chart_core_pivotstep.statement := by
     first | (exact_mod_cast hw3) 
   exact_mod_cast (by linear_combination hw4 : (x : ℚ) ≤ (x2 : ℚ) + (D : ℚ))
 
-/-- The statement of lem:chart(core level), modules/charts/charts.qpp:35: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core level), modules/charts/charts.qpp:34: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_level.statement : Prop :=
   ∀ (n : ℕ) (lam : Exponent n), ∀ (j : Fin n), lam j ≤ (∑ i : Fin n, lam i)
 
-/-- [qpp:lem:chart] (core level) (generated) modules/charts/charts.qpp:58 -/
+/-- [qpp:lem:chart] (core level) (generated) modules/charts/charts.qpp:56 -/
 theorem lem_chart_core_level : lem_chart_core_level.statement := by
   intro n lam
   intro j
@@ -344,11 +344,11 @@ theorem lem_chart_core_level : lem_chart_core_level.statement := by
   (skip)
   exact le_refl _
 
-/-- The statement of lem:chart(core power), modules/charts/charts.qpp:36: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core power), modules/charts/charts.qpp:35: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_power.statement : Prop :=
   ∀ (n N : ℕ) (D t : Exponent n) (K : ℚ), (0 < K) → (∀ (j : Fin n), ((D j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j ≤ K * (2 : ℚ) ^ N) → ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) ≤ K ^ n * (2 : ℚ) ^ (n * N)
 
-/-- [qpp:lem:chart] (core power) (generated) modules/charts/charts.qpp:59 -/
+/-- [qpp:lem:chart] (core power) (generated) modules/charts/charts.qpp:57 -/
 theorem lem_chart_core_power : lem_chart_core_power.statement := by
   intro n N D t K hp_K h_1
   have hw1 : ∃ kk : Point n, ∀ (j : Fin n), (kk j : ℚ) = K * (2 : ℚ) ^ N := by
@@ -390,11 +390,11 @@ theorem lem_chart_core_power : lem_chart_core_power.statement := by
     first | ring1 
   first | linarith [(show ((∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
 
-/-- The statement of lem:chart(core powerBelow), modules/charts/charts.qpp:37: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core powerBelow), modules/charts/charts.qpp:36: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_powerBelow.statement : Prop :=
   ∀ (n N : ℕ) (W t : Exponent n) (K : ℚ), (0 < K) → (∀ (j : Fin n), K * (2 : ℚ) ^ N ≤ ((W j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j) → K ^ n * (2 : ℚ) ^ (n * N) ≤ ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j)
 
-/-- [qpp:lem:chart] (core powerBelow) (generated) modules/charts/charts.qpp:60 -/
+/-- [qpp:lem:chart] (core powerBelow) (generated) modules/charts/charts.qpp:58 -/
 theorem lem_chart_core_powerBelow : lem_chart_core_powerBelow.statement := by
   intro n N W t K hp_K h_1
   have hw1 : ∃ kk : Point n, ∀ (j : Fin n), (kk j : ℚ) = K * (2 : ℚ) ^ N := by
@@ -436,11 +436,11 @@ theorem lem_chart_core_powerBelow : lem_chart_core_powerBelow.statement := by
     first | ring1 
   first | linarith [(show ((∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
 
-/-- The statement of lem:chart(core build), modules/charts/charts.qpp:38: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core build), modules/charts/charts.qpp:37: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_build.statement : Prop :=
   ∀ (n k : ℕ) (lam b o W v : Exponent n) (M : Sizes n n), (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → (∀ (i : Fin n), v i ≤ W i) → ∃ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (lam j ≤ k) → (u j = y j + o j + v j)))
 
-/-- [qpp:lem:chart] (core build) (generated) modules/charts/charts.qpp:61 -/
+/-- [qpp:lem:chart] (core build) (generated) modules/charts/charts.qpp:59 -/
 theorem lem_chart_core_build : lem_chart_core_build.statement := by
   intro n k lam b o W v M h_1 h_2 h_3
   induction k with
@@ -726,11 +726,11 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
             first | (exact hr_4) 
           exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw23 : (y j : ℚ) = (y1 j : ℚ)) + (by exact_mod_cast hw27 : (w j : ℚ) = (y1 j : ℚ) + (o j : ℚ) + (v j : ℚ)) : (w j : ℚ) = (y j : ℚ) + (o j : ℚ) + (v j : ℚ))
 
-/-- The statement of lem:chart(core windows), modules/charts/charts.qpp:39: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(core windows), modules/charts/charts.qpp:38: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_windows.statement : Prop :=
   ∀ (n r : ℕ) (lam b o W : Exponent n) (M : Sizes n n) (G : Grid n) (S : Sizes n r) (e : ℚ), (0 ≤ e) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → ∀ s : Exponent r, (∀ u v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Fin n), u j = y j + o j + v j)) → (((G u : ℚ) ≤ e) ∧ (S u = s)))) → (((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))
 
-/-- [qpp:lem:chart] (core windows) (generated) modules/charts/charts.qpp:62 -/
+/-- [qpp:lem:chart] (core windows) (generated) modules/charts/charts.qpp:60 -/
 theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
   intro n r lam b o W M G S e h_1 h_2 h_3
   intro s
@@ -850,11 +850,11 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
     | exact (Trans.trans hw10 hw11)
     
 
-/-- The statement of lem:chart(above), modules/charts/charts.qpp:40: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(above), modules/charts/charts.qpp:39: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_above.statement : Prop :=
   ∀ (n r N : ℕ) (lam b t D : Exponent n) (B c : Exponent r) (G : Grid n) (F : Moduli n n) (S : Sizes n r) (e a K : ℚ), (0 ≤ e) → (0 < a) → (0 < K) → (∀ (j : Fin n), (2 : ℚ) * (2 : ℚ) ^ N ≤ a * (D j : ℚ) * (2 : ℚ) ^ t j) → (∀ (j : Fin n), ((D j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j ≤ K * (2 : ℚ) ^ N) → ∀ s : Exponent r, ((∀ (X : Fin r), s X ≤ B X) ∧ ((∑ X : Fin r, c X * s X) ≤ (∑ j : Fin n, t j)) ∧ (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ (S u = s)) → (∀ y : Point n, (F u = y) → (∀ (j : Fin n), (y j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ t j))) ∧ (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ ((G w : ℚ) ≤ e) ∧ (S u = s) ∧ (S w = s)) → (∀ y : Point n, (F u = y) → (∀ z : Point n, (F w = z) → (a * (u j : ℚ) ≤ a * (w j : ℚ) + (2 : ℚ) ^ N * ((y j : ℚ) + (z j : ℚ))))))) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ K ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))
 
-/-- [qpp:lem:chart] (above) (generated) modules/charts/charts.qpp:63 -/
+/-- [qpp:lem:chart] (above) (generated) modules/charts/charts.qpp:61 -/
 theorem lem_chart_above : lem_chart_above.statement := by
   intro n r N lam b t D B c G F S e a K h_1 hp_a hp_K h_2 h_3
   intro s
@@ -963,11 +963,11 @@ theorem lem_chart_above : lem_chart_above.statement := by
   refine le_of_mul_le_mul_left ?_ hdv1
   first | (exact_mod_cast hw15) 
 
-/-- The statement of lem:chart(below), modules/charts/charts.qpp:42: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
+/-- The statement of lem:chart(below), modules/charts/charts.qpp:41: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_below.statement : Prop :=
   ∀ (n r N : ℕ) (lam b t o W : Exponent n) (B c : Exponent r) (M : Sizes n n) (G : Grid n) (S : Sizes n r) (e K : ℚ), (0 ≤ e) → (0 < K) → (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (i : Fin n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → (∀ (j : Fin n), K * (2 : ℚ) ^ N ≤ ((W j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j) → ∀ s : Exponent r, ((∀ (X : Fin r), s X ≤ B X) ∧ ((∑ j : Fin n, t j) ≤ (∑ X : Fin r, c X * s X)) ∧ (∀ u v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Fin n), u j = y j + o j + v j)) → (((G u : ℚ) ≤ e) ∧ (S u = s))))) → (K ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))
 
-/-- [qpp:lem:chart] (below) (generated) modules/charts/charts.qpp:64 -/
+/-- [qpp:lem:chart] (below) (generated) modules/charts/charts.qpp:62 -/
 theorem lem_chart_below : lem_chart_below.statement := by
   intro n r N lam b t o W B c M G S e K h_1 hp_K h_2 h_3 h_4
   intro s
@@ -998,138 +998,138 @@ namespace Qpp.Modules
 
 /-- A chart: one member of degree one per coordinate, ordered by levels, each read only at lower levels. The class of a size vector is the set of counted points with those sizes.
 
-type Sizes(n, r) := Exponent(n) -> Exponent(r) (modules/charts/charts.qpp:24), over the kernel -/
+type Sizes(n, r) := Exponent(n) -> Exponent(r) (modules/charts/charts.qpp:23), over the kernel -/
 abbrev Sizes (n r : Count0) : Type := Exponent n → Exponent r
 
-/-- type Moduli(n, r) := Exponent(n) -> Point(r) (modules/charts/charts.qpp:25), over the kernel -/
+/-- type Moduli(n, r) := Exponent(n) -> Point(r) (modules/charts/charts.qpp:24), over the kernel -/
 abbrev Moduli (n r : Count0) : Type := Exponent n → Point r
 
-/-- The statement of lem:chart(core residue) over the kernel, modules/charts/charts.qpp:30 -/
+/-- The statement of lem:chart(core residue) over the kernel, modules/charts/charts.qpp:29 -/
 def lem_chart_core_residue.statement : Prop :=
   ∀ (x y v D : Count0), (∃ q : Count0, x = q * (D + (1 : Count0)) + v) → (∃ q : Count0, y = q * (D + (1 : Count0)) + v) → (x ≤ y + D) → (y ≤ x + D) → x = y
 
-/-- [qpp:lem:chart] (core residue) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_residue through the bridge (generated) modules/charts/charts.qpp:53 -/
+/-- [qpp:lem:chart] (core residue) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_residue through the bridge (generated) modules/charts/charts.qpp:51 -/
 theorem lem_chart_core_residue : lem_chart_core_residue.statement := by
   intro x y v D
   have hM := QppMathlib.lem_chart_core_residue x.toNat y.toNat v.toNat D.toNat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core lex) over the kernel, modules/charts/charts.qpp:31 -/
+/-- The statement of lem:chart(core lex) over the kernel, modules/charts/charts.qpp:30 -/
 def lem_chart_core_lex.statement : Prop :=
   ∀ (k n : Count0) (D lam v u w : Exponent n), (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → (u i = w i)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j))) → (∀ (j : Idx n), ∃ q : Count0, u j = q * (D j + (1 : Count0)) + v j) → (∀ (j : Idx n), ∃ q : Count0, w j = q * (D j + (1 : Count0)) + v j) → ∀ (j : Idx n), (lam j ≤ k) → (u j = w j)
 
-/-- [qpp:lem:chart] (core lex) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_lex through the bridge (generated) modules/charts/charts.qpp:54 -/
+/-- [qpp:lem:chart] (core lex) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_lex through the bridge (generated) modules/charts/charts.qpp:52 -/
 theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
   intro k n D lam v u w
   have hM := QppMathlib.lem_chart_core_lex k.toNat n.toNat ((Idx.map Count0.toNat) D) ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) v) ((Idx.map Count0.toNat) u) ((Idx.map Count0.toNat) w)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core divide) over the kernel, modules/charts/charts.qpp:32 -/
+/-- The statement of lem:chart(core divide) over the kernel, modules/charts/charts.qpp:31 -/
 def lem_chart_core_divide.statement : Prop :=
   ∀ (x D : Count0), ∃ v : Count0, (v ≤ D) ∧ (∃ q : Count0, x = q * (D + (1 : Count0)) + v)
 
-/-- [qpp:lem:chart] (core divide) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_divide through the bridge (generated) modules/charts/charts.qpp:55 -/
+/-- [qpp:lem:chart] (core divide) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_divide through the bridge (generated) modules/charts/charts.qpp:53 -/
 theorem lem_chart_core_divide : lem_chart_core_divide.statement := by
   intro x D
   have hM := QppMathlib.lem_chart_core_divide x.toNat D.toNat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core lexcount) over the kernel, modules/charts/charts.qpp:33 -/
+/-- The statement of lem:chart(core lexcount) over the kernel, modules/charts/charts.qpp:32 -/
 def lem_chart_core_lexcount.statement : Prop :=
   ∀ (n r : Count0) (b D lam : Exponent n) (G : Grid n) (S : Sizes n r) (e : Mass0), ∀ s : Exponent r, (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (G u ≤ e) ∧ (G w ≤ e) ∧ (S u = s) ∧ (S w = s)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j))) → (boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))) ≤ Mass0.ofCount0 (Idx.prod n (fun j => D j + (1 : Count0))))
 
-/-- [qpp:lem:chart] (core lexcount) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_lexcount through the bridge (generated) modules/charts/charts.qpp:56 -/
+/-- [qpp:lem:chart] (core lexcount) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_lexcount through the bridge (generated) modules/charts/charts.qpp:54 -/
 theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
   intro n r b D lam G S e
   have hM := QppMathlib.lem_chart_core_lexcount n.toNat r.toNat ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) D) ((Idx.map Count0.toNat) lam) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core pivotstep) over the kernel, modules/charts/charts.qpp:34 -/
+/-- The statement of lem:chart(core pivotstep) over the kernel, modules/charts/charts.qpp:33 -/
 def lem_chart_core_pivotstep.statement : Prop :=
   ∀ (N x x2 D t : Count0) (a : Mass) (y z : Mass0), (Mass0.of a * Mass0.ofCount0 x ≤ Mass0.of a * Mass0.ofCount0 x2 + (2 : Mass0) ^ N * (y + z)) → (y ≤ (1 : Mass0) / (2 : Mass0) ^ t) → (z ≤ (1 : Mass0) / (2 : Mass0) ^ t) → ((2 : Mass0) * (2 : Mass0) ^ N ≤ Mass0.of a * Mass0.ofCount0 D * (2 : Mass0) ^ t) → x ≤ x2 + D
 
-/-- [qpp:lem:chart] (core pivotstep) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_pivotstep through the bridge (generated) modules/charts/charts.qpp:57 -/
+/-- [qpp:lem:chart] (core pivotstep) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_pivotstep through the bridge (generated) modules/charts/charts.qpp:55 -/
 theorem lem_chart_core_pivotstep : lem_chart_core_pivotstep.statement := by
   intro N x x2 D t a y z
   have hM := QppMathlib.lem_chart_core_pivotstep N.toNat x.toNat x2.toNat D.toNat t.toNat a.toRat y.toRat z.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core level) over the kernel, modules/charts/charts.qpp:35 -/
+/-- The statement of lem:chart(core level) over the kernel, modules/charts/charts.qpp:34 -/
 def lem_chart_core_level.statement : Prop :=
   ∀ (n : Count0) (lam : Exponent n), ∀ (j : Idx n), lam j ≤ Idx.sum n (fun i => lam i)
 
-/-- [qpp:lem:chart] (core level) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_level through the bridge (generated) modules/charts/charts.qpp:58 -/
+/-- [qpp:lem:chart] (core level) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_level through the bridge (generated) modules/charts/charts.qpp:56 -/
 theorem lem_chart_core_level : lem_chart_core_level.statement := by
   intro n lam
   have hM := QppMathlib.lem_chart_core_level n.toNat ((Idx.map Count0.toNat) lam)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core power) over the kernel, modules/charts/charts.qpp:36 -/
+/-- The statement of lem:chart(core power) over the kernel, modules/charts/charts.qpp:35 -/
 def lem_chart_core_power.statement : Prop :=
   ∀ (n N : Count0) (D t : Exponent n) (K : Mass), (∀ (j : Idx n), (Mass0.ofCount0 (D j) + (1 : Mass0)) * (2 : Mass0) ^ t j ≤ Mass0.of K * (2 : Mass0) ^ N) → Mass0.ofCount0 (Idx.prod n (fun j => D j + (1 : Count0))) * (2 : Mass0) ^ Idx.sum n (fun j => t j) ≤ Mass0.of K ^ n * (2 : Mass0) ^ (n * N)
 
-/-- [qpp:lem:chart] (core power) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_power through the bridge (generated) modules/charts/charts.qpp:59 -/
+/-- [qpp:lem:chart] (core power) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_power through the bridge (generated) modules/charts/charts.qpp:57 -/
 theorem lem_chart_core_power : lem_chart_core_power.statement := by
   intro n N D t K
   have hM := QppMathlib.lem_chart_core_power n.toNat N.toNat ((Idx.map Count0.toNat) D) ((Idx.map Count0.toNat) t) K.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core powerBelow) over the kernel, modules/charts/charts.qpp:37 -/
+/-- The statement of lem:chart(core powerBelow) over the kernel, modules/charts/charts.qpp:36 -/
 def lem_chart_core_powerBelow.statement : Prop :=
   ∀ (n N : Count0) (W t : Exponent n) (K : Mass), (∀ (j : Idx n), Mass0.of K * (2 : Mass0) ^ N ≤ (Mass0.ofCount0 (W j) + (1 : Mass0)) * (2 : Mass0) ^ t j) → Mass0.of K ^ n * (2 : Mass0) ^ (n * N) ≤ Mass0.ofCount0 (Idx.prod n (fun j => W j + (1 : Count0))) * (2 : Mass0) ^ Idx.sum n (fun j => t j)
 
-/-- [qpp:lem:chart] (core powerBelow) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_powerBelow through the bridge (generated) modules/charts/charts.qpp:60 -/
+/-- [qpp:lem:chart] (core powerBelow) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_powerBelow through the bridge (generated) modules/charts/charts.qpp:58 -/
 theorem lem_chart_core_powerBelow : lem_chart_core_powerBelow.statement := by
   intro n N W t K
   have hM := QppMathlib.lem_chart_core_powerBelow n.toNat N.toNat ((Idx.map Count0.toNat) W) ((Idx.map Count0.toNat) t) K.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core build) over the kernel, modules/charts/charts.qpp:38 -/
+/-- The statement of lem:chart(core build) over the kernel, modules/charts/charts.qpp:37 -/
 def lem_chart_core_build.statement : Prop :=
   ∀ (n k : Count0) (lam b o W v : Exponent n) (M : Sizes n n), (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (∀ (i : Idx n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → (∀ (i : Idx n), v i ≤ W i) → ∃ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (lam j ≤ k) → (u j = y j + o j + v j)))
 
-/-- [qpp:lem:chart] (core build) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_build through the bridge (generated) modules/charts/charts.qpp:61 -/
+/-- [qpp:lem:chart] (core build) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_build through the bridge (generated) modules/charts/charts.qpp:59 -/
 theorem lem_chart_core_build : lem_chart_core_build.statement := by
   intro n k lam b o W v M
   have hM := QppMathlib.lem_chart_core_build n.toNat k.toNat ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) o) ((Idx.map Count0.toNat) W) ((Idx.map Count0.toNat) v) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M)
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(core windows) over the kernel, modules/charts/charts.qpp:39 -/
+/-- The statement of lem:chart(core windows) over the kernel, modules/charts/charts.qpp:38 -/
 def lem_chart_core_windows.statement : Prop :=
   ∀ (n r : Count0) (lam b o W : Exponent n) (M : Sizes n n) (G : Grid n) (S : Sizes n r) (e : Mass0), (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (∀ (i : Idx n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → ∀ s : Exponent r, (∀ u v : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Idx n), u j = y j + o j + v j)) → ((G u ≤ e) ∧ (S u = s)))) → (Mass0.ofCount0 (Idx.prod n (fun j => W j + (1 : Count0))) ≤ boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))))
 
-/-- [qpp:lem:chart] (core windows) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_windows through the bridge (generated) modules/charts/charts.qpp:62 -/
+/-- [qpp:lem:chart] (core windows) over the kernel: from its Mathlib reading QppMathlib.lem_chart_core_windows through the bridge (generated) modules/charts/charts.qpp:60 -/
 theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
   intro n r lam b o W M G S e
   have hM := QppMathlib.lem_chart_core_windows n.toNat r.toNat ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) o) ((Idx.map Count0.toNat) W) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(above) over the kernel, modules/charts/charts.qpp:40 -/
+/-- The statement of lem:chart(above) over the kernel, modules/charts/charts.qpp:39 -/
 def lem_chart_above.statement : Prop :=
   ∀ (n r N : Count0) (lam b t D : Exponent n) (B c : Exponent r) (G : Grid n) (F : Moduli n n) (S : Sizes n r) (e : Mass0) (a K : Mass), (∀ (j : Idx n), (2 : Mass0) * (2 : Mass0) ^ N ≤ Mass0.of a * Mass0.ofCount0 (D j) * (2 : Mass0) ^ t j) → (∀ (j : Idx n), (Mass0.ofCount0 (D j) + (1 : Mass0)) * (2 : Mass0) ^ t j ≤ Mass0.of K * (2 : Mass0) ^ N) → ∀ s : Exponent r, ((∀ (X : Idx r), s X ≤ B X) ∧ (Idx.sum r (fun X => c X * s X) ≤ Idx.sum n (fun j => t j)) ∧ (∀ u : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (G u ≤ e) ∧ (S u = s)) → (∀ y : Point n, (F u = y) → (∀ (j : Idx n), y j ≤ (1 : Mass0) / (2 : Mass0) ^ t j))) ∧ (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (G u ≤ e) ∧ (G w ≤ e) ∧ (S u = s) ∧ (S w = s)) → (∀ y : Point n, (F u = y) → (∀ z : Point n, (F w = z) → (Mass0.of a * Mass0.ofCount0 (u j) ≤ Mass0.of a * Mass0.ofCount0 (w j) + (2 : Mass0) ^ N * (y j + z j)))))) → (boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))) ≤ Mass0.of K ^ n * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X))
 
-/-- [qpp:lem:chart] (above) over the kernel: from its Mathlib reading QppMathlib.lem_chart_above through the bridge (generated) modules/charts/charts.qpp:63 -/
+/-- [qpp:lem:chart] (above) over the kernel: from its Mathlib reading QppMathlib.lem_chart_above through the bridge (generated) modules/charts/charts.qpp:61 -/
 theorem lem_chart_above : lem_chart_above.statement := by
   intro n r N lam b t D B c G F S e a K
   have hM := QppMathlib.lem_chart_above n.toNat r.toNat N.toNat ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) t) ((Idx.map Count0.toNat) D) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Mass0.toNNRat) (g ((Idx.unmap Count0.ofNat) u))) F) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat a.toRat K.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:chart(below) over the kernel, modules/charts/charts.qpp:42 -/
+/-- The statement of lem:chart(below) over the kernel, modules/charts/charts.qpp:41 -/
 def lem_chart_below.statement : Prop :=
   ∀ (n r N : Count0) (lam b t o W : Exponent n) (B c : Exponent r) (M : Sizes n n) (G : Grid n) (S : Sizes n r) (e : Mass0) (K : Mass), (∀ (j : Idx n), ∀ u w : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), w i ≤ b i) ∧ (∀ (i : Idx n), (lam i < lam j) → (u i = w i))) → (∀ y : Exponent n, (M u = y) → (∀ z : Exponent n, (M w = z) → (y j = z j)))) → (∀ u : Exponent n, (∀ (i : Idx n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Idx n), (∀ (i : Idx n), (lam i < lam j) → ((y i + o i ≤ u i) ∧ (u i ≤ y i + o i + W i))) → (y j + o j + W j ≤ b j)))) → (∀ (j : Idx n), Mass0.of K * (2 : Mass0) ^ N ≤ (Mass0.ofCount0 (W j) + (1 : Mass0)) * (2 : Mass0) ^ t j) → ∀ s : Exponent r, ((∀ (X : Idx r), s X ≤ B X) ∧ (Idx.sum n (fun j => t j) ≤ Idx.sum r (fun X => c X * s X)) ∧ (∀ u v : Exponent n, ((∀ (i : Idx n), u i ≤ b i) ∧ (∀ (i : Idx n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Idx n), u j = y j + o j + v j)) → ((G u ≤ e) ∧ (S u = s))))) → (Mass0.of K ^ n * (2 : Mass0) ^ (n * N) / (2 : Mass0) ^ Idx.sum r (fun X => c X * s X) ≤ boxSum n b (fun u => iverson ((G u ≤ e) ∧ (S u = s))))
 
-/-- [qpp:lem:chart] (below) over the kernel: from its Mathlib reading QppMathlib.lem_chart_below through the bridge (generated) modules/charts/charts.qpp:64 -/
+/-- [qpp:lem:chart] (below) over the kernel: from its Mathlib reading QppMathlib.lem_chart_below through the bridge (generated) modules/charts/charts.qpp:62 -/
 theorem lem_chart_below : lem_chart_below.statement := by
   intro n r N lam b t o W B c M G S e K
   have hM := QppMathlib.lem_chart_below n.toNat r.toNat N.toNat ((Idx.map Count0.toNat) lam) ((Idx.map Count0.toNat) b) ((Idx.map Count0.toNat) t) ((Idx.map Count0.toNat) o) ((Idx.map Count0.toNat) W) ((Idx.map Count0.toNat) B) ((Idx.map Count0.toNat) c) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) M) ((fun g => fun u => Mass0.toNNRat (g ((Idx.unmap Count0.ofNat) u))) G) ((fun g => fun u => (Idx.map Count0.toNat) (g ((Idx.unmap Count0.ofNat) u))) S) e.toRat K.toRat

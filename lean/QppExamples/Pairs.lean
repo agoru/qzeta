@@ -245,7 +245,7 @@ theorem lem_pairind_3 : lem_pairind_3.statement := by
     push_cast
     first | linear_combination ih | linarith [ih] | nlinarith [ih] | linarith [ih, ind_s_0 n_ind, ind_t_0 (n_ind + 1), ind_s_1 n_ind, ind_t_1 (n_ind + 1)] | nlinarith [ih, ind_s_0 n_ind, ind_t_0 (n_ind + 1), ind_s_1 n_ind, ind_t_1 (n_ind + 1)]
 
-/-- The statement of lem:pairpow(1), qpp/examples/pairs.qpp:88: Powers with a variable exponent and a positive factor: the power-mean step of a heavy cluster. -/
+/-- The statement of lem:pairpow(1), qpp/examples/pairs.qpp:88: Powers with a variable exponent and a positive factor. -/
 def lem_pairpow_1.statement : Prop :=
   ∀ (N P q : ℚ) (j : ℕ), (0 ≤ N) → (0 ≤ P) → (0 ≤ q) → (1 ≤ j) → (q < (1 : ℚ)) → (N ^ j ≤ q * P ^ j) → (N ≤ P) ∧ ((N = P) → (P = (0 : ℚ)))
 

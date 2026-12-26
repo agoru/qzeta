@@ -1,20 +1,20 @@
 cff-version: 1.2.0
-message: "If you use these sources, please cite the article, and the sources by the DOI 10.5281/zenodo.24585453, which covers all their versions."
+message: "If you use these sources, please cite the article by the DOI 10.5281/zenodo.24569077, which covers all its versions, and the sources by the DOI 10.5281/zenodo.24585453."
 type: software
-title: "Formal sources of \"Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings\""
-abstract: "The Q++ modules of the article, the generator of their Lean 4 statements and proofs, the generated Lean and the fixtures."
+title: "Sources of \"Zeta functions and monodromy of degenerate hypersurface singularities over the positive rationals: least action and spectrum as dual readings\""
+abstract: "The article in LaTeX (its second version), the Q++ modules of its results, the generator of their Lean 4 statements and proofs, the generated Lean, its Palomar entry, and the fixtures."
 repository-code: "https://github.com/agoru/qzeta"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24585453"
     description: "The DOI of all versions of these sources, which resolves to the latest one"
-version: "2.0.3"
-date-released: "2026-12-01"
+version: "2.0.4"
+date-released: "2026-12-26"
 authors:
   - family-names: Russo
     given-names: Agostino
     orcid: "https://orcid.org/0009-0004-5240-9403"
-# the code: Apache-2.0 (LICENSE); the Q++ modules and the documentation: CC-BY-4.0 (LICENSE-docs.txt)
+# the code: Apache-2.0 (LICENSE); the article, the Q++ modules, the fixtures and the documentation: CC-BY-4.0 (LICENSE-docs.txt)
 license: Apache-2.0
 keywords:
   - monodromy conjecture

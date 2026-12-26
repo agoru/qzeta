@@ -1,0 +1,41 @@
+-- Q++ 0.2
+module zeta
+uses parity
+
+subsection sec:zeta The stratum sum of a union of components
+
+-- Let a union of components \(E_i\) carry \(x_i+y_i=1\). Write \(E_J\) for the intersection of the components of \(J\),
+-- \(E_I^\circ\) for the set of the points on the components of \(I\) and on no other, \(Z=\sum_I\chi(E_I^\circ)x^I\) for
+-- its stratum sum, and \(E\) and \(O\) for the sums of \(\chi(E_J)y^J\) over the \(J\) of even and of odd size; the
+-- inclusion--exclusion identity reads \(E=O+Z\). Glue along a component \(E_s\), with \(x=x_s\), \(y=y_s\) and
+-- \(1=y+x\): the strata off \(E_s\) and the strata on \(E_s\) each form a union of fewer components, or a single
+-- stratum, and their identities \(E_1=O_1+Z_1\) and \(E_2=O_2+Z_2\) give \(E_1+E_2+yO_2=(O_1+O_2+yE_2)+(Z_1+xZ_2)\)
+-- (glue): the part on \(E_s\) enters the stratum sum through \(x\) and changes the parity of its \(J\) through \(y\)
+-- (\cref{lem:parity}). A single stratum of Euler characteristic \(b\) enters with \(E=2b\) and \(O=Z=b\), which adds the
+-- same count to the two sides; so a union and a single stratum on or off \(E_s\) (onstratum, offstratum), or two single
+-- strata (spoke), glue by (glue). By induction on the number of components this is the identity
+-- \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\), each Euler characteristic entering as the difference of two
+-- positive counts.
+lemma lem:zeta [the stratum sum of a union of components, glued along a component]
+  (glue): x, y, Z_1, E_1, O_1, Z_2, E_2, O_2 in QQ>0, 1 = y + x, E_1 = O_1 + Z_1, E_2 = O_2 + Z_2 : E_1 + E_2 + y * O_2 = (O_1 + O_2 + y * E_2) + (Z_1 + x * Z_2)
+  fix (glue) zeta.glue
+  neqfix (glue) zeta.glue.nounit
+  neqfix (glue) zeta.glue.nooff
+  neqfix (glue) zeta.glue.noon
+  (spoke): a, b, x, y in QQ>0, 1 = y + x : a + b = y * b + (a + x * b)
+  fix (spoke) zeta.spoke
+  neqfix (spoke) zeta.spoke.nounit
+  (onstratum): b, x, y, Z, E, O in QQ>0, 1 = y + x, E = O + Z : E + b = (O + y * b) + (Z + x * b)
+  fix (onstratum) zeta.onstratum
+  neqfix (onstratum) zeta.onstratum.nounit
+  neqfix (onstratum) zeta.onstratum.nooff
+  (offstratum): a, x, y, Z, E, O in QQ>0, 1 = y + x, E = O + Z : a + E + y * O = (O + y * E) + (a + x * Z)
+  fix (offstratum) zeta.offstratum
+  neqfix (offstratum) zeta.offstratum.nounit
+  neqfix (offstratum) zeta.offstratum.noon
+
+proof lem:zeta
+  (glue) with[E_2 * 1 + O_2 * y = E_2 * y + O_2 * 1 + Z_2 * x by lem:parity(product)[E := E_2, O := O_2, X := Z_2, F := 1, P := y, Y := x]; V[1 * h_2, 1 * hw1]]
+  (spoke) with[2 * a + 2 * b + y * b = (a + b + y * (2 * b)) + (a + x * b) by lem:zeta(glue)[x := x, y := y, Z_1 := a, E_1 := 2 * a, O_1 := a, Z_2 := b, E_2 := 2 * b, O_2 := b; 2 * a = a + a by V[0]; 2 * b = b + b by V[0]]; V[1 * hw1]]
+  (onstratum) with[E + 2 * b + y * b = (O + b + y * (2 * b)) + (Z + x * b) by lem:zeta(glue)[x := x, y := y, Z_1 := Z, E_1 := E, O_1 := O, Z_2 := b, E_2 := 2 * b, O_2 := b; 2 * b = b + b by V[0]]; V[1 * hw1]]
+  (offstratum) with[2 * a + E + y * O = (a + O + y * E) + (a + x * Z) by lem:zeta(glue)[x := x, y := y, Z_1 := a, E_1 := 2 * a, O_1 := a, Z_2 := Z, E_2 := E, O_2 := O; 2 * a = a + a by V[0]]; V[1 * hw1]]

@@ -38,7 +38,7 @@ namespace QppMathlib
 def lem_euclid_detached.statement : Prop :=
   ∀ (c e a b x y z : ℕ), (1 ≤ c) → (1 ≤ e) → (1 ≤ a) → (1 ≤ b) → (1 ≤ x) → (1 ≤ y) → (1 ≤ z) → (a * c = b * e + (1 : ℕ)) → (c * x + e * y = e * z) → ∃ w : ℕ, (1 ≤ w) ∧ x = e * w
 
-/-- [qpp:lem:euclid] (detached) (generated) modules/twist/twist.qpp:23 -/
+/-- [qpp:lem:euclid] (detached) (generated) modules/twist/twist.qpp:22 -/
 theorem lem_euclid_detached : lem_euclid_detached.statement := by
   intro c e a b x y z hp_c hp_e hp_a hp_b hp_x hp_y hp_z h_1 h_2
   have hw1 : x + e * (b * x + a * y) = e * (a * z) := by
@@ -66,7 +66,7 @@ theorem lem_euclid_detached : lem_euclid_detached.statement := by
 def lem_euclid_attached.statement : Prop :=
   ∀ (c e a b x y z : ℕ), (1 ≤ c) → (1 ≤ e) → (1 ≤ a) → (1 ≤ b) → (1 ≤ x) → (1 ≤ y) → (1 ≤ z) → (b * e + (1 : ℕ) = a * c) → (e * x + c * y = c * z) → ∃ w : ℕ, (1 ≤ w) ∧ x = c * w
 
-/-- [qpp:lem:euclid] (attached) (generated) modules/twist/twist.qpp:24 -/
+/-- [qpp:lem:euclid] (attached) (generated) modules/twist/twist.qpp:23 -/
 theorem lem_euclid_attached : lem_euclid_attached.statement := by
   intro c e a b x y z hp_c hp_e hp_a hp_b hp_x hp_y hp_z h_1 h_2
   have hw1 : x + c * (b * z) = c * (a * x + b * y) := by
@@ -90,38 +90,38 @@ theorem lem_euclid_attached : lem_euclid_attached.statement := by
   · exact_mod_cast hp_k
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) + (c : ℚ) * ((b : ℚ) * (z : ℚ)) = (c : ℚ) * ((a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ))) + (-((c : ℚ))) * (by exact_mod_cast hw7 : (b : ℚ) * (z : ℚ) + (k : ℚ) = (a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ)) : (x : ℚ) = (c : ℚ) * (k : ℚ))
 
-/-- The statement of lem:frame(multiple), modules/twist/twist.qpp:30: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
+/-- The statement of lem:frame(multiple), modules/twist/twist.qpp:29: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
 def lem_frame_multiple.statement : Prop :=
   ∀ (c e j N : ℕ) (q : ℚ), (1 ≤ c) → (1 ≤ e) → (1 ≤ j) → (1 ≤ N) → (0 < q) → (q * (e : ℚ) = (c : ℚ)) → (N = j * e) → q * (N : ℚ) = (c : ℚ) * (j : ℚ)
 
-/-- [qpp:lem:frame] (multiple) (generated) modules/twist/twist.qpp:51 -/
+/-- [qpp:lem:frame] (multiple) (generated) modules/twist/twist.qpp:49 -/
 theorem lem_frame_multiple : lem_frame_multiple.statement := by
   intro c e j N q hp_c hp_e hp_j hp_N hp_q h_1 h_2
   linear_combination q * (by exact_mod_cast h_2 : (N : ℚ) = (j : ℚ) * (e : ℚ)) + ((j : ℚ)) * h_1
 
-/-- The statement of lem:frame(tie), modules/twist/twist.qpp:34: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
+/-- The statement of lem:frame(tie), modules/twist/twist.qpp:33: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
 def lem_frame_tie.statement : Prop :=
   ∀ (c e m u v N : ℕ) (q : ℚ), (1 ≤ c) → (1 ≤ e) → (1 ≤ m) → (1 ≤ u) → (1 ≤ v) → (1 ≤ N) → (0 < q) → (q * (e : ℚ) = (c : ℚ)) → (u * c = v * e + (1 : ℕ)) → (q * (N : ℚ) = (m : ℚ)) → v * N * e + N = u * m * e
 
-/-- [qpp:lem:frame] (tie) (generated) modules/twist/twist.qpp:52 -/
+/-- [qpp:lem:frame] (tie) (generated) modules/twist/twist.qpp:50 -/
 theorem lem_frame_tie : lem_frame_tie.statement := by
   intro c e m u v N q hp_c hp_e hp_m hp_u hp_v hp_N hp_q h_1 h_2 h_3
   exact_mod_cast (by linear_combination (-(((N : ℚ)) * ((u : ℚ)))) * h_1 + (-((N : ℚ))) * (by exact_mod_cast h_2 : (u : ℚ) * (c : ℚ) = (v : ℚ) * (e : ℚ) + (1 : ℚ)) + (((e : ℚ)) * ((u : ℚ))) * h_3 : (v : ℚ) * (N : ℚ) * (e : ℚ) + (N : ℚ) = (u : ℚ) * (m : ℚ) * (e : ℚ))
 
-/-- The statement of lem:frame(converse), modules/twist/twist.qpp:39: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
+/-- The statement of lem:frame(converse), modules/twist/twist.qpp:38: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
 def lem_frame_converse.statement : Prop :=
   ∀ (c e j m u v N : ℕ) (q : ℚ), (1 ≤ c) → (1 ≤ e) → (1 ≤ j) → (1 ≤ m) → (1 ≤ u) → (1 ≤ v) → (1 ≤ N) → (0 < q) → (q * (e : ℚ) = (c : ℚ)) → (u * c = v * e + (1 : ℕ)) → (q * (N : ℚ) = (m : ℚ)) → (j + v * N = u * m) → N = j * e
 
-/-- [qpp:lem:frame] (converse) (generated) modules/twist/twist.qpp:53 -/
+/-- [qpp:lem:frame] (converse) (generated) modules/twist/twist.qpp:51 -/
 theorem lem_frame_converse : lem_frame_converse.statement := by
   intro c e j m u v N q hp_c hp_e hp_j hp_m hp_u hp_v hp_N hp_q h_1 h_2 h_3 h_4
   exact_mod_cast (by linear_combination (-(((N : ℚ)) * ((u : ℚ)))) * h_1 + (-((N : ℚ))) * (by exact_mod_cast h_2 : (u : ℚ) * (c : ℚ) = (v : ℚ) * (e : ℚ) + (1 : ℚ)) + (((e : ℚ)) * ((u : ℚ))) * h_3 + (-((e : ℚ))) * (by exact_mod_cast h_4 : (j : ℚ) + (v : ℚ) * (N : ℚ) = (u : ℚ) * (m : ℚ)) : (N : ℚ) = (j : ℚ) * (e : ℚ))
 
-/-- The statement of lem:frame(whole), modules/twist/twist.qpp:45: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
+/-- The statement of lem:frame(whole), modules/twist/twist.qpp:44: At a rational \(q=c/e\) the cost of a neighbour is integral when \(qN\) is a count: \(qN=cj\) when \(N=je\) (multiple). Conversely, with the lowest terms of \(q\) certified by \(uc=ve+1\) and \(qN=m\), \(vNe+N=ume\) (tie), so the count \(j\) with \(j+vN=um\) gives \(N=je\) (converse), and such a count exists, by \cref{lem:euclid} (whole). -/
 def lem_frame_whole.statement : Prop :=
   ∀ (c e m u v N : ℕ) (q : ℚ), (1 ≤ c) → (1 ≤ e) → (1 ≤ m) → (1 ≤ u) → (1 ≤ v) → (1 ≤ N) → (0 < q) → (q * (e : ℚ) = (c : ℚ)) → (u * c = v * e + (1 : ℕ)) → (q * (N : ℚ) = (m : ℚ)) → ∃ j : ℕ, (1 ≤ j) ∧ N = j * e
 
-/-- [qpp:lem:frame] (whole) (generated) modules/twist/twist.qpp:54 -/
+/-- [qpp:lem:frame] (whole) (generated) modules/twist/twist.qpp:52 -/
 theorem lem_frame_whole : lem_frame_whole.statement := by
   intro c e m u v N q hp_c hp_e hp_m hp_u hp_v hp_N hp_q h_1 h_2 h_3
   have hw1 : (1 : ℕ) ≤ m + (1 : ℕ) := by
@@ -145,7 +145,7 @@ namespace Qpp.Modules
 def lem_euclid_detached.statement : Prop :=
   ∀ (c e a b x y z : Count), (a * c = b * e + (1 : Count)) → (c * x + e * y = e * z) → ∃ w : Count, x = e * w
 
-/-- [qpp:lem:euclid] (detached) over the kernel: from its Mathlib reading QppMathlib.lem_euclid_detached through the bridge (generated) modules/twist/twist.qpp:23 -/
+/-- [qpp:lem:euclid] (detached) over the kernel: from its Mathlib reading QppMathlib.lem_euclid_detached through the bridge (generated) modules/twist/twist.qpp:22 -/
 theorem lem_euclid_detached : lem_euclid_detached.statement := by
   intro c e a b x y z
   have hM := QppMathlib.lem_euclid_detached c.toNat e.toNat a.toNat b.toNat x.toNat y.toNat z.toNat
@@ -156,51 +156,51 @@ theorem lem_euclid_detached : lem_euclid_detached.statement := by
 def lem_euclid_attached.statement : Prop :=
   ∀ (c e a b x y z : Count), (b * e + (1 : Count) = a * c) → (e * x + c * y = c * z) → ∃ w : Count, x = c * w
 
-/-- [qpp:lem:euclid] (attached) over the kernel: from its Mathlib reading QppMathlib.lem_euclid_attached through the bridge (generated) modules/twist/twist.qpp:24 -/
+/-- [qpp:lem:euclid] (attached) over the kernel: from its Mathlib reading QppMathlib.lem_euclid_attached through the bridge (generated) modules/twist/twist.qpp:23 -/
 theorem lem_euclid_attached : lem_euclid_attached.statement := by
   intro c e a b x y z
   have hM := QppMathlib.lem_euclid_attached c.toNat e.toNat a.toNat b.toNat x.toNat y.toNat z.toNat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:frame(multiple) over the kernel, modules/twist/twist.qpp:30 -/
+/-- The statement of lem:frame(multiple) over the kernel, modules/twist/twist.qpp:29 -/
 def lem_frame_multiple.statement : Prop :=
   ∀ (c e j N : Count) (q : Mass), (q * Mass.ofCount e = Mass.ofCount c) → (N = j * e) → q * Mass.ofCount N = Mass.ofCount c * Mass.ofCount j
 
-/-- [qpp:lem:frame] (multiple) over the kernel: from its Mathlib reading QppMathlib.lem_frame_multiple through the bridge (generated) modules/twist/twist.qpp:51 -/
+/-- [qpp:lem:frame] (multiple) over the kernel: from its Mathlib reading QppMathlib.lem_frame_multiple through the bridge (generated) modules/twist/twist.qpp:49 -/
 theorem lem_frame_multiple : lem_frame_multiple.statement := by
   intro c e j N q
   have hM := QppMathlib.lem_frame_multiple c.toNat e.toNat j.toNat N.toNat q.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:frame(tie) over the kernel, modules/twist/twist.qpp:34 -/
+/-- The statement of lem:frame(tie) over the kernel, modules/twist/twist.qpp:33 -/
 def lem_frame_tie.statement : Prop :=
   ∀ (c e m u v N : Count) (q : Mass), (q * Mass.ofCount e = Mass.ofCount c) → (u * c = v * e + (1 : Count)) → (q * Mass.ofCount N = Mass.ofCount m) → v * N * e + N = u * m * e
 
-/-- [qpp:lem:frame] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_frame_tie through the bridge (generated) modules/twist/twist.qpp:52 -/
+/-- [qpp:lem:frame] (tie) over the kernel: from its Mathlib reading QppMathlib.lem_frame_tie through the bridge (generated) modules/twist/twist.qpp:50 -/
 theorem lem_frame_tie : lem_frame_tie.statement := by
   intro c e m u v N q
   have hM := QppMathlib.lem_frame_tie c.toNat e.toNat m.toNat u.toNat v.toNat N.toNat q.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:frame(converse) over the kernel, modules/twist/twist.qpp:39 -/
+/-- The statement of lem:frame(converse) over the kernel, modules/twist/twist.qpp:38 -/
 def lem_frame_converse.statement : Prop :=
   ∀ (c e j m u v N : Count) (q : Mass), (q * Mass.ofCount e = Mass.ofCount c) → (u * c = v * e + (1 : Count)) → (q * Mass.ofCount N = Mass.ofCount m) → (j + v * N = u * m) → N = j * e
 
-/-- [qpp:lem:frame] (converse) over the kernel: from its Mathlib reading QppMathlib.lem_frame_converse through the bridge (generated) modules/twist/twist.qpp:53 -/
+/-- [qpp:lem:frame] (converse) over the kernel: from its Mathlib reading QppMathlib.lem_frame_converse through the bridge (generated) modules/twist/twist.qpp:51 -/
 theorem lem_frame_converse : lem_frame_converse.statement := by
   intro c e j m u v N q
   have hM := QppMathlib.lem_frame_converse c.toNat e.toNat j.toNat m.toNat u.toNat v.toNat N.toNat q.toRat
   simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at hM ⊢
   all_goals exact hM
 
-/-- The statement of lem:frame(whole) over the kernel, modules/twist/twist.qpp:45 -/
+/-- The statement of lem:frame(whole) over the kernel, modules/twist/twist.qpp:44 -/
 def lem_frame_whole.statement : Prop :=
   ∀ (c e m u v N : Count) (q : Mass), (q * Mass.ofCount e = Mass.ofCount c) → (u * c = v * e + (1 : Count)) → (q * Mass.ofCount N = Mass.ofCount m) → ∃ j : Count, N = j * e
 
-/-- [qpp:lem:frame] (whole) over the kernel: from its Mathlib reading QppMathlib.lem_frame_whole through the bridge (generated) modules/twist/twist.qpp:54 -/
+/-- [qpp:lem:frame] (whole) over the kernel: from its Mathlib reading QppMathlib.lem_frame_whole through the bridge (generated) modules/twist/twist.qpp:52 -/
 theorem lem_frame_whole : lem_frame_whole.statement := by
   intro c e m u v N q
   have hM := QppMathlib.lem_frame_whole c.toNat e.toNat m.toNat u.toNat v.toNat N.toNat q.toRat

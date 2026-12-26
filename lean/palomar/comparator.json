@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IgusaCorner.rational",
+    "IgusaCorner.continuation",
+    "IgusaCorner.pole",
+    "IgusaCorner.above",
+    "IgusaCorner.alwaysPole",
+    "IgusaCorner.wall",
+    "IgusaCorner.minusOne",
+    "IgusaPencil.pencilHomogeneous",
+    "IgusaPencil.pencilVanish",
+    "IgusaPencil.pencilReduction",
+    "IgusaPencil.vpow",
+    "IgusaPencil.etaChar",
+    "IgusaPencil.memberVanish",
+    "IgusaPencil.memberChar",
+    "IgusaPencil.memberOne",
+    "IgusaPencil.pencilContinuation",
+    "IgusaPencil.pencilPole"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
