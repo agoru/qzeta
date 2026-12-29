@@ -335,9 +335,6 @@ def closure(m, uses):
 
 
 THEOREM = re.compile(r"^theorem (\S+)", re.M)
-# the text of each module written by main, as its generator wrote it, with the texts of the modules it uses
-# (qpp/closers.py refresh reads them)
-TEXTS = {}
 
 
 def index(mods):
@@ -389,7 +386,6 @@ def main(argv):
     need = set(uses)
     cache = os.environ.get("QPP_MODLEAN_CACHE", "on") != "off"
     results, cited, aliased, vocab, status = {}, {}, {}, {}, 0
-    mains = {}
     for m in order(sorted(need)):
         known, known_cits, known_aliases, known_vocab = {}, {}, {}, {}
         for u in closure(m, uses):
@@ -400,6 +396,7 @@ def main(argv):
                 known_vocab.setdefault(kind, {}).update(entries)
         key = source_key(m, uses) if cache else None
         kept = cached_proved(m, key) if cache and m not in mods else None
+        K.RULES[0] = closers.by_rules(f"QppModules.{camel(m)}")
         g, out = generate(m, known, known_cits, known_aliases, known_vocab, proved=kept)
         if cache and kept is None:
             keep_proved(m, key, g.results)
@@ -407,18 +404,12 @@ def main(argv):
         cited[m] = dict(g.cits)
         aliased[m] = dict(g.aliases)
         vocab[m] = g.vocab
-        mains[m] = g.main
         if m not in mods:
             continue  # a used module: its rows are known to the references, its file is not rewritten
         out.parent.mkdir(parents=True, exist_ok=True)
-        # each closer chain cut to the alternatives that closed it in the last run of Lean (qpp/closers.py),
-        # then the file, in parts past PART bytes or LINES lines
-        # (a cut chain is kept while the statements it reads, in the module and in the modules it uses, are unchanged)
-        context = [mains[u] for u in sorted(closure(m, uses))]
-        # each hedge `try t` as the chain it is, `(first | t | skip)`, cut like the others
-        main = closers.try_chains(g.main)
-        TEXTS[m] = (main, context)
-        write_lean(m, closers.order(main, f"QppModules.{camel(m)}", context=context))
+        # each closer chain written as its first alternative (qpp/closers.py), then the file, in parts past PART bytes
+        # or LINES lines
+        write_lean(m, closers.cut(g.main))
         ok = sum(1 for r in g.report if r[3])
         print(f"qpp.modlean: {m} -> {out.relative_to(ROOT)}: {ok} of {len(g.report)} rows generated")
         for label, key, line, done, why in g.report:

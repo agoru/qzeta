@@ -26,7 +26,7 @@ variable {p : ℕ} [Fact p.Prime]
 noncomputable abbrev haar1 (p : ℕ) [Fact p.Prime] : Measure ℤ_[p] := Measure.addHaarMeasure ⊤
 
 instance (p : ℕ) [Fact p.Prime] : IsProbabilityMeasure (haar1 p) :=
-  ⟨by simpa using Measure.addHaarMeasure_self (K₀ := (⊤ : TopologicalSpace.PositiveCompacts ℤ_[p]))⟩
+  ⟨Measure.addHaarMeasure_self (K₀ := (⊤ : TopologicalSpace.PositiveCompacts ℤ_[p]))⟩
 
 instance (p : ℕ) [Fact p.Prime] (n : ℕ) : IsProbabilityMeasure (haar p n) := by
   unfold haar; infer_instance
@@ -53,7 +53,7 @@ theorem toZModPow_fiber_eq (k : ℕ) (c : ℤ_[p]) :
 theorem toZModPow_surjective (k : ℕ) : Function.Surjective (PadicInt.toZModPow (p := p) k) := by
   intro a
   refine ⟨(a.val : ℤ_[p]), ?_⟩
-  simp
+  simp only [ZMod.natCast_val, ZMod.ringHom_map_cast]
 
 theorem measurableSet_toZModPow_fiber (k : ℕ) (a : ZMod (p ^ k)) :
     MeasurableSet {x : ℤ_[p] | PadicInt.toZModPow k x = a} := by
@@ -73,7 +73,7 @@ theorem haar1_fiber (k : ℕ) (a : ZMod (p ^ k)) :
     haar1 p {x : ℤ_[p] | PadicInt.toZModPow k x = a} = ((p : ENNReal) ^ k)⁻¹ := by
   have hsum : ∑ b : ZMod (p ^ k), haar1 p (PadicInt.toZModPow k ⁻¹' {b}) = 1 := by
     rw [sum_measure_preimage_singleton Finset.univ (fun b _ => measurableSet_toZModPow_fiber k b)]
-    simp
+    simp only [Finset.coe_univ, Set.preimage_univ, measure_univ]
   have hconst : ∀ b : ZMod (p ^ k), haar1 p (PadicInt.toZModPow k ⁻¹' {b}) =
       haar1 p {y : ℤ_[p] | PadicInt.toZModPow k y = 0} := fun b => haar1_fiber_eq_kernel k b
   have hK : haar1 p {y : ℤ_[p] | PadicInt.toZModPow k y = 0} * (p : ENNReal) ^ k = 1 := by
@@ -87,9 +87,9 @@ theorem haar_fiber (n k : ℕ) (a : Fin n → ZMod (p ^ k)) :
     haar p n {x : Fin n → ℤ_[p] | ∀ i, PadicInt.toZModPow k (x i) = a i} = ((p : ENNReal) ^ k)⁻¹ ^ n := by
   have hset : {x : Fin n → ℤ_[p] | ∀ i, PadicInt.toZModPow k (x i) = a i} =
       Set.univ.pi fun i => {y : ℤ_[p] | PadicInt.toZModPow k y = a i} := by
-    ext x; simp
+    ext x; simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, forall_const]
   rw [hset, haar, Measure.pi_pi]
-  simp [haar1_fiber (p := p)]
+  simp only [haar1_fiber (p := p), Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- The reduction of `ℤ_p ^ n` modulo `p ^ k`, coordinatewise. -/
 noncomputable def reduce (p : ℕ) [Fact p.Prime] (n k : ℕ) (x : Fin n → ℤ_[p]) : Fin n → ZMod (p ^ k) :=
@@ -98,7 +98,7 @@ noncomputable def reduce (p : ℕ) [Fact p.Prime] (n k : ℕ) (x : Fin n → ℤ
 theorem measurableSet_reduce_fiber (n k : ℕ) (a : Fin n → ZMod (p ^ k)) :
     MeasurableSet (reduce p n k ⁻¹' {a}) := by
   have : reduce p n k ⁻¹' {a} = Set.univ.pi fun i => {y : ℤ_[p] | PadicInt.toZModPow k y = a i} := by
-    ext x; simp [reduce, funext_iff]
+    ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff, funext_iff, reduce, Set.mem_pi, Set.mem_univ, Set.mem_ofPred_eq, forall_const]
   rw [this]
   exact MeasurableSet.univ_pi fun i => measurableSet_toZModPow_fiber k (a i)
 
@@ -109,7 +109,7 @@ theorem haar_preimage (n k : ℕ) (A : Finset (Fin n → ZMod (p ^ k))) :
   have : ∀ a : Fin n → ZMod (p ^ k), haar p n (reduce p n k ⁻¹' {a}) = ((p : ENNReal) ^ k)⁻¹ ^ n := by
     intro a
     rw [← haar_fiber n k a]
-    congr 1; ext x; simp [reduce, funext_iff]
-  simp [this]
+    congr 1; ext x; simp only [Set.mem_preimage, Set.mem_singleton_iff, funext_iff, reduce, Set.mem_ofPred_eq]
+  simp only [this, Finset.sum_const, nsmul_eq_mul]
 
 end IgusaCorner

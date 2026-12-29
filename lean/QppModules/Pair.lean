@@ -106,7 +106,7 @@ theorem thm_pair_core_read : thm_pair_core_read.statement := by
   have hw1 : L ≥ Lz := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_2 : (L : ℚ) ≥ (Lz : ℚ)) : (L : ℚ) ≥ (Lz : ℚ))
   ((have hr := h_1_2 L N b ⟨h_2, h_3, h_4⟩; obtain ⟨B, hx⟩ := hr))
-  first | (exact h_1_2 L N b ⟨h_2, h_3, h_4⟩) 
+  exact h_1_2 L N b ⟨h_2, h_3, h_4⟩
 
 /-- The statement of thm:pair(core readin), modules/pair/pair.qpp:26: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
 def thm_pair_core_readin.statement : Prop :=
@@ -118,8 +118,8 @@ theorem thm_pair_core_readin : thm_pair_core_readin.statement := by
   have h_1_1 := h_1.h1; have h_1_2 := h_1.h2
   have hw1 : L ≥ Lz := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_2 : (L : ℚ) ≥ (Lz : ℚ)) : (L : ℚ) ≥ (Lz : ℚ))
-  (have hr := h_1_2 L N Lp b B ⟨h_2, h_3, h_4, h_5, h_6⟩)
-  first | (exact hr) 
+  ((have hr := h_1_2 L N Lp b B ⟨h_2, h_3, h_4, h_5, h_6⟩))
+  exact hr
 
 /-- The statement of thm:pair(core outlevel), modules/pair/pair.qpp:27: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
 def thm_pair_core_outlevel.statement : Prop :=
@@ -129,24 +129,24 @@ def thm_pair_core_outlevel.statement : Prop :=
 theorem thm_pair_core_outlevel : thm_pair_core_outlevel.statement := by
   intro n N L kappa f d m Kc S W Q C h_1 h_2 h_3 hp_C h_4 h_5 h_6 h_7 h_8
   have hw1 : L ^ f ≤ L ^ d := by
-    first | (exact (pow_le_pow_right₀ (by exact_mod_cast h_8) (by exact_mod_cast h_6))) 
+    exact (pow_le_pow_right₀ (by exact_mod_cast h_8) (by exact_mod_cast h_6))
   have hw2 : L ^ m = L * L ^ d := by
-    (subst h_7)
+    ((subst h_7))
     ring1
   have hw3 : (L : ℚ) * (2 : ℚ) ^ kappa * S ≤ (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * W) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_4) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_4) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))
   have hw4 : (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * W) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((Kc : ℚ) * Q * (L : ℚ) ^ f / (2 : ℚ) ^ kappa)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (mul_nonneg hp_C.le (pow_nonneg (by norm_num) _))) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (mul_nonneg hp_C.le (pow_nonneg (by norm_num) _))) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))
   have hw5 : (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((Kc : ℚ) * Q * (L : ℚ) ^ f / (2 : ℚ) ^ kappa)) = C * (Kc : ℚ) * Q * ((L : ℚ) * (L : ℚ) ^ f) * (2 : ℚ) ^ (n * N) := by
-    (subst h_7)
-    first | (linear_combination (((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ f) * C * (Kc : ℚ) * (L : ℚ) * Q) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < ((2 : ℚ) ^ kappa) from (pow_pos (by norm_num) _)))) 
+    ((subst h_7))
+    linear_combination (((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ f) * C * (Kc : ℚ) * (L : ℚ) * Q) * mul_inv_cancel₀ (pow_ne_zero kappa (show (2 : ℚ) ≠ 0 by norm_num))
   have hw6 : C * (Kc : ℚ) * Q * ((L : ℚ) * (L : ℚ) ^ f) * (2 : ℚ) ^ (n * N) ≤ C * (Kc : ℚ) * Q * ((L : ℚ) * (L : ℚ) ^ d) * (2 : ℚ) ^ (n * N) := by
-    first | (exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw1; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) (mul_nonneg (mul_nonneg hp_C.le (Nat.cast_nonneg _)) (by exact_mod_cast h_3))) (pow_nonneg (by norm_num) _))) 
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw1; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) (mul_nonneg (mul_nonneg hp_C.le (Nat.cast_nonneg _)) (by exact_mod_cast h_3))) (pow_nonneg (by norm_num) _))
   have hw7 : C * (Kc : ℚ) * Q * ((L : ℚ) * (L : ℚ) ^ d) * (2 : ℚ) ^ (n * N) = C * (Kc : ℚ) * Q * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) := by
-    (subst h_7)
+    ((subst h_7))
     ring1
   have hw8 : C * (Kc : ℚ) * Q * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) ≤ C * ((Kc : ℚ) + (1 : ℚ)) * Q * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) := by
-    first | (exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by norm_num)) hp_C.le) (by exact_mod_cast h_3)) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _))) 
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by norm_num)) hp_C.le) (by exact_mod_cast h_3)) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _))
   exact (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw3 hw4) hw5) hw6) hw7) hw8)
 
 /-- The statement of thm:pair(core ceil), modules/pair/pair.qpp:29: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
@@ -157,18 +157,18 @@ def thm_pair_core_ceil.statement : Prop :=
 theorem thm_pair_core_ceil : thm_pair_core_ceil.statement := by
   intro L q hp_q
   have hw1 : ∃ t0 : ℕ, ((t0 : ℚ) ≤ (L : ℚ) / (q : ℚ)) ∧ ((L : ℚ) / (q : ℚ) < (t0 : ℚ) + (1 : ℚ)) := by
-    exact fact_floor_core.holds ((L : ℚ) / (q : ℚ)) (by first | exact (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) )
+    exact fact_floor_core.holds ((L : ℚ) / (q : ℚ)) (by (exact (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))
   obtain ⟨t0, ⟨hx, hx_2⟩⟩ := hw1
   have hw2 : (q : ℚ) * ((L : ℚ) / (q : ℚ)) = (L : ℚ) := by
-    first | (linear_combination ((L : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (q : ℚ) from (Nat.cast_pos.2 hp_q)))) 
+    linear_combination ((L : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (q : ℚ) from (Nat.cast_pos.2 hp_q)))
   have hw3 : (q : ℚ) * (t0 : ℚ) ≤ (q : ℚ) * ((L : ℚ) / (q : ℚ)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hx) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hx) (Nat.cast_nonneg _))
   have hw4 : (q : ℚ) * ((L : ℚ) / (q : ℚ)) < (q : ℚ) * ((t0 : ℚ) + (1 : ℚ)) := by
-    first | (exact (mul_lt_mul_of_pos_left (by exact_mod_cast hx_2) (Nat.cast_pos.2 hp_q))) 
+    exact (mul_lt_mul_of_pos_left (by exact_mod_cast hx_2) (Nat.cast_pos.2 hp_q))
   refine ⟨(t0 + (1 : ℕ)), ?_⟩
   refine ⟨?_, ?_⟩
-  · first | (first | (rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)]; push_cast; linarith) ) 
-  · first | (first | (rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)]; push_cast; linarith) ) 
+  · exact_mod_cast (by linear_combination hw4 + (-(L : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (q : ℚ) from (Nat.cast_pos.2 hp_q))) : (L : ℚ) ≤ (q : ℚ) * ((t0 : ℚ) + (1 : ℚ)))
+  · exact_mod_cast (by linear_combination hw3 + ((L : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (q : ℚ) from (Nat.cast_pos.2 hp_q))) : (q : ℚ) * ((t0 : ℚ) + (1 : ℚ)) ≤ (L : ℚ) + (q : ℚ))
 
 /-- The statement of thm:pair(core levels), modules/pair/pair.qpp:31: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
 def thm_pair_core_levels.statement : Prop :=
@@ -178,7 +178,7 @@ def thm_pair_core_levels.statement : Prop :=
 theorem thm_pair_core_levels : thm_pair_core_levels.statement := by
   intro L Lp q kappa kp E lambda h_1 h_2 h_3 h_4 h_5
   have hw1 : lambda * (Lp : ℚ) ≤ lambda * ((L : ℚ) + (q : ℚ)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr h_2; push_cast at h ⊢; exact h) (by exact_mod_cast h_1))) 
+    exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr h_2; push_cast at h ⊢; exact h) (by exact_mod_cast h_1))
   exact_mod_cast (by linear_combination h_3 + h_4 + h_5 + hw1 : (kp : ℚ) ≤ (kappa : ℚ) + (E : ℚ))
 
 /-- The statement of thm:pair(core fit), modules/pair/pair.qpp:33: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
@@ -193,13 +193,13 @@ theorem thm_pair_core_fit : thm_pair_core_fit.statement := by
   have h_4_X := h_4 X
   have h_5_X := h_5 X
   have hw1 : t ≤ L + (1 : ℕ) := by
-    first | nlinarith [(show (q : ℚ) * (t : ℚ) ≤ (L : ℚ) + (q : ℚ) by exact_mod_cast h_2), (show (N : ℚ) ≥ (a : ℚ) * (L : ℚ) + (h : ℚ) by exact_mod_cast h_3)] 
+    exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_2 : (q : ℚ) * (t : ℚ) ≤ (L : ℚ) + (q : ℚ)) (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) (Nat.cast_pos.2 hp_q).le) + mul_le_mul_of_nonneg_left (by exact_mod_cast hp_q : (1 : ℚ) ≤ (q : ℚ)) (div_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) (Nat.cast_pos.2 hp_q).le) + ((L : ℚ) - (t : ℚ) + (1 : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (q : ℚ) from (Nat.cast_pos.2 hp_q))) : (t : ℚ) ≤ (L : ℚ) + (1 : ℚ))
   have hw2 : t * (∑ l : Fin p, R l X) ≤ (L + (1 : ℕ)) * (∑ l : Fin p, R l X) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw1) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw1) (Nat.zero_le _))
   have hw3 : L * (∑ l : Fin p, R l X) ≤ L * a := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_5 X)) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_5 X)) (Nat.zero_le _))
   have hw4 : B X = u0 X + t * (∑ l : Fin p, R l X) := by
-    first | (exact h_1_X) 
+    exact h_1_X
   exact_mod_cast (by linear_combination (by exact_mod_cast (h_1 X) : (B X : ℚ) = (u0 X : ℚ) + (t : ℚ) * ((∑ l : Fin p, R l X) : ℚ)) + (by exact_mod_cast h_3 : (N : ℚ) ≥ (a : ℚ) * (L : ℚ) + (h : ℚ)) + (by exact_mod_cast (h_4 X) : (u0 X : ℚ) + ((∑ l : Fin p, R l X) : ℚ) + (1 : ℚ) ≤ (h : ℚ)) + (by exact_mod_cast hw2 : (t : ℚ) * ((∑ l : Fin p, R l X) : ℚ) ≤ ((L : ℚ) + (1 : ℚ)) * ((∑ l : Fin p, R l X) : ℚ)) + (by exact_mod_cast hw3 : (L : ℚ) * ((∑ l : Fin p, R l X) : ℚ) ≤ (L : ℚ) * (a : ℚ)) : (B X : ℚ) + (1 : ℚ) ≤ (N : ℚ))
 
 /-- The statement of thm:pair(core scale), modules/pair/pair.qpp:34: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
@@ -225,28 +225,26 @@ theorem thm_pair_core_grid : thm_pair_core_grid.statement := by
   have h_1_u := h_1 u
   rcases em (sublevel_depth_level u K N L) with hc1 | hc1
   · have hw1 : (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L := by
-      (have hr := h_1 u ⟨u_box, hc1⟩)
-      first | (exact hr) 
+      ((have hr := h_1 u ⟨u_box, hc1⟩))
+      exact hr
     have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
         (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
       intro p q _ _ h
-      by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-    (skip)
+      by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
     refine iverson_le _ _ ?_
     intro hi1
-    (have hr := h_1 u ⟨u_box, hc1⟩)
-    first | (exact hw1) 
+    ((have hr := h_1 u ⟨u_box, hc1⟩))
+    exact hw1
   · have hn1 : ¬ (sublevel_depth_level u K N L) := hc1
     have hw2 : (if sublevel_depth_level u K N L then (1 : ℚ) else 0) ≤ (if (1 : ℕ) ≤ (0 : ℕ) then (1 : ℚ) else 0) := by
       have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
           (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
         intro p q _ _ h
-        by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-      (skip)
+        by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
       refine iverson_le _ _ ?_
       intro hi2
-      (have hr := h_1 u ⟨u_box, hi2⟩)
-      first | (exact ((hn1 hi2)).elim) 
+      ((have hr := h_1 u ⟨u_box, hi2⟩))
+      exact ((hn1 hi2)).elim
     have hw3 : (if (1 : ℕ) ≤ (0 : ℕ) then (1 : ℚ) else 0) = (0 : ℚ) := by
       rw [((if_neg (by norm_num)) : (if (1 : ℕ) ≤ (0 : ℕ) then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination
     have hw4 : (0 : ℚ) ≤ (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0) := by
@@ -269,15 +267,12 @@ theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
   have h_1_u := h_1 u
   rcases em ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) with hc1 | hc1
   · have hw1 : sublevel_depth_level u K N L := by
-      first
-        | ((have hr := h_1 u ⟨u_box, hc1⟩)
-           exact hr)
-        
+      ((have hr := h_1 u ⟨u_box, hc1⟩))
+      exact hr
     have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
         (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
       intro p q _ _ h
-      by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-    (skip)
+      by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
     refine iverson_le _ _ ?_
     intro hi1
     exact hw1
@@ -286,11 +281,10 @@ theorem thm_pair_core_gridin : thm_pair_core_gridin.statement := by
       have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
           (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
         intro p q _ _ h
-        by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-      (skip)
+        by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
       refine iverson_le _ _ ?_
       intro hi2
-      (have hr := h_1 u ⟨u_box, hi2⟩)
+      ((have hr := h_1 u ⟨u_box, hi2⟩))
       exact absurd hi2 (not_le.mpr (by exact_mod_cast hn1))
     have hw3 : (if (1 : ℕ) ≤ (0 : ℕ) then (1 : ℚ) else 0) = (0 : ℚ) := by
       rw [((if_neg (by norm_num)) : (if (1 : ℕ) ≤ (0 : ℕ) then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination
@@ -306,10 +300,10 @@ def thm_pair_core_cap.statement : Prop :=
 theorem thm_pair_core_cap : thm_pair_core_cap.statement := by
   intro r p t u0 R
   refine ⟨(fun X => (u0 X + t * (∑ l : Fin p, R l X))), ?_⟩
-  (simp only [NNRat.coe_mk])
+  ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
   refine ⟨?_, ?_⟩
   · intro X
-    first | (exact True.intro) 
+    simp only
   · intro i
     have hw1 : (∑ l : Fin p, t * R l i) = t * (∑ l : Fin p, R l i) := by
       conv_rhs => rw [Finset.mul_sum]
@@ -324,25 +318,25 @@ def thm_pair_core_inlevel.statement : Prop :=
 theorem thm_pair_core_inlevel : thm_pair_core_inlevel.statement := by
   intro n N L Lp kappa kp E K0 d m D S W Wr C h_1 h_2 h_3 h_4 hp_C h_5 h_6 h_7 h_8 h_9 h_10
   have hw1 : L ^ d ≤ Lp ^ d := by
-    first | (exact (pow_le_pow_left₀ (Nat.zero_le _) (by exact_mod_cast h_8) _)) 
+    exact (pow_le_pow_left₀ (Nat.zero_le _) (by exact_mod_cast h_8) _)
   have hw2 : (2 : ℕ) ^ (kp + K0) ≤ (2 : ℕ) ^ (kappa + E + K0) := by
-    first | (exact (pow_le_pow_right₀ (by norm_num) (add_le_add (by exact_mod_cast h_9) (le_refl _)))) 
+    exact (pow_le_pow_right₀ (by norm_num) (add_le_add (by exact_mod_cast h_9) (le_refl _)))
   have hw3 : (L : ℚ) ^ d / (2 : ℚ) ^ (kappa + E + K0) ≤ (Lp : ℚ) ^ d / (2 : ℚ) ^ (kp + K0) := by
-    first | (exact (div_le_div₀ (pow_nonneg (Nat.cast_nonneg _) _) (by have h := (Nat.cast_le (α := ℚ)).mpr hw1; push_cast at h ⊢; exact h) (pow_pos (by norm_num) _) (by have h := (Nat.cast_le (α := ℚ)).mpr hw2; push_cast at h ⊢; exact h))) 
+    exact (div_le_div₀ (pow_nonneg (Nat.cast_nonneg _) _) (by have h := (Nat.cast_le (α := ℚ)).mpr hw1; push_cast at h ⊢; exact h) (pow_pos (by norm_num) _) (by have h := (Nat.cast_le (α := ℚ)).mpr hw2; push_cast at h ⊢; exact h))
   have hw4 : D * Wr ≤ (D + (1 : ℚ)) * W := by
-    first | (exact (mul_le_mul (le_add_of_nonneg_right (by norm_num)) (by exact_mod_cast h_7) (by exact_mod_cast h_4) (add_nonneg (by exact_mod_cast h_1) (by norm_num)))) 
+    exact (mul_le_mul (le_add_of_nonneg_right (by norm_num)) (by exact_mod_cast h_7) (by exact_mod_cast h_4) (add_nonneg (by exact_mod_cast h_1) (by norm_num)))
   have hw5 : (L : ℚ) ^ d / (2 : ℚ) ^ (kappa + E + K0) ≤ (D + (1 : ℚ)) * W := by
-    first | linarith [(show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_8), (show (kp : ℚ) ≤ (kappa : ℚ) + (E : ℚ) by exact_mod_cast h_9), (show (m : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_10)] 
+    linear_combination h_6 + hw3 + hw4
   have hw6 : C / ((D + (1 : ℚ)) * (2 : ℚ) ^ (E + K0)) * (L : ℚ) ^ m * (2 : ℚ) ^ (n * N) = (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((L : ℚ) ^ d / (2 : ℚ) ^ (kappa + E + K0))) / (D + (1 : ℚ)) := by
-    (subst h_10)
-    first | (linear_combination (((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E))⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < ((D + (1 : ℚ)) * (2 : ℚ) ^ (E + K0)) from (mul_pos (add_pos_of_nonneg_of_pos (by exact_mod_cast h_1) (by norm_num)) (pow_pos (by norm_num) _)))) + (-((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero E (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero K0 (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero kappa (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (D + (1 : ℚ)) from (add_pos_of_nonneg_of_pos (by exact_mod_cast h_1) (by norm_num))))) 
+    ((subst h_10))
+    linear_combination (((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E))⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < ((D + (1 : ℚ)) * (2 : ℚ) ^ (E + K0)) from (mul_pos (add_pos_of_nonneg_of_pos (by exact_mod_cast h_1) (by norm_num)) (pow_pos (by norm_num) _)))) + (-((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ K0))⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero E (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((((2 : ℚ) ^ kappa))⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero K0 (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * D * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((D + (1 : ℚ))⁻¹) - ((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹) * ((D + (1 : ℚ))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero kappa (show (2 : ℚ) ≠ 0 by norm_num)) + (-((2 : ℚ) ^ (n * N)) * ((L : ℚ) ^ d) * C * (L : ℚ) * ((((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) + ((2 : ℚ) ^ E) * ((2 : ℚ) ^ K0) * D)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (D + (1 : ℚ)) from (add_pos_of_nonneg_of_pos (by exact_mod_cast h_1) (by norm_num))))
   have hw7 : (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((L : ℚ) ^ d / (2 : ℚ) ^ (kappa + E + K0))) / (D + (1 : ℚ)) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((D + (1 : ℚ)) * W)) / (D + (1 : ℚ)) := by
-    first | (exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by exact_mod_cast hw5) (mul_nonneg hp_C.le (pow_nonneg (by norm_num) _))) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _))) (add_nonneg (by exact_mod_cast h_1) (by norm_num)))) 
+    exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by exact_mod_cast hw5) (mul_nonneg hp_C.le (pow_nonneg (by norm_num) _))) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _))) (add_nonneg (by exact_mod_cast h_1) (by norm_num)))
   have hw8 : (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * ((D + (1 : ℚ)) * W)) / (D + (1 : ℚ)) = (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * W) := by
-    (subst h_10)
-    first | (linear_combination (((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * C * (L : ℚ) * W) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (D + (1 : ℚ)) from (add_pos_of_nonneg_of_pos (by exact_mod_cast h_1) (by norm_num))))) 
+    ((subst h_10))
+    linear_combination (((2 : ℚ) ^ (n * N)) * ((2 : ℚ) ^ kappa) * C * (L : ℚ) * W) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < D + (1 : ℚ) from (add_pos_of_nonneg_of_pos ((by exact_mod_cast h_1) : (0 : ℚ) ≤ D) (by norm_num : (0 : ℚ) < (1 : ℚ)))))
   have hw9 : (L : ℚ) * (2 : ℚ) ^ kappa * (C * (2 : ℚ) ^ (n * N) * W) ≤ (L : ℚ) * (2 : ℚ) ^ kappa * S := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))
   exact (Trans.trans (Trans.trans (Trans.trans hw6 hw7) hw8) hw9)
 
 /-- The statement of thm:pair(outer), modules/pair/pair.qpp:40: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
@@ -356,14 +350,14 @@ theorem thm_pair_outer : thm_pair_outer.statement := by
   have h_5_1 := h_5.h1; have h_5_2 := h_5.h2; have h_5_3 := h_5.h3
   have h_6_1 := h_6.h1; have h_6_2 := h_6.h2; have h_6_3 := h_6.h3
   have hw1 : ∃ g O Kc : ℕ, ∃ zeta : IntForms r k, ∃ nuP nuM : Forms r r, ∃ Am Bm e : Exponent r, ∃ psiP psiM : Forms p r, ∃ gP gM : Point p, (lambda ≤ lambda2 + (g : ℚ)) ∧ ((∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ)) ∧ (∀ (alpha : Fin r), (Am alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (Bm alpha : ℚ) * (∑ iota : Fin k, (sig iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ)) ∧ (∀ (alpha : Fin r), ∀ (iota : Fin k), (zeta alpha iota : ℚ) ≤ (Am alpha : ℚ) * (pi iota : ℚ) + (Bm alpha : ℚ) * (sig iota : ℚ)) ∧ (∀ (i : Fin r), ∀ x : Exponent r, (x i : ℚ) + (∑ alpha : Fin r, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.N iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.P iota j * x j)) : ℚ))) = (∑ alpha : Fin r, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.P iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.N iota j * x j)) : ℚ)))) ∧ ((2 : ℕ) ^ O * (∏ alpha : Fin r, (Am alpha + Bm alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) r, i) * (2 : ℕ) ^ (r + (1 : ℕ)) ≤ Kc) ∧ (∀ (alpha : Fin r), Bm alpha * g ≤ Bm alpha * g * e alpha) ∧ (∀ (alpha : Fin r), e alpha ≤ (1 : ℕ)) ∧ ((∑ alpha : Fin r, e alpha) ≤ d) ∧ (∀ (kk : Fin p), ∀ z : Exponent p, (∑ l : Fin p, (z l : ℚ) * ((∑ i : Fin r, (psiP kk i : ℚ) * (R l i : ℚ)) + (gP kk : ℚ))) = (∑ l : Fin p, (z l : ℚ) * ((∑ i : Fin r, (psiM kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) + (z kk : ℚ)) := by
-    exact lem_count_face r k p d Pr pi sig R lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 )
+    exact lem_count_face r k p d Pr pi sig R lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11))
   obtain ⟨g, O, Kc, ⟨zeta, ⟨nuP, nuM, ⟨Am, Bm, e, ⟨psiP, psiM, ⟨gP, gM, ⟨hx, hx_2, hx_3, hx_4, hx_5, hx_6, hx_7, hx_8, hx_9, hx_10⟩⟩⟩⟩⟩⟩⟩ := hw1
   refine ⟨(C * ((Kc : ℚ) + (1 : ℚ)) * ((∏ alpha : Fin r, ((1 : ℕ) + Bm alpha * g)) : ℚ)), ?_, ?_⟩
-  · first | (first | positivity ) 
+  · exact (mul_pos (mul_pos hp_C (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num))) (Finset.prod_pos (fun alpha _ => (add_pos_of_pos_of_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))
   refine ⟨?_, ?_, ?_, ?_⟩
-  · first | (exact_mod_cast h_1) 
-  · first | (exact_mod_cast hp_m) 
-  · first | (exact (mul_pos (mul_pos hp_C (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num))) (Finset.prod_pos (fun alpha _ => (add_pos_of_pos_of_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))) 
+  · exact_mod_cast h_1
+  · exact_mod_cast hp_m
+  · exact (mul_pos (mul_pos hp_C (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num))) (Finset.prod_pos (fun alpha _ => (add_pos_of_pos_of_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))
   · intro L
     intro N
     intro kappa
@@ -372,27 +366,40 @@ theorem thm_pair_outer : thm_pair_outer.statement := by
     obtain ⟨hx_11, hx_12, hx_13, hx_14, hx_15⟩ := id hi1
     ((have hr := h_3_2 L N b ⟨hx_11, hx_12, hx_15⟩; obtain ⟨B, hx_16⟩ := hr))
     have hw2 : ∃ B : Exponent r, (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-      exact thm_pair_core_read n k r Lz a h L N K Pr c C rho b (by first | exact hp_C ) (by first | exact h_3 ) (by first | exact_mod_cast (hi1).1 ) (by first | exact_mod_cast (hi1).2.1 ) (by first | exact_mod_cast (hi1).2.2.2.2 )
+      exact thm_pair_core_read n k r Lz a h L N K Pr c C rho b (by (exact hp_C)) (by (exact_mod_cast h_3)) (by (exact_mod_cast (hi1).1)) (by (exact_mod_cast (hi1).2.1)) (by (exact_mod_cast (hi1).2.2.2.2))
     obtain ⟨B_2, hx_17⟩ := hw2
     have hw3 : (1 : ℕ) ≤ L := by
       exact (le_trans (by exact_mod_cast h_4) (by exact_mod_cast (hi1).1))
     have hw4 : ∀ (alpha : Fin r), e alpha ≤ e alpha * L := by
-      first
-        | (first | exact thm_pair_core_scale r L e (by first | exact_mod_cast hw3 ) )
-        
+      intro alpha
+      have h_9_alpha := h_9 alpha
+      have h_5_2_alpha := h_5_2 alpha
+      have h_6_2_alpha := h_6_2 alpha
+      have hx_3_alpha := hx_3 alpha
+      have hx_4_alpha := hx_4 alpha
+      have hx_5_alpha := hx_5 alpha
+      have hx_7_alpha := hx_7 alpha
+      have hx_8_alpha := hx_8 alpha
+      exact (thm_pair_core_scale r L e (by (exact_mod_cast hw3))) alpha
     have hw5 : (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
-      exact (lem_count_core_netOffset r k O Pr pi (by first | exact_mod_cast hx_2 ))
+      exact (lem_count_core_netOffset r k O Pr pi (by (exact_mod_cast hx_2)))
     have hw6 : ∀ (alpha : Fin r), (Am alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (Bm alpha : ℚ) * (∑ iota : Fin k, (sig iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (Am alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.om iota : ℚ)) + (Bm alpha : ℚ) * (∑ iota : Fin k, (sig iota : ℚ) * (Pr.om iota : ℚ)) := by
-      first
-        | (first | exact lem_count_core_netOffsets r k O Pr pi sig Am Bm (by first | exact_mod_cast hx_3 ) )
-        
+      intro alpha
+      have h_9_alpha := h_9 alpha
+      have hw4_alpha := hw4 alpha
+      have h_5_2_alpha := h_5_2 alpha
+      have h_6_2_alpha := h_6_2 alpha
+      have hx_3_alpha := hx_3 alpha
+      have hx_4_alpha := hx_4 alpha
+      have hx_5_alpha := hx_5 alpha
+      have hx_7_alpha := hx_7 alpha
+      have hx_8_alpha := hx_8 alpha
+      exact (lem_count_core_netOffsets r k O Pr pi sig Am Bm (by (exact_mod_cast hx_3))) alpha
     have hw7 : ∀ u w : Exponent r, ((∀ (i : Fin r), u i ≤ B i) ∧ (∀ (i : Fin r), w i ≤ B i) ∧ (∀ (alpha : Fin r), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.N iota j * w j)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin r, Pr.N iota j * u j)))) → (∀ (i : Fin r), u i = w i) := by
-      first
-        | (first | exact lem_count_core_inject r k Pr.P Pr.N zeta nuP nuM B (by first | exact_mod_cast hx_5 ) )
-        
+      apply lem_count_core_inject r k Pr.P Pr.N zeta nuP nuM B (by (exact_mod_cast hx_5)); done
     have hw8 : (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (Kc : ℚ) * ((∏ alpha : Fin r, ((1 : ℕ) + Bm alpha * g)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin r, e alpha) / (2 : ℚ) ^ kappa := by
-      exact (lem_count_above kappa r k L O Kc g Pr pi sig zeta c B Am Bm e lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact h_5 ) (by first | exact h_6 ) (by first | exact_mod_cast hx ) (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw6 ) (by first | exact_mod_cast hx_4 ) (by first | exact_mod_cast hw7 ) (by first | exact_mod_cast hx_6 ) (by first | exact_mod_cast (hi1).2.2.1 ) (by first | exact_mod_cast hx_7 ) (by first | exact_mod_cast hw4 ))
-    first | exact thm_pair_core_outlevel n N L kappa (∑ alpha : Fin r, e alpha) d m Kc (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ((∏ alpha : Fin r, ((1 : ℕ) + Bm alpha * g)) : ℚ) C (by first | exact (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))) ) (by first | exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))) ) (by first | exact (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))) ) (by first | exact hp_C ) (by first | exact_mod_cast hx_16 ) (by first | exact_mod_cast hw8 ) (by first | exact_mod_cast hx_9 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast hw3 ) 
+      exact (lem_count_above kappa r k L O Kc g Pr pi sig zeta c B Am Bm e lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast hx)) (by (exact_mod_cast hw5)) (by (exact_mod_cast hw6)) (by (exact_mod_cast hx_4)) (by (exact_mod_cast hw7)) (by (exact_mod_cast hx_6)) (by (exact_mod_cast (hi1).2.2.1)) (by (exact_mod_cast hx_7)) (by (exact_mod_cast hw4)))
+    exact (thm_pair_core_outlevel n N L kappa (∑ alpha : Fin r, e alpha) d m Kc (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ((∏ alpha : Fin r, ((1 : ℕ) + Bm alpha * g)) : ℚ) C (by (exact (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))))) (by (exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))))) (by (exact (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))) (by (exact hp_C)) (by (exact_mod_cast hx_16)) (by (exact_mod_cast hw8)) (by (exact_mod_cast hx_9)) (by (exact_mod_cast h_8)) (by (exact_mod_cast hw3)))
 
 /-- The statement of thm:pair(inner), modules/pair/pair.qpp:41: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
 def thm_pair_inner.statement : Prop :=
@@ -404,17 +411,17 @@ theorem thm_pair_inner : thm_pair_inner.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3
   have hw1 : ∃ E : ℕ, (lambda * (q : ℚ) + (1 : ℚ) ≤ (E : ℚ)) ∧ (lambda * (q : ℚ) + (1 : ℚ) ≤ (E : ℚ)) := by
-    exact lem_count_core_ceil (lambda * (q : ℚ) + (1 : ℚ)) (lambda * (q : ℚ) + (1 : ℚ)) (by first | exact (add_nonneg (mul_nonneg (by exact_mod_cast h_1) (Nat.cast_nonneg _)) (by norm_num)) ) (by first | exact (add_nonneg (mul_nonneg (by exact_mod_cast h_1) (Nat.cast_nonneg _)) (by norm_num)) )
+    exact lem_count_core_ceil (lambda * (q : ℚ) + (1 : ℚ)) (lambda * (q : ℚ) + (1 : ℚ)) (by (exact (add_nonneg (mul_nonneg (by exact_mod_cast h_1) (Nat.cast_nonneg _)) (by norm_num)))) (by (exact (add_nonneg (mul_nonneg (by exact_mod_cast h_1) (Nat.cast_nonneg _)) (by norm_num))))
   obtain ⟨E, ⟨hx, hx_2⟩⟩ := hw1
   have hw2 : ∃ psiP psiM : Forms p r, ∃ gP gM : Point p, ∀ (kk : Fin p), ∀ z : Exponent p, (∑ l : Fin p, (z l : ℚ) * ((∑ i : Fin r, (psiP kk i : ℚ) * (R l i : ℚ)) + (gP kk : ℚ))) = (∑ l : Fin p, (z l : ℚ) * ((∑ i : Fin r, (psiM kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) + (z kk : ℚ) := by
-    exact fact_dual_core.holds r p R (by first | exact_mod_cast h_7 )
+    exact fact_dual_core.holds r p R (by (exact_mod_cast h_7))
   obtain ⟨psiP, psiM, ⟨gP, gM, hx_3⟩⟩ := hw2
   refine ⟨(C / (((q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ (E + K0))), ?_, ?_⟩
   · exact (div_pos hp_C (mul_pos (add_pos_of_nonneg_of_pos (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Finset.prod_nonneg (fun i i_mem => (Nat.cast_nonneg _)))) (by norm_num)) (pow_pos (by norm_num) _)))
   refine ⟨?_, ?_, ?_, ?_⟩
-  · first | (exact_mod_cast h_1) 
-  · first | (exact_mod_cast hp_m) 
-  · first | (exact (div_pos hp_C (mul_pos (add_pos_of_pos_of_nonneg (mul_pos (pow_pos (Nat.cast_pos.2 hp_q) _) (Finset.prod_pos (fun i i_mem => (Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (by exact_mod_cast (Finset.mem_Icc.mp i_mem).1)))))) (by norm_num)) (pow_pos (by norm_num) _)))) 
+  · exact_mod_cast h_1
+  · exact_mod_cast hp_m
+  · exact (div_pos hp_C (mul_pos (add_pos_of_pos_of_nonneg (mul_pos (pow_pos (Nat.cast_pos.2 hp_q) _) (Finset.prod_pos (fun i i_mem => (Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (by exact_mod_cast (Finset.mem_Icc.mp i_mem).1)))))) (by norm_num)) (pow_pos (by norm_num) _)))
   · intro L
     intro N
     intro kappa
@@ -422,28 +429,32 @@ theorem thm_pair_inner : thm_pair_inner.statement := by
     intro hi1
     obtain ⟨hx_4, hx_5, hx_6, hx_7, hx_8⟩ := id hi1
     have hw3 : ∃ t : ℕ, (L ≤ q * t) ∧ (q * t ≤ L + q) := by
-      exact thm_pair_core_ceil L q (by first | exact_mod_cast hp_q )
+      exact thm_pair_core_ceil L q (by (exact_mod_cast hp_q))
     obtain ⟨t, ⟨hx_9, hx_10⟩⟩ := hw3
     have hw4 : ∃ kp : ℕ, ((kp : ℚ) ≤ lambda * ((q : ℚ) * (t : ℚ))) ∧ (lambda * ((q : ℚ) * (t : ℚ)) < (kp : ℚ) + (1 : ℚ)) := by
-      exact fact_floor_core.holds (lambda * ((q : ℚ) * (t : ℚ))) (by first | exact (mul_nonneg (by exact_mod_cast h_1) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) )
+      exact fact_floor_core.holds (lambda * ((q : ℚ) * (t : ℚ))) (by (exact (mul_nonneg (by exact_mod_cast h_1) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))))
     obtain ⟨kp, ⟨hx_11, hx_12⟩⟩ := hw4
     have hw5 : ∃ B : Exponent r, (∀ (X : Fin r), B X = u0 X + t * (∑ l : Fin p, R l X)) ∧ (∀ (i : Fin r), u0 i + (∑ l : Fin p, t * R l i) ≤ B i) := by
       exact thm_pair_core_cap r p t u0 R
     obtain ⟨B, ⟨hx_13, hx_14⟩⟩ := hw5
     have hw6 : ∀ (X : Fin r), B X + (1 : ℕ) ≤ N := by
-      first
-        | (first | exact thm_pair_core_fit r p N L t a h q u0 B R (by first | exact_mod_cast hp_q ) (by first | exact_mod_cast hx_13 ) (by first | exact_mod_cast hx_10 ) (by first | exact_mod_cast (hi1).2.1 ) (by first | exact_mod_cast h_11 ) (by first | exact_mod_cast h_12 ) )
-        
+      intro X
+      have h_11_X := h_11 X
+      have h_12_X := h_12 X
+      have h_3_2_X := h_3_2 X
+      have hx_13_X := hx_13 X
+      have hx_14_X := hx_14 X
+      exact (thm_pair_core_fit r p N L t a h q u0 B R (by (exact_mod_cast hp_q)) (by (exact_mod_cast hx_13)) (by (exact_mod_cast hx_10)) (by (exact_mod_cast (hi1).2.1)) (by (exact_mod_cast h_11)) (by (exact_mod_cast h_12))) X
     have hw7 : C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr (q * t) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) := by
-      first | exact thm_pair_core_readin n k r Lz a h L N (q * t) K Pr c C rho b B (by first | exact hp_C ) (by first | exact h_2 ) (by first | exact_mod_cast (hi1).1 ) (by first | exact_mod_cast (hi1).2.1 ) (by first | exact_mod_cast hx_9 ) (by first | exact_mod_cast hw6 ) (by first | exact_mod_cast (hi1).2.2.2.2 ) 
+      have h_ref := thm_pair_core_readin n k r Lz a h L N (q * t) K Pr c C rho b B (by (exact hp_C)) (by (exact_mod_cast h_2)) (by (exact_mod_cast (hi1).1)) (by (exact_mod_cast (hi1).2.1)) (by (exact_mod_cast hx_9)) (by (exact_mod_cast hw6)) (by (exact_mod_cast (hi1).2.2.2.2)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw8 : ((q : ℚ) * (t : ℚ)) ^ d / (2 : ℚ) ^ (kp + K0) ≤ (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (∑ s ∈ Finset.Icc 0 B, (if (feasible_level s Pr (q * t)) ∧ ((∑ X : Fin r, c X * s X) ≤ kp + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
       have side_1 : q * t = q * t := by
         exact_mod_cast (by linear_combination : (q : ℚ) * (t : ℚ) = (q : ℚ) * (t : ℚ))
       have side_2 : q ^ d * (∏ i ∈ Finset.Icc (1 : ℕ) d, i) = q ^ d * (∏ i ∈ Finset.Icc (1 : ℕ) d, i) := by
-        (have hr := h_2_2 L N (q * t) b B ⟨hx_4, hx_5, hx_9, hw6, hx_8⟩)
+        ((have hr := h_2_2 L N (q * t) b B ⟨hx_4, hx_5, hx_9, hw6, hx_8⟩))
         ((have hrc := hr; push_cast at hrc))
-        first | (exact rfl) 
-      first | (have h_cast := lem_count_below r k p d (q * t) q t kp K0 (q ^ d * (∏ i ∈ Finset.Icc (1 : ℕ) d, i)) Pr pi u0 R psiP psiM gP gM c B lambda (by first | exact_mod_cast h_1 ) (by first | exact h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast h_8 ) side_1 (by first | exact_mod_cast hx_12 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast hx_14 ) side_2; push_cast at h_cast ⊢; linarith) 
+        simp only
+      have h_ref := lem_count_below r k p d (q * t) q t kp K0 (q ^ d * (∏ i ∈ Finset.Icc (1 : ℕ) d, i)) Pr pi u0 R psiP psiM gP gM c B lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast hx_3)) (by (exact_mod_cast h_8)) side_1 (by (exact_mod_cast hx_12)) (by (exact_mod_cast h_10)) (by (exact_mod_cast hx_14)) side_2; push_cast at h_ref ⊢; linear_combination h_ref
     have hw9 : (∑ s ∈ Finset.Icc 0 B, (if (feasible_level s Pr (q * t)) ∧ ((∑ X : Fin r, c X * s X) ≤ kp + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr (q * t) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
       refine Finset.sum_le_sum (fun s s_mem => ?_)
       have s_rng := Finset.mem_Icc.1 s_mem
@@ -452,18 +463,15 @@ theorem thm_pair_inner : thm_pair_inner.statement := by
         have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
             (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
           intro p q _ _ h
-          by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-        (skip)
+          by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
         refine iverson_le _ _ ?_
         intro hi2
-        first
-          | (exact_mod_cast (hi2).1)
-          
-      first | (exact (div_le_div_of_nonneg_right (by exact_mod_cast hw10) (pow_nonneg (by norm_num) _))) 
+        exact_mod_cast (hi2).1
+      exact (div_le_div_of_nonneg_right (by exact_mod_cast hw10) (pow_nonneg (by norm_num) _))
     have hw11 : kp ≤ kappa + E := by
-      first | exact thm_pair_core_levels L (q * t) q kappa kp E lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast hx_10 ) (by first | exact_mod_cast hx_11 ) (by first | exact_mod_cast (hi1).2.2.2.1 ) (by first | exact_mod_cast hx ) 
+      exact (thm_pair_core_levels L (q * t) q kappa kp E lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast hx_10)) (by (exact_mod_cast hx_11)) (by (exact_mod_cast (hi1).2.2.2.1)) (by (exact_mod_cast hx)))
     have hw11_q1 : (kp : ℚ) ≤ (kappa : ℚ) + (E : ℚ) := by exact_mod_cast hw11
-    first | exact thm_pair_core_inlevel n N L (q * t) kappa kp E K0 d m ((q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ)) (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr (q * t) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) (∑ s ∈ Finset.Icc 0 B, (if (feasible_level s Pr (q * t)) ∧ ((∑ X : Fin r, c X * s X) ≤ kp + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) C (by first | exact (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Finset.prod_nonneg (fun i i_mem => (Nat.cast_nonneg _)))) ) (by first | exact (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))) ) (by first | exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))) ) (by first | exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))) ) (by first | exact hp_C ) (by first | exact_mod_cast hw7 ) (by first | exact_mod_cast hw8 ) (by first | exact_mod_cast hw9 ) (by first | exact_mod_cast hx_9 ) (by first | exact_mod_cast hw11 ) (by first | exact_mod_cast h_9 ) 
+    exact (thm_pair_core_inlevel n N L (q * t) kappa kp E K0 d m ((q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ)) (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K N L then (1 : ℚ) else 0)) (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr (q * t) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) (∑ s ∈ Finset.Icc 0 B, (if (feasible_level s Pr (q * t)) ∧ ((∑ X : Fin r, c X * s X) ≤ kp + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) C (by (exact (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Finset.prod_nonneg (fun i i_mem => (Nat.cast_nonneg _)))))) (by (exact (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))))) (by (exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))))) (by (exact (Finset.sum_nonneg (fun s _ => (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _)))))) (by (exact hp_C)) (by (exact_mod_cast hw7)) (by (exact_mod_cast hw8)) (by (exact_mod_cast hw9)) (by (exact_mod_cast hx_9)) (by (exact_mod_cast hw11)) (by (exact_mod_cast h_9)))
 
 /-- The statement of thm:pair(core points), modules/pair/pair.qpp:42: The pair of a potential from its chamber: prices with the value \(\lambda\), the \(d+1\) points of the least face and a second price vector give the bounds from above and from below at \(m=d+1\). The pair is the value of the given prices and the dimension of the given face. The value \(\lambda\) is in \(\Q_{\ge0}\) in every row and relation, and every row holds at \(\lambda=0\), where the directions of the face have content \(0\). A potential has a pair of value \(0\) only at \(m=1\), where its sublevel points keep a positive fraction of the box at every level. -/
 def thm_pair_core_points.statement : Prop :=
@@ -478,20 +486,20 @@ theorem thm_pair_core_points : thm_pair_core_points.statement := by
   have h_12_1 := h_12.h1; have h_12_2 := h_12.h2
   have h_13_1 := h_13.h1; have h_13_2 := h_13.h2; have h_13_3 := h_13.h3
   have hw1 : ∃ Cp : ℚ, (0 < Cp) ∧ outer_multiplicity_box_at_from_depth_plus K lambda m rho Cp Lz a h := by
-    exact thm_pair_outer n k r p d Lz a h m K rho Pr pi sig R c lambda lambda2 C (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact hp_C ) (by first | exact h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact h_5 ) (by first | exact h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 )
+    exact thm_pair_outer n k r p d Lz a h m K rho Pr pi sig R c lambda lambda2 C (by (exact_mod_cast hp_m)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact hp_C)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11))
   obtain ⟨Cp, hp_Cp, hx⟩ := hw1
   have hw2 : ∃ cp : ℚ, (0 < cp) ∧ inner_multiplicity_box_at_from_depth_plus K lambda m rho cp Lz a h := by
-    exact thm_pair_inner n ku r p d Lz a h K0 m q K rho Pru piu u0 cu Ru lambda Ci (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast hp_q ) (by first | exact_mod_cast h_1 ) (by first | exact hp_Ci ) (by first | exact h_12 ) (by first | exact h_13 ) (by first | exact_mod_cast h_14 ) (by first | exact_mod_cast h_15 ) (by first | exact_mod_cast h_16 ) (by first | exact_mod_cast h_17 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_18 ) (by first | exact_mod_cast h_19 ) (by first | exact_mod_cast h_20 )
+    exact thm_pair_inner n ku r p d Lz a h K0 m q K rho Pru piu u0 cu Ru lambda Ci (by (exact_mod_cast hp_m)) (by (exact_mod_cast hp_q)) (by (exact_mod_cast h_1)) (by (exact hp_Ci)) (by (exact_mod_cast h_12)) (by (exact_mod_cast h_13)) (by (exact_mod_cast h_14)) (by (exact_mod_cast h_15)) (by (exact_mod_cast h_16)) (by (exact_mod_cast h_17)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_18)) (by (exact_mod_cast h_19)) (by (exact_mod_cast h_20))
   obtain ⟨cp, hp_cp, hx_2⟩ := hw2
   refine ⟨cp, ?_, ?_⟩
   · exact hp_cp
   refine ⟨Cp, ?_, ?_⟩
   · exact hp_Cp
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · first | (exact_mod_cast h_1) 
-  · first | (exact_mod_cast hp_m) 
-  · first | (exact_mod_cast hp_cp) 
-  · first | (exact_mod_cast hp_Cp) 
+  · exact_mod_cast h_1
+  · exact_mod_cast hp_m
+  · exact_mod_cast hp_cp
+  · exact_mod_cast hp_Cp
   · exact hx_2
   · exact hx
 
@@ -509,27 +517,27 @@ theorem thm_pair_reading : thm_pair_reading.statement := by
   have hw1 : ∃ mu : ℚ, (0 ≤ mu) ∧ prices_content_value sig Pr c mu := by
     obtain ⟨mu, hp_mu, hx⟩ := id h_4_4
     obtain ⟨mu_2, hp_mu_2, hx_2⟩ := id h_7_4
-    (have h_4_3_2 := h_4_3.h2)
-    (have h_7_3_2 := h_7_3.h2)
-    (have hx_2_2 := hx.h2)
-    (have hx_2_2_2 := hx_2.h2)
-    first | (exact h_4_4) 
+    ((have h_4_3_2 := h_4_3.h2))
+    ((have h_7_3_2 := h_7_3.h2))
+    ((have hx_2_2 := hx.h2))
+    ((have hx_2_2_2 := hx_2.h2))
+    exact h_4_4
   obtain ⟨mu, hp_mu, hx⟩ := hw1
   have hw2 : ∃ Cp : ℚ, (0 < Cp) ∧ outer_multiplicity_box_at_from_depth_plus K lambda m rho Cp Lz a h := by
-    exact thm_pair_outer n k r p d Lz a h m K rho Pr pi sig R c lambda mu C (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast hp_mu ) (by first | exact hp_C ) (by first | exact h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_4_3 ) (by first | exact_mod_cast hx ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4_5 ) (by first | exact_mod_cast h_4_6 ) (by first | exact_mod_cast h_4_9 )
+    exact thm_pair_outer n k r p d Lz a h m K rho Pr pi sig R c lambda mu C (by (exact_mod_cast hp_m)) (by (exact_mod_cast h_1)) (by (exact_mod_cast hp_mu)) (by (exact hp_C)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_4_3)) (by (exact_mod_cast hx)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4_5)) (by (exact_mod_cast h_4_6)) (by (exact_mod_cast h_4_9))
   obtain ⟨Cp, hp_Cp, hx_2⟩ := hw2
   have hw3 : ∃ cp : ℚ, (0 < cp) ∧ inner_multiplicity_box_at_from_depth_plus K lambda m rho cp Lz a h := by
-    exact thm_pair_inner n ku r p d Lz a h K0 m qu K rho Pru piu u0 cu Ru lambda Ci (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast h_7_1 ) (by first | exact_mod_cast h_1 ) (by first | exact hp_Ci ) (by first | exact h_8 ) (by first | exact_mod_cast h_7_3 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_7_7 ) (by first | exact_mod_cast h_7_8 ) (by first | exact_mod_cast h_7_9 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 ) (by first | exact_mod_cast h_12 )
+    exact thm_pair_inner n ku r p d Lz a h K0 m qu K rho Pru piu u0 cu Ru lambda Ci (by (exact_mod_cast hp_m)) (by (exact_mod_cast h_7_1)) (by (exact_mod_cast h_1)) (by (exact hp_Ci)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_7_3)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_7_7)) (by (exact_mod_cast h_7_8)) (by (exact_mod_cast h_7_9)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11)) (by (exact_mod_cast h_12))
   obtain ⟨cp, hp_cp, hx_3⟩ := hw3
   refine ⟨cp, ?_, ?_⟩
   · exact hp_cp
   refine ⟨Cp, ?_, ?_⟩
   · exact hp_Cp
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · first | (exact_mod_cast h_1) 
-  · first | (exact_mod_cast hp_m) 
-  · first | (exact_mod_cast hp_cp) 
-  · first | (exact_mod_cast hp_Cp) 
+  · exact_mod_cast h_1
+  · exact_mod_cast hp_m
+  · exact_mod_cast hp_cp
+  · exact_mod_cast hp_Cp
   · exact hx_3
   · exact hx_2
 
@@ -544,9 +552,9 @@ theorem thm_pair_chart : thm_pair_chart.statement := by
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3
   have h_6_1 := h_6.h1; have h_6_2 := h_6.h2; have h_6_3 := h_6.h3
   have hw1 : (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) := by
-    exact (thm_pair_core_grid n Ch.N L K G b (by first | exact_mod_cast h_1 ))
+    exact (thm_pair_core_grid n Ch.N L K G b (by (exact_mod_cast h_1)))
   have hw2 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-    exact (thm_pivots_above n r k kk L b B c T G Y S Te Ch Pr (by first | exact h_2 ) (by first | exact h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact h_6 ) (by first | exact_mod_cast h_7 ))
+    exact (thm_pivots_above n r k kk L b B c T G Y S Te Ch Pr (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)))
   have hw3 : (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) := by
     linear_combination hw1
   have hw4 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
@@ -564,9 +572,9 @@ theorem thm_pair_chartin : thm_pair_chartin.statement := by
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2
   have h_6_1 := h_6.h1; have h_6_2 := h_6.h2
   have hw1 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0)) := by
-    exact (thm_pair_core_gridin n Ch.N L K G b (by first | exact_mod_cast h_1 ))
+    exact (thm_pair_core_gridin n Ch.N L K G b (by (exact_mod_cast h_1)))
   have hw2 : (1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) := by
-    exact (thm_pivots_below n k kk L Lp H b B c G S M Te Ch Pr (by first | exact h_2 ) (by first | exact h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ))
+    exact (thm_pivots_below n k kk L Lp H b B c G S M Te Ch Pr (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)))
   have hw3 : (1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr Lp then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) := by
     linear_combination hw2
   have hw4 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if sublevel_depth_level u K Ch.N L then (1 : ℚ) else 0)) := by

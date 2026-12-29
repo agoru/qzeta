@@ -39,18 +39,18 @@ end Bal
 syntax (name := peqTac) "peq" (" [" Qpp.Qeq.farkasArg,* "]")? : tactic
 
 macro_rules
-  | `(tactic| peq) => `(tactic| (try simp only [Bal.Tie, Bal.add_l, Bal.add_r, Bal.mul_l, Bal.mul_r, Bal.swap_l,
+  | `(tactic| peq) => `(tactic| (simp -failIfUnchanged only [Bal.Tie, Bal.add_l, Bal.add_r, Bal.mul_l, Bal.mul_r, Bal.swap_l,
       Bal.swap_r, Bal.of_l, Bal.of_r, Bal.level_l, Bal.level_r] at *) <;> qeq)
-  | `(tactic| peq [$args,*]) => `(tactic| (try simp only [Bal.Tie, Bal.add_l, Bal.add_r, Bal.mul_l, Bal.mul_r,
+  | `(tactic| peq [$args,*]) => `(tactic| (simp -failIfUnchanged only [Bal.Tie, Bal.add_l, Bal.add_r, Bal.mul_l, Bal.mul_r,
       Bal.swap_l, Bal.swap_r, Bal.of_l, Bal.of_r, Bal.level_l, Bal.level_r] at *) <;> qeq [$args,*])
 
 /-- `pfarkas [..]`: an inequality of pairs by a Farkas certificate on the masses of its components. -/
 syntax (name := pfarkasTac) "pfarkas" (" [" Qpp.Qeq.farkasArg,* "]")? : tactic
 
 macro_rules
-  | `(tactic| pfarkas) => `(tactic| (try simp only [Bal.le_def, Bal.lt_def, Bal.tie_def, Bal.add_l, Bal.add_r,
+  | `(tactic| pfarkas) => `(tactic| (simp -failIfUnchanged only [Bal.le_def, Bal.lt_def, Bal.tie_def, Bal.add_l, Bal.add_r,
       Bal.mul_l, Bal.mul_r, Bal.swap_l, Bal.swap_r, Bal.of_l, Bal.of_r, Bal.level_l, Bal.level_r] at *) <;> farkas)
-  | `(tactic| pfarkas [$args,*]) => `(tactic| (try simp only [Bal.le_def, Bal.lt_def, Bal.tie_def, Bal.add_l,
+  | `(tactic| pfarkas [$args,*]) => `(tactic| (simp -failIfUnchanged only [Bal.le_def, Bal.lt_def, Bal.tie_def, Bal.add_l,
       Bal.add_r, Bal.mul_l, Bal.mul_r, Bal.swap_l, Bal.swap_r, Bal.of_l, Bal.of_r, Bal.level_l, Bal.level_r] at *)
       <;> farkas [$args,*])
 
@@ -239,7 +239,7 @@ theorem le_of_pow_le_pow {a b : Bal Mass} (hb : level ≤ b) (j : Count)
 theorem tie_zero_of_pow {a : Bal Mass} (ha : level ≤ a) (j : Count) (h : (a ^ j.toNat).Tie level) :
     a.Tie level := by
   rcases ha with ha | ha
-  · peq [ha]
+  · peq [ha.symm]
   · obtain ⟨k, hk⟩ := Count.toNat_eq_succ j
     rw [hk] at h
     have h' := pow_pos ha (k + 1)

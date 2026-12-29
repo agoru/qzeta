@@ -49,7 +49,7 @@ theorem measurable_aff (e : ℕ) (c : ℤ_[p]) : Measurable (aff p e c) := (cont
 
 theorem aff_mem_cls (e : ℕ) (c z : ℤ_[p]) : aff p e c z ∈ cls p e c := by
   rw [mem_cls_iff, aff, add_sub_cancel_left, norm_mul, PadicInt.norm_p_pow]
-  exact mul_le_of_le_one_right (by positivity) (PadicInt.norm_le_one z)
+  exact mul_le_of_le_one_right (zpow_nonneg (Nat.cast_nonneg p) _) (PadicInt.norm_le_one z)
 
 /-- The representative `a.val` of a class `a` modulo `p ^ e`. -/
 noncomputable def rep (e : ℕ) (a : ZMod (p ^ e)) : ℤ_[p] := ((a.val : ℕ) : ℤ_[p])
@@ -68,7 +68,7 @@ theorem exists_eq_rep_add (e : ℕ) (c : ℤ_[p]) : ∃ d, c = rep e (PadicInt.t
 theorem map_aff_add (e : ℕ) (c d : ℤ_[p]) :
     (haar1 p).map (aff p e (c + (p : ℤ_[p]) ^ e * d)) = (haar1 p).map (aff p e c) := by
   have : aff p e (c + (p : ℤ_[p]) ^ e * d) = aff p e c ∘ (fun z => d + z) := by
-    ext z; simp only [aff, Function.comp_apply]; ring
+    funext z; simp only [aff, Function.comp_apply]; ring
   rw [this, ← Measure.map_map (measurable_aff e c) (measurable_const_add d), map_add_left_eq_self]
 
 theorem map_aff_eq_rep (e : ℕ) (c : ℤ_[p]) :
@@ -96,7 +96,7 @@ instance (e : ℕ) : Measure.IsAddLeftInvariant (affSum p e) := by
     rw [← Measure.map_apply (measurable_const_add t) hA, Measure.map_map (measurable_const_add t)
       (measurable_aff e _)]
     have hcomp : (fun x => t + x) ∘ aff p e (rep e a) = aff p e (t + rep e a) := by
-      ext z; simp only [aff, Function.comp_apply]; ring
+      funext z; simp only [aff, Function.comp_apply]; ring
     rw [hcomp, map_aff_eq_rep, map_add, toZModPow_rep]
   simp_rw [hterm]
   exact Fintype.sum_equiv (Equiv.addLeft (PadicInt.toZModPow e t)) _ _ (fun a => rfl)
@@ -121,7 +121,7 @@ theorem map_aff (e : ℕ) (c : ℤ_[p]) :
   have h1 : (haar1 p).map (aff p e c) A = (haar1 p).map (aff p e c) (A ∩ cls p e c) := by
     rw [Measure.map_apply (measurable_aff e c) hA,
       Measure.map_apply (measurable_aff e c) (hA.inter (measurableSet_cls e c))]
-    congr 1; ext z; simp [aff_mem_cls]
+    congr 1; ext z; simp only [Set.mem_preimage, Set.preimage_inter, Set.mem_inter_iff, aff_mem_cls, and_true]
   have h2 : affSum p e (A ∩ cls p e c) = (haar1 p).map (aff p e c) (A ∩ cls p e c) := by
     rw [affSum, Measure.finsetSum_apply, Finset.sum_eq_single (PadicInt.toZModPow e c)]
     · rw [← map_aff_eq_rep]
@@ -152,14 +152,14 @@ theorem integral_aff (e : ℕ) (c : ℤ_[p]) (φ : ℤ_[p] → ℂ) :
   have h := (measurableEmbedding_aff (p := p) e c).integral_map (μ := haar1 p) φ
   simp only [aff] at h
   rw [← h, map_aff, integral_smul_measure]
-  simp [ENNReal.toReal_pow]
+  simp only [ENNReal.toReal_pow, ENNReal.toReal_natCast, Complex.real_smul, Complex.ofReal_pow, Complex.ofReal_natCast]
 
 /-- Multiplication by a unit, as an automorphism of the additive group `ℤ_p`. -/
 noncomputable def mulUnit (u : ℤ_[p]ˣ) : ℤ_[p] ≃ₜ+ ℤ_[p] where
   toFun z := (u : ℤ_[p]) * z
   invFun z := ((u⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) * z
-  left_inv z := by simp [← mul_assoc]
-  right_inv z := by simp [← mul_assoc]
+  left_inv z := by simp only [← mul_assoc, Units.inv_mul, one_mul]
+  right_inv z := by simp only [← mul_assoc, Units.mul_inv, one_mul]
   map_add' := mul_add _
   continuous_toFun := continuous_const.mul continuous_id
   continuous_invFun := continuous_const.mul continuous_id
@@ -171,7 +171,7 @@ theorem map_mulUnit (u : ℤ_[p]ˣ) : (haar1 p).map (mulUnit u) = haar1 p := by
     intro t
     rw [Measure.map_map (measurable_const_add t) hm]
     have : (fun x => t + x) ∘ (mulUnit (p := p) u) = (mulUnit u) ∘ (fun x => ((u⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) * t + x) := by
-      ext z; simp [mulUnit, mul_add, ← mul_assoc]
+      ext z; simp only [mulUnit, ContinuousAddEquiv.coe_mk, AddEquiv.coe_mk, Equiv.coe_fn_mk, Function.comp_apply, PadicInt.coe_add, PadicInt.coe_mul, mul_add, ← mul_assoc, Units.mul_inv, one_mul]
     rw [this, ← Measure.map_map hm (measurable_const_add _), map_add_left_eq_self]
   have h := Measure.isAddLeftInvariant_eq_smul ((haar1 p).map (mulUnit u)) (haar1 p)
   have hu := congrArg (fun ν : Measure ℤ_[p] => ν Set.univ) h

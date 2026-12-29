@@ -17,7 +17,7 @@ proofs read the closing words of the checker in fewer words (qpp/prooftex.py, PA
 declarations once (proof_tex), and its rows, proofs and vocabulary print the names of PAPER_NAMES as their symbols.
 It prints no origin line: a cited fact prints its sources after its statement, as one sentence of citations with
 their locators (paper_sources), and every other item prints none, what it cites being in its prose and its proof.
-The modules and qpp/examples print as before.
+The modules and qpp/examples print all of it.
 
 The article leaves out what only the checks read: the `core` rows (the algebraic cores that Lean proves), the proof
 lines keyed `core`, and the fixtures (`\\FIX`). With --full PATH the full printing, which keeps them, is written too:
@@ -648,8 +648,6 @@ def proof_tex(p, full=True, paper=False, statements=False):
 # ---------------------------------------------------------------------------------------------------------
 # the vocabulary lines: one row each of a stmt display at their place, keyed by their kind, that latex2qpp reads back
 
-VOCAB_KEY = {"word": "word", "define": "define", "type": "type", "relation": "relation", "context": "given relation",
-             "alias": "alias"}
 # the type former `pair`: its carrier, pairs (l, m) and top (the order and the sum are those of the language)
 PAIR_TEX = "(\\Q_{\\ge0}\\times\\N_{\\ge1})\\cup\\{\\top\\}"
 SIG = re.compile(r"([a-z][A-Za-z0-9]*)\((.*)\)\s*:\s*(\S.*)")

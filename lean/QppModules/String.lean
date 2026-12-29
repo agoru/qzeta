@@ -44,45 +44,45 @@ theorem lem_string_core_edge : lem_string_core_edge.statement := by
   intro n N b c d hp_n hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : c (1 : ℕ) + c ((1 : ℕ) + (2 : ℕ)) = b (1 : ℕ) * c ((1 : ℕ) + (1 : ℕ)) := by
-        (have hr := h_3 (1 : ℕ) (by first | (exact (le_refl _)) ) hi1)
+        ((have hr := h_3 (1 : ℕ) (by (exact (le_refl _))) hi1))
         ((have hrc := hr; push_cast at hrc))
-        first | (exact hr) 
+        exact hr
       have hw2 : b (1 : ℕ) * c ((1 : ℕ) + (1 : ℕ)) = c (1 : ℕ) + c ((1 : ℕ) + (2 : ℕ)) := by
         linear_combination (-(1 : ℚ)) * hw1
       have hw3 : (1 : ℚ) = d (1 : ℕ) := by
         linear_combination (-(1 : ℚ)) * h_1
-      first | (linear_combination (norm := skip) c ((1 : ℕ) + (1 : ℕ)) * h_2 + (1 : ℚ) * hw2 + c ((1 : ℕ) + (2 : ℕ)) * hw3; all_goals first | ring1 ) 
+      linear_combination (norm := skip) c ((1 : ℕ) + (1 : ℕ)) * h_2 + (1 : ℚ) * hw2 + c ((1 : ℕ) + (2 : ℕ)) * hw3; all_goals (ring1)
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw4 : n ≤ N := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (N : ℚ))
       have hw5 : c (n + (1 : ℕ)) + c (n + (1 : ℕ) + (2 : ℕ)) = b (n + (1 : ℕ)) * c (n + (1 : ℕ) + (1 : ℕ)) := by
-        (have hr := h_3 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_3 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hw4)
-        (have hr_3 := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := ih_n hw4)
-        first | (exact hr) 
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hw4))
+        ((have hr_3 := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := ih_n hw4))
+        exact hr
       have hw6 : d n + d (n + (1 : ℕ) + (1 : ℕ)) = b (n + (1 : ℕ)) * d (n + (1 : ℕ)) := by
-        (have hr := h_3 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_3 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hw4)
-        (have hr_3 := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := ih_n hw4)
-        first | (exact hr_3) 
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hw4))
+        ((have hr_3 := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := ih_n hw4))
+        (have hna := hr_3; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
       have hw7 : d (n + (1 : ℕ)) * c (n + (1 : ℕ)) = d n * c (n + (1 : ℕ) + (1 : ℕ)) + c (1 : ℕ) := by
-        (have hr := h_3 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_3 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hw4)
-        (have hr_3 := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := ih_n hw4)
-        first | (exact hr_4) 
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hw4))
+        ((have hr_3 := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := ih_n hw4))
+        (have hna := hr_4; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
       linear_combination (-(d (n + (1 : ℕ)))) * hw5 + (c (n + (1 : ℕ) + (1 : ℕ))) * hw6 + hw7
 
 /-- The statement of lem:string(core share), modules/string/string.qpp:22: A chain of components of weights \(b_1,\dots,b_N\) carries costs \(c_1,\dots,c_{N+2}\) with \(c_j+c_{j+2}=b_jc_{j+1}\), and its continuants \(d_1=1\), \(d_2=b_1\), \(d_j+d_{j+2}=b_{j+1}d_{j+1}\) obey the same recurrence from its left end. Then \(d_{j+1}c_{j+1}=d_jc_{j+2}+c_1\) for every \(j\le N\) (edge); with \(x_jc_j=1\), the terms of the edges add up to \(\sum_{j=1}^{N+1}x_jx_{j+1}=x_1x_{N+2}d_{N+1}\) (share); and when the costs obey the recurrence of the continuants from \(c_2=b_1c_1\), every cost is the first times a continuant, \(c_{N+1}=c_1d_{N+1}\) (tie). On a chain of a resolution of a plane curve the weight of a component \(E_j\) is \(b_j=-E_j^2\), and the adjunction formula on a smooth rational curve gives \(K\cdot E_j=b_j-2\) \cite[Ch.~V, Proposition~1.5]{Hartshorne1977}: the weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the weight \(2\), at which the costs along a chain of constant weight form an arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities; and from \(3\) on, where the costs along a chain of constant weight with \(c_1<c_2\) grow, as \(c_j+c_{j+2}=bc_{j+1}\) exceeds \(2c_{j+1}\), \(K\cdot E_j\) is positive. So the weights below and above \(2\) give the two signs of \(K\cdot E_j\). -/
@@ -94,7 +94,7 @@ theorem lem_string_core_share : lem_string_core_share.statement := by
   intro n N b c x d hp_n hp_N hp_b hp_c hp_x hp_d h_1 h_2 h_3 h_4 h_5
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : (∑ j ∈ Finset.Icc (1 : ℕ) (1 : ℕ), x j * x (j + (1 : ℕ))) = x (1 : ℕ) * x ((1 : ℕ) + (1 : ℕ)) := by
@@ -103,14 +103,14 @@ theorem lem_string_core_share : lem_string_core_share.statement := by
       linear_combination hw1 + (-((x ((1 : ℕ) + (1 : ℕ))) * (x (1 : ℕ)))) * h_1
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw2 : n ≤ N := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (1 : ℚ)) : (n : ℚ) ≤ (N : ℚ))
       have hw3 : n ≤ N + (1 : ℕ) := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (1 : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (N : ℚ) + (1 : ℚ))
       have hw4 : (1 : ℕ) ≤ N + (2 : ℕ) := by
-        first | (exact_mod_cast (by linear_combination ((Nat.cast_pos.2 hp_N) : (0 : ℚ) < (N : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (1 : ℚ) ≤ (N : ℚ) + (2 : ℚ))) 
+        exact (Nat.le_add_right_of_le (by exact_mod_cast hp_N))
       have hw5 : n + (1 : ℕ) ≤ N + (2 : ℕ) := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (1 : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (2 : ℚ))
       have hw6 : n + (1 : ℕ) + (1 : ℕ) ≤ N + (2 : ℕ) := by
@@ -119,70 +119,69 @@ theorem lem_string_core_share : lem_string_core_share.statement := by
         rw [Finset.sum_Icc_succ_top (Nat.le_add_left _ _)]
         all_goals rfl
       have hw8 : (∑ j ∈ Finset.Icc (1 : ℕ) n, x j * x (j + (1 : ℕ))) = x (1 : ℕ) * x (n + (1 : ℕ)) * d n := by
-        (have hr := h_3 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_2 := h_5 (1 : ℕ) (by first | (exact (le_refl _)) ) hw4)
+        ((have hr := h_3 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_2 := h_5 (1 : ℕ) (by (exact (le_refl _))) hw4))
         ((have hrc := hr_2; push_cast at hrc))
-        (have hr_3 := h_5 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw5)
+        ((have hr_3 := h_5 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw5))
         ((have hrc_2 := hr_3; push_cast at hrc_2))
-        (have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw6)
+        ((have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw6))
         ((have hrc_3 := hr_4; push_cast at hrc_3))
-        (have hr_5 := ih_n hw3)
-        first | (exact hr_5) 
+        ((have hr_5 := ih_n hw3))
+        exact hr_5
       have hw9 : (n ≤ N) → (d (n + (1 : ℕ)) * c (n + (1 : ℕ)) = d n * c (n + (2 : ℕ)) + c (1 : ℕ)) := by
-        first
-          | (first | exact lem_string_core_edge n N b c d (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_N ) (by first | exact hp_b ) (by first | exact hp_c ) (by first | exact hp_d ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) )
-          
+        intro hi3
+        exact (lem_string_core_edge n N b c d (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_N)) (by (exact hp_b)) (by (exact hp_c)) (by (exact hp_d)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4))) hw2
       have hw10 : d (n + (1 : ℕ)) * c (n + (1 : ℕ)) = d n * c (n + (1 : ℕ) + (1 : ℕ)) + c (1 : ℕ) := by
-        (have hr := h_3 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_2 := h_5 (1 : ℕ) (by first | (exact (le_refl _)) ) hw4)
+        ((have hr := h_3 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_2 := h_5 (1 : ℕ) (by (exact (le_refl _))) hw4))
         ((have hrc := hr_2; push_cast at hrc))
-        (have hr_3 := h_5 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw5)
+        ((have hr_3 := h_5 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw5))
         ((have hrc_2 := hr_3; push_cast at hrc_2))
-        (have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw6)
+        ((have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw6))
         ((have hrc_3 := hr_4; push_cast at hrc_3))
-        (have hr_5 := ih_n hw3)
-        (have hr_6 := hw9 hw2)
-        first | (exact hr_6) 
+        ((have hr_5 := ih_n hw3))
+        ((have hr_6 := hw9 hw2))
+        (have hna := hr_6; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
       have hw11 : x (1 : ℕ) * c (1 : ℕ) = (1 : ℚ) := by
-        (have hr := h_3 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_2 := h_5 (1 : ℕ) (by first | (exact (le_refl _)) ) hw4)
+        ((have hr := h_3 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_2 := h_5 (1 : ℕ) (by (exact (le_refl _))) hw4))
         ((have hrc := hr_2; push_cast at hrc))
-        (have hr_3 := h_5 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw5)
+        ((have hr_3 := h_5 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw5))
         ((have hrc_2 := hr_3; push_cast at hrc_2))
-        (have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw6)
+        ((have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw6))
         ((have hrc_3 := hr_4; push_cast at hrc_3))
-        (have hr_5 := ih_n hw3)
-        (have hr_6 := hw9 hw2)
-        first | (exact hr_2) 
+        ((have hr_5 := ih_n hw3))
+        ((have hr_6 := hw9 hw2))
+        exact hr_2
       have hw12 : x (n + (1 : ℕ)) * c (n + (1 : ℕ)) = (1 : ℚ) := by
-        (have hr := h_3 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_2 := h_5 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw5)
+        ((have hr := h_3 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_2 := h_5 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw5))
         ((have hrc := hr_2; push_cast at hrc))
-        (have hr_3 := h_5 (1 : ℕ) (by first | (exact (le_refl _)) ) hw4)
+        ((have hr_3 := h_5 (1 : ℕ) (by (exact (le_refl _))) hw4))
         ((have hrc_2 := hr_3; push_cast at hrc_2))
-        (have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw6)
+        ((have hr_4 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw6))
         ((have hrc_3 := hr_4; push_cast at hrc_3))
-        (have hr_5 := ih_n hw3)
-        (have hr_6 := hw9 hw2)
-        first | (exact hr_2) 
+        ((have hr_5 := ih_n hw3))
+        ((have hr_6 := hw9 hw2))
+        exact hr_2
       have hw13 : x (n + (1 : ℕ) + (1 : ℕ)) * c (n + (1 : ℕ) + (1 : ℕ)) = (1 : ℚ) := by
-        (have hr := h_3 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_2 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw6)
+        ((have hr := h_3 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_2 := h_5 (n + (1 : ℕ) + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw6))
         ((have hrc := hr_2; push_cast at hrc))
-        (have hr_3 := h_5 (1 : ℕ) (by first | (exact (le_refl _)) ) hw4)
+        ((have hr_3 := h_5 (1 : ℕ) (by (exact (le_refl _))) hw4))
         ((have hrc_2 := hr_3; push_cast at hrc_2))
-        (have hr_4 := h_5 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hw5)
+        ((have hr_4 := h_5 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hw5))
         ((have hrc_3 := hr_4; push_cast at hrc_3))
-        (have hr_5 := ih_n hw3)
-        (have hr_6 := hw9 hw2)
-        first | (exact hr_2) 
+        ((have hr_5 := ih_n hw3))
+        ((have hr_6 := hw9 hw2))
+        exact hr_2
       have hw14 : n + (1 : ℕ) ≤ N + (1 : ℕ) := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (1 : ℚ)) : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ) + (1 : ℚ))
       have hw15 : d n / (c (1 : ℕ) * c (n + (1 : ℕ))) + (1 : ℚ) / (c (n + (1 : ℕ)) * c (n + (1 : ℕ) + (1 : ℕ))) = d (n + (1 : ℕ)) / (c (1 : ℕ) * c (n + (1 : ℕ) + (1 : ℕ))) := by
         have side_1 : d (n + (1 : ℕ)) * c (n + (1 : ℕ)) = (1 : ℚ) * c (1 : ℕ) + d n * c (n + (1 : ℕ) + (1 : ℕ)) := by
           linear_combination hw10
-        first | exact lem_cone_countsplit (d (n + (1 : ℕ))) (d n) (1 : ℚ) (c (1 : ℕ)) (c (n + (1 : ℕ) + (1 : ℕ))) (c (n + (1 : ℕ))) (by first | exact (hp_d (n + (1 : ℕ))) ) (by first | exact (hp_d n) ) (by first | exact (by norm_num) ) (by first | exact (hp_c (1 : ℕ)) ) (by first | exact (hp_c (n + (1 : ℕ) + (1 : ℕ))) ) (by first | exact (hp_c (n + (1 : ℕ))) ) side_1 
-      first | (linear_combination hw7 + hw8 + hw15 + ((d n) * (x (n + (1 : ℕ))) / (c (1 : ℕ))) * hw11 + ((d n) / ((c (1 : ℕ)) * (c (n + (1 : ℕ))))) * hw12 + ((x (n + (1 : ℕ) + (1 : ℕ))) / (c (n + (1 : ℕ)))) * hw12 + ((1 : ℚ) / ((c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))))) * hw13 + (-((d (n + (1 : ℕ))) * (x (n + (1 : ℕ) + (1 : ℕ))) / (c (1 : ℕ)))) * hw11 + (-((d (n + (1 : ℕ))) / ((c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ)))))) * hw13 + ((c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))) * (d n) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) from (hp_c (1 : ℕ)))) + (-(c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) + (c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ) + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) * (c (n + (1 : ℕ))) from (mul_pos (hp_c (1 : ℕ)) (hp_c (n + (1 : ℕ))))))) + (-(((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (1 : ℕ)) * (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) + (c (1 : ℕ)) * (d n) * (((c (1 : ℕ)))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ))) * (((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ))) + (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) + (d (n + (1 : ℕ))) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (d n) * (((c (1 : ℕ)))⁻¹) * (x (n + (1 : ℕ))) - (d n) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) - (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) from (mul_pos (hp_c (1 : ℕ)) (hp_c (n + (1 : ℕ) + (1 : ℕ)))))))) 
+        exact (lem_cone_countsplit (d (n + (1 : ℕ))) (d n) (1 : ℚ) (c (1 : ℕ)) (c (n + (1 : ℕ) + (1 : ℕ))) (c (n + (1 : ℕ))) (by (exact (hp_d (n + (1 : ℕ))))) (by (exact (hp_d n))) (by (exact (by norm_num))) (by (exact (hp_c (1 : ℕ)))) (by (exact (hp_c (n + (1 : ℕ) + (1 : ℕ))))) (by (exact (hp_c (n + (1 : ℕ))))) side_1)
+      linear_combination hw7 + hw8 + hw15 + ((d n) * (x (n + (1 : ℕ))) / (c (1 : ℕ))) * hw11 + ((d n) / ((c (1 : ℕ)) * (c (n + (1 : ℕ))))) * hw12 + ((x (n + (1 : ℕ) + (1 : ℕ))) / (c (n + (1 : ℕ)))) * hw12 + ((1 : ℚ) / ((c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))))) * hw13 + (-((d (n + (1 : ℕ))) * (x (n + (1 : ℕ) + (1 : ℕ))) / (c (1 : ℕ)))) * hw11 + (-((d (n + (1 : ℕ))) / ((c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ)))))) * hw13 + ((c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (c (n + (1 : ℕ))) * (d n) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) from (hp_c (1 : ℕ)))) + (-(c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) + (c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ) + (1 : ℕ))) * (d (n + (1 : ℕ))) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ))) - (c (n + (1 : ℕ) + (1 : ℕ))) * (d n) * (((c (n + (1 : ℕ) + (1 : ℕ))))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) * (c (n + (1 : ℕ))) from (mul_pos (hp_c (1 : ℕ)) (hp_c (n + (1 : ℕ))))))) + (-(((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) - (c (1 : ℕ)) * (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) + (c (1 : ℕ)) * (d n) * (((c (1 : ℕ)))⁻¹) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ))) * (((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ))) + (c (n + (1 : ℕ))) * (d n) * (((c (1 : ℕ)))⁻¹) * (((c (n + (1 : ℕ))))⁻¹) * (x (n + (1 : ℕ))) + (d (n + (1 : ℕ))) * (((c (1 : ℕ)))⁻¹) * (x (n + (1 : ℕ) + (1 : ℕ))) + (d (n + (1 : ℕ))) * (x (1 : ℕ)) * (x (n + (1 : ℕ) + (1 : ℕ))) - (d n) * (((c (1 : ℕ)))⁻¹) * (x (n + (1 : ℕ))) - (d n) * (x (1 : ℕ)) * (x (n + (1 : ℕ))) - (x (n + (1 : ℕ) + (1 : ℕ))) * (x (n + (1 : ℕ)))) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (c (1 : ℕ)) * (c (n + (1 : ℕ) + (1 : ℕ))) from (mul_pos (hp_c (1 : ℕ)) (hp_c (n + (1 : ℕ) + (1 : ℕ)))))))
 
 /-- The statement of lem:string(core tie), modules/string/string.qpp:23: A chain of components of weights \(b_1,\dots,b_N\) carries costs \(c_1,\dots,c_{N+2}\) with \(c_j+c_{j+2}=b_jc_{j+1}\), and its continuants \(d_1=1\), \(d_2=b_1\), \(d_j+d_{j+2}=b_{j+1}d_{j+1}\) obey the same recurrence from its left end. Then \(d_{j+1}c_{j+1}=d_jc_{j+2}+c_1\) for every \(j\le N\) (edge); with \(x_jc_j=1\), the terms of the edges add up to \(\sum_{j=1}^{N+1}x_jx_{j+1}=x_1x_{N+2}d_{N+1}\) (share); and when the costs obey the recurrence of the continuants from \(c_2=b_1c_1\), every cost is the first times a continuant, \(c_{N+1}=c_1d_{N+1}\) (tie). On a chain of a resolution of a plane curve the weight of a component \(E_j\) is \(b_j=-E_j^2\), and the adjunction formula on a smooth rational curve gives \(K\cdot E_j=b_j-2\) \cite[Ch.~V, Proposition~1.5]{Hartshorne1977}: the weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the weight \(2\), at which the costs along a chain of constant weight form an arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities; and from \(3\) on, where the costs along a chain of constant weight with \(c_1<c_2\) grow, as \(c_j+c_{j+2}=bc_{j+1}\) exceeds \(2c_{j+1}\), \(K\cdot E_j\) is positive. So the weights below and above \(2\) give the two signs of \(K\cdot E_j\). -/
 def lem_string_core_tie.statement : Prop :=
@@ -193,7 +192,7 @@ theorem lem_string_core_tie : lem_string_core_tie.statement := by
   intro n N b c d hp_n hp_N hp_b hp_c hp_d h_1 h_2 h_3 h_4 h_5
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : (1 : ℚ) = d (1 : ℕ) := by
@@ -204,33 +203,33 @@ theorem lem_string_core_tie : lem_string_core_tie.statement := by
         linear_combination (-(1 : ℚ)) * h_2
       refine ⟨?_, ?_⟩
       · linear_combination (c (1 : ℕ)) * hw1
-      · first | (linear_combination (norm := skip) (1 : ℚ) * hw2 + c (1 : ℕ) * hw3; all_goals first | ring1 ) 
+      · linear_combination (norm := skip) (1 : ℚ) * hw2 + c (1 : ℕ) * hw3; all_goals (ring1)
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw4 : n ≤ N := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (N : ℚ))
       have hw5 : c n = c (1 : ℕ) * d n := by
-        (have hr := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
+        ((have hr := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_5 n (by (exact_mod_cast hp_n)) hi2))
         ((have hr_3 := ih_n hw4; obtain ⟨hx, hx_2⟩ := hr_3))
-        first | (exact hx) 
+        exact hx
       have hw6 : c (n + (1 : ℕ)) = c (1 : ℕ) * d (n + (1 : ℕ)) := by
-        (have hr := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
+        ((have hr := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_5 n (by (exact_mod_cast hp_n)) hi2))
         ((have hr_3 := ih_n hw4; obtain ⟨hx, hx_2⟩ := hr_3))
-        first | (exact hx_2) 
+        exact hx_2
       have hw7 : c n + c (n + (1 : ℕ) + (1 : ℕ)) = b (n + (1 : ℕ)) * c (n + (1 : ℕ)) := by
-        (have hr := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
+        ((have hr := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_5 n (by (exact_mod_cast hp_n)) hi2))
         ((have hr_3 := ih_n hw4; obtain ⟨hx, hx_2⟩ := hr_3))
-        first | (exact hr) 
+        (have hna := hr; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
       have hw8 : d n + d (n + (1 : ℕ) + (1 : ℕ)) = b (n + (1 : ℕ)) * d (n + (1 : ℕ)) := by
-        (have hr := h_4 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
+        ((have hr := h_4 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_5 n (by (exact_mod_cast hp_n)) hi2))
         ((have hr_3 := ih_n hw4; obtain ⟨hx, hx_2⟩ := hr_3))
-        first | (exact hr_2) 
+        (have hna := hr_2; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
       refine ⟨?_, ?_⟩
       · linear_combination hw6
       · linear_combination hw7 + (-(c (1 : ℕ))) * hw8 + (-(1 : ℚ)) * hw5 + (b (n + (1 : ℕ))) * hw6
@@ -247,12 +246,11 @@ theorem lem_string_edge : lem_string_edge.statement := by
   intro hi1
   intro hi2
   have hw1 : (j ≤ N) → (d (j + (1 : ℕ)) * c (j + (1 : ℕ)) = d j * c (j + (2 : ℕ)) + c (1 : ℕ)) := by
-    first
-      | (first | exact lem_string_core_edge j N b c d (by first | exact_mod_cast hi1 ) (by first | exact_mod_cast hp_N ) (by first | exact hp_b ) (by first | exact hp_c ) (by first | exact hp_d ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) )
-      
-  (have hr := h_3 j (by first | (exact_mod_cast hi1) ) hi2)
-  (have hr_2 := hw1 hi2)
-  first | (exact hr_2) 
+    intro hi3
+    exact (lem_string_core_edge j N b c d (by (exact_mod_cast hi1)) (by (exact_mod_cast hp_N)) (by (exact hp_b)) (by (exact hp_c)) (by (exact hp_d)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4))) hi2
+  ((have hr := h_3 j (by (exact_mod_cast hi1)) hi2))
+  ((have hr_2 := hw1 hi2))
+  exact hr_2
 
 /-- The statement of lem:string(share), modules/string/string.qpp:30: A chain of components of weights \(b_1,\dots,b_N\) carries costs \(c_1,\dots,c_{N+2}\) with \(c_j+c_{j+2}=b_jc_{j+1}\), and its continuants \(d_1=1\), \(d_2=b_1\), \(d_j+d_{j+2}=b_{j+1}d_{j+1}\) obey the same recurrence from its left end. Then \(d_{j+1}c_{j+1}=d_jc_{j+2}+c_1\) for every \(j\le N\) (edge); with \(x_jc_j=1\), the terms of the edges add up to \(\sum_{j=1}^{N+1}x_jx_{j+1}=x_1x_{N+2}d_{N+1}\) (share); and when the costs obey the recurrence of the continuants from \(c_2=b_1c_1\), every cost is the first times a continuant, \(c_{N+1}=c_1d_{N+1}\) (tie). On a chain of a resolution of a plane curve the weight of a component \(E_j\) is \(b_j=-E_j^2\), and the adjunction formula on a smooth rational curve gives \(K\cdot E_j=b_j-2\) \cite[Ch.~V, Proposition~1.5]{Hartshorne1977}: the weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the weight \(2\), at which the costs along a chain of constant weight form an arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities; and from \(3\) on, where the costs along a chain of constant weight with \(c_1<c_2\) grow, as \(c_j+c_{j+2}=bc_{j+1}\) exceeds \(2c_{j+1}\), \(K\cdot E_j\) is positive. So the weights below and above \(2\) give the two signs of \(K\cdot E_j\). -/
 def lem_string_share.statement : Prop :=
@@ -266,11 +264,10 @@ theorem lem_string_share : lem_string_share.statement := by
   have hw2 : N + (1 : ℕ) ≤ N + (1 : ℕ) := by
     exact (le_refl _)
   have hw3 : (N + (1 : ℕ) ≤ N + (1 : ℕ)) → ((∑ j ∈ Finset.Icc (1 : ℕ) (N + (1 : ℕ)), x j * x (j + (1 : ℕ))) = x (1 : ℕ) * x (N + (1 : ℕ) + (1 : ℕ)) * d (N + (1 : ℕ))) := by
-    first
-      | (first | exact lem_string_core_share (N + (1 : ℕ)) N b c x d (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast hp_N ) (by first | exact hp_b ) (by first | exact hp_c ) (by first | exact hp_x ) (by first | exact hp_d ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) )
-      
-  (have hr := hw3 hw2)
-  first | (exact hr) 
+    intro hi1
+    exact (lem_string_core_share (N + (1 : ℕ)) N b c x d (by (exact_mod_cast hw1)) (by (exact_mod_cast hp_N)) (by (exact hp_b)) (by (exact hp_c)) (by (exact hp_x)) (by (exact hp_d)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5))) hw2
+  ((have hr := hw3 hw2))
+  (have hna := hr; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢ <;> exact hna)
 
 /-- The statement of lem:string(tie), modules/string/string.qpp:37: A chain of components of weights \(b_1,\dots,b_N\) carries costs \(c_1,\dots,c_{N+2}\) with \(c_j+c_{j+2}=b_jc_{j+1}\), and its continuants \(d_1=1\), \(d_2=b_1\), \(d_j+d_{j+2}=b_{j+1}d_{j+1}\) obey the same recurrence from its left end. Then \(d_{j+1}c_{j+1}=d_jc_{j+2}+c_1\) for every \(j\le N\) (edge); with \(x_jc_j=1\), the terms of the edges add up to \(\sum_{j=1}^{N+1}x_jx_{j+1}=x_1x_{N+2}d_{N+1}\) (share); and when the costs obey the recurrence of the continuants from \(c_2=b_1c_1\), every cost is the first times a continuant, \(c_{N+1}=c_1d_{N+1}\) (tie). On a chain of a resolution of a plane curve the weight of a component \(E_j\) is \(b_j=-E_j^2\), and the adjunction formula on a smooth rational curve gives \(K\cdot E_j=b_j-2\) \cite[Ch.~V, Proposition~1.5]{Hartshorne1977}: the weight \(1\), a blowing-up, gives \(K\cdot E_j=-1\); the weight \(2\), at which the costs along a chain of constant weight form an arithmetic progression, gives \(K\cdot E_j=0\), as on the chains of type A of the Du Val singularities; and from \(3\) on, where the costs along a chain of constant weight with \(c_1<c_2\) grow, as \(c_j+c_{j+2}=bc_{j+1}\) exceeds \(2c_{j+1}\), \(K\cdot E_j\) is positive. So the weights below and above \(2\) give the two signs of \(K\cdot E_j\). -/
 def lem_string_tie.statement : Prop :=
@@ -282,11 +279,10 @@ theorem lem_string_tie : lem_string_tie.statement := by
   have hw1 : N ≤ N := by
     exact (le_refl _)
   have hw2 : (N ≤ N) → ((c N = c (1 : ℕ) * d N) ∧ (c (N + (1 : ℕ)) = c (1 : ℕ) * d (N + (1 : ℕ)))) := by
-    first
-      | (first | exact lem_string_core_tie N N b c d (by first | exact_mod_cast hp_N ) (by first | exact_mod_cast hp_N ) (by first | exact hp_b ) (by first | exact hp_c ) (by first | exact hp_d ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) )
-      
+    intro hi1
+    exact (lem_string_core_tie N N b c d (by (exact_mod_cast hp_N)) (by (exact_mod_cast hp_N)) (by (exact hp_b)) (by (exact hp_c)) (by (exact hp_d)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5))) hw1
   ((have hr := hw2 hw1; obtain ⟨hx, hx_2⟩ := hr))
-  first | (exact hx_2) 
+  exact hx_2
 
 end QppMathlib
 

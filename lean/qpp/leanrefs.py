@@ -5,7 +5,7 @@ result `lem:x` (its item `(k)`). A library may prefix the tag with its paper, `[
 `[paper:thm:y]`; the map is keyed by the label as the LaTeX writes it (`lem:x`), and `paper=` keeps the tags of
 one paper (and the unprefixed ones). A tag may be followed by its own items, `[paper:lem:x] (a) [paper:thm:y]
 (2)`: (a) is the item of lem:x and (2) that of thm:y; tags with nothing between them share the items that
-follow them (`[lem:a] [lem:b] (2)`: (2) of both), as before. An item is `(k)`, `(2a)` or a word `(sums)`; a further
+follow them (`[lem:a] [lem:b] (2)`: (2) of both). An item is `(k)`, `(2a)` or a word `(sums)`; a further
 marker after it (`(d) (base)`) or a phrase (`(the claim, stop)`) is not an item. A marker `(step ...)` makes the
 declaration a proof step (`[paper:lem:x] (2) (step gap)`): it formalizes a line of the proof, not the statement, so
 label_map leaves it out (the match check does not try it) and label_map(..., steps=True) lists it. The map gives, per label, the

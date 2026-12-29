@@ -41,9 +41,6 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------------------------------------
 # Lexer
 
-# eq (a law of the symbols), the comparators neq, ind; the derived words I, V; the synonyms alpha (= eq), iota (= ind),
-# beta (= Scale, Arch, Floor), which rule T8 reports
-VERBS = {"eq", "neq", "ind", "I", "V", "Scale", "Arch", "Floor", "alpha", "beta", "iota"}
 # the derived words of the dyadic scale: words of the core like I and V, never an alias of a source
 SCALE_WORDS = {"Scale", "Arch", "Floor"}
 # the words of the generator (qpp/kernel.py), printed \mathrm{cases}, \mathrm{sum}[W], \mathrm{pow}[j; W],
@@ -808,7 +805,7 @@ def chain_syms(chain, expand=None):
 
 
 COLLAPSE = [  # second-order rules used as rewrite rules on the skeleton (left to right, to a fixed point)
-    (("V", "V"), ("V",)),          # Lemma S composes (K(1) for the constants)
+    (("V", "V"), ("V",)),          # two steps by V are one (K(1) for the constants)
     (("I", "I"), ("I",)),          # identities compose by substitution
     (("alpha", "I"), ("I",)),      # an identity checked by the semifield laws is an identity
     (("I", "alpha"), ("I",)),

@@ -10,6 +10,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.NNRat.Defs
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The readings of the cited facts of linear algebra over the rationals
@@ -40,8 +41,8 @@ open Matrix Module Submodule
 /-- A rational is the difference of its positive part and its deficit. -/
 theorem toNNRat_sub_neg (x : ℚ) : ((x.toNNRat : ℚ) - ((-x).toNNRat : ℚ)) = x := by
   rcases le_total 0 x with h | h
-  · rw [Rat.coe_toNNRat x h, (Rat.toNNRat_eq_zero (q := -x)).mpr (by linarith)]; simp
-  · rw [(Rat.toNNRat_eq_zero (q := x)).mpr h, Rat.coe_toNNRat (-x) (by linarith)]; simp
+  · rw [Rat.coe_toNNRat x h, (Rat.toNNRat_eq_zero (q := -x)).mpr (by (linear_combination (by exact_mod_cast h : (0 : ℚ) ≤ x)))]; simp only [NNRat.cast_zero, sub_zero]
+  · rw [(Rat.toNNRat_eq_zero (q := x)).mpr h, Rat.coe_toNNRat (-x) (by (linear_combination (by exact_mod_cast h : x ≤ (0 : ℚ))))]; simp only [NNRat.cast_zero, sub_neg_eq_add, zero_add]
 
 /-- Barycentric coordinates: points that are affinely independent, as a tie of two positive weights, have affine
 coordinate functions, each a balance. The points with a last coordinate `1` are the rows of a matrix with linearly
@@ -58,18 +59,18 @@ theorem fact_dual_core :
     have hcoord : ∀ o, ∑ l, g l * M l o = 0 := by
       intro o
       have := congrFun hg o
-      simpa [Finset.sum_apply, Matrix.row, smul_eq_mul] using this
+      simp only [Finset.sum_apply, Matrix.row, smul_eq_mul, Pi.smul_apply, Pi.zero_apply] at this; exact this
     have hsplit : ∀ o, ∑ l, ((g l).toNNRat : ℚ) * M l o = ∑ l, ((-g l).toNNRat : ℚ) * M l o := by
       intro o
       have e : ∑ l, ((g l).toNNRat : ℚ) * M l o - ∑ l, ((-g l).toNNRat : ℚ) * M l o = ∑ l, g l * M l o := by
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl (fun l _ => ?_)
         rw [← sub_mul, toNNRat_sub_neg]
-      linarith [hcoord o]
+      (linear_combination e + (hcoord o))
     have h1 := hind (fun l => (g l).toNNRat) (fun l => (-g l).toNNRat)
-      ⟨fun i => by simpa [M] using hsplit (some i), by simpa [M] using hsplit none⟩ l
+      ⟨fun i => hsplit (some i), by have h' := hsplit none; simp only [M, Option.elim, mul_one] at h'; exact h'⟩ l
     have := toNNRat_sub_neg (g l)
-    linarith
+    (linear_combination h1 - this)
   have hs : Function.Surjective M.mulVec :=
     Matrix.mulVec_surjective_iff_rank_eq_card.mpr hrow.rank_matrix
   choose v hv using fun kk : Fin r => hs (Pi.single kk 1)
@@ -92,23 +93,23 @@ theorem fact_dual_core :
         refine Finset.sum_congr rfl (fun i _ => ?_)
         rw [← sub_mul, toNNRat_sub_neg]; ring
       have e2 := toNNRat_sub_neg (v kk none)
-      linarith
+      (linear_combination e1 + e2)
     rw [e, h]
   have hsum : ∑ l, (z l : ℚ) * ((∑ i, ((v kk (some i)).toNNRat : ℚ) * (R l i : ℚ)) + ((v kk none).toNNRat : ℚ)) -
       ∑ l, (z l : ℚ) * ((∑ i, ((-v kk (some i)).toNNRat : ℚ) * (R l i : ℚ)) + ((-v kk none).toNNRat : ℚ)) =
       (z kk : ℚ) := by
     rw [← Finset.sum_sub_distrib]
     simp_rw [← mul_sub, key]
-    simp
-  linarith
+    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  (exact_mod_cast (show ∑ x : Fin r, (↑(z x) : ℚ) * (∑ x_1 : Fin m, (↑(v kk (some x_1)).toNNRat : ℚ) * (↑(R x x_1) : ℚ) + (↑(v kk none).toNNRat : ℚ)) = ∑ x : Fin r, (↑(z x) : ℚ) * (∑ x_1 : Fin m, (↑(-v kk (some x_1)).toNNRat : ℚ) * (↑(R x x_1) : ℚ) + (↑(-v kk none).toNNRat : ℚ)) + (↑(z kk) : ℚ) by linear_combination hsum))
 
 /-- A row against a unit vector is its entry. -/
 theorem sum_mul_single {m : ℕ} (c : Fin m → ℕ) (j : Fin m) :
     ∑ i, (c i : ℚ) * (((Pi.single j 1 : Fin m → ℕ) i : ℕ) : ℚ) = (c j : ℚ) := by
   rw [Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb; simp [hb]
-  · simp
+  · simp only [Pi.single_eq_same, Nat.cast_one, mul_one]
+  · intro b _ hb; simp only [ne_eq, hb, not_false_eq_true, Pi.single_eq_of_ne, CharP.cast_eq_zero, mul_zero]
+  · simp only [Finset.mem_univ, not_true_eq_false, Pi.single_eq_same, Nat.cast_one, mul_one, Nat.cast_eq_zero, IsEmpty.forall_iff]
 
 /-- A vector of a linearly independent set is outside the span of the rest. -/
 theorem notMem_span_diff_singleton {V : Type*} [AddCommGroup V] [Module ℚ V] {b : Set V} {a : V}
@@ -116,7 +117,7 @@ theorem notMem_span_diff_singleton {V : Type*} [AddCommGroup V] [Module ℚ V] {
   have hb' : LinearIndepOn ℚ id (b \ {a}) := hb.mono Set.sdiff_subset
   rw [hb'.notMem_span_iff_id]
   refine ⟨?_, fun h => h.2 rfl⟩
-  rwa [Set.insert_sdiff_singleton, Set.insert_eq_of_mem ha]
+  rw [Set.insert_sdiff_singleton, Set.insert_eq_of_mem ha]; exact hb
 
 /-- Rank and nullity, on a basis of rows. Rows of a part `I` (`pi > 0`) and of a part `J` (`rho > 0`) that span
 `ℚ^m` contain a basis of `ℚ^m` that extends a basis of the span of the rows of `I` (`exists_linearIndependent`,
@@ -146,8 +147,8 @@ theorem fact_basis_core :
         simp only [sum_mul_single] at h
         have hxj : (((Pi.single j' 1 : Fin m → ℕ) j : ℕ) : ℚ) = (Pi.single j 1 : Fin m → ℚ) j' := by
           by_cases hjj : j = j'
-          · subst hjj; simp
-          · simp [hjj, Ne.symm hjj]
+          · subst hjj; simp only [Pi.single_eq_same, Nat.cast_one]
+          · simp only [ne_eq, hjj, not_false_eq_true, Pi.single_eq_of_ne, CharP.cast_eq_zero, Ne.symm hjj]
         rw [hxj] at h
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, A]
         have e : ∑ ι, ((yP ι : ℚ) - (yM ι : ℚ)) * ((P ι j' : ℚ) - (N ι j' : ℚ)) =
@@ -155,7 +156,7 @@ theorem fact_basis_core :
               (∑ ι, (yP ι : ℚ) * (N ι j' : ℚ) + ∑ ι, (yM ι : ℚ) * (P ι j' : ℚ)) := by
           simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
           exact Finset.sum_congr rfl (fun _ _ => by ring)
-        rw [e]; linarith
+        rw [e]; (linear_combination h)
       rw [hvec]
       refine Submodule.sum_mem _ (fun ι _ => ?_)
       by_cases hι : ι ∈ I ∪ J
@@ -163,23 +164,23 @@ theorem fact_basis_core :
       · have hpi : (pi ι : ℚ) = 0 := by
           have := (pi ι).coe_nonneg
           have hn : ¬ (0 < (pi ι : ℚ)) := fun h' => hι (Or.inl h')
-          linarith [not_lt.mp hn]
+          (refine le_antisymm ?_ ?_; (linear_combination (not_lt.mp hn)); (linear_combination this))
         have hrho : (rho ι : ℚ) = 0 := by
           have := (rho ι).coe_nonneg
           have hn : ¬ (0 < (rho ι : ℚ)) := fun h' => hι (Or.inr h')
-          linarith [not_lt.mp hn]
+          (refine le_antisymm ?_ ?_; (linear_combination (not_lt.mp hn)); (linear_combination this))
         have hy := hsupp ι (by rw [hpi, hrho]; norm_num)
         have h1 := (yP ι).coe_nonneg
         have h2 := (yM ι).coe_nonneg
-        have hP : (yP ι : ℚ) = 0 := by linarith
-        have hM : (yM ι : ℚ) = 0 := by linarith
+        have hP : (yP ι : ℚ) = 0 := by (refine le_antisymm ?_ ?_; (linear_combination hy + h2); (linear_combination h1))
+        have hM : (yM ι : ℚ) = 0 := by (refine le_antisymm ?_ ?_; (linear_combination hy + h1); (linear_combination h2))
         rw [hP, hM, sub_zero, zero_smul]
         exact Submodule.zero_mem _
     refine eq_top_iff.2 ?_
     rw [← (Pi.basisFun ℚ (Fin m)).span_eq]
     refine Submodule.span_le.2 ?_
     rintro _ ⟨j, rfl⟩
-    simpa [Pi.basisFun_apply] using hmem j
+    rw [Pi.basisFun_apply]; exact hmem j
   -- (2) the vectors on which the rows of `I` vanish lie in the directions of the points `W`
   let Bmask : Matrix (Fin k) (Fin m) ℚ := fun ι i => if 0 < (pi ι : ℚ) then A ι i else 0
   let f := Bmask.mulVecLin
@@ -203,10 +204,10 @@ theorem fact_basis_core :
         generalize ((-v i).toNNRat : ℚ) = b at this ⊢
         simp only [A]
         rw [← this]; ring
-      linarith)
+      (linear_combination h0 - e))
     -- `v = Σ z_l W_l` with `Σ z_l = 0`
     let z : Fin (d + 1) → ℚ := fun l => (zP l : ℚ) - (zM l : ℚ)
-    have hzsum : ∑ l, z l = 0 := by simp only [z, Finset.sum_sub_distrib]; linarith
+    have hzsum : ∑ l, z l = 0 := by simp only [z, Finset.sum_sub_distrib]; (linear_combination hz)
     have hvz : v = ∑ l, z l • (fun i => (W l i : ℚ)) := by
       funext i
       have h1 := hzv i
@@ -215,14 +216,14 @@ theorem fact_basis_core :
       have e : ∑ l, ((zP l : ℚ) - (zM l : ℚ)) * (W l i : ℚ) =
           ∑ l, (zP l : ℚ) * (W l i : ℚ) - ∑ l, (zM l : ℚ) * (W l i : ℚ) := by
         rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl (fun _ _ => by ring)
-      rw [e]; linarith
+      rw [e]; (linear_combination h1 - h2)
     have hvg : v = ∑ l : Fin d, z l.succ • g' l := by
       rw [hvz]
       funext i
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, g']
       rw [Fin.sum_univ_succ]
       have e0 : z 0 = -∑ l : Fin d, z l.succ := by
-        have := hzsum; rw [Fin.sum_univ_succ] at this; linarith
+        have := hzsum; rw [Fin.sum_univ_succ] at this; (linear_combination this)
       rw [e0]
       have e1 : ∑ l : Fin d, z l.succ * ((W l.succ i : ℚ) - (W 0 i : ℚ)) =
           ∑ l : Fin d, z l.succ * (W l.succ i : ℚ) - (∑ l : Fin d, z l.succ) * (W 0 i : ℚ) := by
@@ -300,44 +301,44 @@ theorem fact_basis_core :
   let ν := Bm⁻¹
   refine ⟨fun α ι => if ι = ιf α then 1 else 0, fun α => if u α ∈ b0 then 0 else 1,
     fun i α => (ν i α).toNNRat, fun i α => (-ν i α).toNNRat, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro α; simp
-  · intro α; show (if u α ∈ b0 then 0 else 1) ≤ 1; split_ifs <;> omega
+  · intro α; simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  · intro α; show (if u α ∈ b0 then 0 else 1) ≤ 1; split_ifs; exacts [Nat.zero_le 1, le_refl 1]
   · intro α ι ⟨hz, hh⟩
-    have hιe : ι = ιf α := by by_contra hne; simp [hne] at hz
-    have hb : u α ∈ b0 := by by_contra hne; simp [hne] at hh
+    have hιe : ι = ιf α := by by_contra hne; simp only [hne, ↓reduceIte, lt_self_iff_false] at hz
+    have hb : u α ∈ b0 := by by_contra hne; simp only [hne, ↓reduceIte, one_ne_zero] at hh
     subst hιe; exact (hιf α).2.1 hb
   · intro α ι ⟨hz, hh⟩
-    have hιe : ι = ιf α := by by_contra hne; simp [hne] at hz
-    have hb : u α ∉ b0 := by intro hne; simp [hne] at hh
+    have hιe : ι = ιf α := by by_contra hne; simp only [hne, ↓reduceIte, lt_self_iff_false] at hz
+    have hb : u α ∉ b0 := by intro hne; simp only [hne, ↓reduceIte, zero_ne_one] at hh
     subst hιe; exact (hιf α).2.2 hb
   · -- at most `d` members of the basis lie outside `b0`
     have hsplit := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun α : Fin m => u α ∈ b0)
     have hin : (Finset.univ.filter (fun α : Fin m => u α ∈ b0)).card = b0.toFinset.card := by
       refine Finset.card_bij (fun α _ => u α) ?_ ?_ ?_
-      · intro α hα; simpa using hα
+      · intro α hα; exact Set.mem_toFinset.mpr (Finset.mem_filter.mp hα).2
       · intro α₁ _ α₂ _ he
         exact e.injective (Subtype.ext he)
       · intro x hx
-        have hx' : x ∈ b0 := by simpa using hx
+        have hx' : x ∈ b0 := Set.mem_toFinset.mp hx
         refine ⟨e.symm ⟨x, hb0b hx'⟩, ?_, ?_⟩
-        · simp [u, hx']
-        · simp [u]
+        · simp only [Finset.mem_filter, Finset.mem_univ, Equiv.apply_symm_apply, hx', and_self, u]
+        · simp only [Equiv.apply_symm_apply, u]
     have hsum : (∑ α : Fin m, (if u α ∈ b0 then 0 else 1 : ℕ)) =
         (Finset.univ.filter (fun α : Fin m => ¬ u α ∈ b0)).card := by
       rw [Finset.card_filter]
       exact Finset.sum_congr rfl (fun α _ => by split_ifs <;> rfl)
     rw [hsum]
     simp only [Finset.card_univ, Fintype.card_fin] at hsplit
-    omega
+    exact Nat.le_of_add_le_add_left ((hsplit.trans hrn.symm).le.trans_eq (by rw [hin, hb0card]) |>.trans (Nat.add_le_add_left hkerdim _))
   · intro i x
     -- the value of a member of the basis at `x`
     have hrow : ∀ (c : Fin k → ℕ) (α : Fin m),
         ∑ ι, (((if ι = ιf α then 1 else 0 : ℕ)) : ℚ) * (c ι : ℚ) = (c (ιf α) : ℚ) := by
       intro c α
       rw [Finset.sum_eq_single (ιf α)]
-      · simp
-      · intro b _ hb; simp [hb]
-      · simp
+      · simp only [↓reduceIte, Nat.cast_one, one_mul]
+      · intro b _ hb; simp only [hb, ↓reduceIte, CharP.cast_eq_zero, zero_mul]
+      · simp only [Finset.mem_univ, not_true_eq_false, ↓reduceIte, Nat.cast_one, one_mul, Nat.cast_eq_zero, IsEmpty.forall_iff]
     simp only [hrow]
     have hx' : ν *ᵥ (Bm *ᵥ (fun j => (x j : ℚ))) = fun j => (x j : ℚ) := by
       rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
@@ -362,6 +363,6 @@ theorem fact_basis_core :
       generalize ((ν i α).toNNRat : ℚ) = a at this ⊢
       generalize ((-ν i α).toNNRat : ℚ) = b at this ⊢
       rw [← this]; ring
-    linarith
+    (exact_mod_cast (show (↑(x i) : ℚ) + ∑ x_1 : Fin m, ((↑(ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) + (↑(-ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)) = ∑ x_1 : Fin m, ((↑(ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) + (↑(-ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)) by linear_combination -(by exact_mod_cast hxi : ∑ x_1 : Fin m, ν i x_1 * (∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) - ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)) = (↑(x i) : ℚ)) - (by exact_mod_cast e : ∑ x_1 : Fin m, ((↑(ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) + (↑(-ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)) - ∑ x_1 : Fin m, ((↑(ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) + (↑(-ν i x_1).toNNRat : ℚ) * ∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)) = ∑ x_1 : Fin m, ν i x_1 * (∑ x_2 : Fin m, (↑(P (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ) - ∑ x_2 : Fin m, (↑(N (ιf x_1) x_2) : ℚ) * (↑(x x_2) : ℚ)))))
 
 end Qpp.Cite

@@ -28,7 +28,7 @@ variable {p : ℕ} [Fact p.Prime]
 
 theorem one_lt_p_real : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
 
-theorem p_pos_real : (0 : ℝ) < p := by linarith [one_lt_p_real (p := p)]
+theorem p_pos_real : (0 : ℝ) < p := zero_lt_one.trans one_lt_p_real
 
 theorem p_ne_zero_complex : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
 
@@ -43,8 +43,8 @@ theorem norm_ofReal_cpow_le_one {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) {α : 
   rcases hr0.eq_or_lt with rfl | hpos
   · rw [Complex.ofReal_zero]
     rcases eq_or_ne α 0 with rfl | hα0
-    · simp
-    · rw [Complex.zero_cpow hα0]; simp
+    · simp only [Complex.cpow_zero, norm_one, Std.le_refl]
+    · rw [Complex.zero_cpow hα0]; simp only [norm_zero, zero_le_one]
   · rw [Complex.norm_cpow_eq_rpow_re_of_pos hpos]
     exact Real.rpow_le_one hpos.le hr1 hα
 
@@ -80,7 +80,7 @@ theorem setIntegral_cls (e : ℕ) (c : ℤ_[p]) (φ : ℤ_[p] → ℂ) :
 
 theorem setIntegral_cls_const (e : ℕ) (c : ℤ_[p]) (a : ℂ) :
     ∫ _ in cls p e c, a ∂haar1 p = ((p : ℂ) ^ e)⁻¹ * a := by
-  rw [setIntegral_cls]; simp
+  rw [setIntegral_cls]; simp only [integral_const, probReal_univ, one_smul]
 
 theorem mem_cls_self (e : ℕ) (c : ℤ_[p]) : c ∈ cls p e c := rfl
 
@@ -107,7 +107,7 @@ noncomputable def rep1 (b : ZMod p) : ℤ_[p] := ((b.val : ℕ) : ℤ_[p])
 theorem toZMod_rep1 (b : ZMod p) : PadicInt.toZMod (rep1 b) = b := by
   rw [rep1, map_natCast, ZMod.natCast_zmod_val]
 
-@[simp] theorem rep1_zero : rep1 (0 : ZMod p) = 0 := by simp [rep1]
+@[simp] theorem rep1_zero : rep1 (0 : ZMod p) = 0 := by simp only [rep1, ZMod.val_zero, CharP.cast_eq_zero]
 
 theorem toZMod_eq_zero_iff (x : ℤ_[p]) : PadicInt.toZMod x = 0 ↔ x ∈ Ideal.span {(p : ℤ_[p])} := by
   rw [← RingHom.mem_ker, PadicInt.ker_toZMod, PadicInt.maximalIdeal_eq_span_p]
@@ -124,7 +124,7 @@ theorem integral_eq_sum_mod_p {φ : ℤ_[p] → ℂ} (hφ : Integrable φ (haar1
     intro b w; rw [mem_cls_one_iff, toZMod_rep1]
   rw [integral_eq_sum_setIntegral (fun b => cls p 1 (rep1 b)) (fun b => measurableSet_cls 1 _) _ hφ]
   · refine Finset.sum_congr rfl fun b _ => ?_
-    rw [setIntegral_cls]; simp
+    rw [setIntegral_cls]; simp only [pow_one]
   · intro w
     exact ⟨PadicInt.toZMod w, (hmem _ w).2 rfl, fun b hb => ((hmem b w).1 hb).symm⟩
 
@@ -132,14 +132,15 @@ theorem isUnit_of_toZMod_ne_zero {x : ℤ_[p]} (h : PadicInt.toZMod x ≠ 0) : I
   by_contra hu
   apply h
   have hx : x ∈ IsLocalRing.maximalIdeal ℤ_[p] := (IsLocalRing.mem_maximalIdeal x).2 hu
-  rwa [← PadicInt.ker_toZMod, RingHom.mem_ker] at hx
+  rw [← PadicInt.ker_toZMod, RingHom.mem_ker] at hx; exact hx
 
 theorem norm_of_toZMod_ne_zero {x : ℤ_[p]} (h : PadicInt.toZMod x ≠ 0) : ‖x‖ = 1 :=
   PadicInt.isUnit_iff.1 (isUnit_of_toZMod_ne_zero h)
 
 theorem norm_p_mul_lt_one (z : ℤ_[p]) : ‖(p : ℤ_[p]) * z‖ < 1 := by
   rw [norm_mul, PadicInt.norm_p]
-  calc (p : ℝ)⁻¹ * ‖z‖ ≤ (p : ℝ)⁻¹ * 1 := by gcongr; exact PadicInt.norm_le_one z
+  calc (p : ℝ)⁻¹ * ‖z‖ ≤ (p : ℝ)⁻¹ * 1 :=
+        mul_le_mul_of_nonneg_left (PadicInt.norm_le_one z) (inv_nonneg.mpr (Nat.cast_nonneg p))
     _ < 1 := by rw [mul_one]; exact inv_lt_one_of_one_lt₀ one_lt_p_real
 
 theorem norm_p_pow_mul_le (e : ℕ) (z : ℤ_[p]) : ‖(p : ℤ_[p]) ^ e * z‖ ≤ (p : ℝ) ^ (-(e : ℤ)) := by
@@ -177,9 +178,9 @@ theorem integrable_qc (ω : MulChar (ZMod p) ℂ) {s : ℂ} (hs : 0 ≤ s.re) : 
 theorem norm_T_div_p_lt_one {s : ℂ} (hs : 0 ≤ s.re) : ‖(p : ℂ) ^ (-s) / p‖ < 1 := by
   have h1 : ‖(p : ℂ) ^ (-s)‖ ≤ 1 := by
     rw [Complex.norm_natCast_cpow_of_pos (Fact.out : p.Prime).pos, Complex.neg_re]
-    exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (by linarith)
+    exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (neg_nonpos.mpr hs)
   rw [norm_div, Complex.norm_natCast]
-  calc ‖(p : ℂ) ^ (-s)‖ / p ≤ 1 / p := by gcongr
+  calc ‖(p : ℂ) ^ (-s)‖ / p ≤ 1 / p := div_le_div_of_nonneg_right h1 p_pos_real.le
     _ < 1 := by rw [div_lt_one p_pos_real]; exact one_lt_p_real
 
 theorem one_sub_ne_zero_of_norm_lt {z : ℂ} (hz : ‖z‖ < 1) : 1 - z ≠ 0 := by
@@ -219,7 +220,7 @@ theorem intQc_eq (ω : MulChar (ZMod p) ℂ) {s : ℂ} (hs : 0 ≤ s.re) :
     have hsum : ∑ b : ZMod p, (1 : MulChar (ZMod p) ℂ) b = (p : ℂ) - 1 := by
       classical
       rw [MulChar.sum_one_eq_card_units, ZMod.card_units_eq_totient, Nat.totient_prime Fact.out]
-      rw [Nat.cast_sub (Fact.out : p.Prime).one_lt.le]; simp
+      rw [Nat.cast_sub (Fact.out : p.Prime).one_lt.le]; simp only [Nat.cast_one]
     rw [hsum] at hI
     rw [eq_div_iff hden, hI]; field_simp
   · rw [MulChar.sum_eq_zero_of_ne_one hω, mul_zero] at hI
@@ -260,7 +261,7 @@ theorem intNorm_eq {α : ℂ} (hα : 0 ≤ α.re) :
       rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_eq_mul, mul_one,
         Finset.filter_ne' Finset.univ (0 : ZMod p), Finset.card_erase_of_mem (Finset.mem_univ _),
         Finset.card_univ, ZMod.card, Nat.cast_sub (Fact.out : p.Prime).one_lt.le]
-      simp
+      simp only [Nat.cast_one]
     rw [hcount]; ring
   have hp0 := p_ne_zero_complex (p := p)
   have hden := one_sub_ne_zero_of_norm_lt (norm_T_div_p_lt_one (p := p) hα)
@@ -285,10 +286,10 @@ theorem zeta_vpow (k : ℕ) (hk : 1 ≤ k) (ω : MulChar (ZMod p) ℂ) {s : ℂ}
     zeta p 1 (X 0 ^ k) ω s = if ω ^ k = 1 then (1 - 1 / (p : ℂ)) / (1 - ((p : ℂ) ^ (-s)) ^ k / p) else 0 := by
   rw [zeta_one_eq]
   simp only [map_pow, eval_X]
-  have hk0 : k ≠ 0 := by omega
+  have hk0 : k ≠ 0 := Nat.ne_zero_of_lt hk
   simp_rw [qc_pow_eq, qc_pow ω s hk0]
   have hks : 0 ≤ ((k : ℂ) * s).re := by
-    rw [show ((k : ℂ) * s).re = k * s.re by simp]; positivity
+    rw [show ((k : ℂ) * s).re = k * s.re by simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg k) hs.le
   rw [show (∫ v, qc (ω ^ k) (k * s) v ∂haar1 p) = intQc (ω ^ k) (k * s) from rfl, intQc_eq _ hks,
     neg_mul_eq_mul_neg, Complex.cpow_nat_mul]
 

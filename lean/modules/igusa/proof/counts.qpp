@@ -20,9 +20,9 @@ lemma lem:repcount [no more points than the representatives that cover them, eac
   triples: n, N, M, m in NN>=1, x in Class(n), w, z in Units(N), X in Reps(M, n), V, U in Units(M), (forall kappa : exists iota : (x #cong X_(iota) #mod m), (w_(kappa) #tie V_(iota) #mod m), (z_(kappa) #tie U_(iota) #mod m)), (forall kappa, eta, iota : (w_(kappa) #tie V_(iota) #mod m), (w_(eta) #tie V_(iota) #mod m) => kappa = eta) : N <= M
 
 proof lem:congs
-  "tsym" logic
-  "ttrans" logic[take[q := q + q_2, s := s + s_2; V]]
-  "below" logic[cases[q + 1 <= s; with[p * q + p <= p * s by V[p * hc1]; V]; cases[s + 1 <= q; with[p * s + p <= p * q by V[p * hc2]; V]; with[q = s by V; with[q * p = s * p by V[p * hw3]; V]]]]]
+  "tsym" logic[take[q := s, s := q; V[ | hx]]]
+  "ttrans" logic[take[q := q + q_2, s := s + s_2; V[hx, hx_2]]]
+  "below" logic[cases[q + 1 <= s; with[p * q + p <= p * s by V[p * hc1]; V[hp(b), h_1, h_2, hw1 | hx]]; cases[s + 1 <= q; with[p * s + p <= p * q by V[p * hc2]; V[hp(a), h_1, h_3, hx, hw2]]; with[q = s by V[hn2], V[hn1]; with[q * p = s * p by V[p * hw3]; V[hx | hw4]]]]]]
   "sym" with[forall i : (y_(i) #tie x_(i) #mod m) by lem:congs(tsym)[a := x_(i), b := y_(i), m := m]; logic]
   "trans" with[forall i : (x_(i) #tie z_(i) #mod m) by lem:congs(ttrans)[a := x_(i), b := y_(i), c := z_(i), m := m]; logic]
 

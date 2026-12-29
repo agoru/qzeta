@@ -55,7 +55,7 @@ theorem lem_cell_pair : lem_cell_pair.statement := by
   have hw2 : (1 : ℚ) = v + b := by
     linear_combination (-(1 : ℚ)) * h_2
   have hw3 : (1 : ℚ) * (1 : ℚ) + u * v = (1 : ℚ) * v + u * (1 : ℚ) + a * b := by
-    first | exact lem_parity_product (1 : ℚ) u a (1 : ℚ) v b (by first | exact (by norm_num) ) (by first | exact hp_u ) (by first | exact hp_a ) (by first | exact (by norm_num) ) (by first | exact hp_v ) (by first | exact hp_b ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast hw2 ) 
+    exact (lem_parity_product (1 : ℚ) u a (1 : ℚ) v b (by (exact (by norm_num))) (by (exact hp_u)) (by (exact hp_a)) (by (exact (by norm_num))) (by (exact hp_v)) (by (exact hp_b)) (by (exact_mod_cast hw1)) (by (exact_mod_cast hw2)))
   linear_combination (-(1 : ℚ)) * hw3
 
 /-- The statement of lem:cell(cell), modules/cell/cell.qpp:26: Let \(E\) be a component of an embedded resolution and \(E_1,\dots,E_k\) the components that meet it, with \(x_i+y_i=1\) (on a resolution \(x_i=1/\sigma_i\)). For \(a+u=1\) and \(b+v=1\), \(ab+u+v=1+uv\) (pair), the expansion of \((1-u)(1-v)\), which is \cref{lem:parity}(product). Summed over the pairs of neighbours, it gives the stratum sum of \(E\): with \(o=\chi(E^\circ)\), \(c_i=\chi((E\cap E_i)^\circ)\), a matrix \(T\) with \(T_{ij}+T_{ji}=\chi(E\cap E_i\cap E_j)\) for \(i\ne j\), \(d_i=\chi(E\cap E_i)=c_i+\sum_j(T_{ij}+T_{ji})\) and \(K=\chi(E)=o+\sum_ic_i+\sum_{i,j}T_{ij}\), \(o+\sum_ic_ix_i+\sum_{i,j}T_{ij}x_ix_j+\sum_id_iy_i=K+\sum_{i,j}T_{ij}y_iy_j\) (cell), that is, \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) on \(E\). The Euler characteristics of a resolution are of both signs, and some vanish: \(T_{ij}\) when \(E_i\) and \(E_j\) do not meet, and the diagonal of \(T\). Such a count is the difference of two positive counts, and a vanishing one the difference of two equal counts: (cell) holds for each of the two, and the two identities, added with their sides exchanged, give the identity for the difference (balance). -/
@@ -111,15 +111,15 @@ theorem lem_cell_cell : lem_cell_cell.statement := by
     have h_1_j := h_1 j
     have h_2_j := h_2 j
     have hw15 : (x i : ℚ) * (x j : ℚ) + (y i : ℚ) + (y j : ℚ) = (1 : ℚ) + (y i : ℚ) * (y j : ℚ) := by
-      exact (lem_cell_pair (x i : ℚ) (x j : ℚ) (y i : ℚ) (y j : ℚ) (by first | exact (x i).2 ) (by first | exact (x j).2 ) (by first | exact (y i).2 ) (by first | exact (y j).2 ) (by first | exact_mod_cast h_1 i ) (by first | exact_mod_cast h_1 j ))
+      exact (lem_cell_pair (x i : ℚ) (x j : ℚ) (y i : ℚ) (y j : ℚ) (by (exact (x i).2)) (by (exact (x j).2)) (by (exact (y i).2)) (by (exact (y j).2)) (by (exact_mod_cast h_1 i)) (by (exact_mod_cast h_1 j)))
     linear_combination ((T i j : ℚ)) * hw15
   have hw16 : (∑ i : Fin k, (∑ j : Fin k, ((T i j : ℚ) + (T i j : ℚ) * (y i : ℚ) * (y j : ℚ)))) = (∑ i : Fin k, ((∑ j : Fin k, (T i j : ℚ)) + (∑ j : Fin k, (T i j : ℚ) * (y i : ℚ) * (y j : ℚ)))) := by
     refine Finset.sum_congr rfl (fun i _ => ?_)
     exact (Finset.sum_add_distrib)
   have hw17 : (∑ i : Fin k, ((∑ j : Fin k, (T i j : ℚ)) + (∑ j : Fin k, (T i j : ℚ) * (y i : ℚ) * (y j : ℚ)))) = (∑ i : Fin k, (∑ j : Fin k, (T i j : ℚ))) + (∑ i : Fin k, (∑ j : Fin k, (T i j : ℚ) * (y i : ℚ) * (y j : ℚ))) := by
     exact (Finset.sum_add_distrib)
-  (subst h_3)
-  first | (linear_combination (norm := skip) (1 : ℚ) * hw1 + (1 : ℚ) * hw2 + (1 : ℚ) * hw3 + (1 : ℚ) * hw4 + (1 : ℚ) * hw5 + (1 : ℚ) * hw6 + (1 : ℚ) * hw7 + (1 : ℚ) * hw8 + (1 : ℚ) * hw9 + (1 : ℚ) * hw10 + (1 : ℚ) * hw11 + (1 : ℚ) * hw12 + (1 : ℚ) * hw13 + (1 : ℚ) * hw14 + (1 : ℚ) * hw16 + (1 : ℚ) * hw17; all_goals first | ring1 ) 
+  ((subst h_3))
+  linear_combination (norm := skip) (1 : ℚ) * hw1 + (1 : ℚ) * hw2 + (1 : ℚ) * hw3 + (1 : ℚ) * hw4 + (1 : ℚ) * hw5 + (1 : ℚ) * hw6 + (1 : ℚ) * hw7 + (1 : ℚ) * hw8 + (1 : ℚ) * hw9 + (1 : ℚ) * hw10 + (1 : ℚ) * hw11 + (1 : ℚ) * hw12 + (1 : ℚ) * hw13 + (1 : ℚ) * hw14 + (1 : ℚ) * hw16 + (1 : ℚ) * hw17; all_goals (ring1)
 
 /-- The statement of lem:cell(balance), modules/cell/cell.qpp:31: Let \(E\) be a component of an embedded resolution and \(E_1,\dots,E_k\) the components that meet it, with \(x_i+y_i=1\) (on a resolution \(x_i=1/\sigma_i\)). For \(a+u=1\) and \(b+v=1\), \(ab+u+v=1+uv\) (pair), the expansion of \((1-u)(1-v)\), which is \cref{lem:parity}(product). Summed over the pairs of neighbours, it gives the stratum sum of \(E\): with \(o=\chi(E^\circ)\), \(c_i=\chi((E\cap E_i)^\circ)\), a matrix \(T\) with \(T_{ij}+T_{ji}=\chi(E\cap E_i\cap E_j)\) for \(i\ne j\), \(d_i=\chi(E\cap E_i)=c_i+\sum_j(T_{ij}+T_{ji})\) and \(K=\chi(E)=o+\sum_ic_i+\sum_{i,j}T_{ij}\), \(o+\sum_ic_ix_i+\sum_{i,j}T_{ij}x_ix_j+\sum_id_iy_i=K+\sum_{i,j}T_{ij}y_iy_j\) (cell), that is, \(\sum_I\chi(E_I^\circ)x^I=\sum_J(-1)^{|J|}\chi(E_J)y^J\) on \(E\). The Euler characteristics of a resolution are of both signs, and some vanish: \(T_{ij}\) when \(E_i\) and \(E_j\) do not meet, and the diagonal of \(T\). Such a count is the difference of two positive counts, and a vanishing one the difference of two equal counts: (cell) holds for each of the two, and the two identities, added with their sides exchanged, give the identity for the difference (balance). -/
 def lem_cell_balance.statement : Prop :=
@@ -129,9 +129,9 @@ def lem_cell_balance.statement : Prop :=
 theorem lem_cell_balance : lem_cell_balance.statement := by
   intro k oP oM KP KM x y cP cM dP dM TP TM hp_k hp_oP hp_oM hp_KP hp_KM h_1 h_2 h_3 h_4 h_5
   have hw1 : oP + (∑ i : Fin k, (cP i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (dP i : ℚ) * (y i : ℚ)) = KP + (∑ i : Fin k, (∑ j : Fin k, (TP i j : ℚ) * (y i : ℚ) * (y j : ℚ))) := by
-    exact (lem_cell_cell k oP KP x y cP dP TP (by first | exact_mod_cast hp_k ) (by first | exact hp_oP ) (by first | exact hp_KP ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_4 ))
+    exact (lem_cell_cell k oP KP x y cP dP TP (by (exact_mod_cast hp_k)) (by (exact hp_oP)) (by (exact hp_KP)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_4)))
   have hw2 : oM + (∑ i : Fin k, (cM i : ℚ) * (x i : ℚ)) + (∑ i : Fin k, (∑ j : Fin k, (TM i j : ℚ) * (x i : ℚ) * (x j : ℚ))) + (∑ i : Fin k, (dM i : ℚ) * (y i : ℚ)) = KM + (∑ i : Fin k, (∑ j : Fin k, (TM i j : ℚ) * (y i : ℚ) * (y j : ℚ))) := by
-    exact (lem_cell_cell k oM KM x y cM dM TM (by first | exact_mod_cast hp_k ) (by first | exact hp_oM ) (by first | exact hp_KM ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_5 ))
+    exact (lem_cell_cell k oM KM x y cM dM TM (by (exact_mod_cast hp_k)) (by (exact hp_oM)) (by (exact hp_KM)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_5)))
   linear_combination hw1 + (-(1 : ℚ)) * hw2
 
 end QppMathlib

@@ -151,32 +151,30 @@ theorem thm_pivots_core_weight : thm_pivots_core_weight.statement := by
     intro hi2
     intro X
     obtain ⟨hx, hx_2⟩ := id hi1
-    (have hr := h_3 u ⟨hx, hx_2⟩ s hi2)
-    (have hr_2 := h_4 s hr)
-    (have hr_X := hr X)
-    first | (exact hr_X) 
+    ((have hr := h_3 u ⟨hx, hx_2⟩ s hi2))
+    ((have hr_2 := h_4 s hr))
+    ((have hr_X := hr X))
+    exact hr_X
   have hw2 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) = (∑ s ∈ Finset.Icc 0 B, (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0))) := by
     simp only [Finset.sum_boole]
     rw [Finset.card_eq_sum_card_fiberwise (f := fun u => (S u)) (t := Finset.Icc 0 B)]
     · push_cast
       refine Finset.sum_congr rfl (fun s_fib _ => ?_)
-      first | (rw [Finset.filter_filter]) 
+      rw [Finset.filter_filter]
     · intro u hu_fib
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_fib ⊢
-      first | exact h_3 u (by tauto) _ rfl 
+      exact h_3 u (by exact ⟨(by exact_mod_cast (hu_fib).1), (by exact_mod_cast (hu_fib).2)⟩) _ rfl
   have hw3 : (∑ s ∈ Finset.Icc 0 B, (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0))) ≤ (∑ s ∈ Finset.Icc 0 B, C * (2 : ℚ) ^ (n * N) * (w s : ℚ)) := by
     refine Finset.sum_le_sum (fun s s_mem => ?_)
     have s_rng := Finset.mem_Icc.1 s_mem
     have s_box : ∀ i, s i ≤ B i := fun i => s_rng.2 i
     have h_4_s := h_4 s (fun i => s_rng.2 i)
-    (have hr := h_4 s s_box)
-    first | (exact hr) 
+    ((have hr := h_4 s s_box))
+    exact hr
   have hw4 : (∑ s ∈ Finset.Icc 0 B, C * (2 : ℚ) ^ (n * N) * (w s : ℚ)) = C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (w s : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
-  first
-    | exact (Trans.trans (Trans.trans hw2 hw3) hw4)
-    
+  exact_mod_cast (Trans.trans (Trans.trans hw2 hw3) hw4)
 
 /-- The statement of thm:pivots(core cover), modules/pivots/pivots.qpp:22: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_cover.statement : Prop :=
@@ -193,13 +191,13 @@ theorem thm_pivots_core_cover : thm_pivots_core_cover.statement := by
     have p_rng := Finset.mem_Icc.1 p_mem
     have h_3_p := h_3 p
     have h_6_p := h_6 p p_rng.1 p_rng.2
-    first | (exact h_6_p) 
+    exact h_6_p
   have hw3 : (∑ s ∈ Finset.Icc 0 B, (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ))) ≤ (∑ p ∈ Finset.Icc (1 : ℕ) P, U p) := by
     linear_combination hw1 + hw2
   have hw4 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ))) := by
-    first | exact thm_pivots_core_weight n r N b B G S e C (fun s => (⟨(∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ)), (Finset.sum_nonneg (fun p p_mem => (NNRat.coe_nonneg _)))⟩ : NNRat)) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) 
+    exact (thm_pivots_core_weight n r N b B G S e C (fun s => (⟨(∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ)), (Finset.sum_nonneg (fun p p_mem => (NNRat.coe_nonneg _)))⟩ : NNRat)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_4)) (by (simp (failIfUnchanged := false) only [NNRat.coe_mk] at h_5 ⊢; exact_mod_cast h_5)))
   have hw5 : C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (∑ p ∈ Finset.Icc (1 : ℕ) P, (W p s : ℚ))) ≤ C * (2 : ℚ) ^ (n * N) * (∑ p ∈ Finset.Icc (1 : ℕ) P, U p) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (mul_nonneg (by exact_mod_cast h_2) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (mul_nonneg (by exact_mod_cast h_2) (pow_nonneg (by norm_num) _)))
   exact (Trans.trans hw4 hw5)
 
 /-- The statement of thm:pivots(core split), modules/pivots/pivots.qpp:24: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
@@ -226,10 +224,10 @@ theorem thm_pivots_core_product : thm_pivots_core_product.statement := by
   have hw1 : (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) := by
     exact (thm_pivots_core_split n1 n2 b1 b2 f g)
   have hw2 : (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) ≤ K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 * (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) := by
-    first | (exact (mul_le_mul (by exact_mod_cast h_3) (by exact_mod_cast h_4) (Finset.sum_nonneg (fun w _ => (NNRat.coe_nonneg _))) (div_nonneg (mul_nonneg (by exact_mod_cast h_1) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul (by exact_mod_cast h_3) (by exact_mod_cast h_4) (Finset.sum_nonneg (fun w _ => (NNRat.coe_nonneg _))) (div_nonneg (mul_nonneg (by exact_mod_cast h_1) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _)))
   have hw3 : K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 * (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) = K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2) := by
     ring1
-  first | linarith 
+  linear_combination hw2 + hw3 + (-(1 : ℚ)) * hw1
 
 /-- The statement of thm:pivots(core productin), modules/pivots/pivots.qpp:27: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_productin.statement : Prop :=
@@ -241,10 +239,10 @@ theorem thm_pivots_core_productin : thm_pivots_core_productin.statement := by
   have hw1 : (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) = (∑ w ∈ Finset.Icc 0 b2, (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ) * (g w : ℚ))) := by
     exact (thm_pivots_core_split n1 n2 b1 b2 f g)
   have hw2 : K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 * (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) ≤ (∑ u ∈ Finset.Icc 0 b1, (f u : ℚ)) * (∑ w ∈ Finset.Icc 0 b2, (g w : ℚ)) := by
-    first | (exact (mul_le_mul (by exact_mod_cast h_3) (by exact_mod_cast h_4) (div_nonneg (mul_nonneg (by exact_mod_cast h_2) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _)) (Finset.sum_nonneg (fun u _ => (NNRat.coe_nonneg _))))) 
+    exact (mul_le_mul (by exact_mod_cast h_3) (by exact_mod_cast h_4) (div_nonneg (mul_nonneg (by exact_mod_cast h_2) (pow_nonneg (Nat.cast_nonneg _) _)) (pow_nonneg (by norm_num) _)) (Finset.sum_nonneg (fun u _ => (NNRat.coe_nonneg _))))
   have hw3 : K1 * (L : ℚ) ^ d1 / (2 : ℚ) ^ k1 * (K2 * (L : ℚ) ^ d2 / (2 : ℚ) ^ k2) = K1 * K2 * (L : ℚ) ^ (d1 + d2) / (2 : ℚ) ^ (k1 + k2) := by
     ring1
-  first | linarith 
+  linear_combination hw1 + hw2 + (-(1 : ℚ)) * hw3
 
 /-- The statement of thm:pivots(core out), modules/pivots/pivots.qpp:29: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_out.statement : Prop :=
@@ -261,15 +259,15 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
     intro X
     obtain ⟨hx, hx_2⟩ := id hi1
     ((have hr := h_3 u ⟨hx, hx_2⟩ s hi2; obtain ⟨hx_3, hx_4⟩ := hr))
-    (have hr_2 := h_4 s hx_3)
-    (have hx_3_X := hx_3 X)
-    first | (exact hx_3_X) 
+    ((have hr_2 := h_4 s hx_3))
+    ((have hx_3_X := hx_3 X))
+    exact hx_3_X
   have hw2 : ∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) * ((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))) := by
     intro s
     intro hi3
     have hw3 : (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X) := by
-      (have hr := h_4 s hi3)
-      first | (exact hr) 
+      ((have hr := h_4 s hi3))
+      exact hr
     have hw4 : (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (feasible_level s Pr L) ∧ ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
       refine Finset.sum_le_sum (fun u u_mem => ?_)
       have u_rng := Finset.mem_Icc.1 u_mem
@@ -279,28 +277,25 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
       have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
           (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
         intro p q _ _ h
-        by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-      (skip)
+        by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
       refine iverson_le _ _ ?_
       intro hi4
       refine ⟨?_, ?_, ?_⟩
-      · first
-          | (obtain ⟨hx, hx_2⟩ := id hi4
-             ((have hr := h_3 u ⟨u_box, hx⟩ s hx_2; obtain ⟨hx_3, hx_4⟩ := hr))
-             (have hr_2 := h_4 s hi3)
-             (have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2)
-             exact hx_4)
-          
       · obtain ⟨hx, hx_2⟩ := id hi4
         ((have hr := h_3 u ⟨u_box, hx⟩ s hx_2; obtain ⟨hx_3, hx_4⟩ := hr))
-        (have hr_2 := h_4 s hi3)
-        (have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2)
-        first | (exact (hi4).1) 
+        ((have hr_2 := h_4 s hi3))
+        ((have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2))
+        exact hx_4
       · obtain ⟨hx, hx_2⟩ := id hi4
         ((have hr := h_3 u ⟨u_box, hx⟩ s hx_2; obtain ⟨hx_3, hx_4⟩ := hr))
-        (have hr_2 := h_4 s hi3)
-        (have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2)
-        first | (exact (hi4).2) 
+        ((have hr_2 := h_4 s hi3))
+        ((have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2))
+        exact (hi4).1
+      · obtain ⟨hx, hx_2⟩ := id hi4
+        ((have hr := h_3 u ⟨u_box, hx⟩ s hx_2; obtain ⟨hx_3, hx_4⟩ := hr))
+        ((have hr_2 := h_4 s hi3))
+        ((have hr_3 := hw1 u ⟨u_box, hx⟩ s hx_2))
+        exact (hi4).2
     have hw5 : (∑ u ∈ Finset.Icc 0 b, (if (feasible_level s Pr L) ∧ ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) = (if feasible_level s Pr L then (1 : ℚ) else 0) * (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
       conv_rhs => rw [Finset.mul_sum]
       refine Finset.sum_congr rfl (fun u u_mem => ?_)
@@ -308,17 +303,13 @@ theorem thm_pivots_core_out : thm_pivots_core_out.statement := by
       have u_box : ∀ i, u i ≤ b i := fun i => u_rng.2 i
       have h_3_u := h_3 u
       have hw1_u := hw1 u
-      (simp only [max_def, min_def, abs_eq_max_neg, ite_and] at *)
-      all_goals (split_ifs at *)
-      all_goals first | linarith [(show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _)] 
+      by_cases hb1 : feasible_level s Pr L <;> by_cases hb2 : (G u : ℚ) ≤ e <;> by_cases hb3 : S u = s <;> simp only [hb1, hb2, hb3, and_true, true_and, and_false, false_and, and_self, or_true, true_or, or_false, false_or, not_true_eq_false, not_false_eq_true, if_true, if_false] <;> ring1
     have hw6 : (if feasible_level s Pr L then (1 : ℚ) else 0) * (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (if feasible_level s Pr L then (1 : ℚ) else 0) * (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-      first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (ite_nonneg zero_le_one le_rfl))) 
+      exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (ite_nonneg zero_le_one le_rfl))
     have hw7 : (if feasible_level s Pr L then (1 : ℚ) else 0) * (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) = C * (2 : ℚ) ^ (n * N) * ((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
       linear_combination
-    first
-      | exact (Trans.trans (Trans.trans (Trans.trans hw4 hw5) hw6) hw7)
-      
-  first | exact thm_pivots_core_weight n r N b B G S e C (fun s => (⟨((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)), (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _))⟩ : NNRat)) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast hw2 ) 
+    exact_mod_cast (Trans.trans (Trans.trans (Trans.trans hw4 hw5) hw6) hw7)
+  exact (thm_pivots_core_weight n r N b B G S e C (fun s => (⟨((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)), (div_nonneg (ite_nonneg zero_le_one le_rfl) (pow_nonneg (by norm_num) _))⟩ : NNRat)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast hw1)) (by (simp (failIfUnchanged := false) only [NNRat.coe_mk] at hw2 ⊢; exact_mod_cast hw2)))
 
 /-- The statement of thm:pivots(core in), modules/pivots/pivots.qpp:31: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_in.statement : Prop :=
@@ -334,18 +325,18 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
     intro hi2
     intro X
     obtain ⟨hx, hx_2⟩ := id hi1
-    (have hr := h_3 u ⟨hx, hx_2⟩ s hi2)
-    (have hr_X := hr X)
-    first | (exact hr_X) 
+    ((have hr := h_3 u ⟨hx, hx_2⟩ s hi2))
+    ((have hr_X := hr X))
+    exact hr_X
   have hw2 : (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) = (∑ s ∈ Finset.Icc 0 B, (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0))) := by
     simp only [Finset.sum_boole]
     rw [Finset.card_eq_sum_card_fiberwise (f := fun u => (S u)) (t := Finset.Icc 0 B)]
     · push_cast
       refine Finset.sum_congr rfl (fun s_fib _ => ?_)
-      first | (rw [Finset.filter_filter]) 
+      rw [Finset.filter_filter]
     · intro u hu_fib
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_fib ⊢
-      first | exact h_3 u (by tauto) _ rfl 
+      exact h_3 u (by exact ⟨(by exact_mod_cast (hu_fib).1), (by exact_mod_cast (hu_fib).2)⟩) _ rfl
   have hw3 : C * (2 : ℚ) ^ (n * N) * (∑ s ∈ Finset.Icc 0 B, (if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) = (∑ s ∈ Finset.Icc 0 B, C * (2 : ℚ) ^ (n * N) * ((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X))) := by
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
@@ -359,10 +350,10 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
     have hw6 : (if feasible_level s Pr L then (1 : ℚ) else 0) * (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
       rcases em (feasible_level s Pr L) with hc1 | hc1
       · have hw7 : C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
-          (have hc1_1 := hc1.h1)
-          (have hr := h_4 s ⟨s_box, hc1⟩)
-          first | (exact hr) 
-        first | (((skip)) <;> ((skip)) <;> ((skip)) <;> ((split_ifs at *)) <;> (first | linarith [(pow_pos (show (0 : ℚ) < 2 by norm_num) (n * N)), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (n * N))), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (n * N))), (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ X : Fin r, c X * s X)), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ X : Fin r, c X * s X))), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (∑ X : Fin r, c X * s X))), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ X : Fin r, c X * s X) from (pow_pos (by norm_num) _))).1 hw7), (show (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * (C * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) = C * (2 : ℚ) ^ (n * N) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ X : Fin r, c X * s X)).ne'), (div_le_self (show (0 : ℚ) ≤ C * (2 : ℚ) ^ (n * N) from (mul_nonneg h_2 (pow_nonneg (by norm_num) _))) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ X : Fin r, c X * s X)))), (show (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * ((if feasible_level s Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) = (if feasible_level s Pr L then (1 : ℚ) else 0) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ X : Fin r, c X * s X)).ne'), (div_le_self (show (0 : ℚ) ≤ (if feasible_level s Pr L then (1 : ℚ) else 0) from (ite_nonneg zero_le_one le_rfl)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ X : Fin r, c X * s X)))), (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (n : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (N : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (r : ℚ) from Nat.cast_nonneg _)] )) 
+          ((have hc1_1 := hc1.h1))
+          ((have hr := h_4 s ⟨s_box, hc1⟩))
+          exact hr
+        linear_combination hw7 + (-(1 : ℚ)) * ((-(((2 : ℚ) ^ (n * N)) * C / ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)))) * ((if_pos (by exact_mod_cast hc1)) : (if feasible_level s Pr L then (1 : ℚ) else 0) = (1 : ℚ)))
       · have hn1 : ¬ (feasible_level s Pr L) := hc1
         have hw8 : (0 : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
           refine Finset.sum_nonneg (fun u u_mem => ?_)
@@ -371,15 +362,11 @@ theorem thm_pivots_core_in : thm_pivots_core_in.statement := by
           have h_3_u := h_3 u
           have hw1_u := hw1 u
           linear_combination ((ite_nonneg zero_le_one le_rfl) : (0 : ℚ) ≤ (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0))
-        first | (linear_combination (-(1 : ℚ)) * ((-(((2 : ℚ) ^ (n * N)) * C / ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)))) * ((if_neg (by exact_mod_cast hn1)) : (if feasible_level s Pr L then (1 : ℚ) else 0) = (0 : ℚ))) + ((by exact_mod_cast hw8) : (0 : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))) 
-    first
-      | exact (Trans.trans hw5 hw6)
-      
+        linear_combination (-(1 : ℚ)) * ((-(((2 : ℚ) ^ (n * N)) * C / ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)))) * ((if_neg (by exact_mod_cast hn1)) : (if feasible_level s Pr L then (1 : ℚ) else 0) = (0 : ℚ))) + ((by exact_mod_cast hw8) : (0 : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)))
+    exact_mod_cast (Trans.trans hw5 hw6)
   have hw9 : (∑ s ∈ Finset.Icc 0 B, (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0))) = (∑ u ∈ Finset.Icc 0 b, (if (G u : ℚ) ≤ e then (1 : ℚ) else 0)) := by
     linear_combination (-(1 : ℚ)) * hw2
-  first
-    | exact (Trans.trans (Trans.trans hw3 hw4) hw9)
-    
+  exact_mod_cast (Trans.trans (Trans.trans hw3 hw4) hw9)
 
 /-- The statement of thm:pivots(core dyadic), modules/pivots/pivots.qpp:32: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_dyadic.statement : Prop :=
@@ -389,9 +376,9 @@ def thm_pivots_core_dyadic.statement : Prop :=
 theorem thm_pivots_core_dyadic : thm_pivots_core_dyadic.statement := by
   intro N t p h_1
   have hw1 : (1 : ℕ) ≤ (2 : ℕ) ^ p := by
-    first | (((skip)); nlinarith [(show (2 : ℚ) ^ N = (2 : ℚ) ^ t * (2 : ℚ) ^ p by exact_mod_cast h_1), (pow_pos (show (0 : ℚ) < 2 by norm_num) p), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := p)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := p))]) 
+    exact (Nat.succ_le_of_lt (pow_pos (by norm_num) _))
   have hw2 : (2 : ℕ) ^ t * (1 : ℕ) ≤ (2 : ℕ) ^ t * (2 : ℕ) ^ p := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.zero_le _))
   refine ⟨?_, ?_⟩
   · exact_mod_cast (by linear_combination (2 : ℚ) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) ^ t * (2 : ℚ) ^ p) : (2 : ℚ) * (2 : ℚ) ^ N ≤ (1 : ℚ) * ((2 : ℚ) * (2 : ℚ) ^ p) * (2 : ℚ) ^ t)
   · exact_mod_cast (by linear_combination (by exact_mod_cast hw2 : (2 : ℚ) ^ t * (1 : ℚ) ≤ (2 : ℚ) ^ t * (2 : ℚ) ^ p) + (-(3 : ℚ)) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) ^ t * (2 : ℚ) ^ p) : ((2 : ℚ) * (2 : ℚ) ^ p + (1 : ℚ)) * (2 : ℚ) ^ t ≤ (3 : ℚ) * (2 : ℚ) ^ N)
@@ -408,7 +395,7 @@ theorem thm_pivots_core_capped : thm_pivots_core_capped.statement := by
   have h_1_1_X := h_1_1 X
   have h_1_2_X := h_1_2 X
   have h_1_3_X := h_1_3 X
-  first | (exact h_1_1_X) 
+  exact h_1_1_X
 
 /-- The statement of thm:pivots(core classabove), modules/pivots/pivots.qpp:34: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classabove.statement : Prop :=
@@ -427,8 +414,8 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
       refine Finset.sum_le_sum (fun X X_mem => ?_)
       have h_4_X := h_4 X
       have hw3 : s X ≤ B X := by
-        first | (exact hi1 X) 
-      first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hi1 X)) (Nat.zero_le _))) 
+        exact hi1 X
+      exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hi1 X)) (Nat.zero_le _))
     exact_mod_cast (by linear_combination (by exact_mod_cast (h_1 j) : ((∑ X : Fin r, T j X * B X) : ℚ) ≤ (N : ℚ)) + (by exact_mod_cast hw2 : ((∑ X : Fin r, T j X * s X) : ℚ) ≤ ((∑ X : Fin r, T j X * B X) : ℚ)) : ((∑ X : Fin r, T j X * s X) : ℚ) ≤ (N : ℚ))
   have hw4 : ∀ (j : Fin n), ∃ p : ℕ, N = (∑ X : Fin r, T j X * s X) + p := by
     intro j
@@ -449,11 +436,11 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
     have hx_j := hx j
     obtain ⟨p, hx_2⟩ := id hw4_j
     have hw7 : N = (∑ X : Fin r, T j X * s X) + P j := by
-      first | (exact hx_j) 
+      exact hx_j
     have hw8 : (2 : ℕ) ^ N = (2 : ℕ) ^ (∑ X : Fin r, T j X * s X) * (2 : ℕ) ^ P j := by
-      (subst hx_j)
+      ((subst hx_j))
       ring1
-    first | (exact ((thm_pivots_core_dyadic N (∑ X : Fin r, T j X * s X) (P j) (by first | exact_mod_cast hw8 ))).1) 
+    exact ((thm_pivots_core_dyadic N (∑ X : Fin r, T j X * s X) (P j) (by (exact_mod_cast hw8)))).1
   have hw9 : ∀ (j : Fin n), ((2 : ℕ) * (2 : ℕ) ^ P j + (1 : ℕ)) * (2 : ℕ) ^ (∑ X : Fin r, T j X * s X) ≤ (3 : ℕ) * (2 : ℕ) ^ N := by
     intro j
     have h_1_j := h_1 j
@@ -464,16 +451,16 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
     have hx_j := hx j
     obtain ⟨p, hx_2⟩ := id hw4_j
     have hw10 : N = (∑ X : Fin r, T j X * s X) + P j := by
-      first | (exact hx_j) 
+      exact hx_j
     have hw11 : (2 : ℕ) ^ N = (2 : ℕ) ^ (∑ X : Fin r, T j X * s X) * (2 : ℕ) ^ P j := by
-      (subst hx_j)
+      ((subst hx_j))
       ring1
-    first | (exact ((thm_pivots_core_dyadic N (∑ X : Fin r, T j X * s X) (P j) (by first | exact_mod_cast hw11 ))).2) 
+    exact ((thm_pivots_core_dyadic N (∑ X : Fin r, T j X * s X) (P j) (by (exact_mod_cast hw11)))).2
   have hw12 : (∑ X : Fin r, c X * s X) ≤ (∑ j : Fin n, (∑ X : Fin r, T j X * s X)) := by
     have hw13 : (∑ X : Fin r, c X * s X) ≤ (∑ X : Fin r, (∑ j : Fin n, T j X) * s X) := by
       refine Finset.sum_le_sum (fun X X_mem => ?_)
       have h_4_X := h_4 X
-      first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_4 X)) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_4 X)) (Nat.zero_le _))
     have hw14 : (∑ X : Fin r, (∑ j : Fin n, T j X) * s X) = (∑ X : Fin r, (∑ j : Fin n, T j X * s X)) := by
       refine Finset.sum_congr rfl (fun X X_mem => ?_)
       have h_4_X := h_4 X
@@ -496,14 +483,14 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
     have hw6_j := hw6 j
     have hw9_j := hw9 j
     have hx_j := hx j
-    (have hi2_1_j := (hi2).1 j)
+    ((have hi2_1_j := (hi2).1 j))
     obtain ⟨hx_2, hx_3, hx_4⟩ := id hi2
     obtain ⟨p, hx_5⟩ := id hw4_j
-    (have hr := h_2 u ⟨hx_2, hx_3⟩ s hx_4 y hi3)
-    (have hx_2_j := hx_2 j)
-    (have hi2_1_j_2 := (hi2).1 j)
-    (have hr_j := hr j)
-    first | (exact hr_j) 
+    ((have hr := h_2 u ⟨hx_2, hx_3⟩ s hx_4 y hi3))
+    ((have hx_2_j := hx_2 j))
+    ((have hi2_1_j_2 := (hi2).1 j))
+    ((have hr_j := hr j))
+    exact hr_j
   have hw17 : ∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ ((G w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) ∧ (S w = s)) → (∀ y : Point n, (F u = y) → (∀ z : Point n, (F w = z) → ((1 : ℚ) * (u j : ℚ) ≤ (1 : ℚ) * (w j : ℚ) + (2 : ℚ) ^ N * ((y j : ℚ) + (z j : ℚ))))) := by
     intro j
     have h_1_j := h_1 j
@@ -522,26 +509,25 @@ theorem thm_pivots_core_classabove : thm_pivots_core_classabove.statement := by
     intro hi6
     obtain ⟨p, hx_2⟩ := id hw4_j
     obtain ⟨hx_3, hx_4, hx_5, hx_6, hx_7, hx_8, hx_9⟩ := id hi4
-    (have hr := h_2 u ⟨hx_4, hx_6⟩ s hx_8 y hi5)
-    (have hr_2 := h_2 w ⟨hx_5, hx_7⟩ s hx_9 z hi6)
-    (have hr_3 := h_3 j u w ⟨hx_3, hx_4, hx_5, hx_6, hx_7⟩ s ⟨hx_8, hx_9⟩ y hi5 z hi6)
-    (have hx_3_j := hx_3 j)
-    (have hx_4_j := hx_4 j)
-    (have hx_5_j := hx_5 j)
-    (have hi4_1_j := (hi4).1 j)
-    (have hi4_2_1_j := (hi4).2.1 j)
-    (have hi4_2_2_1_j := (hi4).2.2.1 j)
-    (have hr_j := hr j)
-    (have hr_2_j := hr_2 j)
+    ((have hr := h_2 u ⟨hx_4, hx_6⟩ s hx_8 y hi5))
+    ((have hr_2 := h_2 w ⟨hx_5, hx_7⟩ s hx_9 z hi6))
+    ((have hr_3 := h_3 j u w ⟨hx_3, hx_4, hx_5, hx_6, hx_7⟩ s ⟨hx_8, hx_9⟩ y hi5 z hi6))
+    ((have hx_3_j := hx_3 j))
+    ((have hx_4_j := hx_4 j))
+    ((have hx_5_j := hx_5 j))
+    ((have hi4_1_j := (hi4).1 j))
+    ((have hi4_2_1_j := (hi4).2.1 j))
+    ((have hi4_2_2_1_j := (hi4).2.2.1 j))
+    ((have hr_j := hr j))
+    ((have hr_2_j := hr_2 j))
     have hw18 : (u j : ℚ) ≤ (w j : ℚ) + (2 : ℚ) ^ N * ((y j : ℚ) + (z j : ℚ)) := by
-      first | (exact hr_3) 
+      exact hr_3
     linear_combination hw18
   have hw19 : ((∀ (X : Fin r), s X ≤ B X) ∧ ((∑ X : Fin r, c X * s X) ≤ (∑ j : Fin n, (∑ X : Fin r, T j X * s X))) ∧ (∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s)) → (∀ y : Point n, (F u = y) → (∀ (j : Fin n), (y j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ X : Fin r, T j X * s X)))) ∧ (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ ((G w : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) ∧ (S w = s)) → (∀ y : Point n, (F u = y) → (∀ z : Point n, (F w = z) → ((1 : ℚ) * (u j : ℚ) ≤ (1 : ℚ) * (w j : ℚ) + (2 : ℚ) ^ N * ((y j : ℚ) + (z j : ℚ))))))) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-    first
-      | (intro hi7
-         first | (exact (lem_chart_above n r N lam b (fun j => (∑ X : Fin r, T j X * s X)) (fun j => ((2 : ℕ) * (2 : ℕ) ^ P j)) B c G F S ((1 : ℚ) / (2 : ℚ) ^ L) (1 : ℚ) (3 : ℚ) (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact (by norm_num) ) (by first | exact (by norm_num) ) (by first | exact_mod_cast hw6 ) (by first | exact_mod_cast hw9 )) s ⟨hi1, hw12, hw16, (by have hna := hw17; simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢; exact hna)⟩) )      
-  (have hr := hw19 ⟨hi1, hw12, hw16, (by have hna := hw17; simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢; exact hna)⟩)
-  first | (exact hr) 
+    intro hi7
+    exact (lem_chart_above n r N lam b (fun j => (∑ X : Fin r, T j X * s X)) (fun j => ((2 : ℕ) * (2 : ℕ) ^ P j)) B c G F S ((1 : ℚ) / (2 : ℚ) ^ L) (1 : ℚ) (3 : ℚ) (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact (by norm_num))) (by (exact (by norm_num))) (by (simp (failIfUnchanged := false) only [NNRat.coe_mk] at hw6 ⊢; exact_mod_cast hw6)) (by (simp (failIfUnchanged := false) only [NNRat.coe_mk] at hw9 ⊢; exact_mod_cast hw9))) s ⟨hi1, hw12, hw16, (by have hna := hw17; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢; exact hna)⟩
+  ((have hr := hw19 ⟨hi1, hw12, hw16, (by have hna := hw17; simp (failIfUnchanged := false) only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one] at hna ⊢; exact hna)⟩))
+  exact hr
 
 /-- The statement of thm:pivots(core half), modules/pivots/pivots.qpp:35: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_half.statement : Prop :=
@@ -560,13 +546,13 @@ def thm_pivots_core_winlow.statement : Prop :=
 theorem thm_pivots_core_winlow : thm_pivots_core_winlow.statement := by
   intro N s W y x h_1 h_2
   have hw1 : y * (2 : ℕ) ^ (s + (1 : ℕ)) = (2 : ℕ) * (2 : ℕ) ^ s * y := by
-    ring1
+    exact_mod_cast (by linear_combination : (y : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)) = (2 : ℚ) * (2 : ℚ) ^ s * (y : ℚ))
   have hw2 : x * (2 : ℕ) ^ (s + (1 : ℕ)) = (2 : ℕ) * (2 : ℕ) ^ s * x := by
-    ring1
+    exact_mod_cast (by linear_combination : (x : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)) = (2 : ℚ) * (2 : ℚ) ^ s * (x : ℚ))
   have hw3 : (1 : ℕ) ≤ (2 : ℕ) ^ s := by
-    first | (((simp only [pow_add, ← mul_add, mul_pow] at *)); nlinarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_1), (show (y : ℚ) + ((W : ℚ) + (2 : ℚ)) ≤ (x : ℚ) by exact_mod_cast h_2), (pow_pos (show (0 : ℚ) < 2 by norm_num) s), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := s)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := s))]) 
+    exact (Nat.succ_le_of_lt (pow_pos (by norm_num) _))
   have hw4 : (2 : ℕ) * (2 : ℕ) ^ s * (y + (W + (2 : ℕ))) ≤ (2 : ℕ) * (2 : ℕ) ^ s * x := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_2) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_2) (Nat.zero_le _))
   exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) + mul_le_mul_of_nonneg_left (by exact_mod_cast hw3 : (1 : ℚ) ≤ (2 : ℚ) ^ s) (by norm_num : (0 : ℚ) ≤ 2) + (by exact_mod_cast hw4 : (2 : ℚ) * (2 : ℚ) ^ s * ((y : ℚ) + ((W : ℚ) + (2 : ℚ))) ≤ (2 : ℚ) * (2 : ℚ) ^ s * (x : ℚ)) + (by norm_num : (0 : ℚ) < 2) : (y : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)) + (2 : ℚ) ^ N < (x : ℚ) * (2 : ℚ) ^ (s + (1 : ℕ)))
 
 /-- The statement of thm:pivots(core winup), modules/pivots/pivots.qpp:37: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
@@ -577,7 +563,7 @@ def thm_pivots_core_winup.statement : Prop :=
 theorem thm_pivots_core_winup : thm_pivots_core_winup.statement := by
   intro N s W y x h_1 h_2
   have hw1 : x * (2 : ℕ) ^ s ≤ (y + (W + (2 : ℕ)) + W) * (2 : ℕ) ^ s := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_2) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_2) (Nat.zero_le _))
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) * (2 : ℚ) ^ s ≤ ((y : ℚ) + ((W : ℚ) + (2 : ℚ)) + (W : ℚ)) * (2 : ℚ) ^ s) + (-(1 : ℚ)) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) : (x : ℚ) * (2 : ℚ) ^ s ≤ (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N)
 
 /-- The statement of thm:pivots(core winend), modules/pivots/pivots.qpp:38: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
@@ -593,10 +579,10 @@ theorem thm_pivots_core_winend : thm_pivots_core_winend.statement := by
     have hw1 : b + (1 : ℕ) ≤ y + (W + (2 : ℕ)) + W := by
       exact (Nat.lt_iff_add_one_le.mp (by exact_mod_cast hn1))
     have hw2 : (b + (1 : ℕ)) * (2 : ℕ) ^ s ≤ (y + (W + (2 : ℕ)) + W) * (2 : ℕ) ^ s := by
-      first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw1) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw1) (Nat.zero_le _))
     have hw3 : (1 : ℕ) ≤ (2 : ℕ) ^ s := by
-      first | (((skip)); nlinarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_1), (show (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N ≤ (b : ℚ) * (2 : ℚ) ^ s by exact_mod_cast h_2), (pow_pos (show (0 : ℚ) < 2 by norm_num) s), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := s)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := s))]) 
-    first | linarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_1), (show (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N ≤ (b : ℚ) * (2 : ℚ) ^ s by exact_mod_cast h_2)] 
+      exact (Nat.succ_le_of_lt (pow_pos (by norm_num) _))
+    exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast h_2 : (y : ℚ) * (2 : ℚ) ^ s + (2 : ℚ) ^ N ≤ (b : ℚ) * (2 : ℚ) ^ s) + (by exact_mod_cast hw2 : ((b : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ s ≤ ((y : ℚ) + ((W : ℚ) + (2 : ℚ)) + (W : ℚ)) * (2 : ℚ) ^ s) + (by exact_mod_cast hw3 : (1 : ℚ) ≤ (2 : ℚ) ^ s) + (-(1 : ℚ)) * (by exact_mod_cast h_1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) + (by norm_num : (0 : ℚ) < 1) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
 
 /-- The statement of thm:pivots(core unique), modules/pivots/pivots.qpp:39: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_unique.statement : Prop :=
@@ -614,27 +600,27 @@ theorem thm_pivots_core_unique : thm_pivots_core_unique.statement := by
   have h_3_3_X := h_3_3 X
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (y X : ℚ) := by
     obtain ⟨hx, hx_2⟩ := id h_2_X
-    first | (exact (h_2_X).1) 
+    exact (h_2_X).1
   have hw2 : (y X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X := by
     obtain ⟨hx, hx_2⟩ := id h_2_X
-    first | (exact (h_2_X).2) 
+    exact (h_2_X).2
   rcases em (s2 X + (1 : ℕ) ≤ s X) with hc1 | hc1
   · have hw3 : (1 : ℚ) / (2 : ℚ) ^ s X ≤ (1 : ℚ) / (2 : ℚ) ^ (s2 X + (1 : ℕ)) := by
-      first | exact lem_rules_core_weigh (s X) (s2 X + (1 : ℕ)) (by first | exact_mod_cast hc1 ) 
+      have h_ref := lem_rules_core_weigh (s X) (s2 X + (1 : ℕ)) (by (exact_mod_cast hc1)); push_cast at h_ref ⊢; linear_combination h_ref
     rcases em (s2 X = B X) with hc2 | hc2
-    · first | linarith 
+    · exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast h_1_X : (s X : ℚ) ≤ (B X : ℚ)) + (by exact_mod_cast hc1 : (s2 X : ℚ) + (1 : ℚ) ≤ (s X : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hc2 : (s2 X : ℚ) = (B X : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
     · have hn2 : s2 X ≠ B X := hc2
       have hw4 : (1 : ℚ) / (2 : ℚ) ^ (s2 X + (1 : ℕ)) < (y X : ℚ) := by
         obtain ⟨hx, hx_2⟩ := id h_2_X
-        first | (exact (h_3_3_X).elim (fun ho1_1 => ((hn2 ho1_1)).elim) (fun ho1_2 => ho1_2)) 
-      first | linarith 
+        exact (h_3_3_X).elim (fun ho1_1 => ((hn2 ho1_1)).elim) (fun ho1_2 => ho1_2)
+      exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination ((h_2_X).2) + hw3 + hw4 : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
   · have hn1 : s X < s2 X + (1 : ℕ) := (not_le.mp hc1)
     rcases em (s X + (1 : ℕ) ≤ s2 X) with hc3 | hc3
     · have hw5 : (1 : ℚ) / (2 : ℚ) ^ s2 X ≤ (1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) := by
-        first | exact lem_rules_core_weigh (s2 X) (s X + (1 : ℕ)) (by first | exact_mod_cast hc3 ) 
-      first | linarith 
+        have h_ref := lem_rules_core_weigh (s2 X) (s X + (1 : ℕ)) (by (exact_mod_cast hc3)); push_cast at h_ref ⊢; linear_combination h_ref
+      exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination ((h_2_X).1) + h_3_2_X + hw5 : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
     · have hn3 : s2 X < s X + (1 : ℕ) := (not_le.mp hc3)
-      first | linarith 
+      exact Nat.le_antisymm (by exact (Nat.le_of_lt_succ (by exact_mod_cast hn3))) (by exact (Nat.le_of_lt_succ (by exact_mod_cast hn1)))
 
 /-- The statement of thm:pivots(core classbelow), modules/pivots/pivots.qpp:40: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classbelow.statement : Prop :=
@@ -648,18 +634,22 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
   intro s
   intro hi1
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ Lp ≤ (1 : ℚ) / (2 : ℚ) ^ L := by
-    exact (lem_rules_core_weigh Lp L (by first | exact_mod_cast h_4 ))
+    exact (lem_rules_core_weigh Lp L (by (exact_mod_cast h_4)))
   have hw2 : ∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Point n, ((F u = y) ∧ (∀ (X : Fin n), (0 : ℚ) < (y X : ℚ))) → (∀ s : Exponent n, ((S u = s) ∧ (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X))) → ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L))) := by
-    first
-      | (first | exact lem_compare_below n n k Lp H b B G F S Te ((1 : ℚ) / (2 : ℚ) ^ L) (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast hw1 ) )
-      
+    intro u
+    intro hi2
+    intro y
+    intro hi3
+    intro s_2
+    intro hi4
+    exact (lem_compare_below n n k Lp H b B G F S Te ((1 : ℚ) / (2 : ℚ) ^ L) (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast hw1))) u hi2 y ⟨(hi3).1, (hi3).2⟩ s_2 ⟨(hi4).1, (hi4).2⟩
   obtain ⟨hx, hx_2, hx_3, hx_4⟩ := id hi1
   have hw3 : ∀ (j : Fin n), ∃ p : ℕ, N = s j + (1 : ℕ) + p := by
     intro j
     have h_5_j := h_5 j
     have h_7_j := h_7 j
-    (have hi1_1_j := (hi1).1 j)
-    (have hi1_2_2_1_j := (hi1).2.2.1 j)
+    ((have hi1_1_j := (hi1).1 j))
+    ((have hi1_2_2_1_j := (hi1).2.2.1 j))
     have hx_j := hx j
     have hx_3_j := hx_3 j
     refine ⟨(max (N - (s j + (1 : ℕ))) 0), ?_⟩
@@ -672,14 +662,14 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     have h_5_j := h_5 j
     have h_7_j := h_7 j
     have hw3_j := hw3 j
-    (have hi1_1_j := (hi1).1 j)
-    (have hi1_2_2_1_j := (hi1).2.2.1 j)
+    ((have hi1_1_j := (hi1).1 j))
+    ((have hi1_2_2_1_j := (hi1).2.2.1 j))
     have hx_j := hx j
     have hx_3_j := hx_3 j
     have hx_5_j := hx_5 j
     obtain ⟨p, hx_6⟩ := id hw3_j
     have hw6 : (1 : ℕ) ≤ (2 : ℕ) ^ P j := by
-      first | (((simp only [pow_add, ← mul_add, mul_pow] at *)); nlinarith [(show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3), (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4), (pow_pos (show (0 : ℚ) < 2 by norm_num) (P j)), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (P j))), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (P j)))]) 
+      exact (Nat.succ_le_of_lt (pow_pos (by norm_num) _))
     refine ⟨(max ((2 : ℕ) ^ P j - (1 : ℕ)) 0), ?_⟩
     exact_mod_cast (by linear_combination (-(1 : ℚ)) * ((-(1 : ℚ)) * (by exact_mod_cast (show (max ((2 : ℕ) ^ P j - (1 : ℕ)) 0) + (1 : ℕ) = ((2 : ℕ) ^ P j) from (congrArg (· + (1 : ℕ)) (max_eq_left (Nat.zero_le (((2 : ℕ) ^ P j) - (1 : ℕ))))).trans (Nat.sub_add_cancel (by exact_mod_cast hw6 : (1 : ℕ) ≤ ((2 : ℕ) ^ P j)))) : (((max ((2 : ℕ) ^ P j - (1 : ℕ)) 0) : ℕ) : ℚ) + (1 : ℚ) = ((2 : ℚ) ^ P j))) : (((max ((2 : ℕ) ^ P j - (1 : ℕ)) 0) : ℕ) : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P j)
   have hw7 : ∃ W : Exponent n, ∀ (j : Fin n), W j + (1 : ℕ) = (2 : ℕ) ^ P j := by
@@ -691,8 +681,8 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     have h_7_j := h_7 j
     have hw3_j := hw3 j
     have hw5_j := hw5 j
-    (have hi1_1_j := (hi1).1 j)
-    (have hi1_2_2_1_j := (hi1).2.2.1 j)
+    ((have hi1_1_j := (hi1).1 j))
+    ((have hi1_2_2_1_j := (hi1).2.2.1 j))
     have hx_j := hx j
     have hx_3_j := hx_3 j
     have hx_5_j := hx_5 j
@@ -700,10 +690,10 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     obtain ⟨p, hx_7⟩ := id hw3_j
     obtain ⟨w, hx_8⟩ := id hw5_j
     have hw9 : N = s j + (1 : ℕ) + P j := by
-      first | (exact hx_5_j) 
+      exact hx_5_j
     have hw10 : W j + (1 : ℕ) = (2 : ℕ) ^ P j := by
-      first | (exact hx_6_j) 
-    first | exact lem_rules_core_scale N (s j) (P j) (W j) (by first | exact_mod_cast hx_5_j ) (by first | exact_mod_cast hx_6_j ) 
+      exact hx_6_j
+    exact (lem_rules_core_scale N (s j) (P j) (W j) (by (exact_mod_cast hx_5_j)) (by (exact_mod_cast hx_6_j)))
   have hw11 : ∀ (j : Fin n), (1 / 2 : ℚ) * (2 : ℚ) ^ N ≤ ((W j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ s j := by
     intro j
     have h_5_j := h_5 j
@@ -711,8 +701,8 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     have hw3_j := hw3 j
     have hw5_j := hw5 j
     have hw8_j := hw8 j
-    (have hi1_1_j := (hi1).1 j)
-    (have hi1_2_2_1_j := (hi1).2.2.1 j)
+    ((have hi1_1_j := (hi1).1 j))
+    ((have hi1_2_2_1_j := (hi1).2.2.1 j))
     have hx_j := hx j
     have hx_3_j := hx_3 j
     have hx_5_j := hx_5 j
@@ -720,8 +710,8 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     obtain ⟨p, hx_7⟩ := id hw3_j
     obtain ⟨w, hx_8⟩ := id hw5_j
     have hw12 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s j * (W j + (1 : ℕ)) := by
-      first | (exact hw8_j) 
-    first | exact thm_pivots_core_half N (s j) (W j) (by first | exact_mod_cast hw8_j ) 
+      exact hw8_j
+    have h_ref := thm_pivots_core_half N (s j) (W j) (by (exact_mod_cast hw8_j)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw13 : ∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i + (W i + (2 : ℕ)) ≤ u i) ∧ (u i ≤ y i + (W i + (2 : ℕ)) + W i))) → (y j + (W j + (2 : ℕ)) + W j ≤ b j))) := by
     intro u
     intro hi5
@@ -734,8 +724,8 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     have hw5_j := hw5 j
     have hw8_j := hw8 j
     have hw11_j := hw11 j
-    (have hi1_1_j := (hi1).1 j)
-    (have hi1_2_2_1_j := (hi1).2.2.1 j)
+    ((have hi1_1_j := (hi1).1 j))
+    ((have hi1_2_2_1_j := (hi1).2.2.1 j))
     have hx_j := hx j
     have hx_3_j := hx_3 j
     have hx_5_j := hx_5 j
@@ -752,8 +742,8 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
       have hw5_i := hw5 i
       have hw8_i := hw8 i
       have hw11_i := hw11 i
-      (have hi1_1_i := (hi1).1 i)
-      (have hi1_2_2_1_i := (hi1).2.2.1 i)
+      ((have hi1_1_i := (hi1).1 i))
+      ((have hi1_2_2_1_i := (hi1).2.2.1 i))
       have hx_i := hx i
       have hx_3_i := hx_3 i
       have hx_5_i := hx_5 i
@@ -765,27 +755,27 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         obtain ⟨p_2, hx_9⟩ := id hw3_i
         obtain ⟨w_2, hx_10⟩ := id hw5_i
         ((have hr := hi7 i hi8; obtain ⟨hx_11, hx_12⟩ := hr))
-        first | (exact hx_11) 
+        exact hx_11
       have hw16 : u i ≤ y i + (W i + (2 : ℕ)) + W i := by
         obtain ⟨p_2, hx_9⟩ := id hw3_i
         obtain ⟨w_2, hx_10⟩ := id hw5_i
         ((have hr := hi7 i hi8; obtain ⟨hx_11, hx_12⟩ := hr))
-        first | (exact hx_12) 
+        exact hx_12
       have hw17 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s i * (W i + (1 : ℕ)) := by
         obtain ⟨p_2, hx_9⟩ := id hw3_i
         obtain ⟨w_2, hx_10⟩ := id hw5_i
         ((have hr := hi7 i hi8; obtain ⟨hx_11, hx_12⟩ := hr))
-        first | (exact hw8_i) 
+        exact hw8_i
       refine ⟨?_, ?_⟩
-      · first | exact thm_pivots_core_winlow N (s i) (W i) (y i) (u i) (by first | exact_mod_cast hw8_i ) (by first | exact_mod_cast hw15 ) 
-      · first | exact thm_pivots_core_winup N (s i) (W i) (y i) (u i) (by first | exact_mod_cast hw8_i ) (by first | exact_mod_cast hw16 ) 
+      · exact (thm_pivots_core_winlow N (s i) (W i) (y i) (u i) (by (exact_mod_cast hw8_i)) (by (exact_mod_cast hw15)))
+      · exact (thm_pivots_core_winup N (s i) (W i) (y i) (u i) (by (exact_mod_cast hw8_i)) (by (exact_mod_cast hw16)))
     have hw18 : y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j := by
-      (have hr := hx_4 u hi5 y hi6 j hw14)
-      first | (exact hr) 
+      ((have hr := hx_4 u hi5 y hi6 j hw14))
+      exact hr
     have hw19 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s j * (W j + (1 : ℕ)) := by
-      (have hr := hx_4 u hi5 y hi6 j hw14)
-      first | (exact hw8_j) 
-    first | exact thm_pivots_core_winend N (s j) (W j) (y j) (b j) (by first | exact_mod_cast hw8_j ) (by first | exact_mod_cast hw18 ) 
+      ((have hr := hx_4 u hi5 y hi6 j hw14))
+      exact hw8_j
+    exact (thm_pivots_core_winend N (s j) (W j) (y j) (b j) (by (exact_mod_cast hw8_j)) (by (exact_mod_cast hw18)))
   have hw20 : (∑ X : Fin n, s X) ≤ (∑ X : Fin n, c X * s X) := by
     refine Finset.sum_le_sum (fun X X_mem => ?_)
     have h_5_X := h_5 X
@@ -795,9 +785,9 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
     have hw8_X := hw8 X
     have hw11_X := hw11 X
     have hw21 : (1 : ℕ) ≤ c X := by
-      first | (exact h_7 X) 
+      exact h_7 X
     have hw22 : (1 : ℕ) * s X ≤ c X * s X := by
-      first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_7 X)) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_7 X)) (Nat.zero_le _))
     exact_mod_cast (by linear_combination (by exact_mod_cast hw22 : (1 : ℚ) * (s X : ℚ) ≤ (c X : ℚ) * (s X : ℚ)) : (s X : ℚ) ≤ (c X : ℚ) * (s X : ℚ))
   have hw23 : ∀ u v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Fin n), u j = y j + (W j + (2 : ℕ)) + v j)) → (((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s))) := by
     intro u
@@ -816,7 +806,7 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         refine ⟨(S u), ?_⟩
         rfl
       obtain ⟨s2, hx_12⟩ := hw26
-      (have hr := h_1_1 u hx_8 f hx_7 s2 hx_12)
+      ((have hr := h_1_1 u hx_8 f hx_7 s2 hx_12))
       have hw27 : sized_cap f s2 B := by
         exact hr
       have hw28 : ∀ (X : Fin n), (2 : ℚ) ^ N * (f X : ℚ) = (W X : ℚ) + (2 : ℚ) + (v X : ℚ) := by
@@ -827,34 +817,34 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         have hw5_X := hw5 X
         have hw8_X := hw8 X
         have hw11_X := hw11 X
-        (have hi1_1_X := (hi1).1 X)
-        (have hi1_2_2_1_X := (hi1).2.2.1 X)
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
         have hx_X := hx X
         have hx_3_X := hx_3 X
         have hx_5_X := hx_5 X
         have hx_6_X := hx_6 X
-        (have hi9_1_X := (hi9).1 X)
-        (have hi9_2_X := (hi9).2 X)
-        (have hi10_2_X := (hi10).2 X)
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
         have hx_8_X := hx_8 X
         have hx_9_X := hx_9 X
         have hx_11_X := hx_11 X
         obtain ⟨p, hx_13⟩ := id hw3_X
         obtain ⟨w, hx_14⟩ := id hw5_X
-        (have hr_1 := hr.h1)
-        (have hr_2 := hr.h2)
-        (have hr_3 := hr.h3)
-        (have hw27_1 := hw27.h1)
-        (have hw27_2 := hw27.h2)
-        (have hw27_3 := hw27.h3)
+        ((have hr_1 := hr.h1))
+        ((have hr_2 := hr.h2))
+        ((have hr_3 := hr.h3))
+        ((have hw27_1 := hw27.h1))
+        ((have hw27_2 := hw27.h2))
+        ((have hw27_3 := hw27.h3))
         have hw29 : u X = y X + (W X + (2 : ℕ)) + v X := by
-          first | (exact hi10_2_X) 
+          exact hi10_2_X
         have hw30 : y X ≤ u X := by
-          first | linarith [(show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3), (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4), (show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _)] 
+          exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hi10_2_X : (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((W X) : ℕ) : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((v X) : ℕ) : ℚ)) + (by norm_num : (0 : ℚ) < 2) : (y X : ℚ) ≤ (u X : ℚ))
         have hw31 : (2 : ℚ) ^ N * (f X : ℚ) + (y X : ℚ) = (u X : ℚ) := by
-          (have hr_2 := h_6 u hx_8 f hx_7 y hx_10 X hw30)
-          first | (exact hr_2) 
-        first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3))) <;> ((have hq_1 := (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4))) <;> ((have hq_2 := (show ((∑ X : Fin n, s X) : ℚ) ≤ ((∑ X : Fin n, c X * s X) : ℚ) by exact_mod_cast hw20))) <;> ((have hq_3 := (show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_4 := (pow_pos (show (0 : ℚ) < 2 by norm_num) N))) <;> ((have hq_5 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := N)))) <;> ((have hq_6 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := N)))) <;> ((have hq_7 := (hi10).1)) <;> ((have hq_8 := (show (1 : ℚ) ≤ (c X : ℚ) by exact_mod_cast h_7_X))) <;> ((have hq_9 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hi1_1_X))) <;> ((have hq_10 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hi1_2_2_1_X))) <;> ((have hq_11 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hx_X))) <;> ((have hq_12 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hx_3_X))) <;> ((have hq_13 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (P X : ℚ) by exact_mod_cast hx_5_X))) <;> ((have hq_14 := (show (W X : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_6_X))) <;> ((have hq_15 := (show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s X * ((W X : ℚ) + (1 : ℚ)) by exact_mod_cast hw8_X))) <;> ((have hq_16 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hi9_1_X))) <;> ((have hq_17 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hi9_2_X))) <;> ((have hq_18 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hi10_2_X))) <;> ((have hq_19 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hx_8_X))) <;> ((have hq_20 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hx_9_X))) <;> ((have hq_21 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hx_11_X))) <;> ((have hq_22 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (p : ℚ) by exact_mod_cast hx_13))) <;> ((have hq_23 := (show (w : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_14))) <;> ((have hq_24 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hw29))) <;> ((have hq_25 := (show (y X : ℚ) ≤ (u X : ℚ) by exact_mod_cast hw30))) <;> ((have hq_26 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ L from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_27 := ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ Lp from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_28 := (pow_pos (show (0 : ℚ) < 2 by norm_num) H))) <;> ((have hq_29 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := H)))) <;> ((have hq_30 := (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp))) <;> ((have hq_31 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp)))) <;> ((have hq_32 := (pow_pos (show (0 : ℚ) < 2 by norm_num) L))) <;> ((have hq_33 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L)))) <;> ((have hq_34 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (P X)))) <;> ((have hq_35 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (P X))))) <;> ((have hq_36 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)))) <;> ((have hq_37 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X))))) <;> ((have hq_38 := (show (2 : ℚ) ^ Lp * ((1 : ℚ) / (2 : ℚ) ^ Lp) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp).ne'))) <;> ((have hq_39 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp))))) <;> ((have hq_40 := (show (2 : ℚ) ^ L * ((1 : ℚ) / (2 : ℚ) ^ L) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) L).ne'))) <;> ((have hq_41 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L))))) <;> ((have hq_42 := (show (0 : ℚ) ≤ (f X : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_43 := (show (0 : ℚ) ≤ (N : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_44 := (show (0 : ℚ) ≤ (n : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_45 := (show (0 : ℚ) ≤ (k : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_46 := (show (0 : ℚ) ≤ (H : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_47 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_48 := (show (0 : ℚ) ≤ (Lp : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_49 := (show (0 : ℚ) ≤ (w : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_50 := (show (0 : ℚ) ≤ (p : ℚ) from Nat.cast_nonneg _))) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] )) 
+          ((have hr_2 := h_6 u hx_8 f hx_7 y hx_10 X hw30))
+          exact hr_2
+        linear_combination (by exact_mod_cast hi10_2_X : (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ)) + hw31
       have hw32 : ∀ (X : Fin n), ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (f X : ℚ)) ∧ ((f X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X) := by
         intro X
         have h_5_X := h_5 X
@@ -864,59 +854,78 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         have hw8_X := hw8 X
         have hw11_X := hw11 X
         have hw28_X := hw28 X
-        (have hi1_1_X := (hi1).1 X)
-        (have hi1_2_2_1_X := (hi1).2.2.1 X)
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
         have hx_X := hx X
         have hx_3_X := hx_3 X
         have hx_5_X := hx_5 X
         have hx_6_X := hx_6 X
-        (have hi9_1_X := (hi9).1 X)
-        (have hi9_2_X := (hi9).2 X)
-        (have hi10_2_X := (hi10).2 X)
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
         have hx_8_X := hx_8 X
         have hx_9_X := hx_9 X
         have hx_11_X := hx_11 X
         have hw33 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s X * (W X + (1 : ℕ)) := by
           obtain ⟨p, hx_13⟩ := id hw3_X
           obtain ⟨w, hx_14⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          (have hw27_1 := hw27.h1)
-          (have hw27_2 := hw27.h2)
-          (have hw27_3 := hw27.h3)
-          first | (exact hw8_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          ((have hw27_1 := hw27.h1))
+          ((have hw27_2 := hw27.h2))
+          ((have hw27_3 := hw27.h3))
+          exact hw8_X
         have hw34 : (2 : ℚ) ^ N * (f X : ℚ) = (W X : ℚ) + (2 : ℚ) + (v X : ℚ) := by
           obtain ⟨p, hx_13⟩ := id hw3_X
           obtain ⟨w, hx_14⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          (have hw27_1 := hw27.h1)
-          (have hw27_2 := hw27.h2)
-          (have hw27_3 := hw27.h3)
-          first | (exact hw28_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          ((have hw27_1 := hw27.h1))
+          ((have hw27_2 := hw27.h2))
+          ((have hw27_3 := hw27.h3))
+          exact hw28_X
         have hw35 : v X ≤ W X := by
           obtain ⟨p, hx_13⟩ := id hw3_X
           obtain ⟨w, hx_14⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          (have hw27_1 := hw27.h1)
-          (have hw27_2 := hw27.h2)
-          (have hw27_3 := hw27.h3)
-          first | (exact hi9_2_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          ((have hw27_1 := hw27.h1))
+          ((have hw27_2 := hw27.h2))
+          ((have hw27_3 := hw27.h3))
+          exact hi9_2_X
         have hw36 : ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (f X : ℚ)) ∧ ((f X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X) := by
-          first | exact lem_rules_window N (s X) (W X) (v X) (f X : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hw8_X ) (by first | exact_mod_cast hw28_X ) (by first | exact_mod_cast hi9_2_X ) 
+          exact lem_rules_window N (s X) (W X) (v X) (f X : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hw8_X)) (by (exact_mod_cast hw28_X)) (by (exact_mod_cast hi9_2_X))
         obtain ⟨hx_13, hx_14⟩ := hw36
         refine ⟨?_, ?_⟩
-        · first | (exact_mod_cast hx_13) 
-        · first | (exact_mod_cast hx_14) 
+        · exact_mod_cast hx_13
+        · exact_mod_cast hx_14
       have hw37 : ∀ (X : Fin n), s2 X = s X := by
-        first
-          | (first | exact thm_pivots_core_unique n f s s2 B (by first | exact_mod_cast (hi1).1 ) (by first | exact_mod_cast hw32 ) (by first | exact_mod_cast hr ) )
-          
-      first | (refine funext fun j_ext => ?_; simp only [*]) 
+        intro X
+        have h_5_X := h_5 X
+        have h_7_X := h_7 X
+        have hw3_X := hw3 X
+        have hw5_X := hw5 X
+        have hw8_X := hw8 X
+        have hw11_X := hw11 X
+        have hw28_X := hw28 X
+        have hw32_X := hw32 X
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
+        have hx_X := hx X
+        have hx_3_X := hx_3 X
+        have hx_5_X := hx_5 X
+        have hx_6_X := hx_6 X
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
+        have hx_8_X := hx_8 X
+        have hx_9_X := hx_9 X
+        have hx_11_X := hx_11 X
+        exact (thm_pivots_core_unique n f s s2 B (by (exact_mod_cast (hi1).1)) (by (exact_mod_cast hw32)) (by (exact_mod_cast hr))) X
+      exact (hx_12.trans (funext fun j_ext => by exact_mod_cast hw37 j_ext))
     have hw38 : (G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L := by
       have hw39 : ∃ f : Point n, F u = f := by
         refine ⟨(F u), ?_⟩
@@ -924,7 +933,7 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
       obtain ⟨f, hx_7⟩ := hw39
       obtain ⟨hx_8, hx_9⟩ := id hi9
       obtain ⟨hx_10, hx_11⟩ := id hi10
-      (have hr := h_1_1 u hx_8 f hx_7 s hw24)
+      ((have hr := h_1_1 u hx_8 f hx_7 s hw24))
       have hw40 : ∀ (X : Fin n), (2 : ℚ) ^ N * (f X : ℚ) = (W X : ℚ) + (2 : ℚ) + (v X : ℚ) := by
         intro X
         have h_5_X := h_5 X
@@ -933,31 +942,31 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         have hw5_X := hw5 X
         have hw8_X := hw8 X
         have hw11_X := hw11 X
-        (have hi1_1_X := (hi1).1 X)
-        (have hi1_2_2_1_X := (hi1).2.2.1 X)
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
         have hx_X := hx X
         have hx_3_X := hx_3 X
         have hx_5_X := hx_5 X
         have hx_6_X := hx_6 X
-        (have hi9_1_X := (hi9).1 X)
-        (have hi9_2_X := (hi9).2 X)
-        (have hi10_2_X := (hi10).2 X)
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
         have hx_8_X := hx_8 X
         have hx_9_X := hx_9 X
         have hx_11_X := hx_11 X
         obtain ⟨p, hx_12⟩ := id hw3_X
         obtain ⟨w, hx_13⟩ := id hw5_X
-        (have hr_1 := hr.h1)
-        (have hr_2 := hr.h2)
-        (have hr_3 := hr.h3)
+        ((have hr_1 := hr.h1))
+        ((have hr_2 := hr.h2))
+        ((have hr_3 := hr.h3))
         have hw41 : u X = y X + (W X + (2 : ℕ)) + v X := by
-          first | (exact hi10_2_X) 
+          exact hi10_2_X
         have hw42 : y X ≤ u X := by
-          first | linarith [(show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3), (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4), (show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _)] 
+          exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hi10_2_X : (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((W X) : ℕ) : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((v X) : ℕ) : ℚ)) + (by norm_num : (0 : ℚ) < 2) : (y X : ℚ) ≤ (u X : ℚ))
         have hw43 : (2 : ℚ) ^ N * (f X : ℚ) + (y X : ℚ) = (u X : ℚ) := by
-          (have hr_2 := h_6 u hx_8 f hx_7 y hx_10 X hw42)
-          first | (exact hr_2) 
-        first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3))) <;> ((have hq_1 := (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4))) <;> ((have hq_2 := (show ((∑ X : Fin n, s X) : ℚ) ≤ ((∑ X : Fin n, c X * s X) : ℚ) by exact_mod_cast hw20))) <;> ((have hq_3 := (show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_4 := (pow_pos (show (0 : ℚ) < 2 by norm_num) N))) <;> ((have hq_5 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := N)))) <;> ((have hq_6 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := N)))) <;> ((have hq_7 := (hi10).1)) <;> ((have hq_8 := (show (1 : ℚ) ≤ (c X : ℚ) by exact_mod_cast h_7_X))) <;> ((have hq_9 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hi1_1_X))) <;> ((have hq_10 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hi1_2_2_1_X))) <;> ((have hq_11 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hx_X))) <;> ((have hq_12 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hx_3_X))) <;> ((have hq_13 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (P X : ℚ) by exact_mod_cast hx_5_X))) <;> ((have hq_14 := (show (W X : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_6_X))) <;> ((have hq_15 := (show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s X * ((W X : ℚ) + (1 : ℚ)) by exact_mod_cast hw8_X))) <;> ((have hq_16 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hi9_1_X))) <;> ((have hq_17 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hi9_2_X))) <;> ((have hq_18 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hi10_2_X))) <;> ((have hq_19 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hx_8_X))) <;> ((have hq_20 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hx_9_X))) <;> ((have hq_21 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hx_11_X))) <;> ((have hq_22 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (p : ℚ) by exact_mod_cast hx_12))) <;> ((have hq_23 := (show (w : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_13))) <;> ((have hq_24 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hw41))) <;> ((have hq_25 := (show (y X : ℚ) ≤ (u X : ℚ) by exact_mod_cast hw42))) <;> ((have hq_26 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ L from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_27 := ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ Lp from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_28 := (pow_pos (show (0 : ℚ) < 2 by norm_num) H))) <;> ((have hq_29 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := H)))) <;> ((have hq_30 := (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp))) <;> ((have hq_31 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp)))) <;> ((have hq_32 := (pow_pos (show (0 : ℚ) < 2 by norm_num) L))) <;> ((have hq_33 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L)))) <;> ((have hq_34 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (P X)))) <;> ((have hq_35 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (P X))))) <;> ((have hq_36 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)))) <;> ((have hq_37 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X))))) <;> ((have hq_38 := (show (2 : ℚ) ^ Lp * ((1 : ℚ) / (2 : ℚ) ^ Lp) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp).ne'))) <;> ((have hq_39 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp))))) <;> ((have hq_40 := (show (2 : ℚ) ^ L * ((1 : ℚ) / (2 : ℚ) ^ L) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) L).ne'))) <;> ((have hq_41 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L))))) <;> ((have hq_42 := (show (0 : ℚ) ≤ (f X : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_43 := (show (0 : ℚ) ≤ (N : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_44 := (show (0 : ℚ) ≤ (n : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_45 := (show (0 : ℚ) ≤ (k : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_46 := (show (0 : ℚ) ≤ (H : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_47 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_48 := (show (0 : ℚ) ≤ (Lp : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_49 := (show (0 : ℚ) ≤ (w : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_50 := (show (0 : ℚ) ≤ (p : ℚ) from Nat.cast_nonneg _))) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] )) 
+          ((have hr_2 := h_6 u hx_8 f hx_7 y hx_10 X hw42))
+          exact hr_2
+        linear_combination (by exact_mod_cast hi10_2_X : (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ)) + hw43
       have hw44 : ∀ (X : Fin n), ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (f X : ℚ)) ∧ ((f X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X) := by
         intro X
         have h_5_X := h_5 X
@@ -967,45 +976,45 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         have hw8_X := hw8 X
         have hw11_X := hw11 X
         have hw40_X := hw40 X
-        (have hi1_1_X := (hi1).1 X)
-        (have hi1_2_2_1_X := (hi1).2.2.1 X)
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
         have hx_X := hx X
         have hx_3_X := hx_3 X
         have hx_5_X := hx_5 X
         have hx_6_X := hx_6 X
-        (have hi9_1_X := (hi9).1 X)
-        (have hi9_2_X := (hi9).2 X)
-        (have hi10_2_X := (hi10).2 X)
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
         have hx_8_X := hx_8 X
         have hx_9_X := hx_9 X
         have hx_11_X := hx_11 X
         have hw45 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s X * (W X + (1 : ℕ)) := by
           obtain ⟨p, hx_12⟩ := id hw3_X
           obtain ⟨w, hx_13⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          first | (exact hw8_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          exact hw8_X
         have hw46 : (2 : ℚ) ^ N * (f X : ℚ) = (W X : ℚ) + (2 : ℚ) + (v X : ℚ) := by
           obtain ⟨p, hx_12⟩ := id hw3_X
           obtain ⟨w, hx_13⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          first | (exact hw40_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          exact hw40_X
         have hw47 : v X ≤ W X := by
           obtain ⟨p, hx_12⟩ := id hw3_X
           obtain ⟨w, hx_13⟩ := id hw5_X
-          (have hr_1 := hr.h1)
-          (have hr_2 := hr.h2)
-          (have hr_3 := hr.h3)
-          first | (exact hi9_2_X) 
+          ((have hr_1 := hr.h1))
+          ((have hr_2 := hr.h2))
+          ((have hr_3 := hr.h3))
+          exact hi9_2_X
         have hw48 : ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (f X : ℚ)) ∧ ((f X : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ s X) := by
-          first | exact lem_rules_window N (s X) (W X) (v X) (f X : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hw8_X ) (by first | exact_mod_cast hw40_X ) (by first | exact_mod_cast hi9_2_X ) 
+          exact lem_rules_window N (s X) (W X) (v X) (f X : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hw8_X)) (by (exact_mod_cast hw40_X)) (by (exact_mod_cast hi9_2_X))
         obtain ⟨hx_12, hx_13⟩ := hw48
         refine ⟨?_, ?_⟩
-        · first | (exact_mod_cast hx_12) 
-        · first | (exact_mod_cast hx_13) 
+        · exact_mod_cast hx_12
+        · exact_mod_cast hx_13
       have hw49 : ∀ (X : Fin n), (0 : ℚ) < (f X : ℚ) := by
         intro X
         have h_5_X := h_5 X
@@ -1016,46 +1025,45 @@ theorem thm_pivots_core_classbelow : thm_pivots_core_classbelow.statement := by
         have hw11_X := hw11 X
         have hw40_X := hw40 X
         have hw44_X := hw44 X
-        (have hi1_1_X := (hi1).1 X)
-        (have hi1_2_2_1_X := (hi1).2.2.1 X)
+        ((have hi1_1_X := (hi1).1 X))
+        ((have hi1_2_2_1_X := (hi1).2.2.1 X))
         have hx_X := hx X
         have hx_3_X := hx_3 X
         have hx_5_X := hx_5 X
         have hx_6_X := hx_6 X
-        (have hi9_1_X := (hi9).1 X)
-        (have hi9_2_X := (hi9).2 X)
-        (have hi10_2_X := (hi10).2 X)
+        ((have hi9_1_X := (hi9).1 X))
+        ((have hi9_2_X := (hi9).2 X))
+        ((have hi10_2_X := (hi10).2 X))
         have hx_8_X := hx_8 X
         have hx_9_X := hx_9 X
         have hx_11_X := hx_11 X
         obtain ⟨p, hx_12⟩ := id hw3_X
         obtain ⟨w, hx_13⟩ := id hw5_X
         obtain ⟨hx_14, hx_15⟩ := id hw44_X
-        (have hr_1 := hr.h1)
-        (have hr_2 := hr.h2)
-        (have hr_3 := hr.h3)
+        ((have hr_1 := hr.h1))
+        ((have hr_2 := hr.h2))
+        ((have hr_3 := hr.h3))
         have hw50 : (1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (f X : ℚ) := by
-          first | (exact (hw44_X).1) 
-        first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (k : ℚ) ≤ (2 : ℚ) ^ H by exact_mod_cast h_3))) <;> ((have hq_1 := (show (L : ℚ) ≤ (Lp : ℚ) by exact_mod_cast h_4))) <;> ((have hq_2 := (show ((∑ X : Fin n, s X) : ℚ) ≤ ((∑ X : Fin n, c X * s X) : ℚ) by exact_mod_cast hw20))) <;> ((have hq_3 := (show (0 : ℚ) ≤ (G u : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_4 := (hi10).1)) <;> ((have hq_5 := (show (1 : ℚ) ≤ (c X : ℚ) by exact_mod_cast h_7_X))) <;> ((have hq_6 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hi1_1_X))) <;> ((have hq_7 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hi1_2_2_1_X))) <;> ((have hq_8 := (show (s X : ℚ) ≤ (B X : ℚ) by exact_mod_cast hx_X))) <;> ((have hq_9 := (show (s X : ℚ) + (1 : ℚ) ≤ (N : ℚ) by exact_mod_cast hx_3_X))) <;> ((have hq_10 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (P X : ℚ) by exact_mod_cast hx_5_X))) <;> ((have hq_11 := (show (W X : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_6_X))) <;> ((have hq_12 := (show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s X * ((W X : ℚ) + (1 : ℚ)) by exact_mod_cast hw8_X))) <;> ((have hq_13 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hi9_1_X))) <;> ((have hq_14 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hi9_2_X))) <;> ((have hq_15 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hi10_2_X))) <;> ((have hq_16 := (show (u X : ℚ) ≤ (b X : ℚ) by exact_mod_cast hx_8_X))) <;> ((have hq_17 := (show (v X : ℚ) ≤ (W X : ℚ) by exact_mod_cast hx_9_X))) <;> ((have hq_18 := (show (u X : ℚ) = (y X : ℚ) + ((W X : ℚ) + (2 : ℚ)) + (v X : ℚ) by exact_mod_cast hx_11_X))) <;> ((have hq_19 := (hw44_X).1)) <;> ((have hq_20 := (hw44_X).2)) <;> ((have hq_21 := (show (N : ℚ) = (s X : ℚ) + (1 : ℚ) + (p : ℚ) by exact_mod_cast hx_12))) <;> ((have hq_22 := (show (w : ℚ) + (1 : ℚ) = (2 : ℚ) ^ P X by exact_mod_cast hx_13))) <;> ((have hq_23 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ L from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_24 := ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ Lp from (pow_pos (by norm_num) _))).1 hw1))) <;> ((have hq_25 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (s X + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 (hw44_X).1))) <;> ((have hq_26 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ s X from (pow_pos (by norm_num) _))).1 (hw44_X).2))) <;> ((have hq_27 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (s X + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 hx_14))) <;> ((have hq_28 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ s X from (pow_pos (by norm_num) _))).1 hx_15))) <;> ((have hq_29 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (s X + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 hw50))) <;> ((have hq_30 := (pow_pos (show (0 : ℚ) < 2 by norm_num) H))) <;> ((have hq_31 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := H)))) <;> ((have hq_32 := (pow_pos (show (0 : ℚ) < 2 by norm_num) N))) <;> ((have hq_33 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := N)))) <;> ((have hq_34 := (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp))) <;> ((have hq_35 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp)))) <;> ((have hq_36 := (pow_pos (show (0 : ℚ) < 2 by norm_num) L))) <;> ((have hq_37 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L)))) <;> ((have hq_38 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)))) <;> ((have hq_39 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X))))) <;> ((have hq_40 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (P X)))) <;> ((have hq_41 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (P X))))) <;> ((have hq_42 := (show (2 : ℚ) ^ Lp * ((1 : ℚ) / (2 : ℚ) ^ Lp) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) Lp).ne'))) <;> ((have hq_43 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := Lp))))) <;> ((have hq_44 := (show (2 : ℚ) ^ L * ((1 : ℚ) / (2 : ℚ) ^ L) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) L).ne'))) <;> ((have hq_45 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L))))) <;> ((have hq_46 := (show (2 : ℚ) ^ (s X + (1 : ℕ)) * ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ))) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X + (1 : ℕ))).ne'))) <;> ((have hq_47 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X + (1 : ℕ))))))) <;> ((have hq_48 := (show (2 : ℚ) ^ (s X) * ((1 : ℚ) / (2 : ℚ) ^ (s X)) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)).ne'))) <;> ((have hq_49 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X)))))) <;> ((have hq_50 := (show (0 : ℚ) ≤ (f X : ℚ) from NNRat.coe_nonneg _))) <;> ((have hq_51 := (show (0 : ℚ) ≤ (n : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_52 := (show (0 : ℚ) ≤ (k : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_53 := (show (0 : ℚ) ≤ (H : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_54 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_55 := (show (0 : ℚ) ≤ (Lp : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_56 := (show (0 : ℚ) ≤ (w : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_57 := (show (0 : ℚ) ≤ (N : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_58 := (show (0 : ℚ) ≤ (p : ℚ) from Nat.cast_nonneg _))) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | nlinarith [] )) 
-      (have hr_1 := hr.h1)
-      (have hr_2 := hr.h2)
-      (have hr_3 := hr.h3)
-      (have hr_4 := h_2_1 u hx_8 f ⟨hx_7, hw49⟩)
-      (have hr_5 := hw2 u hx_8 f ⟨hx_7, hw49⟩ s ⟨hw24, hx_2⟩)
-      first | (exact hr_5) 
+          exact (hw44_X).1
+        linear_combination ((hw44_X).1) + (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) (mul_pos (by norm_num : (0 : ℚ) < 2) ((pow_pos (by norm_num) _) : (0 : ℚ) < (2 : ℚ) ^ s X)).le)
+      ((have hr_1 := hr.h1))
+      ((have hr_2 := hr.h2))
+      ((have hr_3 := hr.h3))
+      ((have hr_4 := h_2_1 u hx_8 f ⟨hx_7, hw49⟩))
+      ((have hr_5 := hw2 u hx_8 f ⟨hx_7, hw49⟩ s ⟨hw24, hx_2⟩))
+      exact hr_5
     refine ⟨?_, ?_⟩
     · obtain ⟨hx_7, hx_8⟩ := id hi9
       obtain ⟨hx_9, hx_10⟩ := id hi10
-      first | (exact hw38) 
+      exact hw38
     · obtain ⟨hx_7, hx_8⟩ := id hi9
       obtain ⟨hx_9, hx_10⟩ := id hi10
-      first | (exact hw24) 
+      exact hw24
   have hw51 : ((∀ (X : Fin n), s X ≤ B X) ∧ ((∑ X : Fin n, s X) ≤ (∑ X : Fin n, c X * s X)) ∧ (∀ u v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Fin n), u j = y j + (W j + (2 : ℕ)) + v j)) → (((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s))))) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0))) := by
-    first
-      | (intro hi11
-         first | (exact (lem_chart_below n n N lam b s (fun j => (W j + (2 : ℕ))) W B c M G S ((1 : ℚ) / (2 : ℚ) ^ L) (1 / 2 : ℚ) (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact (div_pos (by norm_num) (by norm_num)) ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hw13 ) (by first | exact_mod_cast hw11 )) s ⟨(hi1).1, hw20, hw23⟩) )      
-  (have hr := hw51 ⟨hx, hw20, hw23⟩)
-  first | (exact hr) 
+    intro hi11
+    exact (lem_chart_below n n N lam b s (fun j => (W j + (2 : ℕ))) W B c M G S ((1 : ℚ) / (2 : ℚ) ^ L) (1 / 2 : ℚ) (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact (div_pos (by norm_num) (by norm_num)))) (by (exact_mod_cast h_5)) (by (simp (failIfUnchanged := false) only [NNRat.coe_mk] at hw13 ⊢; exact_mod_cast hw13)) (by (exact_mod_cast hw11))) s ⟨(hi1).1, hw20, hw23⟩
+  ((have hr := hw51 ⟨hx, hw20, hw23⟩))
+  exact hr
 
 /-- The statement of thm:pivots(core classfeasible), modules/pivots/pivots.qpp:41: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_core_classfeasible.statement : Prop :=
@@ -1069,15 +1077,15 @@ theorem thm_pivots_core_classfeasible : thm_pivots_core_classfeasible.statement 
   intro s
   intro hi1
   have hw1 : ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (∀ (kappa : Fin k), Lp + Te.A kappa + H ≤ (∑ X : Fin n, Te.E kappa X * s X)) ∧ (∀ (j : Fin n), s j + (1 : ℕ) ≤ N) ∧ (∀ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) → (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → ((y i * (2 : ℕ) ^ (s i + (1 : ℕ)) + (2 : ℕ) ^ N < u i * (2 : ℕ) ^ (s i + (1 : ℕ))) ∧ (u i * (2 : ℕ) ^ s i ≤ y i * (2 : ℕ) ^ s i + (2 : ℕ) ^ N))) → (y j * (2 : ℕ) ^ s j + (2 : ℕ) ^ N ≤ b j * (2 : ℕ) ^ s j))))) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0))) := by
-    first
-      | (first | exact thm_pivots_core_classbelow n k N L Lp H b B c lam G F S M Te (by first | exact h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) )
-      
+    intro s_2
+    intro hi2
+    exact (thm_pivots_core_classbelow n k N L Lp H b B c lam G F S M Te (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7))) s_2 ⟨(hi2).1, (hi2).2.1, (hi2).2.2.1, (hi2).2.2.2⟩
   obtain ⟨hx, hx_2⟩ := id hi1
-  (have hx_2_1 := hx_2.h1)
-  (have hr := h_8 s ⟨hx, hx_2⟩)
+  ((have hx_2_1 := hx_2.h1))
+  ((have hr := h_8 s ⟨hx, hx_2⟩))
   ((have hr_2 := h_9 s ⟨hx, hx_2⟩; obtain ⟨hx_3, hx_4⟩ := hr_2))
-  (have hr_3 := hw1 s ⟨hx, hr, hx_3, hx_4⟩)
-  first | (exact hr_3) 
+  ((have hr_3 := hw1 s ⟨hx, hr, hx_3, hx_4⟩))
+  exact hr_3
 
 /-- The statement of thm:pivots(above), modules/pivots/pivots.qpp:42: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_above.statement : Prop :=
@@ -1090,9 +1098,15 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have h_5_1 := h_5.h1; have h_5_2 := h_5.h2; have h_5_3 := h_5.h3
   have hw1 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, (S u = s) → (∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa)) := by
-    first
-      | (first | exact lem_compare_above n r k L b B G Y S Te ((1 : ℚ) / (2 : ℚ) ^ L) (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact (le_refl _) ) )
-      
+    intro u
+    intro hi1
+    intro s
+    intro hi2
+    intro kappa
+    have h_3_kappa := h_3 kappa
+    have h_2_2_kappa := h_2_2 kappa
+    have h_2_3_kappa := h_2_3 kappa
+    exact (lem_compare_above n r k L b B G Y S Te ((1 : ℚ) / (2 : ℚ) ^ L) (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact (le_refl _)))) u ⟨(hi1).1, (hi1).2⟩ s hi2 kappa
   have hw2 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent r, (S u = s) → ((∀ (X : Fin r), s X ≤ B X) ∧ (feasible_level s Pr L))) := by
     intro u
     intro hi3
@@ -1102,15 +1116,15 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
     · intro X
       have h_6_X := h_6 X
       obtain ⟨hx, hx_2⟩ := id hi3
-      (have hr := hw1 u ⟨hx, hx_2⟩ s hi4)
+      ((have hr := hw1 u ⟨hx, hx_2⟩ s hi4))
       have hw3 : ∃ y : Point r, Y u = y := by
         refine ⟨(Y u), ?_⟩
         rfl
       obtain ⟨y, hx_3⟩ := hw3
-      (have hr_2 := h_1_1 u hx y hx_3 s hi4)
-      (have hr_3 := h_2_1 u hx y hx_3)
-      (have hr_4 := h_4 u hx s ⟨hi4, hr⟩)
-      first | (exact (thm_pivots_core_capped r y s B (by first | exact_mod_cast hr_2 )) X) 
+      ((have hr_2 := h_1_1 u hx y hx_3 s hi4))
+      ((have hr_3 := h_2_1 u hx y hx_3))
+      ((have hr_4 := h_4 u hx s ⟨hi4, hr⟩))
+      exact (thm_pivots_core_capped r y s B (by (exact_mod_cast hr_2))) X
     · have hw4 : ∀ (kappa : Fin k), L + (1 : ℕ) ≤ (∑ X : Fin r, Te.E kappa X * (s X + (1 : ℕ))) + Te.A kappa := by
         intro kappa
         have h_3_kappa := h_3 kappa
@@ -1118,18 +1132,16 @@ theorem thm_pivots_above : thm_pivots_above.statement := by
         have h_2_3_kappa := h_2_3 kappa
         obtain ⟨hx, hx_2⟩ := id hi3
         obtain ⟨X, hx_3⟩ := id h_2_2_kappa
-        (have hr := h_3 kappa X hx_3)
-        (have hr_2 := hw1 u ⟨hx, hx_2⟩ s hi4)
-        (have hr_2_kappa := hr_2 kappa)
-        first | (exact hr_2_kappa) 
-      first
-        | (exact h_4 u (hi3).1 s ⟨hi4, hw4⟩)
-        
+        ((have hr := h_3 kappa X hx_3))
+        ((have hr_2 := hw1 u ⟨hx, hx_2⟩ s hi4))
+        ((have hr_2_kappa := hr_2 kappa))
+        exact hr_2_kappa
+      exact h_4 u (hi3).1 s ⟨hi4, hw4⟩
   have hw5 : ∀ s : Exponent r, (∀ (X : Fin r), s X ≤ B X) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (3 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-    first
-      | (first | exact thm_pivots_core_classabove n r Ch.N L b Ch.lam B c T G Ch.F S (by first | exact_mod_cast h_5_1 ) (by first | exact_mod_cast h_5_2 ) (by first | exact_mod_cast h_5_3 ) (by first | exact_mod_cast h_6 ) )
-      
-  exact (thm_pivots_core_out n r m L Ch.N b B c G S ((1 : ℚ) / (2 : ℚ) ^ L) ((3 : ℚ) ^ n) Pr (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact (pow_nonneg (by norm_num) _) ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw5 ))
+    intro s
+    intro hi5
+    exact (thm_pivots_core_classabove n r Ch.N L b Ch.lam B c T G Ch.F S (by (exact_mod_cast h_5_1)) (by (exact_mod_cast h_5_2)) (by (exact_mod_cast h_5_3)) (by (exact_mod_cast h_6))) s hi5
+  exact (thm_pivots_core_out n r m L Ch.N b B c G S ((1 : ℚ) / (2 : ℚ) ^ L) ((3 : ℚ) ^ n) Pr (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact (pow_nonneg (by norm_num) _))) (by (exact_mod_cast hw2)) (by (exact_mod_cast hw5)))
 
 /-- The statement of thm:pivots(below), modules/pivots/pivots.qpp:44: The count on a chart is, up to constants, the weighted count \(\sum_{s\le B}[s\ \text{feasible}]\,2^{-c\cdot s}\) of the size vectors of its chamber, from above (above) and from below (below). -/
 def thm_pivots_below.statement : Prop :=
@@ -1142,9 +1154,9 @@ theorem thm_pivots_below : thm_pivots_below.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2
   have h_5_1 := h_5.h1; have h_5_2 := h_5.h2
   have hw1 : ∀ s : Exponent n, ((∀ (X : Fin n), s X ≤ B X) ∧ (feasible_level s Pr Lp)) → ((1 / 2 : ℚ) ^ n * (2 : ℚ) ^ (n * Ch.N) / (2 : ℚ) ^ (∑ X : Fin n, c X * s X) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L) ∧ (S u = s) then (1 : ℚ) else 0))) := by
-    first
-      | (first | exact thm_pivots_core_classfeasible n k m Ch.N L Lp H b B c Ch.lam G Ch.F S M Te Pr (by first | exact h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5_1 ) (by first | exact_mod_cast h_5_2 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) )
-      
+    intro s
+    intro hi1
+    exact (thm_pivots_core_classfeasible n k m Ch.N L Lp H b B c Ch.lam G Ch.F S M Te Pr (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5_1)) (by (exact_mod_cast h_5_2)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7))) s ⟨(hi1).1, (hi1).2⟩
   have hw2 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ L)) → (∀ s : Exponent n, (S u = s) → (∀ (X : Fin n), s X ≤ B X)) := by
     intro u
     intro hi2
@@ -1153,17 +1165,17 @@ theorem thm_pivots_below : thm_pivots_below.statement := by
     intro X
     have h_8_X := h_8 X
     have h_5_1_X := h_5_1 X
-    (have hi2_1_X := (hi2).1 X)
+    ((have hi2_1_X := (hi2).1 X))
     obtain ⟨hx, hx_2⟩ := id hi2
-    (have hx_X := hx X)
-    (have hi2_1_X_2 := (hi2).1 X)
+    ((have hx_X := hx X))
+    ((have hi2_1_X_2 := (hi2).1 X))
     have hw3 : ∃ y : Point n, Ch.F u = y := by
       refine ⟨(Ch.F u), ?_⟩
       rfl
     obtain ⟨y, hx_3⟩ := hw3
-    (have hr := h_1_1 u hx y hx_3 s hi3)
-    first | (exact (thm_pivots_core_capped n y s B (by first | exact_mod_cast hr )) X) 
-  exact (thm_pivots_core_in n n m Lp Ch.N b B c G S ((1 : ℚ) / (2 : ℚ) ^ L) ((1 / 2 : ℚ) ^ n) Pr (by first | exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)) ) (by first | exact (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _) ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw1 ))
+    ((have hr := h_1_1 u hx y hx_3 s hi3))
+    exact (thm_pivots_core_capped n y s B (by (exact_mod_cast hr))) X
+  exact (thm_pivots_core_in n n m Lp Ch.N b B c G S ((1 : ℚ) / (2 : ℚ) ^ L) ((1 / 2 : ℚ) ^ n) Pr (by (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) (by (exact (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _))) (by (exact_mod_cast hw2)) (by (exact_mod_cast hw1)))
 
 end QppMathlib
 
@@ -1321,8 +1333,8 @@ def fact_boxsplit_core.statement : Prop :=
 
 theorem fact_boxsplit_core.toMath : fact_boxsplit_core.statement ↔ QppMathlib.fact_boxsplit_core.statement := by
   unfold fact_boxsplit_core.statement QppMathlib.fact_boxsplit_core.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge_add, qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge_add, qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_boxsplit_core.holds : fact_boxsplit_core.statement := fact_boxsplit_core.toMath.2 QppMathlib.fact_boxsplit_core.holds
 

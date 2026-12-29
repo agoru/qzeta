@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Pi.Interval
 public import Mathlib.Data.Fin.Tuple.Finset
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The bridge of indices, tuples and sums
@@ -29,24 +30,24 @@ open Classical Finset
 namespace Idx
 
 theorem toNat_le {n : Count0} (i : Idx n) : i.1.toNat ≤ n.toNat := by
-  have := Count0.toNat_le.mp i.2; rwa [Count0.toNat_of] at this
+  have := Count0.toNat_le.mp i.2; rw [Count0.toNat_of] at this; exact this
 
 /-- The index `i` as `i - 1 : Fin n`. -/
 def toFin {n : Count0} (i : Idx n) : Fin n.toNat :=
-  ⟨i.1.toNat - 1, by have := i.toNat_le; have := Count.toNat_pos i.1; omega⟩
+  ⟨i.1.toNat - 1, Nat.sub_one_lt_of_le (Count.toNat_pos i.1) i.toNat_le⟩
 
 theorem of_le_of_lt {n : Count0} {j : ℕ} (h : j < n.toNat) : Count0.of (Count.ofNatSucc j) ≤ n := by
-  rw [Count0.toNat_le, Count0.toNat_of, Count.toNat_ofNatSucc]; omega
+  rw [Count0.toNat_le, Count0.toNat_of, Count.toNat_ofNatSucc]; (exact_mod_cast (show (↑j : ℚ) + (1 : ℚ) ≤ (↑n.toNat : ℚ) by linear_combination (by exact_mod_cast h : (↑j : ℚ) + (1 : ℚ) ≤ (↑n.toNat : ℚ))))
 
 /-- The index of `j : Fin n`: the count `j + 1`. -/
 def ofFin {n : Count0} (j : Fin n.toNat) : Idx n := ⟨Count.ofNatSucc j.1, of_le_of_lt j.2⟩
 
 @[qpp_bridge] theorem toFin_ofFin {n : Count0} (j : Fin n.toNat) : toFin (ofFin j) = j := by
-  ext; simp [toFin, ofFin, Count.toNat_ofNatSucc]
+  ext; simp only [toFin, ofFin, Count.toNat_ofNatSucc, add_tsub_cancel_right, Fin.eta]
 
 @[qpp_bridge] theorem ofFin_toFin {n : Count0} (i : Idx n) : ofFin (toFin i) = i := by
   apply Subtype.ext; apply Count.toNat_inj
-  simp only [ofFin, toFin, Count.toNat_ofNatSucc]; have := Count.toNat_pos i.1; omega
+  simp only [ofFin, toFin, Count.toNat_ofNatSucc]; exact Nat.sub_add_cancel (Count.toNat_pos i.1)
 
 /-- `Idx n ≃ Fin n`. -/
 def equivFin (n : Count0) : Idx n ≃ Fin n.toNat where
@@ -59,7 +60,7 @@ def equivFin (n : Count0) : Idx n ≃ Fin n.toNat where
   ⟨fun h j => h _, fun h i => by rw [← ofFin_toFin i]; exact h _⟩
 
 @[qpp_bridge] theorem exists_iff {n : Count0} {P : Idx n → Prop} : (∃ i, P i) ↔ ∃ j : Fin n.toNat, P (ofFin j) :=
-  ⟨fun ⟨i, h⟩ => ⟨toFin i, by rwa [ofFin_toFin]⟩, fun ⟨j, h⟩ => ⟨_, h⟩⟩
+  ⟨fun ⟨i, h⟩ => ⟨toFin i, by rw [ofFin_toFin]; exact h⟩, fun ⟨j, h⟩ => ⟨_, h⟩⟩
 
 theorem toNat_ofFin {n : Count0} (j : Fin n.toNat) : (ofFin j).1.toNat = j.1 + 1 := Count.toNat_ofNatSucc j.1
 
@@ -68,11 +69,11 @@ theorem toNat_ofFin {n : Count0} (j : Fin n.toNat) : (ofFin j).1.toNat = j.1 + 1
 
 @[qpp_bridge] theorem ofFin_lt {n : Count0} {j j' : Fin n.toNat} : ofFin j < ofFin j' ↔ j < j' := by
   show (ofFin j).1 < (ofFin j').1 ↔ _
-  rw [Count.toNat_lt, toNat_ofFin, toNat_ofFin, Fin.lt_def]; omega
+  rw [Count.toNat_lt, toNat_ofFin, toNat_ofFin, Fin.lt_def]; exact Nat.add_lt_add_iff_right
 
 @[qpp_bridge] theorem ofFin_le {n : Count0} {j j' : Fin n.toNat} : ofFin j ≤ ofFin j' ↔ j ≤ j' := by
   show (ofFin j).1 ≤ (ofFin j').1 ↔ _
-  rw [Count.toNat_le, toNat_ofFin, toNat_ofFin, Fin.le_iff_val_le_val]; omega
+  rw [Count.toNat_le, toNat_ofFin, toNat_ofFin, Fin.le_iff_val_le_val]; exact Nat.add_le_add_iff_right
 
 /-! An index compared as the count it is (two indices of two ranges, an index and a count): the count of `j : Fin n`
 is `j + 1`. -/
@@ -170,10 +171,10 @@ theorem map_rangeSum [Add β] [Zero β] [AddCommMonoid γ] (φ : β → γ) (hφ
   rw [map_upTo φ hφ]
   have e : ∀ v ∈ Icc 0 b.toNat, φ (if a ≤ Count0.ofNat v then f (Count0.ofNat v) else 0) =
       if a.toNat ≤ v then φ (f (Count0.ofNat v)) else 0 := fun v _ => by
-    rw [Count0.toNat_le, Count0.toNat_ofNat]; split_ifs <;> simp [h0]
+    rw [Count0.toNat_le, Count0.toNat_ofNat]; split_ifs <;> simp only [h0]
   rw [sum_congr rfl e, ← sum_filter]
   congr 1
-  ext v; simp only [mem_filter, mem_Icc]; omega
+  ext v; simp only [mem_filter, mem_Icc]; exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨Nat.zero_le _, h.2⟩, h.1⟩⟩
 
 theorem map_rangeProd [Mul β] [OfNat β 1] [CommMonoid γ] (φ : β → γ) (hφ : ∀ a b, φ (a * b) = φ a * φ b)
     (h1 : φ 1 = 1) (a b : Count0) (f : Count0 → β) :
@@ -182,10 +183,10 @@ theorem map_rangeProd [Mul β] [OfNat β 1] [CommMonoid γ] (φ : β → γ) (h�
   rw [map_upToProd φ hφ]
   have e : ∀ v ∈ Icc 0 b.toNat, φ (if a ≤ Count0.ofNat v then f (Count0.ofNat v) else 1) =
       if a.toNat ≤ v then φ (f (Count0.ofNat v)) else 1 := fun v _ => by
-    rw [Count0.toNat_le, Count0.toNat_ofNat]; split_ifs <;> simp [h1]
+    rw [Count0.toNat_le, Count0.toNat_ofNat]; split_ifs <;> simp only [h1]
   rw [prod_congr rfl e, ← prod_filter]
   congr 1
-  ext v; simp only [mem_filter, mem_Icc]; omega
+  ext v; simp only [mem_filter, mem_Icc]; exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨Nat.zero_le _, h.2⟩, h.1⟩⟩
 
 end Maps
 
@@ -255,13 +256,13 @@ rationals reads as a quantifier over `Count0`, `Count`, `Mass0` or `Mass`. A gua
   ⟨fun h _ => h _, fun h n => by rw [← Count0.toNat_ofNat n]; exact h _⟩
 
 @[qpp_bridge] theorem Count0.exists_nat {P : ℕ → Prop} : (∃ n, P n) ↔ ∃ x : Count0, P x.toNat :=
-  ⟨fun ⟨n, h⟩ => ⟨Count0.ofNat n, by rwa [Count0.toNat_ofNat]⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
+  ⟨fun ⟨n, h⟩ => ⟨Count0.ofNat n, by rw [Count0.toNat_ofNat]; exact h⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
 
 @[qpp_bridge high] theorem Count.forall_pos {P : ℕ → Prop} : (∀ n, 1 ≤ n → P n) ↔ ∀ c : Count, P c.toNat :=
   ⟨fun h c => h _ (Count.one_le_toNat c), fun h n hn => by rw [← Count.toNat_ofNat_of_pos hn]; exact h _⟩
 
 @[qpp_bridge high] theorem Count.exists_pos {P : ℕ → Prop} : (∃ n, 1 ≤ n ∧ P n) ↔ ∃ c : Count, P c.toNat :=
-  ⟨fun ⟨n, hn, h⟩ => ⟨Count.ofNat n, by rwa [Count.toNat_ofNat_of_pos hn]⟩,
+  ⟨fun ⟨n, hn, h⟩ => ⟨Count.ofNat n, by rw [Count.toNat_ofNat_of_pos hn]; exact h⟩,
     fun ⟨c, h⟩ => ⟨_, Count.one_le_toNat c, h⟩⟩
 
 /-- A guarded quantifier over `Count0` whose guard is `1 ≤ x` (a count at least one, written `x in NN, 1 <= x`) reads
@@ -286,13 +287,13 @@ that the two readings meet. -/
   ⟨fun h x => h _ (Mass.toRat_pos x), fun h q hq => by rw [← Mass.toRat_ofRat hq]; exact h _⟩
 
 @[qpp_bridge high] theorem Mass.exists_pos {P : ℚ → Prop} : (∃ q, 0 < q ∧ P q) ↔ ∃ x : Mass, P x.toRat :=
-  ⟨fun ⟨q, hq, h⟩ => ⟨Mass.ofRat q, by rwa [Mass.toRat_ofRat hq]⟩, fun ⟨x, h⟩ => ⟨_, Mass.toRat_pos x, h⟩⟩
+  ⟨fun ⟨q, hq, h⟩ => ⟨Mass.ofRat q, by rw [Mass.toRat_ofRat hq]; exact h⟩, fun ⟨x, h⟩ => ⟨_, Mass.toRat_pos x, h⟩⟩
 
 @[qpp_bridge high] theorem Mass0.forall_nonneg {P : ℚ → Prop} : (∀ q, 0 ≤ q → P q) ↔ ∀ x : Mass0, P x.toRat :=
   ⟨fun h x => h _ (Mass0.toRat_nonneg x), fun h q hq => by rw [← Mass0.toRat_ofRat hq]; exact h _⟩
 
 @[qpp_bridge high] theorem Mass0.exists_nonneg {P : ℚ → Prop} : (∃ q, 0 ≤ q ∧ P q) ↔ ∃ x : Mass0, P x.toRat :=
-  ⟨fun ⟨q, hq, h⟩ => ⟨Mass0.ofRat q, by rwa [Mass0.toRat_ofRat hq]⟩, fun ⟨x, h⟩ => ⟨_, Mass0.toRat_nonneg x, h⟩⟩
+  ⟨fun ⟨q, hq, h⟩ => ⟨Mass0.ofRat q, by rw [Mass0.toRat_ofRat hq]; exact h⟩, fun ⟨x, h⟩ => ⟨_, Mass0.toRat_nonneg x, h⟩⟩
 
 /-! ## Quantifiers over tuples: a tuple of counts or absent is a tuple of `ℕ`, a tuple of masses or absent a tuple of
 `ℚ≥0` -/
@@ -312,7 +313,7 @@ theorem Idx.forall_read {n : Count0} {X Y : Type} (φ : X → Y) (ψ : Y → X) 
 
 theorem Idx.exists_read {n : Count0} {X Y : Type} (φ : X → Y) (ψ : Y → X) (h : ∀ x, ψ (φ x) = x)
     {P : (Idx n → X) → Prop} : (∃ x, P x) ↔ ∃ y : Fin n.toNat → Y, P (Idx.unmap ψ y) :=
-  ⟨fun ⟨x, hx⟩ => ⟨Idx.map φ x, by rwa [Idx.unmap_map φ ψ h x]⟩, fun ⟨_, hy⟩ => ⟨_, hy⟩⟩
+  ⟨fun ⟨x, hx⟩ => ⟨Idx.map φ x, by rw [Idx.unmap_map φ ψ h x]; exact hx⟩, fun ⟨_, hy⟩ => ⟨_, hy⟩⟩
 
 theorem Idx.eq_unmap {n : Count0} {X Y : Type} (φ : X → Y) (ψ : Y → X) (h : ∀ x, ψ (φ x) = x)
     (h' : ∀ y, φ (ψ y) = y) (x : Idx n → X) (y : Fin n.toNat → Y) : x = Idx.unmap ψ y ↔ Idx.map φ x = y :=
@@ -418,13 +419,13 @@ the lattice points of a box), read through the reading of its points and of its 
 @[qpp_bridge] theorem cast_deficit (a b : ℕ) : (((max (a - b) 0 : ℕ)) : ℚ) = max ((a : ℚ) - b) 0 := by
   rcases le_total b a with h | h
   · rw [Nat.cast_max, Nat.cast_sub h, Nat.cast_zero]
-  · rw [Nat.sub_eq_zero_of_le h, max_self, Nat.cast_zero, eq_comm, max_eq_right]; linarith [(Nat.cast_le (α := ℚ)).2 h]
+  · rw [Nat.sub_eq_zero_of_le h, max_self, Nat.cast_zero, eq_comm, max_eq_right]; (exact_mod_cast (show (↑a : ℚ) - (↑b : ℚ) ≤ (0 : ℚ) by linear_combination (by exact_mod_cast h : (↑a : ℚ) ≤ (↑b : ℚ))))
 
 theorem Count0.forall_iff {P : Count0 → Prop} : (∀ x, P x) ↔ ∀ v : ℕ, P (Count0.ofNat v) :=
   ⟨fun h v => h _, fun h x => by rw [← Count0.ofNat_toNat x]; exact h _⟩
 
 theorem Count0.exists_iff {P : Count0 → Prop} : (∃ x, P x) ↔ ∃ v : ℕ, P (Count0.ofNat v) :=
-  ⟨fun ⟨x, h⟩ => ⟨x.toNat, by rwa [Count0.ofNat_toNat]⟩, fun ⟨v, h⟩ => ⟨_, h⟩⟩
+  ⟨fun ⟨x, h⟩ => ⟨x.toNat, by rw [Count0.ofNat_toNat]; exact h⟩, fun ⟨v, h⟩ => ⟨_, h⟩⟩
 
 /-! ## Families
 
@@ -443,26 +444,26 @@ variable {P : (ℕ → ℕ) → Prop} {Q : (ℕ → ℚ) → Prop}
   refine ⟨fun h a => h _, fun h a => ?_⟩
   have e : (fun i => (Count0.ofNat (a (Count0.ofNat i).toNat)).toNat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Count0.toNat_ofNat]
-  simpa only [e] using h (fun c => Count0.ofNat (a c.toNat))
+  have h' := h (fun c => Count0.ofNat (a c.toNat)); simp only [e] at h'; exact h'
 
 @[qpp_bridge] theorem Count0.exists_fam :
     (∃ a : ℕ → ℕ, P a) ↔ ∃ a : Count0 → Count0, P (fun i => (a (Count0.ofNat i)).toNat) := by
   refine ⟨fun ⟨a, h⟩ => ⟨fun c => Count0.ofNat (a c.toNat), ?_⟩, fun ⟨_, h⟩ => ⟨_, h⟩⟩
   have e : (fun i => (Count0.ofNat (a (Count0.ofNat i).toNat)).toNat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Count0.toNat_ofNat]
-  simpa only [e] using h
+  simp only [e]; exact h
 
 /-- The bound `1 ≤ a i` at every member, read over the counts or absent. -/
 theorem Count.fam_bound {a : ℕ → ℕ} (ha : ∀ x : Count0, 1 ≤ a x.toNat) (i : ℕ) : 0 < a i := by
-  have := ha (Count0.ofNat i); rwa [Count0.toNat_ofNat] at this
+  have := ha (Count0.ofNat i); rw [Count0.toNat_ofNat] at this; exact this
 
 /-- The bound `0 ≤ a i` at every member, read over the counts or absent. -/
 theorem Mass0.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 ≤ a x.toNat) (i : ℕ) : 0 ≤ a i := by
-  have := ha (Count0.ofNat i); rwa [Count0.toNat_ofNat] at this
+  have := ha (Count0.ofNat i); rw [Count0.toNat_ofNat] at this; exact this
 
 /-- The bound `0 < a i` at every member, read over the counts or absent. -/
 theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i : ℕ) : 0 < a i := by
-  have := ha (Count0.ofNat i); rwa [Count0.toNat_ofNat] at this
+  have := ha (Count0.ofNat i); rw [Count0.toNat_ofNat] at this; exact this
 
 @[qpp_bridge high] theorem Count.forall_fam :
     (∀ a : ℕ → ℕ, (∀ x : Count0, 1 ≤ a x.toNat) → P a) ↔
@@ -470,7 +471,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
   refine ⟨fun h a => h _ (fun _ => Count.one_le_toNat _), fun h a ha => ?_⟩
   have e : (fun i => (Count.ofNat (a (Count0.ofNat i).toNat)).toNat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Count.toNat_ofNat_of_pos (Count.fam_bound ha i)]
-  simpa only [e] using h (fun c => Count.ofNat (a c.toNat))
+  have h' := h (fun c => Count.ofNat (a c.toNat)); simp only [e] at h'; exact h'
 
 @[qpp_bridge high] theorem Count.exists_fam :
     (∃ a : ℕ → ℕ, (∀ x : Count0, 1 ≤ a x.toNat) ∧ P a) ↔
@@ -479,7 +480,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
     fun ⟨_, h⟩ => ⟨_, fun _ => Count.one_le_toNat _, h⟩⟩
   have e : (fun i => (Count.ofNat (a (Count0.ofNat i).toNat)).toNat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Count.toNat_ofNat_of_pos (Count.fam_bound ha i)]
-  simpa only [e] using h
+  simp only [e]; exact h
 
 @[qpp_bridge high] theorem Mass0.forall_fam :
     (∀ a : ℕ → ℚ, (∀ x : Count0, 0 ≤ a x.toNat) → Q a) ↔
@@ -487,7 +488,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
   refine ⟨fun h a => h _ (fun _ => Mass0.toRat_nonneg _), fun h a ha => ?_⟩
   have e : (fun i => (Mass0.ofRat (a (Count0.ofNat i).toNat)).toRat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Mass0.toRat_ofRat (Mass0.fam_bound ha i)]
-  simpa only [e] using h (fun c => Mass0.ofRat (a c.toNat))
+  have h' := h (fun c => Mass0.ofRat (a c.toNat)); simp only [e] at h'; exact h'
 
 @[qpp_bridge high] theorem Mass0.exists_fam :
     (∃ a : ℕ → ℚ, (∀ x : Count0, 0 ≤ a x.toNat) ∧ Q a) ↔
@@ -496,7 +497,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
     fun ⟨_, h⟩ => ⟨_, fun _ => Mass0.toRat_nonneg _, h⟩⟩
   have e : (fun i => (Mass0.ofRat (a (Count0.ofNat i).toNat)).toRat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Mass0.toRat_ofRat (Mass0.fam_bound ha i)]
-  simpa only [e] using h
+  simp only [e]; exact h
 
 @[qpp_bridge high] theorem Mass.forall_fam :
     (∀ a : ℕ → ℚ, (∀ x : Count0, 0 < a x.toNat) → Q a) ↔
@@ -504,7 +505,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
   refine ⟨fun h a => h _ (fun _ => Mass.toRat_pos _), fun h a ha => ?_⟩
   have e : (fun i => (Mass.ofRat (a (Count0.ofNat i).toNat)).toRat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Mass.toRat_ofRat (Mass.fam_bound ha i)]
-  simpa only [e] using h (fun c => Mass.ofRat (a c.toNat))
+  have h' := h (fun c => Mass.ofRat (a c.toNat)); simp only [e] at h'; exact h'
 
 @[qpp_bridge high] theorem Mass.exists_fam :
     (∃ a : ℕ → ℚ, (∀ x : Count0, 0 < a x.toNat) ∧ Q a) ↔
@@ -513,7 +514,7 @@ theorem Mass.fam_bound {a : ℕ → ℚ} (ha : ∀ x : Count0, 0 < a x.toNat) (i
     fun ⟨_, h⟩ => ⟨_, fun _ => Mass.toRat_pos _, h⟩⟩
   have e : (fun i => (Mass.ofRat (a (Count0.ofNat i).toNat)).toRat) = a :=
     funext fun i => by rw [Count0.toNat_ofNat, Mass.toRat_ofRat (Mass.fam_bound ha i)]
-  simpa only [e] using h
+  simp only [e]; exact h
 
 end Families
 

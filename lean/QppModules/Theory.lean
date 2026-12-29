@@ -96,7 +96,7 @@ def fact_gap_core.statement : Prop :=
 /-- [fact:gap(core)]: proved by Mathlib's exists_pos_add_of_lt'. -/
 theorem fact_gap_core.holds : fact_gap_core.statement := by
   unfold fact_gap_core.statement
-  first | (intro u v hp_u hp_v h_1; exact exists_pos_add_of_lt' h_1) 
+  intro u v hp_u hp_v h_1; exact exists_pos_add_of_lt' h_1
 
 /-- [fact:gap(mass)] modules/theory/theory.qpp:44: cited, Mathlib exists_pos_add_of_lt' (Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE). -/
 def fact_gap_mass.statement : Prop :=
@@ -105,7 +105,7 @@ def fact_gap_mass.statement : Prop :=
 /-- [fact:gap(mass)]: proved by Mathlib's exists_pos_add_of_lt'. -/
 theorem fact_gap_mass.holds : fact_gap_mass.statement := by
   unfold fact_gap_mass.statement
-  first | (intro u v hp_u hp_v h_1; exact exists_pos_add_of_lt' h_1) 
+  intro u v hp_u hp_v h_1; exact exists_pos_add_of_lt' h_1
 
 /-- The statement of lem:slack(core), modules/theory/theory.qpp:50: The slack of one part is at most the slack of the whole: when \(a_i\le b_i\) at every coordinate, then \(b_j+\sum_ia_i\le a_j+\sum_ib_i\) at every coordinate \(j\), with no subtraction (core). So two sums that tie, one bounded by the other term by term, tie term by term (tie). -/
 def lem_slack_core.statement : Prop :=
@@ -164,9 +164,9 @@ theorem lem_slack_tie : lem_slack_tie.statement := by
   intro j
   have h_1_j := h_1 j
   have hw1 : ∀ (l : Fin n), (b l : ℚ) + (∑ i : Fin n, (a i : ℚ)) ≤ (a l : ℚ) + (∑ i : Fin n, (b i : ℚ)) := by
-    first
-      | (first | exact lem_slack_core n a b (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast h_1 ) )
-      
+    intro l
+    have h_1_l := h_1 l
+    exact (lem_slack_core n a b (by (exact_mod_cast hp_n)) (by (exact_mod_cast h_1))) l
   apply le_antisymm
   · linear_combination (h_1 j)
   · linear_combination (hw1 j) + (-(1 : ℚ)) * h_2
@@ -275,8 +275,8 @@ def fact_gap_core.statement : Prop :=
 
 theorem fact_gap_core.toMath : fact_gap_core.statement ↔ QppMathlib.fact_gap_core.statement := by
   unfold fact_gap_core.statement QppMathlib.fact_gap_core.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_gap_core.holds : fact_gap_core.statement := fact_gap_core.toMath.2 QppMathlib.fact_gap_core.holds
 
@@ -286,8 +286,8 @@ def fact_gap_mass.statement : Prop :=
 
 theorem fact_gap_mass.toMath : fact_gap_mass.statement ↔ QppMathlib.fact_gap_mass.statement := by
   unfold fact_gap_mass.statement QppMathlib.fact_gap_mass.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_gap_mass.holds : fact_gap_mass.statement := fact_gap_mass.toMath.2 QppMathlib.fact_gap_mass.holds
 

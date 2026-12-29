@@ -5,7 +5,7 @@
 #
 # 1. the kernel of Q++ (qpp/lean, Lean core alone) and its checks;
 # 2. Mathlib from its build cache, then every library of the Lake project: the bridge, the modules, the Lean of
-#    modules/igusa (QppIgusa), the bridges of the entry, the examples, and the Palomar entry (palomar/);
+#    modules/igusa (QppIgusa), the bridges of the entry, and the Palomar entry (palomar/);
 # 3. no `sorry` but those of the Challenge, one for each theorem of palomar/comparator.json;
 # 4. the axiom audits (audit.py): only propext, Classical.choice and Quot.sound;
 # 5. the kernel's checks replayed in Lean's kernel, NanoDa and con-ron (qpp/lean/QppTests/kernels.sh).

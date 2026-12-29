@@ -34,8 +34,8 @@ theorem valuation_unit (u : ℤ_[p]ˣ) : (u : ℤ_[p]).valuation = 0 := by
   have hp : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have : (-((u : ℤ_[p]).valuation : ℤ)) = 0 := by
     have h1 : (p : ℝ) ^ (-((u : ℤ_[p]).valuation : ℤ)) = (p : ℝ) ^ (0 : ℤ) := by rw [← h, zpow_zero]
-    exact zpow_right_injective₀ (by positivity) hp.ne' h1
-  omega
+    exact zpow_right_injective₀ (zero_lt_one.trans hp) hp.ne' h1
+  exact Int.natCast_eq_zero.mp (neg_eq_zero.mp this)
 
 theorem unit_mul_pow_ne_zero (u : ℤ_[p]ˣ) (n : ℕ) : (u : ℤ_[p]) * (p : ℤ_[p]) ^ n ≠ 0 :=
   mul_ne_zero u.ne_zero (pow_ne_zero _ p_ne_zero')
@@ -56,19 +56,21 @@ theorem ac_unit_mul_pow (u : ℤ_[p]ˣ) (n : ℕ) :
 theorem exists_unit_mul_pow {x : ℤ_[p]} (hx : x ≠ 0) : ∃ u : ℤ_[p]ˣ, x = (u : ℤ_[p]) * (p : ℤ_[p]) ^ x.valuation :=
   ⟨_, PadicInt.unitCoeff_spec hx⟩
 
-@[simp] theorem ac_zero : ac p 0 = 0 := by simp [ac]
+@[simp] theorem ac_zero : ac p 0 = 0 := by simp only [ac, ↓reduceDIte]
 
 theorem ac_unit (u : ℤ_[p]ˣ) : ac p (u : ℤ_[p]) = PadicInt.toZMod (u : ℤ_[p]) := by
-  simpa using ac_unit_mul_pow (p := p) u 0
+  have h := ac_unit_mul_pow (p := p) u 0
+  rw [pow_zero, mul_one] at h; exact h
 
 theorem ac_p_pow (n : ℕ) : ac p ((p : ℤ_[p]) ^ n) = 1 := by
-  simpa using ac_unit_mul_pow (p := p) 1 n
+  have h := ac_unit_mul_pow (p := p) 1 n
+  rw [Units.val_one, one_mul, map_one] at h; exact h
 
 theorem ac_mul (x y : ℤ_[p]) : ac p (x * y) = ac p x * ac p y := by
   rcases eq_or_ne x 0 with rfl | hx
-  · simp
+  · simp only [zero_mul, ac_zero]
   rcases eq_or_ne y 0 with rfl | hy
-  · simp
+  · simp only [mul_zero, ac_zero]
   obtain ⟨u, hu⟩ := exists_unit_mul_pow hx
   obtain ⟨w, hw⟩ := exists_unit_mul_pow hy
   set a := x.valuation
@@ -111,7 +113,7 @@ theorem ac_add_of_norm_lt {a b : ℤ_[p]} (h : ‖b‖ < ‖a‖) : ac p (a + b)
       rw [PadicInt.norm_units, norm_mul, PadicInt.norm_p]
       have hp : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
       calc (p : ℝ)⁻¹ * ‖t‖ ≤ (p : ℝ)⁻¹ * 1 := by
-            gcongr; exact PadicInt.norm_le_one t
+            exact mul_le_mul_of_nonneg_left (PadicInt.norm_le_one t) (inv_nonneg.mpr (Nat.cast_nonneg p))
         _ < 1 := by rw [mul_one]; exact inv_lt_one_of_one_lt₀ hp
     rw [norm_add_of_norm_lt h1, PadicInt.norm_units]
   obtain ⟨v, hv⟩ := hunit
@@ -137,7 +139,7 @@ theorem mulChar_zero (ω : MulChar (ZMod p) ℂ) : ω 0 = 0 :=
   MulChar.map_nonunit ω not_isUnit_zero
 
 @[simp] theorem qc_zero (ω : MulChar (ZMod p) ℂ) (s : ℂ) : qc ω s 0 = 0 := by
-  simp [qc, mulChar_zero]
+  simp only [qc, ac_zero, mulChar_zero, norm_zero, Complex.ofReal_zero, zero_mul]
 
 theorem qc_mul (ω : MulChar (ZMod p) ℂ) (s : ℂ) (x y : ℤ_[p]) : qc ω s (x * y) = qc ω s x * qc ω s y := by
   unfold qc
@@ -151,7 +153,7 @@ theorem qc_add_of_norm_lt (ω : MulChar (ZMod p) ℂ) (s : ℂ) {a b : ℤ_[p]} 
 
 theorem qc_unit (ω : MulChar (ZMod p) ℂ) (s : ℂ) (u : ℤ_[p]ˣ) :
     qc ω s (u : ℤ_[p]) = ω (PadicInt.toZMod (u : ℤ_[p])) := by
-  unfold qc; rw [ac_unit, PadicInt.norm_units]; simp
+  unfold qc; rw [ac_unit, PadicInt.norm_units]; simp only [Complex.ofReal_one, Complex.one_cpow, mul_one]
 
 theorem qc_p (ω : MulChar (ZMod p) ℂ) (s : ℂ) : qc ω s (p : ℤ_[p]) = (p : ℂ) ^ (-s) := by
   unfold qc
@@ -166,7 +168,7 @@ theorem qc_p_pow (ω : MulChar (ZMod p) ℂ) (s : ℂ) (n : ℕ) : qc ω s ((p :
   | zero =>
     have h0 := ac_p_pow (p := p) 0
     rw [pow_zero] at h0
-    simp [qc, h0]
+    simp only [qc, pow_zero, h0, map_one, norm_one, Complex.ofReal_one, Complex.one_cpow, mul_one]
   | succ n ih => rw [pow_succ, qc_mul, ih, qc_p, pow_succ]
 
 theorem qc_pow (ω : MulChar (ZMod p) ℂ) (s : ℂ) {n : ℕ} (hn : n ≠ 0) (x : ℤ_[p]) :
@@ -175,22 +177,21 @@ theorem qc_pow (ω : MulChar (ZMod p) ℂ) (s : ℂ) {n : ℕ} (hn : n ≠ 0) (x
 
 theorem norm_mulChar_le_one (ω : MulChar (ZMod p) ℂ) (a : ZMod p) : ‖ω a‖ ≤ 1 := by
   rcases eq_or_ne a 0 with rfl | ha
-  · rw [mulChar_zero]; simp
+  · rw [mulChar_zero]; simp only [norm_zero, zero_le_one]
   · have hp : 2 ≤ p := (Fact.out : p.Prime).two_le
     have h1 : ω a ^ (p - 1) = 1 := by rw [← map_pow, ZMod.pow_card_sub_one_eq_one ha, MulChar.map_one]
-    exact (Complex.norm_eq_one_of_pow_eq_one h1 (by omega)).le
+    exact (Complex.norm_eq_one_of_pow_eq_one h1 (Nat.sub_ne_zero_of_lt hp)).le
 
 theorem norm_qc_le_one (ω : MulChar (ZMod p) ℂ) {s : ℂ} (hs : 0 ≤ s.re) (x : ℤ_[p]) : ‖qc ω s x‖ ≤ 1 := by
   unfold qc
   rw [norm_mul]
   rcases eq_or_ne x 0 with rfl | hx
-  · simp [mulChar_zero]
+  · simp only [ac_zero, mulChar_zero, norm_zero, Complex.ofReal_zero, zero_mul, zero_le_one]
   have hxpos : 0 < ‖x‖ := norm_pos_iff.2 hx
   rw [Complex.norm_cpow_eq_rpow_re_of_pos hxpos]
-  calc ‖ω (ac p x)‖ * ‖x‖ ^ s.re ≤ 1 * 1 := by
-        gcongr
-        · exact norm_mulChar_le_one ω _
-        · exact Real.rpow_le_one hxpos.le (PadicInt.norm_le_one x) hs
+  calc ‖ω (ac p x)‖ * ‖x‖ ^ s.re ≤ 1 * 1 :=
+        mul_le_mul (norm_mulChar_le_one ω _) (Real.rpow_le_one hxpos.le (PadicInt.norm_le_one x) hs)
+        (Real.rpow_nonneg hxpos.le _) zero_le_one
     _ = 1 := one_mul 1
 
 theorem measurable_qc (ω : MulChar (ZMod p) ℂ) (s : ℂ) : Measurable (qc ω s) := by

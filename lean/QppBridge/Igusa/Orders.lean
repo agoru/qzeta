@@ -26,10 +26,10 @@ variable {p : ℕ}
 noncomputable def expS (p : ℕ) (s : ℂ) : ℂ := (p : ℂ) ^ (-s)
 
 theorem expS_eq (hp : 1 < p) (s : ℂ) : expS p s = Complex.exp (-Complex.log p * s) := by
-  rw [expS, Complex.cpow_def_of_ne_zero (by exact_mod_cast (by omega : p ≠ 0))]; ring_nf
+  rw [expS, Complex.cpow_def_of_ne_zero (by exact_mod_cast (Nat.ne_zero_of_lt hp : p ≠ 0))]; ring_nf
 
 theorem log_p_ne_zero (hp : 1 < p) : Complex.log (p : ℂ) ≠ 0 := by
-  rw [← Complex.ofReal_natCast, ← Complex.ofReal_log (by positivity)]
+  rw [← Complex.ofReal_natCast, ← Complex.ofReal_log (Nat.cast_nonneg p)]
   exact_mod_cast (Real.log_pos (by exact_mod_cast hp)).ne'
 
 theorem expS_ne_zero (hp : 1 < p) (s : ℂ) : expS p s ≠ 0 := by
@@ -37,7 +37,7 @@ theorem expS_ne_zero (hp : 1 < p) (s : ℂ) : expS p s ≠ 0 := by
 
 theorem analyticAt_expS (hp : 1 < p) (s : ℂ) : AnalyticAt ℂ (expS p) s := by
   have : expS p = fun s => Complex.exp (-Complex.log p * s) := funext (expS_eq hp)
-  rw [this]; fun_prop
+  rw [this]; exact AnalyticAt.cexp' (AnalyticAt.fun_mul analyticAt_const analyticAt_id)
 
 theorem hasDerivAt_expS (hp : 1 < p) (s : ℂ) :
     HasDerivAt (expS p) (-Complex.log p * expS p s) s := by
@@ -53,7 +53,7 @@ noncomputable def factor (p a b : ℕ) (s : ℂ) : ℂ := 1 - expS p s ^ a / (p 
 theorem analyticAt_factor (hp : 1 < p) (a b : ℕ) (s : ℂ) : AnalyticAt ℂ (factor p a b) s := by
   unfold factor
   exact analyticAt_const.sub (((analyticAt_expS hp s).pow a).div analyticAt_const
-    (pow_ne_zero _ (by exact_mod_cast (by omega : p ≠ 0))))
+    (pow_ne_zero _ (by exact_mod_cast (Nat.ne_zero_of_lt hp : p ≠ 0))))
 
 theorem hasDerivAt_factor (hp : 1 < p) (a b : ℕ) (s : ℂ) :
     HasDerivAt (factor p a b) (a * Complex.log p * (expS p s ^ a / (p : ℂ) ^ b)) s := by
@@ -61,8 +61,8 @@ theorem hasDerivAt_factor (hp : 1 < p) (a b : ℕ) (s : ℂ) :
   have h := (((hasDerivAt_expS hp s).pow a).div_const ((p : ℂ) ^ b)).const_sub 1
   convert h using 1
   rcases Nat.eq_zero_or_pos a with rfl | ha
-  · simp
-  · rw [show expS p s ^ a = expS p s ^ (a - 1) * expS p s by rw [← pow_succ]; congr 1; omega]
+  · simp only [CharP.cast_eq_zero, zero_mul, pow_zero, one_div, zero_tsub, mul_one, neg_mul, mul_neg, neg_zero, zero_div]
+  · rw [show expS p s ^ a = expS p s ^ (a - 1) * expS p s by rw [← pow_succ]; congr 1; exact (Nat.sub_add_cancel ha).symm]
     ring
 
 /-- A factor that vanishes at `s` has a simple zero there. -/
@@ -73,9 +73,9 @@ theorem analyticOrderAt_factor_of_eq_zero (hp : 1 < p) {a b : ℕ} (ha : 1 ≤ a
     unfold factor at hs; linear_combination -hs
   have hne : deriv (factor p a b) s ≠ 0 := by
     rw [hd, hval, mul_one]
-    exact mul_ne_zero (by exact_mod_cast (by omega : a ≠ 0)) (log_p_ne_zero hp)
+    exact mul_ne_zero (by exact_mod_cast (Nat.ne_zero_of_lt ha : a ≠ 0)) (log_p_ne_zero hp)
   have h := (analyticAt_factor hp a b s).analyticOrderAt_sub_eq_one_of_deriv_ne_zero hne
-  simpa [hs] using h
+  simp only [hs, sub_zero] at h; exact h
 
 theorem analyticOrderAt_factor_of_ne_zero (hp : 1 < p) {a b : ℕ} {s : ℂ}
     (hs : factor p a b s ≠ 0) : analyticOrderAt (factor p a b) s = 0 :=
@@ -95,12 +95,12 @@ theorem meromorphicOrderAt_eq_of_eqOn {F G : ℂ → ℂ} (hF : MeromorphicOn F 
   have h0 : meromorphicOrderAt (F - G) u = ⊤ := by
     rw [meromorphicOrderAt_eq_top_iff]
     filter_upwards [nhdsWithin_le_nhds (hU.mem_nhds hu)] with y hy
-    simp [hFG hy]
+    simp only [Pi.sub_apply, hFG hy, sub_self]
   have hx := hH.meromorphicOrderAt_eq_top_of_isPreconnected isPreconnected_univ (Set.mem_univ u)
     (Set.mem_univ x) h0
   rw [meromorphicOrderAt_eq_top_iff] at hx
   apply meromorphicOrderAt_congr
   filter_upwards [hx] with y hy
-  simpa [sub_eq_zero] using hy
+  exact sub_eq_zero.mp hy
 
 end IgusaCorner

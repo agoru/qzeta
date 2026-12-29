@@ -33,13 +33,13 @@ namespace Qpp.Cite
 theorem irreducible_X_pow_sub_prime {N p : ℕ} (hN : 1 ≤ N) (hp : p.Prime) :
     Irreducible (X ^ N - C (p : ℚ) : ℚ[X]) := by
   set f : ℤ[X] := X ^ N - C (p : ℤ) with hf
-  have hmonic : f.Monic := monic_X_pow_sub_C _ (by omega)
+  have hmonic : f.Monic := monic_X_pow_sub_C _ (Nat.ne_zero_of_lt hN)
   have hdeg : f.natDegree = N := natDegree_X_pow_sub_C
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hP : (Ideal.span {(p : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime hp0).mpr (Nat.prime_iff_prime_int.mp hp)
   have hc0 : f.coeff 0 = -(p : ℤ) := by
-    simp [hf, coeff_X_pow, show (0 : ℕ) ≠ N by omega]
+    simp only [hf, map_natCast, coeff_sub, coeff_X_pow, (Nat.ne_zero_of_lt hN).symm, ↓reduceIte, coeff_natCast_ite, zero_sub]
   have hE : f.IsEisensteinAt (Ideal.span {(p : ℤ)}) := by
     refine hmonic.isEisensteinAt_of_mem_of_notMem hP.ne_top (fun {n} hn => ?_) ?_
     · rw [hdeg] at hn
@@ -48,7 +48,7 @@ theorem irreducible_X_pow_sub_prime {N p : ℕ} (hN : 1 ≤ N) (hp : p.Prime) :
         rw [hc0]
         exact neg_mem (Ideal.mem_span_singleton_self _)
       · have : f.coeff n = 0 := by
-          simp [hf, coeff_X_pow, show n ≠ N by omega, show n ≠ 0 by omega]
+          simp only [hf, map_natCast, coeff_sub, coeff_X_pow, Nat.ne_of_lt hn, ↓reduceIte, coeff_natCast_ite, Nat.ne_zero_of_lt h, CharP.cast_eq_zero, sub_self]
         rw [this]
         exact Ideal.zero_mem _
     · rw [hc0, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
@@ -56,11 +56,12 @@ theorem irreducible_X_pow_sub_prime {N p : ℕ} (hN : 1 ≤ N) (hp : p.Prime) :
       have h' : (p : ℤ) ^ 2 ∣ (p : ℤ) := (dvd_neg).mp h
       have h'' : p ^ 2 ∣ p := by exact_mod_cast h'
       have hle := Nat.le_of_dvd hp.pos h''
-      have h2 := hp.two_le
-      nlinarith
-  have hirr : Irreducible f := hE.irreducible hP hmonic.isPrimitive (by omega)
+      rw [pow_two] at hle
+      exact absurd hle (Nat.not_le_of_lt (lt_mul_of_one_lt_left hp.pos hp.one_lt))
+  have hirr : Irreducible f := hE.irreducible hP hmonic.isPrimitive (lt_of_lt_of_eq hN hdeg.symm)
   have hQ := (IsPrimitive.Int.irreducible_iff_irreducible_map_cast hmonic.isPrimitive).mp hirr
-  simpa [hf, Polynomial.map_sub, Polynomial.map_pow, map_X, map_C] using hQ
+  rw [hf, Polynomial.map_sub, Polynomial.map_pow, map_X, map_C, eq_intCast, Int.cast_natCast] at hQ
+  exact hQ
 
 variable {N p : ℕ}
 
@@ -72,15 +73,16 @@ theorem pow_add_reduce {K : Type _} [Field K] [Algebra ℚ K] (τ : K) (hτ : τ
       algebraMap ℚ K p * ∑ s ∈ Icc 1 N, if a + b = s + N then τ ^ s else 0 := by
   rw [mem_Icc] at ha hb
   by_cases hab : a + b ≤ N
-  · rw [sum_ite_eq, ite_eq_left (mem_Icc.mpr ⟨by omega, hab⟩),
-      sum_eq_zero (fun s hs => ite_eq_right (by rw [mem_Icc] at hs; omega)), mul_zero, add_zero]
-  · rw [sum_eq_zero (fun s hs => ite_eq_right (by rw [mem_Icc] at hs; omega)), zero_add]
+  · rw [sum_ite_eq, ite_eq_left (mem_Icc.mpr ⟨Nat.le_add_right_of_le ha.1, hab⟩),
+      sum_eq_zero (fun s hs => ite_eq_right fun h =>
+        Nat.not_le_of_lt (Nat.lt_add_of_pos_left (mem_Icc.mp hs).1) (h.symm.trans_le hab)), mul_zero, add_zero]
+  · have hle : N ≤ a + b := (not_le.mp hab).le
+    rw [sum_eq_zero (fun s hs => ite_eq_right fun h => hab (h.trans_le (mem_Icc.mp hs).2)), zero_add]
     have hcongr : (∑ s ∈ Icc 1 N, if a + b = s + N then τ ^ s else 0) =
         ∑ s ∈ Icc 1 N, if a + b - N = s then τ ^ s else 0 :=
-      sum_congr rfl fun s _ => if_congr (by omega) rfl rfl
-    rw [hcongr, sum_ite_eq, ite_eq_left (mem_Icc.mpr ⟨by omega, by omega⟩), ← hτ, ← pow_add]
-    congr 1
-    omega
+      sum_congr rfl fun s _ => if_congr (Nat.sub_eq_iff_eq_add hle).symm rfl rfl
+    rw [hcongr, sum_ite_eq, ite_eq_left (mem_Icc.mpr ⟨Nat.sub_pos_of_lt (not_le.mp hab),
+      Nat.sub_le_of_le_add (Nat.add_le_add ha.2 hb.2)⟩), ← hτ, ← pow_add, Nat.add_sub_cancel' hle]
 
 /-- Three sums exchanged: the sum over `s` goes outside. -/
 theorem sum_reorder {K : Type _} [AddCommMonoid K] (I : Finset ℕ) (G : ℕ → ℕ → ℕ → K) :
@@ -101,7 +103,7 @@ theorem coeffs_eq_zero (hN : 1 ≤ N) [Fact (Irreducible (X ^ N - C (p : ℚ) : 
     exact h0
   have hτ : τ ≠ 0 := by
     intro h0
-    rw [h0, zero_pow (by omega)] at hτN
+    rw [h0, zero_pow (Nat.ne_zero_of_lt hN)] at hτN
     exact (map_ne_zero (algebraMap ℚ (AdjoinRoot g))).mpr (by exact_mod_cast hp) hτN.symm
   set P : ℚ[X] := ∑ a ∈ Icc 1 N, C (c a) * X ^ (a - 1) with hP
   have hPτ : τ * aeval τ P = 0 := by
@@ -113,18 +115,18 @@ theorem coeffs_eq_zero (hN : 1 ≤ N) [Fact (Irreducible (X ^ N - C (p : ℚ) : 
     have hz : aeval τ P = 0 := (mul_eq_zero.mp hPτ).resolve_left hτ
     rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_eq_zero] at hz
     refine eq_zero_of_dvd_of_degree_lt hz ?_
-    rw [hg, degree_X_pow_sub_C (by omega)]
+    rw [hg, degree_X_pow_sub_C hN]
     have hmem : P ∈ degreeLT ℚ N :=
       Submodule.sum_mem _ fun a ha => by
         rw [mem_Icc] at ha
         rw [mem_degreeLT]
-        exact lt_of_le_of_lt (degree_C_mul_X_pow_le _ _) (by exact_mod_cast (show a - 1 < N by omega))
+        exact lt_of_le_of_lt (degree_C_mul_X_pow_le _ _) (by exact_mod_cast (Nat.sub_one_lt_of_le ha.1 ha.2))
     exact mem_degreeLT.mp hmem
   intro a ha1 haN
   have hc := congrArg (fun q : ℚ[X] => q.coeff (a - 1)) hP0
   simp only [hP, finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at hc
   rw [← hc, sum_congr rfl (g := fun a' => if a = a' then c a' else 0)
-    (fun a' ha' => if_congr (by rw [mem_Icc] at ha'; omega) rfl rfl), sum_ite_eq,
+    (fun a' ha' => if_congr ⟨Nat.sub_one_cancel ha1 (mem_Icc.mp ha').1, fun h => h ▸ rfl⟩ rfl rfl), sum_ite_eq,
     ite_eq_left (mem_Icc.mpr ⟨ha1, haN⟩)]
 
 /-- Eisenstein at `p`: two families `xB - xC` and `yB - yC` on the basis `t, ..., t ^ N` of `ℚ[t]/(t ^ N - p)`, whose
@@ -144,11 +146,11 @@ theorem eisenstein_ties : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 ≤ N)
     obtain ⟨k, hk⟩ := hm
     have hm1 : 1 ≤ m := by
       rcases Nat.eq_zero_or_pos m with h | h
-      · subst h; omega
+      · rw [h, Nat.zero_mul] at hk; rw [hk] at hp; exact absurd hp (Nat.not_succ_le_zero 1)
       · exact h
     have hk1 : 1 ≤ k := by
       rcases Nat.eq_zero_or_pos k with h | h
-      · subst h; omega
+      · rw [h, Nat.mul_zero] at hk; rw [hk] at hp; exact absurd hp (Nat.not_succ_le_zero 1)
       · exact h
     rcases hprime m k ⟨hm1, hk1⟩ hk.symm with h | h
     · exact Or.inl h
@@ -175,7 +177,7 @@ theorem eisenstein_ties : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 ≤ N)
     have hsplit : ∀ (P : Prop) [Decidable P] (a b : ℕ), (if P then c a * d b else 0) =
         (if P then xB a * yB b + xC a * yC b else 0) - (if P then xB a * yC b + xC a * yB b else 0) := by
       intro P _ a b
-      by_cases hP : P <;> simp [hP, c, d]
+      by_cases hP : P <;> simp only [hP, ↓reduceIte, c, d, sub_self]
       ring
     simp only [hsplit, sum_sub_distrib]
     linear_combination h
@@ -194,7 +196,7 @@ theorem eisenstein_ties : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 ≤ N)
           _ = _ := by
               rw [hr, mul_add, mul_sum, mul_sum, mul_sum, ← sum_add_distrib]
               refine sum_congr rfl fun s _ => ?_
-              split_ifs <;> simp <;> ring
+              split_ifs <;> simp only [eq_ratCast, map_natCast, mul_zero, add_zero, Rat.cast_zero, zero_add, zero_mul] <;> ring
       rw [sum_congr rfl fun a ha => sum_congr rfl fun b hb => hterm a ha b hb, sum_reorder]
       refine sum_congr rfl fun s _ => ?_
       simp only [map_add, map_mul, map_sum, sum_add_distrib, mul_sum, add_mul, sum_mul]
@@ -205,12 +207,12 @@ theorem eisenstein_ties : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 ≤ N)
     intro a ha1 haN
     have := coeffs_eq_zero hN hpp.ne_zero c h a ha1 haN
     simp only [c] at this
-    linarith
+    exact sub_eq_zero.mp this
   · right
     intro b hb1 hbN
     have := coeffs_eq_zero hN hpp.ne_zero d h b hb1 hbN
     simp only [d] at this
-    linarith
+    exact sub_eq_zero.mp this
 
 /-- Eisenstein at `p` for families of positive masses: the ties of the coefficients at `t ^ s`, `2 ≤ s ≤ N`, and at
 `t`, where only the terms with `a + b = N + 1` occur, make one of the two families tie. -/
@@ -232,7 +234,7 @@ theorem fact_eisenstein_core : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 �
   refine eisenstein_ties N p xB xC yB yC hN hp hprime ?_
   intro s hs1 hsN
   rcases Nat.lt_or_ge s 2 with h | h
-  · have hs : s = 1 := by omega
+  · have hs : s = 1 := Nat.le_antisymm (Nat.le_of_lt_succ h) hs1
     subst hs
     -- no two indices from 1 add up to 1
     have e1 : ∀ (f : ℕ → ℕ → ℚ),
@@ -240,7 +242,7 @@ theorem fact_eisenstein_core : ∀ (N p : ℕ) (xB xC yB yC : ℕ → ℚ), (1 �
       intro f
       refine Finset.sum_eq_zero (fun a ha => Finset.sum_eq_zero (fun b hb => ?_))
       simp only [Finset.mem_filter, Finset.mem_Icc] at ha hb
-      omega
+      exact absurd hb.2 (Nat.ne_of_gt (Nat.add_le_add ha.1 hb.1.1))
     have e2 : ∀ (f : ℕ → ℕ → ℚ),
         (∑ a ∈ Finset.Icc (1 : ℕ) N, ∑ b ∈ (Finset.Icc (1 : ℕ) N).filter (fun b => a + b = 1 + N), f a b) =
         (∑ a ∈ Finset.Icc (1 : ℕ) N, ∑ b ∈ (Finset.Icc (1 : ℕ) N).filter (fun b => a + b = N + 1), f a b) := by

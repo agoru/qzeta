@@ -36,24 +36,24 @@ theorem tie_of_cast {p a b : ℕ} (h : (a : ZMod p) = (b : ZMod p)) :
 /-- Two counts that tie modulo `p` have equal casts to `ZMod p`. -/
 theorem cast_of_tie {p a b q s : ℕ} (h : a + q * p = b + s * p) : (a : ZMod p) = (b : ZMod p) := by
   have h' := congrArg (fun x : ℕ => (x : ZMod p)) h
-  simpa using h'
+  simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, mul_zero, add_zero] at h'; exact h'
 
 /-- The monomial of a word, evaluated at a point, is the product of the coordinates over its letters. -/
 theorem eval_wordProd {K : Type _} [CommSemiring K] {n : ℕ} (w : QppMathlib.Word n) (x : Fin n → K) :
     eval x (QppMathlib.Word.prod w (fun i => (X i : MvPolynomial (Fin n) K))) = QppMathlib.Word.prod w x := by
   induction w with
-  | letter a => simp [QppMathlib.Word.prod]
-  | cons a w ih => simp [QppMathlib.Word.prod, ih]
+  | letter a => simp only [QppMathlib.Word.prod, eval_X]
+  | cons a w ih => simp only [QppMathlib.Word.prod, map_mul, eval_X, ih]
 
 /-- The monomial of a word has total degree at most the length of the word. -/
 theorem totalDegree_wordProd {K : Type _} [CommSemiring K] [Nontrivial K] {n : ℕ} (w : QppMathlib.Word n) :
     (QppMathlib.Word.prod w (fun i => (X i : MvPolynomial (Fin n) K))).totalDegree ≤
       QppMathlib.Word.sum w (fun _ => (1 : ℕ)) := by
   induction w with
-  | letter a => simp [QppMathlib.Word.prod, QppMathlib.Word.sum, totalDegree_X]
+  | letter a => simp only [QppMathlib.Word.prod, totalDegree_X, QppMathlib.Word.sum, Std.le_refl]
   | cons a w ih =>
     simp only [QppMathlib.Word.prod, QppMathlib.Word.sum]
-    exact (totalDegree_mul _ _).trans (by rw [totalDegree_X]; omega)
+    exact (totalDegree_mul _ _).trans (by rw [totalDegree_X]; exact Nat.add_le_add_left ih 1)
 
 /-- The polynomial of two positive sides over one list of words, modulo `p`. -/
 noncomputable def sidesPoly (p : ℕ) {r n : ℕ} (cp cm : Fin r → {x : ℕ // 0 < x})
@@ -102,11 +102,11 @@ theorem fact_chevalley_core : ∀ (r n delta N p : ℕ) (cp cm : Fin r → {x : 
     obtain ⟨k, hk⟩ := hm
     have hm1 : 1 ≤ m := by
       rcases Nat.eq_zero_or_pos m with h | h
-      · subst h; omega
+      · rw [h, Nat.zero_mul] at hk; rw [hk] at hp; exact absurd hp (Nat.not_succ_le_zero 1)
       · exact h
     have hk1 : 1 ≤ k := by
       rcases Nat.eq_zero_or_pos k with h | h
-      · subst h; omega
+      · rw [h, Nat.mul_zero] at hk; rw [hk] at hp; exact absurd hp (Nat.not_succ_le_zero 1)
       · exact h
     rcases hprime m k ⟨hm1, hk1⟩ hk.symm with h | h
     · exact Or.inl h
@@ -129,10 +129,10 @@ theorem fact_chevalley_core : ∀ (r n delta N p : ℕ) (cp cm : Fin r → {x : 
     refine ⟨fun iota kappa h => hinj iota kappa fun i => tie_of_cast ?_, fun y => ?_⟩
     · exact congrFun (congrArg Subtype.val h) i
     · obtain ⟨y, hy⟩ := y
-      let x : Fin n → {x : Nat // 0 < x} := fun i => ⟨(y i).val + p, by omega⟩
+      let x : Fin n → {x : Nat // 0 < x} := fun i => ⟨(y i).val + p, Nat.add_pos_right _ (Nat.zero_lt_of_lt hp)⟩
       have hx : (fun i => ((x i : ℕ) : ZMod p)) = y := by
         funext i
-        simp [x]
+        simp only [Nat.cast_add, ZMod.natCast_val, ZMod.cast_id', id_eq, CharP.cast_eq_zero, add_zero, x]
       have hxz : eval (fun i => ((x i : ℕ) : ZMod p)) f = 0 := by rw [hx]; exact hy
       obtain ⟨iota, hiota⟩ := hcov x (tie_of_cast ((hzero (fun i => (x i : ℕ))).mp hxz))
       refine ⟨iota, Subtype.ext (funext fun i => ?_)⟩
@@ -146,7 +146,7 @@ theorem fact_chevalley_core : ∀ (r n delta N p : ℕ) (cp cm : Fin r → {x : 
   have hNq : N = p * q := hcard.trans hq
   refine ⟨q, ?_, hNq⟩
   rcases Nat.eq_zero_or_pos q with h | h
-  · rw [h, mul_zero] at hNq; omega
+  · rw [h, mul_zero] at hNq; rw [hNq] at hN; exact absurd hN (Nat.not_succ_le_zero 0)
   · exact h
 
 end Qpp.Cite

@@ -34,7 +34,7 @@ theorem order_div {N D : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt ℂ N s0) (hD 
   · have h0 : N s0 = 0 := hN.analyticOrderAt_ne_zero.mp (by rw [htop]; exact ENat.top_ne_zero)
     rw [htop]
     simp only [ENat.map_top, h0, ne_eq, not_true_eq_false, iff_false, forall_const]
-    refine ⟨fun h => ?_, le_top.trans_eq (by simp)⟩
+    refine ⟨fun h => ?_, le_top.trans_eq (by simp only [WithTop.LinearOrderedAddCommGroup.top_sub])⟩
     have hneg : (-(((m : ℕ) : ℤ) : WithTop ℤ)) = ((-(m : ℤ) : ℤ) : WithTop ℤ) := rfl
     exact WithTop.top_ne_coe (h.trans hneg)
   · obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hfin
@@ -48,11 +48,12 @@ theorem order_div {N D : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt ℂ N s0) (hD 
       constructor
       · intro h
         have : (k : ℤ) - m = -(m : ℤ) := by exact_mod_cast h
-        omega
-      · intro h; subst h; simp
+        exact Int.natCast_eq_zero.mp (by linear_combination this)
+      · intro h; subst h; simp only [CharP.cast_eq_zero, zero_sub, WithTop.LinearOrderedAddCommGroup.coe_neg, WithTop.coe_natCast]
     · intro h0
       have hk1 : k ≠ 0 := fun h => (hk0.mp h) h0
-      have : -(m : ℤ) + 1 ≤ (k : ℤ) - m := by omega
+      have : -(m : ℤ) + 1 ≤ (k : ℤ) - m := by
+        rw [neg_add_eq_sub]; exact sub_le_sub_right (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hk1)) _
       exact_mod_cast this
 
 /-- If `τ ^ N_S = p ^ ν` and `ν N ≠ m N_S`, then `τ ^ N ≠ p ^ m`. -/
@@ -66,7 +67,7 @@ theorem pow_ne_of_pow {K : Type*} [Field K] [CharZero K] {p NS ν : ℕ} (hp : 2
 
 theorem factor_ne_zero_iff (hp : 1 < p) (a b : ℕ) (s : ℂ) :
     factor p a b s ≠ 0 ↔ expS p s ^ a ≠ (p : ℂ) ^ b := by
-  have hp0 : (p : ℂ) ^ b ≠ 0 := pow_ne_zero _ (by exact_mod_cast (by omega : p ≠ 0))
+  have hp0 : (p : ℂ) ^ b ≠ 0 := pow_ne_zero _ (by exact_mod_cast (Nat.ne_zero_of_lt hp : p ≠ 0))
   unfold factor
   rw [Ne, sub_eq_zero, eq_comm, div_eq_one_iff_eq hp0]
 
@@ -81,7 +82,7 @@ theorem denZ_order_one (hp : 1 < p) {n k0 d δ : ℕ} (hNS : 1 ≤ NS k0 d δ) {
     (h2 : factor p 1 1 s0 ≠ 0) (h3 : factor p (k0 * δ) n s0 ≠ 0)
     (h4 : factor p (NS k0 d δ) (nuS n k0 d) s0 = 0) :
     meromorphicOrderAt (fun s => denZ p n k0 d δ (expS p s)) s0 = ((1 : ℕ) : WithTop ℤ) := by
-  have hp0 : (p : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast (by omega : p ≠ 0))
+  have hp0 : (p : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast (Nat.ne_zero_of_lt hp : p ≠ 0))
   set R : ℂ → ℂ := fun s => (p : ℂ) ^ n * factor p 1 1 s * factor p (k0 * δ) n s
   have hf : (fun s => denZ p n k0 d δ (expS p s)) = R * factor p (NS k0 d δ) (nuS n k0 d) := by
     funext s; rw [denZ_expS]; rfl
@@ -95,7 +96,7 @@ theorem denZ_order_one (hp : 1 < p) {n k0 d δ : ℕ} (hNS : 1 ≤ NS k0 d δ) {
 /-- `p ^ (ν / N_S) = T_S`: the value of `p ^ (-s)` at `s_S = -ν / N_S` is the real point `T_S`. -/
 theorem expS_sS (NS ν : ℕ) :
     expS p (-((ν : ℂ) / (NS : ℂ))) = ((troot p NS ^ ν : ℝ) : ℂ) := by
-  rw [expS, neg_neg, Complex.ofReal_pow, troot, Complex.ofReal_cpow (by positivity), ← Complex.cpow_nat_mul]
+  rw [expS, neg_neg, Complex.ofReal_pow, troot, Complex.ofReal_cpow (Nat.cast_nonneg p), ← Complex.cpow_nat_mul]
   congr 1
   push_cast; ring
 
@@ -119,7 +120,7 @@ theorem order_eq_zetaExt (hnat : Qpp.Igusa.thm_igusa_rational.statement) (hc : F
     meromorphicOrderAt F x =
       meromorphicOrderAt (zetaExt p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g)) x :=
   meromorphicOrderAt_eq_of_eqOn hF (meromorphicOn_zetaExt hpf.out.one_lt n k0 d δ _ _ _)
-    (isOpen_lt continuous_const Complex.continuous_re) (u := 1) (by simp)
+    (isOpen_lt continuous_const Complex.continuous_re) (u := 1) (by simp only [Set.mem_ofPred_eq, Complex.one_re, zero_lt_one])
     (fun s hs => (hFZ hs).trans (eqOn_zetaExt hnat hc hs).symm) x
 
 theorem one_sub_inv_mul_ne_zero {K : Type*} [Field K] {c x : K} (hc : c ≠ 0) (h : x ≠ c) : 1 - c⁻¹ * x ≠ 0 := by
@@ -133,13 +134,14 @@ theorem corner_sizes (hc : FormedCorner p n k0 d δ h e g t) :
   have hk := hc.two_le_k0
   have hd := hc.one_le_d
   have hδ := hc.one_le_delta
-  have hγ : 1 ≤ Nat.gcd k0 d := Nat.gcd_pos_of_pos_right _ (by omega)
-  have hκ : 1 ≤ kappa k0 d := Nat.div_pos (Nat.gcd_le_left d (by omega)) hγ
-  have hρ : 1 ≤ rho k0 d := Nat.div_pos (Nat.gcd_le_right k0 (by omega)) hγ
+  have hγ : 1 ≤ Nat.gcd k0 d := Nat.gcd_pos_of_pos_right _ hd
+  have hκ : 1 ≤ kappa k0 d := Nat.div_pos (Nat.gcd_le_left d (Nat.zero_lt_of_lt hk)) hγ
+  have hρ : 1 ≤ rho k0 d := Nat.div_pos (Nat.gcd_le_right k0 hd) hγ
   refine ⟨hγ, hκ, hρ, (Nat.mul_div_cancel' (Nat.gcd_dvd_left k0 d)).symm,
     (Nat.mul_div_cancel' (Nat.gcd_dvd_right k0 d)).symm, ?_, ?_⟩
-  · simp only [NS]; exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-  · simp only [nuS]; omega
+  · simp only [NS]; exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (Nat.ne_zero_of_lt hκ)
+      (Nat.ne_zero_of_lt (Nat.le_add_left_of_le hd)))
+  · simp only [nuS]; exact Nat.le_add_left_of_le hρ
 
 /-- The series `D * lineSeries μ = Q` of the corner. -/
 theorem corner_series (hnat : Qpp.Igusa.thm_igusa_rational.statement) (hc : FormedCorner p n k0 d δ h e g t) :
@@ -152,8 +154,8 @@ theorem corner_series (hnat : Qpp.Igusa.thm_igusa_rational.statement) (hc : Form
   congr 1
   unfold pos lineSeq
   rcases Nat.eq_zero_or_pos x.2 with h0 | h0
-  · simp [h0]
-  · simp [h0, Nat.one_le_iff_ne_zero.mpr h0.ne']
+  · simp only [h0, lt_self_iff_false, ↓reduceDIte, nonpos_iff_eq_zero, one_ne_zero, ↓reduceIte]
+  · simp only [h0, ↓reduceDIte, Nat.one_le_iff_ne_zero.mpr h0.ne', ↓reduceIte]
 
 /-- At `s_S`, for `δ ≠ n` and `ν_S ≠ N_S`, every meromorphic extension of `Z_0` has a pole exactly when the native
 series of the corner has its pole at `T_S`. -/
@@ -169,9 +171,9 @@ theorem order_sS_neg_iff (hnat : Qpp.Igusa.thm_igusa_rational.statement) (hc : F
   have hτpow : (expS p (-((nuS n k0 d : ℂ) / (NS k0 d δ : ℂ)))) ^ NS k0 d δ = (p : ℂ) ^ nuS n k0 d := by
     rw [hτ, ← Complex.ofReal_pow, hTSr]; push_cast; rfl
   have hwall : nuS n k0 d * (k0 * δ) ≠ n * NS k0 d δ := fun hh =>
-    hδ (eq_of_wall hγ hκ hρ hkγ hdγ (by simpa only [nuS, NS] using hh))
+    hδ (eq_of_wall hγ hκ hρ hkγ hdγ hh)
   have f2 := (factor_ne_zero_iff hp.one_lt 1 1 _).mpr (pow_ne_of_pow (N := 1) (m := 1) hp.two_le hτpow
-    (by simpa using hν))
+    (by rw [Nat.mul_one, Nat.one_mul]; exact hν))
   have f3 := (factor_ne_zero_iff hp.one_lt (k0 * δ) n _).mpr (pow_ne_of_pow hp.two_le hτpow hwall)
   have f4 : factor p (NS k0 d δ) (nuS n k0 d) (-((nuS n k0 d : ℂ) / (NS k0 d δ : ℂ))) = 0 := by
     by_contra h4; exact (factor_ne_zero_iff hp.one_lt _ _ _).mp h4 hτpow
@@ -217,8 +219,9 @@ theorem order_sS_neg_iff (hnat : Qpp.Igusa.thm_igusa_rational.statement) (hc : F
     simp only [D₁, map_mul, map_neg, map_sub, map_one, Polynomial.aeval_C, Polynomial.aeval_X, map_pow,
       eq_ratCast]
     push_cast
-    have e1 := pow_ne_of_pow (N := 1) (m := 0) hp.two_le hTSr (by simp; omega)
-    have e2 := pow_ne_of_pow (N := 1) (m := 1) hp.two_le hTSr (by simpa using hν)
+    have e1 := pow_ne_of_pow (N := 1) (m := 0) hp.two_le hTSr (by
+      rw [Nat.mul_one, Nat.zero_mul]; exact Nat.ne_zero_of_lt hν1)
+    have e2 := pow_ne_of_pow (N := 1) (m := 1) hp.two_le hTSr (by rw [Nat.mul_one, Nat.one_mul]; exact hν)
     simp only [pow_one, pow_zero] at e1 e2
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_) ?_
     · exact neg_ne_zero.mpr (inv_ne_zero (pow_ne_zero _ hpr))
@@ -258,49 +261,58 @@ theorem apply_native {Φ : ℕ → ℕ → ℕ → ℕ → ℕ → Line → ℕ 
   have hδ := hc.one_le_delta
   have hp := hpf.out
   have hp2 := hp.two_le
-  have hn : 1 ≤ n := by omega
-  set a0 : Fin n := ⟨0, by omega⟩
+  have hn : 1 ≤ n := Nat.le_of_succ_le hn2
+  set a0 : Fin n := ⟨0, hn⟩
   set r := cornerLen h e g t with hr
-  have hr1 : 1 ≤ r := by simp only [hr, cornerLen]; omega
-  have hrh : h.support.card ≤ r := by simp only [hr, cornerLen]; omega
-  have hre : e.support.card ≤ r := by simp only [hr, cornerLen]; omega
-  have hrg : g.support.card ≤ r := by simp only [hr, cornerLen]; omega
-  have hrt : t.support.card ≤ r := by simp only [hr, cornerLen]; omega
+  have hr1 : 1 ≤ r := Nat.le_add_left 1 _
+  have hrh : h.support.card ≤ r := by
+    rw [hr, cornerLen]
+    exact Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.le_add_right _ _)))
+  have hre : e.support.card ≤ r := by
+    rw [hr, cornerLen]
+    exact Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.le_add_left _ _)))
+  have hrg : g.support.card ≤ r := by
+    rw [hr, cornerLen]
+    exact Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.le_add_left _ _))
+  have hrt : t.support.card ≤ r := by
+    rw [hr, cornerLen]
+    exact Nat.le_add_right_of_le (Nat.le_add_left _ _)
   have hh := constantCoeff_of_homogeneous hc.h_homogeneous hδ
-  have hg := constantCoeff_of_homogeneous hc.g_homogeneous (by omega : 1 ≤ k0 * δ + d)
-  have ht := constantCoeff_of_order (by omega : 1 ≤ k0 * δ + d + 1) hc.t_order
+  have hg := constantCoeff_of_homogeneous hc.g_homogeneous (Nat.le_add_left_of_le hd)
+  have ht := constantCoeff_of_order (Nat.le_add_left 1 (k0 * δ + d)) hc.t_order
   have he := hc.e_constantCoeff
-  have pad : ∀ k, 1 ≤ k → Finsupp.single a0 k ≠ 0 := fun k hk => Finsupp.single_ne_zero.mpr (by omega)
+  have pad : ∀ k, 1 ≤ k → Finsupp.single a0 k ≠ 0 := fun k hk => Finsupp.single_ne_zero.mpr (Nat.ne_zero_of_lt hk)
   obtain ⟨hγ, hκ, hρ, hkγ, hdγ, -, -⟩ := corner_sizes hc
   have hcop : Qpp.Igusa.coprime (kappa k0 d) (rho k0 d) :=
     coprime_of_nat hκ hρ (Nat.coprime_div_gcd_div_gcd hγ)
-  have hcopγ : Qpp.Igusa.coprime (Nat.gcd k0 d) p := coprime_of_nat hγ (by omega) hc.coprime
+  have hcopγ : Qpp.Igusa.coprime (Nat.gcd k0 d) p := coprime_of_nat hγ (Nat.le_of_succ_le hp2) hc.coprime
   have hclS := classes_mod_S1 (p := p) a0 h hh hr1 hrh (pad δ hδ) hn
-  have hclC := classes_with_mod_C1 (p := p) a0 h g hh hg hr1 hrh hrg (pad δ hδ) (pad (k0 * δ + d) (by omega)) hn
+  have hclC := classes_with_mod_C1 (p := p) a0 h g hh hg hr1 hrh hrg (pad δ hδ) (pad (k0 * δ + d) (Nat.le_add_left_of_le hd)) hn
   have hclU := units_with_power_mod_U1 (p := p) a0 k0 d hd h g hh hg hr1 hrh hrg (pad δ hδ)
-    (pad (k0 * δ + d) (by omega)) hn
+    (pad (k0 * δ + d) (Nat.le_add_left_of_le hd)) hn
   exact H n k0 d δ p (Nat.gcd k0 d) (kappa k0 d) (rho k0 d) (k0 * δ) (NS k0 d δ) (nuS n k0 d)
     (p - 1) r (zpolyOf a0 h r (Finsupp.single a0 δ)) (zpolyOf a0 e r (Finsupp.single a0 1))
     (zpolyOf a0 g r (Finsupp.single a0 (k0 * δ + d))) (zpolyOf a0 t r (Finsupp.single a0 (k0 * δ + d + 1)))
     (S1 p n h) (C1 p n h g) (U1 p n k0 d h g) (cornerLine hc)
     (seqA (kappa k0 d) (rho k0 d)) (seqS (kappa k0 d) (rho k0 d) hρ) (seqA (rho k0 d) (kappa k0 d))
     (seqS (rho k0 d) (kappa k0 d) hκ)
-    hn2 hk2 hd hδ hp2 (prime_of_nat hp) hγ hκ hρ hkγ hdγ hcop hcopγ rfl rfl rfl (by omega) (by omega) hr1
-    (form_zpolyOf a0 hc.h_homogeneous hδ hr1 hn) (form_zpolyOf a0 hc.g_homogeneous (by omega) hr1 hn)
-    (order_zpolyOf a0 (by omega) hc.t_order hr1 hn)
+    hn2 hk2 hd hδ hp2 (prime_of_nat hp) hγ hκ hρ hkγ hdγ hcop hcopγ rfl rfl rfl (Nat.sub_pos_of_lt hp2)
+    (Nat.sub_add_cancel (Nat.le_of_succ_le hp2)) hr1
+    (form_zpolyOf a0 hc.h_homogeneous hδ hr1 hn) (form_zpolyOf a0 hc.g_homogeneous (Nat.le_add_left_of_le hd) hr1 hn)
+    (order_zpolyOf a0 (Nat.le_add_left 1 _) hc.t_order hr1 hn)
     ((Qpp.Igusa.classes_mod_iff _ _ _).mp hclS).2.2.1 ((Qpp.Igusa.classes_with_mod_iff _ _ _ _).mp hclC).2.2.1
     ((Qpp.Igusa.units_with_power_mod_iff _ _ _ _ _).mp hclU).2.2.1
     hclS hclC hclU
     (lifts_mod_of_smooth a0 h hh hr1 hrh (pad δ hδ) hn hc.smooth)
-    (meets_and_mod_of_transversal a0 h g hh hg hr1 hrh hrg (pad δ hδ) (pad _ (by omega)) hn hc.transversal)
+    (meets_and_mod_of_transversal a0 h g hh hg hr1 hrh hrg (pad δ hδ) (pad _ (Nat.le_add_left_of_le hd)) hn hc.transversal)
     (poincare_muLine a0 h e g t hh he hg ht (constantCoeff_F hc) hr1 hrh hre hrg hrt (pad δ hδ) (pad 1 le_rfl)
-      (pad _ (by omega)) (pad _ (by omega)) hn (by omega))
+      (pad _ (Nat.le_add_left_of_le hd)) (pad _ (Nat.le_add_left 1 _)) hn (Nat.le_of_succ_le hk2))
     (seqA_tie _ _ hρ) (seqS_le _ _ hρ) (seqA_tie _ _ hκ) (seqS_le _ _ hκ)
 
 /-- `h` has a zero in `𝔽_p ^ n` other than the origin exactly when `S1 ≥ 2`. -/
 theorem two_le_S1_iff (hh : constantCoeff h = 0) :
     2 ≤ S1 p n h ↔ ∃ x : Fin n → ZMod p, x ≠ 0 ∧ aeval x h = 0 := by
-  have h0 : aeval (0 : Fin n → ZMod p) h = 0 := by simp [aeval_zero, hh]
+  have h0 : aeval (0 : Fin n → ZMod p) h = 0 := by simp only [aeval_zero, algebraMap_int_eq, hh, eq_intCast, Int.cast_zero]
   rw [S1, Nat.card_eq_fintype_card]
   show 1 < _ ↔ _
   rw [Fintype.one_lt_card_iff_nontrivial, nontrivial_iff_exists_ne (⟨0, h0⟩ : {x : Fin n → ZMod p // aeval x h = 0})]
@@ -314,13 +326,13 @@ theorem two_le_S1_iff (hh : constantCoeff h = 0) :
 theorem nuS_lt_NS_of_above (hc : FormedCorner p n k0 d δ h e g t) (hδ : n < δ) : nuS n k0 d < NS k0 d δ := by
   obtain ⟨-, hκ, -, -, -, -, -⟩ := corner_sizes hc
   have hk2 := hc.two_le_k0
-  have h1 : n < k0 * δ := lt_of_lt_of_le hδ (Nat.le_mul_of_pos_left δ (by omega))
+  have h1 : n < k0 * δ := lt_of_lt_of_le hδ (Nat.le_mul_of_pos_left δ (Nat.zero_lt_of_lt hk2))
   have h2 : rho k0 d ≤ d := Nat.div_le_self d _
   have h3 : kappa k0 d * n < kappa k0 d * (k0 * δ) := Nat.mul_lt_mul_of_pos_left h1 hκ
   have h4 : d ≤ kappa k0 d * d := Nat.le_mul_of_pos_left d hκ
   simp only [nuS, NS]
   rw [Nat.mul_add, Nat.mul_comm n]
-  omega
+  exact Nat.add_lt_add_of_lt_of_le h3 (h2.trans h4)
 
 /-- `pole`, from the Q++ theorems `rational` and `pole`. -/
 theorem pole_of_native (hrat : Qpp.Igusa.thm_igusa_rational.statement)
@@ -329,7 +341,7 @@ theorem pole_of_native (hrat : Qpp.Igusa.thm_igusa_rational.statement)
     (hFZ : Set.EqOn F (zeta0 p n (h ^ k0 * (1 + e) + g + t)) {s | 0 < s.re}) :
     meromorphicOrderAt F (-((nuS n k0 d : ℂ) / (NS k0 d δ : ℂ))) < 0 ↔
       ∃ x : Fin n → ZMod p, x ≠ 0 ∧ aeval x h = 0 := by
-  rw [order_sS_neg_iff hrat hc (by omega) (by omega) hF hFZ,
+  rw [order_sS_neg_iff hrat hc hδ.ne hν.ne hF hFZ,
     ← two_le_S1_iff (constantCoeff_of_homogeneous hc.h_homogeneous hc.one_le_delta)]
   exact apply_native (Φ := fun n delta nuS NS p mu S1 =>
     delta < n → nuS < NS → (series_pole_over_at mu nuS NS p ↔ 2 ≤ S1)) hpole hc hδ hν
@@ -342,7 +354,7 @@ theorem above_of_native (hrat : Qpp.Igusa.thm_igusa_rational.statement)
     meromorphicOrderAt F (-((nuS n k0 d : ℂ) / (NS k0 d δ : ℂ))) < 0 ↔
       ∃ x : Fin n → ZMod p, x ≠ 0 ∧ aeval x h = 0 := by
   have hν := nuS_lt_NS_of_above hc hδ
-  rw [order_sS_neg_iff hrat hc (by omega) (by omega) hF hFZ,
+  rw [order_sS_neg_iff hrat hc hδ.ne' hν.ne hF hFZ,
     ← two_le_S1_iff (constantCoeff_of_homogeneous hc.h_homogeneous hc.one_le_delta)]
   exact apply_native (Φ := fun n delta nuS NS p mu S1 =>
     n < delta → nuS < NS → (series_pole_over_at mu nuS NS p ↔ 2 ≤ S1)) habove hc hδ hν
@@ -353,7 +365,7 @@ theorem everyprime_of_native (hrat : Qpp.Igusa.thm_igusa_rational.statement)
     (hν : nuS n k0 d < NS k0 d δ) (F : ℂ → ℂ) (hF : MeromorphicOn F Set.univ)
     (hFZ : Set.EqOn F (zeta0 p n (h ^ k0 * (1 + e) + g + t)) {s | 0 < s.re}) :
     meromorphicOrderAt F (-((nuS n k0 d : ℂ) / (NS k0 d δ : ℂ))) < 0 := by
-  rw [order_sS_neg_iff hrat hc (by omega) (by omega) hF hFZ]
+  rw [order_sS_neg_iff hrat hc hδ.ne hν.ne hF hFZ]
   exact apply_native (Φ := fun n delta nuS NS p mu S1 =>
     delta < n → nuS < NS → series_pole_over_at mu nuS NS p) hevery hc hδ hν
 

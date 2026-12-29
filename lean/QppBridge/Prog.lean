@@ -4,6 +4,7 @@ public import QppBridge.Pair
 public import QppBridge.Box
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The bridge of the program atom
@@ -48,8 +49,8 @@ theorem exists_indep_iff (F : Set V) (hF : F.Nonempty) (d : ℕ) :
     apply Submodule.finrank_mono
     rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    have := vsub_mem_vectorSpan ℚ (hp (j + 1) (by omega)) (hp 0 (Nat.zero_le _))
-    rw [SetLike.mem_coe]; simpa only [vsub_eq_sub] using this
+    have := vsub_mem_vectorSpan ℚ (hp (j + 1) (by (exact_mod_cast (show (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑d : ℚ) by linear_combination (by exact_mod_cast (j).isLt : (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑d : ℚ)))))) (hp 0 (Nat.zero_le _))
+    rw [SetLike.mem_coe]; simp only [vsub_eq_sub] at this; exact this
   · intro hd
     obtain ⟨x0, hx0⟩ := hF
     rw [vectorSpan_eq_span_vsub_set_right ℚ hx0] at hd
@@ -61,7 +62,7 @@ theorem exists_indep_iff (F : Set V) (hF : F.Nonempty) (d : ℕ) :
     let e : Fin d ↪ b := (Fin.castLEEmb hd).trans (Fintype.equivFin b).symm.toEmbedding
     have hv : ∀ j : Fin d, ∃ q ∈ F, q - x0 = (e j : V) := fun j => by
       obtain ⟨q, hq, h⟩ := hbW (e j).2
-      exact ⟨q, hq, by simpa only [vsub_eq_sub] using h⟩
+      exact ⟨q, hq, by simp only [vsub_eq_sub] at h; exact h⟩
     choose q hqF hq using hv
     let p : ℕ → V := fun j => match j with
       | 0 => x0
@@ -121,7 +122,7 @@ theorem linIndep_iff (d : Count) (p : Count0 → Idx k → Mass0) :
     have hy : ∀ j : Fin d.toNat, (y (Count.ofNatSucc j.1)).toRat = g j := fun j => by
       show (Bal.ofRat _).toRat = _
       rw [Bal.toRat_ofRat]
-      have e : (Count.ofNatSucc j.1).toNat - 1 = j.1 := by rw [Count.toNat_ofNatSucc]; omega
+      have e : (Count.ofNatSucc j.1).toNat - 1 = j.1 := by rw [Count.toNat_ofNatSucc]; (exact_mod_cast (show (↑((↑j : ℕ) + (1 : ℕ) - (1 : ℕ)) : ℚ) = (↑(↑j : ℕ) : ℚ) by refine le_antisymm ?_ ?_; (rcases le_total ((1 : ℕ)) ((↑j : ℕ) + (1 : ℕ)) with hk1 | hk1; (linear_combination (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) + (1 : ℕ) - (1 : ℕ)) : ℚ) = (↑(↑j : ℕ) : ℚ) + (1 : ℚ) - (1 : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑(↑j : ℕ) : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑((↑j : ℕ) + (1 : ℕ) - (1 : ℕ)) : ℚ) = (0 : ℚ)))); (rcases le_total ((1 : ℕ)) ((↑j : ℕ) + (1 : ℕ)) with hk1 | hk1; (linear_combination -(by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) + (1 : ℕ) - (1 : ℕ)) : ℚ) = (↑(↑j : ℕ) : ℚ) + (1 : ℚ) - (1 : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑((↑j : ℕ) + (1 : ℕ) - (1 : ℕ)) : ℚ)) + (by exact_mod_cast hk1 : (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (1 : ℚ))))))
       rw [dite_eq_left (by rw [e]; exact j.2)]
       congr 1; exact Fin.ext e
     have hk := h y (fun i => by
@@ -142,10 +143,10 @@ theorem linIndep_iff (d : Count) (p : Count0 → Idx k → Mass0) :
       exact this)
     have hj' : j.toNat - 1 < d.toNat := by
       rw [Count0.toNat_le, Count0.toNat_of, Count0.toNat_of] at hj; have := Count.toNat_pos j
-      show j.toNat - 1 < d.toNat; omega
+      show j.toNat - 1 < d.toNat; (exact_mod_cast (show (↑(j.toNat - (1 : ℕ)) : ℚ) < (↑d.toNat : ℚ) by rcases le_total ((1 : ℕ)) (j.toNat) with hk1 | hk1; (linear_combination (by exact_mod_cast hj : (↑j.toNat : ℚ) ≤ (↑d.toNat : ℚ)) + (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑(j.toNat - (1 : ℕ)) : ℚ) = (↑j.toNat : ℚ) - (1 : ℚ))); (linear_combination (by exact_mod_cast hj : (↑j.toNat : ℚ) ≤ (↑d.toNat : ℚ)) + (by exact_mod_cast this : (0 : ℚ) + (1 : ℚ) ≤ (↑j.toNat : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑(j.toNat - (1 : ℕ)) : ℚ) = (0 : ℚ)))))
     have := hg ⟨j.toNat - 1, hj'⟩
     have e : Count.ofNatSucc (j.toNat - 1) = j :=
-      Count.toNat_inj (by rw [Count.toNat_ofNatSucc]; have := Count.toNat_pos j; omega)
+      Count.toNat_inj (by rw [Count.toNat_ofNatSucc]; have := Count.toNat_pos j; (exact_mod_cast (show (↑(j.toNat - (1 : ℕ)) : ℚ) + (1 : ℚ) = (↑j.toNat : ℚ) by refine le_antisymm ?_ ?_; (rcases le_total ((1 : ℕ)) (j.toNat) with hk1 | hk1; (linear_combination (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑(j.toNat - (1 : ℕ)) : ℚ) = (↑j.toNat : ℚ) - (1 : ℚ))); (linear_combination (by exact_mod_cast this : (0 : ℚ) + (1 : ℚ) ≤ (↑j.toNat : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑(j.toNat - (1 : ℕ)) : ℚ) = (0 : ℚ)))); (rcases le_total ((1 : ℕ)) (j.toNat) with hk1 | hk1; (linear_combination -(by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑(j.toNat - (1 : ℕ)) : ℚ) = (↑j.toNat : ℚ) - (1 : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑(j.toNat - (1 : ℕ)) : ℚ)) + (by exact_mod_cast hk1 : (↑j.toNat : ℚ) ≤ (1 : ℚ)))))))
     simp only [e] at this
     rw [Bal.tie_iff, Bal.toRat_level]; exact this
 
@@ -167,7 +168,7 @@ theorem affIndep_iff (hF : ∀ x, F x ↔ Idx.map Mass0.toRat x ∈ F') (d : Cou
   induction d using Count0.cases' with
   | h0 =>
     have : IsEmpty (Fin (Count0.toNat 0)) := ⟨fun j => Nat.not_lt_zero _ j.2⟩
-    exact iff_of_true trivial linearIndependent_empty_type
+    exact iff_of_true True.intro linearIndependent_empty_type
   | hs d => exact linIndep_iff d p
 
 theorem readPts_unmap (P : ℕ → Fin k.toNat → ℚ) (j : ℕ) (hj : ∀ t, 0 ≤ P j t) :
@@ -202,14 +203,14 @@ theorem faceDim_iff (hne : F'.Nonempty) (d : Count0) :
     constructor
     · intro h
       by_contra hlt
-      have := h (Count0.ofNat (d.toNat + 1)) (by rw [Count0.toNat_lt, Count0.toNat_ofNat]; omega)
+      have := h (Count0.ofNat (d.toNat + 1)) (by rw [Count0.toNat_lt, Count0.toNat_ofNat]; (exact_mod_cast (show (↑d.toNat : ℚ) < (↑d.toNat : ℚ) + (1 : ℚ) by linear_combination)))
       rw [← not_exists, exists_affIndep_iff F F' hF hF0 hne, Count0.toNat_ofNat] at this
-      omega
+      (exfalso; exact absurd (show (0 : ℚ) < 0 by linear_combination (by exact_mod_cast (not_le.mp hlt) : (↑d.toNat : ℚ) + (1 : ℚ) ≤ (↑(finrank ℚ ↥(vectorSpan ℚ F')) : ℚ)) + (by exact_mod_cast (not_le.mp this) : (↑(finrank ℚ ↥(vectorSpan ℚ F')) : ℚ) + (1 : ℚ) ≤ (↑d.toNat : ℚ) + (1 : ℚ))) (lt_irrefl 0))
     · intro h e he p hp
       have := (exists_affIndep_iff F F' hF hF0 hne e).1 ⟨p, hp⟩
       rw [Count0.toNat_lt] at he
-      omega
-  rw [h2]; omega
+      (exfalso; exact absurd (show (0 : ℚ) < 0 by linear_combination (by exact_mod_cast h : (↑(finrank ℚ ↥(vectorSpan ℚ F')) : ℚ) ≤ (↑d.toNat : ℚ)) + (by exact_mod_cast he : (↑d.toNat : ℚ) + (1 : ℚ) ≤ (↑e.toNat : ℚ)) + (by exact_mod_cast this : (↑e.toNat : ℚ) ≤ (↑(finrank ℚ ↥(vectorSpan ℚ F')) : ℚ))) (lt_irrefl 0))
+  rw [h2]; exact and_comm.trans (eq_comm.trans Nat.eq_iff_le_and_ge).symm
 
 end Face
 
@@ -253,7 +254,7 @@ theorem isProg_iff (S : (Idx k → Mass0) → Prop) (c : (Idx k → Mass0) → M
         rintro _ ⟨y, hy, rfl⟩
         obtain ⟨hSy, e⟩ := back y hy
         have := Mass0.toRat_le.1 (hlow _ hSy)
-        rwa [hc, e] at this
+        rw [hc, e] at this; exact this
       · rintro ⟨⟨y, hy, hcy⟩, hlow⟩
         obtain ⟨hSy, e⟩ := back y hy
         refine ⟨⟨_, hSy, Mass0.toRat_eq.2 (by rw [hc, e, hcy])⟩, fun x hx => ?_⟩
@@ -283,7 +284,7 @@ theorem isProg_iff (S : (Idx k → Mass0) → Prop) (c : (Idx k → Mass0) → M
       refine ⟨hP, Count0.ofNat (m.toNat - 1), (faceDim_iff _ _ hface hface0 hne _).2 ?_, ?_⟩
       · rw [Count0.toNat_ofNat]; exact h2
       · rw [Count0.toNat_eq, Count0.toNat_of, Count0.toNat_add, Count0.toNat_one, Count0.toNat_ofNat]
-        have := Count.toNat_pos m; omega
+        have := Count.toNat_pos m; (exact_mod_cast (show (↑m.toNat : ℚ) = (↑(m.toNat - (1 : ℕ)) : ℚ) + (1 : ℚ) by refine le_antisymm ?_ ?_; (rcases le_total ((1 : ℕ)) (m.toNat) with hk1 | hk1; (linear_combination -(by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑(m.toNat - (1 : ℕ)) : ℚ) = (↑m.toNat : ℚ) - (1 : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑(m.toNat - (1 : ℕ)) : ℚ)) + (by exact_mod_cast hk1 : (↑m.toNat : ℚ) ≤ (1 : ℚ)))); (rcases le_total ((1 : ℕ)) (m.toNat) with hk1 | hk1; (linear_combination (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑(m.toNat - (1 : ℕ)) : ℚ) = (↑m.toNat : ℚ) - (1 : ℚ))); (linear_combination (by exact_mod_cast this : (0 : ℚ) + (1 : ℚ) ≤ (↑m.toNat : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑(m.toNat - (1 : ℕ)) : ℚ) = (0 : ℚ))))))
 
 /-- `isProg_iff` with the feasible set of Mathlib given by its predicate `p`, as a generated program states it: the
 side conditions read `p` at a point, with no membership. -/

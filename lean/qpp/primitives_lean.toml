@@ -7,7 +7,7 @@
 #
 # The kernel target of the modules: `kernel` gives the constants of each primitive over the kernel words
 # (qpp/lean/QppKernel/Words.lean) and Lean core, against which the statements of the modules (QppModules, namespace
-# Qpp.Modules) are checked; `constants` stays the table of the statements over Mathlib (the examples, QppExamples).
+# Qpp.Modules) are checked; `constants` stays the table of the statements over Mathlib (the examples).
 # A numeral of Lean is a literal of `Nat` read as a count or a mass (`OfNat`), and a numeral exponent is `NatPow`
 # (qpp/lean/QppKernel/Words.lean). A row with no `kernel` key is not read over the kernel.
 

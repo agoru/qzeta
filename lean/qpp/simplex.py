@@ -1,13 +1,10 @@
 """Exact linear algebra and linear programming over Q: Gauss, ranks and kernels, an exact two-phase
-simplex with Bland's rule that returns an optimal point and its multipliers or a Farkas certificate, the implicit
-equalities and the extreme rays of small polyhedra, lattice points by branch and bound, and lattice bases of
-subspaces (Hermite normal form).
+simplex with Bland's rule that returns an optimal point and its multipliers or a Farkas certificate, and the implicit
+equalities and the dimension of a polyhedron.
 
 A polyhedron is given by rows: ge = [(a, b)] for a.x >= b and eq = [(a, b)] for a.x = b, a a list of rationals.
 """
 from fractions import Fraction
-from itertools import combinations
-from math import floor, ceil, gcd
 
 F = Fraction
 
@@ -264,17 +261,6 @@ def check_optimal(c, ge, eq, x, y_ge, y_eq):
     return sum((F(y) * F(b) for y, (_, b) in zip(list(y_ge) + list(y_eq), list(ge) + list(eq))), F(0)) == dot(c, x)
 
 
-def check_farkas(ge, eq, y_ge, y_eq, k):
-    """{a.x >= b, a.x = b} is empty: y_ge >= 0, sum y a = 0, sum y b > 0 (Farkas' lemma)"""
-    if any(F(v) < 0 for v in y_ge):
-        return False
-    rows = list(ge) + list(eq)
-    ys = list(y_ge) + list(y_eq)
-    if any(sum((F(y) * F(a[j]) for y, (a, _) in zip(ys, rows)), F(0)) != 0 for j in range(k)):
-        return False
-    return sum((F(y) * F(b) for y, (_, b) in zip(ys, rows)), F(0)) > 0
-
-
 def feasible(ge, eq, k):
     r = lp_min([0] * k, ge, eq, k)
     return r.x if r.status == 'optimal' else None
@@ -305,165 +291,5 @@ def dimension(ge, eq, k):
     return k - rank([a for a, _ in eq] + [ge[i][0] for i in imp])
 
 
-def cone_rays(ge, eq, k):
-    """the extreme rays (primitive integer vectors) of the pointed cone {a.x >= 0, e.x = 0}"""
-    rows = [list(map(F, a)) for a, _ in ge]
-    eqs = [list(map(F, a)) for a, _ in eq]
-    base = rank(eqs)
-    need = k - 1 - base
-    if need < 0:
-        return []
-    out = []
-    seen = set()
-    for S in combinations(range(len(rows)), need) if need > 0 else [()]:
-        sub = eqs + [rows[i] for i in S]
-        if rank(sub) != k - 1:
-            continue
-        ker = kernel(sub, k)
-        if len(ker) != 1:
-            continue
-        v = ker[0]
-        for s in (1, -1):
-            d = [s * x for x in v]
-            if all(dot(a, d) >= 0 for a in rows):
-                p = primitive_int(d)
-                if tuple(p) not in seen:
-                    seen.add(tuple(p))
-                    out.append(p)
-    return out
-
-
-def primitive_int(v):
-    den = 1
-    for x in v:
-        den = den * F(x).denominator // gcd(den, F(x).denominator)
-    w = [int(F(x) * den) for x in v]
-    g = 0
-    for x in w:
-        g = gcd(g, abs(x))
-    return [F(x // g) for x in w] if g else [F(0)] * len(v)
-
-
-class SearchIncomplete(ArithmeticError):
-    """the branch and bound of integer_point reached its depth with no lattice point found: the polyhedron is not
-    shown to have none"""
-
-
-def integer_point(ge, eq, k, obj=None, depth=60, tree=False):
-    """a lattice point of the polyhedron, by branch and bound with exact LPs, or None when the polyhedron has none.
-
-    Each node solves the LP of obj (the zero form where obj is unbounded below on the node) and returns its optimum
-    if it is integral; else it branches on the first fractional coordinate t of the optimum, x_j <= floor t or
-    x_j >= ceil t, which splits the lattice points of the node between the two children (the child x_j >= ceil t
-    first). None is returned only when every branch ends in an infeasible LP, which proves that the polyhedron has
-    no lattice point; with tree=True the pair (point, None) or (None, the branching tree) is returned, the tree a
-    certificate of none (check_tree): a leaf {'farkas': [y_ge, y_eq]} certifies the emptiness of its
-    node (Farkas, over the rows of the node: those of the polyhedron, then the branch rows of the path), an inner
-    node {'var': j, 'c': c, 'le': ..., 'ge': ...} has the children x_j <= c and x_j >= c + 1. When no lattice point
-    is found and a branch was cut at the depth, SearchIncomplete is raised: the search then proves nothing."""
-    obj = obj if obj is not None else [F(0)] * k
-    zero = [F(0)] * k
-    cut = [False]
-
-    def node(g, e, d):
-        r = lp_min(obj, g, e, k)
-        if r.status == 'unbounded':  # the node is not empty: search it with the zero form
-            r = lp_min(zero, g, e, k)
-        if r.status == 'infeasible':
-            return None, dict(farkas=[list(r.farkas[0]), list(r.farkas[1])])
-        x = r.x
-        frac = next((j for j in range(k) if x[j].denominator != 1), None)
-        if frac is None:
-            return [F(v) for v in x], None
-        if d >= depth:
-            cut[0] = True
-            return None, None
-        lo, hi = floor(x[frac]), ceil(x[frac])
-        unit = [F(int(j == frac)) for j in range(k)]
-        pt, t_hi = node(g + [(unit, F(hi))], e, d + 1)
-        if pt is not None:
-            return pt, None
-        pt, t_lo = node(g + [([-u for u in unit], F(-lo))], e, d + 1)
-        if pt is not None:
-            return pt, None
-        if t_hi is None or t_lo is None:
-            return None, None
-        return None, {'var': frac, 'c': F(lo), 'le': t_lo, 'ge': t_hi}
-
-    pt, t = node(list(ge), list(eq), 0)
-    if pt is None and cut[0]:
-        raise SearchIncomplete('the lattice-point search did not finish at depth %d' % depth)
-    return (pt, t) if tree else pt
-
-
-def check_tree(t, ge, eq, k):
-    """the branching tree t certifies that {a.x >= b (ge), a.x = b (eq)} has no lattice point: every
-    leaf's multipliers certify the emptiness of its node (check_farkas over the node's rows), and every inner node
-    branches on x_j <= c or x_j >= c + 1 with c an integer, which partitions the lattice points of the node"""
-    if not isinstance(t, dict):
-        return False
-    if 'farkas' in t:
-        y_ge, y_eq = t['farkas']
-        return len(y_ge) == len(ge) and len(y_eq) == len(eq) and check_farkas(ge, eq, y_ge, y_eq, k)
-    j, c = t.get('var'), F(t.get('c', F(1, 2)))
-    if not (isinstance(j, int) and 0 <= j < k) or c.denominator != 1:
-        return False
-    unit = [F(int(i == j)) for i in range(k)]
-    return (check_tree(t.get('le'), list(ge) + [([-u for u in unit], -c)], eq, k)
-            and check_tree(t.get('ge'), list(ge) + [(unit, c + 1)], eq, k))
-
-
 # ---------------------------------------------------------------- lattices
 
-def hnf_rows(M):
-    """the Hermite normal form (row style) of an integer matrix, with the unimodular transform: (H, U), H = U M"""
-    A = [list(map(int, r)) for r in M]
-    m = len(A)
-    n = len(A[0]) if A else 0
-    U = [[int(i == j) for j in range(m)] for i in range(m)]
-    r = 0
-    for c in range(n):
-        # gcd elimination on column c among rows r..m-1
-        while True:
-            nz = [i for i in range(r, m) if A[i][c] != 0]
-            if not nz:
-                break
-            p = min(nz, key=lambda i: abs(A[i][c]))
-            A[r], A[p] = A[p], A[r]
-            U[r], U[p] = U[p], U[r]
-            done = True
-            for i in range(r + 1, m):
-                if A[i][c]:
-                    q = A[i][c] // A[r][c]
-                    A[i] = [x - q * y for x, y in zip(A[i], A[r])]
-                    U[i] = [x - q * y for x, y in zip(U[i], U[r])]
-                    if A[i][c]:
-                        done = False
-            if done:
-                break
-        if r < m and A[r][c] != 0:
-            if A[r][c] < 0:
-                A[r] = [-x for x in A[r]]
-                U[r] = [-x for x in U[r]]
-            r += 1
-        if r == m:
-            break
-    return A, U
-
-
-def lattice_basis_of_kernel(rows, n):
-    """an integer basis of Z^n intersected with {x: r.x = 0}, extended by integer vectors to a basis of Z^n:
-    (kernel basis, complement), by the column Hermite form of the rows"""
-    rows = [primitive_int(r) for r in rows if any(F(x) != 0 for x in r)]
-    if not rows:
-        return [[F(int(i == j)) for j in range(n)] for i in range(n)], []
-    # column operations on M (rows x n) = row operations on M^T
-    MT = [[int(rows[i][j]) for i in range(len(rows))] for j in range(n)]
-    H, U = hnf_rows(MT)  # H = U M^T, so M U^T has columns ... ; columns of U^T are the new basis of Z^n
-    rk = sum(1 for r in H if any(r))
-    basis = [list(map(F, U[i])) for i in range(n)]
-    # rows of H that vanish correspond to basis vectors in the kernel
-    ker = [basis[i] for i in range(n) if not any(H[i])]
-    comp = [basis[i] for i in range(n) if any(H[i])]
-    assert len(ker) == n - rk
-    return ker, comp

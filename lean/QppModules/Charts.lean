@@ -59,11 +59,11 @@ theorem lem_chart_core_residue : lem_chart_core_residue.statement := by
   obtain ⟨q_2, hx_2⟩ := id h_2
   rcases em (q ≤ q_2) with hc1 | hc1
   · rcases em (q_2 ≤ q) with hc2 | hc2
-    · first | nlinarith [(show (x : ℚ) ≤ (y : ℚ) + (D : ℚ) by exact_mod_cast h_3), (show (y : ℚ) ≤ (x : ℚ) + (D : ℚ) by exact_mod_cast h_4)] 
+    · exact Nat.le_antisymm (by exact_mod_cast (by linear_combination (by exact_mod_cast hx : (x : ℚ) = (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by exact_mod_cast hc1 : (q : ℚ) ≤ (q_2 : ℚ)) + mul_le_mul_of_nonneg_left (by exact_mod_cast hc1 : (q : ℚ) ≤ (q_2 : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hx_2 : (y : ℚ) = (q_2 : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) : (x : ℚ) ≤ (y : ℚ))) (by exact_mod_cast (by linear_combination (by exact_mod_cast hx_2 : (y : ℚ) = (q_2 : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by exact_mod_cast hc2 : (q_2 : ℚ) ≤ (q : ℚ)) + mul_le_mul_of_nonneg_left (by exact_mod_cast hc2 : (q_2 : ℚ) ≤ (q : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hx : (x : ℚ) = (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) : (y : ℚ) ≤ (x : ℚ)))
     · have hn2 : q < q_2 := (not_le.mp hc2)
-      first | nlinarith [(show (x : ℚ) ≤ (y : ℚ) + (D : ℚ) by exact_mod_cast h_3), (show (y : ℚ) ≤ (x : ℚ) + (D : ℚ) by exact_mod_cast h_4)] 
+      exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast h_4 : (y : ℚ) ≤ (x : ℚ) + (D : ℚ)) + (by exact_mod_cast hx : (x : ℚ) = (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by exact_mod_cast hn2 : (q : ℚ) + 1 ≤ (q_2 : ℚ)) + mul_le_mul_of_nonneg_left (by exact_mod_cast hn2 : (q : ℚ) + 1 ≤ (q_2 : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hx_2 : (y : ℚ) = (q_2 : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
   · have hn1 : q_2 < q := (not_le.mp hc1)
-    first | nlinarith [(show (x : ℚ) ≤ (y : ℚ) + (D : ℚ) by exact_mod_cast h_3), (show (y : ℚ) ≤ (x : ℚ) + (D : ℚ) by exact_mod_cast h_4)] 
+    exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast h_3 : (x : ℚ) ≤ (y : ℚ) + (D : ℚ)) + (by exact_mod_cast hx_2 : (y : ℚ) = (q_2 : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by exact_mod_cast hn1 : (q_2 : ℚ) + 1 ≤ (q : ℚ)) + mul_le_mul_of_nonneg_left (by exact_mod_cast hn1 : (q_2 : ℚ) + 1 ≤ (q : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hx : (x : ℚ) = (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (v : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
 
 /-- The statement of lem:chart(core lex), modules/charts/charts.qpp:30: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_lex.statement : Prop :=
@@ -74,7 +74,7 @@ theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
   intro k n D lam v u w h_1 h_2 h_3
   induction k with
   | zero =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro j
       have h_1_j := h_1 j
@@ -91,17 +91,17 @@ theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
         intro hi2
         obtain ⟨q_3, hx_3⟩ := id h_2_i
         obtain ⟨q_4, hx_4⟩ := id h_3_i
-        first | linarith 
+        exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hi1 : (lam j : ℚ) ≤ (0 : ℚ)) + (by exact_mod_cast hi2 : (lam i : ℚ) < (lam j : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((lam i) : ℕ) : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
       have hw2 : (u j ≤ w j + D j) ∧ (w j ≤ u j + D j) := by
         refine ⟨?_, ?_⟩
         · ((have hr := h_1 j hw1; obtain ⟨hx_3, hx_4⟩ := hr))
-          first | (exact hx_3) 
+          exact hx_3
         · ((have hr := h_1 j hw1; obtain ⟨hx_3, hx_4⟩ := hr))
-          first | (exact hx_4) 
+          exact hx_4
       obtain ⟨hx_3, hx_4⟩ := hw2
-      first | exact lem_chart_core_residue (u j) (w j) (v j) (D j) (by first | exact_mod_cast h_2_j ) (by first | exact_mod_cast h_3_j ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast hx_4 ) 
+      exact (lem_chart_core_residue (u j) (w j) (v j) (D j) (by (exact_mod_cast h_2_j)) (by (exact_mod_cast h_3_j)) (by (exact_mod_cast hx_3)) (by (exact_mod_cast hx_4)))
   | succ k ih_k =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro j
       have h_1_j := h_1 j
@@ -120,15 +120,15 @@ theorem lem_chart_core_lex : lem_chart_core_lex.statement := by
         intro hi4
         obtain ⟨q_3, hx_3⟩ := id h_2_i
         obtain ⟨q_4, hx_4⟩ := id h_3_i
-        first | (first | omega ) 
+        exact ih_k i (by exact_mod_cast (by linear_combination (by exact_mod_cast hi3 : (lam j : ℚ) ≤ (k : ℚ) + (1 : ℚ)) + (by exact_mod_cast hi4 : (lam i : ℚ) + 1 ≤ (lam j : ℚ)) : (lam i : ℚ) ≤ (k : ℚ)))
       have hw4 : (u j ≤ w j + D j) ∧ (w j ≤ u j + D j) := by
         refine ⟨?_, ?_⟩
         · ((have hr := h_1 j hw3; obtain ⟨hx_3, hx_4⟩ := hr))
-          first | (exact hx_3) 
+          exact hx_3
         · ((have hr := h_1 j hw3; obtain ⟨hx_3, hx_4⟩ := hr))
-          first | (exact hx_4) 
+          exact hx_4
       obtain ⟨hx_3, hx_4⟩ := hw4
-      first | exact lem_chart_core_residue (u j) (w j) (v j) (D j) (by first | exact_mod_cast h_2_j ) (by first | exact_mod_cast h_3_j ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast hx_4 ) 
+      exact (lem_chart_core_residue (u j) (w j) (v j) (D j) (by (exact_mod_cast h_2_j)) (by (exact_mod_cast h_3_j)) (by (exact_mod_cast hx_3)) (by (exact_mod_cast hx_4)))
 
 /-- The statement of lem:chart(core divide), modules/charts/charts.qpp:31: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_divide.statement : Prop :=
@@ -138,12 +138,12 @@ def lem_chart_core_divide.statement : Prop :=
 theorem lem_chart_core_divide : lem_chart_core_divide.statement := by
   intro x D
   have hw1 : ∃ q : ℕ, ((q : ℚ) ≤ (x : ℚ) / ((D : ℚ) + (1 : ℚ))) ∧ ((x : ℚ) / ((D : ℚ) + (1 : ℚ)) < (q : ℚ) + (1 : ℚ)) := by
-    exact fact_floor_core.holds ((x : ℚ) / ((D : ℚ) + (1 : ℚ))) (by first | exact (div_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (by norm_num))) )
+    exact fact_floor_core.holds ((x : ℚ) / ((D : ℚ) + (1 : ℚ))) (by (exact (div_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (by norm_num)))))
   obtain ⟨q, ⟨hx, hx_2⟩⟩ := hw1
   have hw2 : q * (D + (1 : ℕ)) ≤ x := by
-    first | (((skip)) <;> ((skip)) <;> (first | rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)] ) <;> push_cast <;> (first | linarith [((le_div_iff₀ (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num)))).1 hx), ((div_lt_iff₀ (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num)))).1 hx_2), (show (0 : ℚ) ≤ (q : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (D : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (x : ℚ) from Nat.cast_nonneg _)] )) 
+    exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left hx (add_nonneg (by norm_num : (0 : ℚ) ≤ 1) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ))) + ((x : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (D : ℚ)) (by norm_num : (0 : ℚ) < (1 : ℚ))))) : (q : ℚ) * ((D : ℚ) + (1 : ℚ)) ≤ (x : ℚ))
   have hw3 : x < q * (D + (1 : ℕ)) + D + (1 : ℕ) := by
-    first | (((skip)) <;> ((skip)) <;> (first | rw [← Nat.cast_lt (α := ℚ)] ) <;> push_cast <;> (first | linarith [(show (q : ℚ) * ((D : ℚ) + (1 : ℚ)) ≤ (x : ℚ) by exact_mod_cast hw2), ((le_div_iff₀ (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num)))).1 hx), ((div_lt_iff₀ (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (by norm_num)))).1 hx_2), (show (0 : ℚ) ≤ (x : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (q : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (D : ℚ) from Nat.cast_nonneg _)] )) 
+    exact_mod_cast (by linear_combination mul_lt_mul_of_pos_left hx_2 (add_pos_of_pos_of_nonneg (by norm_num : (0 : ℚ) < 1) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((D : ℕ) : ℚ))) + (-(x : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (D : ℚ) + (1 : ℚ) from (add_pos_of_nonneg_of_pos ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (D : ℚ)) (by norm_num : (0 : ℚ) < (1 : ℚ))))) : (x : ℚ) < (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (D : ℚ) + (1 : ℚ))
   refine ⟨(max (x - q * (D + (1 : ℕ))) 0), ?_⟩
   refine ⟨?_, ?_⟩
   · exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (x : ℚ) + 1 ≤ (q : ℚ) * ((D : ℚ) + (1 : ℚ)) + (D : ℚ) + (1 : ℚ)) + (-(1 : ℚ)) * ((-(1 : ℚ)) * (by exact_mod_cast (show (max (x - q * (D + (1 : ℕ))) 0) + (q * (D + (1 : ℕ))) = x from (congrArg (· + (q * (D + (1 : ℕ)))) (max_eq_left (Nat.zero_le (x - (q * (D + (1 : ℕ))))))).trans (Nat.sub_add_cancel (by exact_mod_cast hw2 : (q * (D + (1 : ℕ))) ≤ x))) : (((max (x - q * (D + (1 : ℕ))) 0) : ℕ) : ℚ) + ((q : ℚ) * ((D : ℚ) + (1 : ℚ))) = (x : ℚ))) : (((max (x - q * (D + (1 : ℕ))) 0) : ℕ) : ℚ) ≤ (D : ℚ))
@@ -166,9 +166,9 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
     have hw2 : ∀ (j : Fin n), ∃ x : ℕ, (x ≤ D j) ∧ (∃ q : ℕ, u j = q * (D j + (1 : ℕ)) + x) := by
       intro j
       have hi1_j := hi1 j
-      (have hi2_1_j := (hi2).1 j)
+      ((have hi2_1_j := (hi2).1 j))
       have hx_j := hx j
-      first | exact lem_chart_core_divide (u j) (D j) 
+      exact lem_chart_core_divide (u j) (D j)
     have hw3 : ∃ v : Exponent n, ∀ (j : Fin n), (v j ≤ D j) ∧ (∃ q : ℕ, u j = q * (D j + (1 : ℕ)) + v j) := by
       exact ⟨fun j => (hw2 j).choose, fun j => (hw2 j).choose_spec⟩
     obtain ⟨v, hx_4⟩ := hw3
@@ -177,21 +177,21 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
     · intro i
       have hw2_i := hw2 i
       have hi1_i := hi1 i
-      (have hi2_1_i := (hi2).1 i)
+      ((have hi2_1_i := (hi2).1 i))
       have hx_i := hx i
       have hx_4_i := hx_4 i
       obtain ⟨x, ⟨hx_5, ⟨q, hx_6⟩⟩⟩ := id hw2_i
       obtain ⟨hx_7, ⟨q_2, hx_8⟩⟩ := id hx_4_i
-      first | (exact (hx_4_i).1) 
+      exact (hx_4_i).1
     · intro j
       have hw2_j := hw2 j
       have hi1_j := hi1 j
-      (have hi2_1_j := (hi2).1 j)
+      ((have hi2_1_j := (hi2).1 j))
       have hx_j := hx j
       have hx_4_j := hx_4 j
       obtain ⟨x, ⟨hx_5, ⟨q, hx_6⟩⟩⟩ := id hw2_j
       obtain ⟨hx_7, ⟨q_2, hx_8⟩⟩ := id hx_4_j
-      first | (exact (hx_4_j).2) 
+      exact (hx_4_j).2
   have hw4 : ∀ u w v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ (S u = s) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G w : ℚ) ≤ e) ∧ (S w = s) ∧ (∀ (i : Fin n), v i ≤ D i) ∧ (∀ (j : Fin n), ∃ q : ℕ, u j = q * (D j + (1 : ℕ)) + v j) ∧ (∀ (j : Fin n), ∃ q : ℕ, w j = q * (D j + (1 : ℕ)) + v j)) → (∀ (i : Fin n), u i = w i) := by
     intro u
     intro w
@@ -199,38 +199,38 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
     intro hi3
     intro i
     have hi1_i := hi1 i
-    (have hi3_1_i := (hi3).1 i)
-    (have hi3_2_2_2_1_i := (hi3).2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_1_i := (hi3).2.2.2.2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_2_1_i := (hi3).2.2.2.2.2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_2_2_i := (hi3).2.2.2.2.2.2.2.2 i)
+    ((have hi3_1_i := (hi3).1 i))
+    ((have hi3_2_2_2_1_i := (hi3).2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_1_i := (hi3).2.2.2.2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_2_1_i := (hi3).2.2.2.2.2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_2_2_i := (hi3).2.2.2.2.2.2.2.2 i))
     obtain ⟨hx, hx_2, hx_3, hx_4, hx_5, hx_6, hx_7, hx_8, hx_9⟩ := id hi3
     obtain ⟨q, hx_10⟩ := id hi3_2_2_2_2_2_2_2_1_i
     obtain ⟨q_2, hx_11⟩ := id hi3_2_2_2_2_2_2_2_2_i
     ((have hr := hw1 u ⟨hx, hx_2, hx_3⟩; obtain ⟨v_2, ⟨hx_12, hx_13⟩⟩ := hr))
     ((have hr_2 := hw1 w ⟨hx_4, hx_5, hx_6⟩; obtain ⟨v_3, ⟨hx_14, hx_15⟩⟩ := hr_2))
-    (have hx_i := hx i)
-    (have hx_4_i := hx_4 i)
-    (have hx_7_i := hx_7 i)
-    (have hx_8_i := hx_8 i)
-    (have hx_9_i := hx_9 i)
-    (have hi3_1_i_2 := (hi3).1 i)
-    (have hi3_2_2_2_1_i_2 := (hi3).2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_1_i_2 := (hi3).2.2.2.2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_2_1_i_2 := (hi3).2.2.2.2.2.2.2.1 i)
-    (have hi3_2_2_2_2_2_2_2_2_i_2 := (hi3).2.2.2.2.2.2.2.2 i)
-    (have hx_12_i := hx_12 i)
-    (have hx_13_i := hx_13 i)
-    (have hx_14_i := hx_14 i)
-    (have hx_15_i := hx_15 i)
+    ((have hx_i := hx i))
+    ((have hx_4_i := hx_4 i))
+    ((have hx_7_i := hx_7 i))
+    ((have hx_8_i := hx_8 i))
+    ((have hx_9_i := hx_9 i))
+    ((have hi3_1_i_2 := (hi3).1 i))
+    ((have hi3_2_2_2_1_i_2 := (hi3).2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_1_i_2 := (hi3).2.2.2.2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_2_1_i_2 := (hi3).2.2.2.2.2.2.2.1 i))
+    ((have hi3_2_2_2_2_2_2_2_2_i_2 := (hi3).2.2.2.2.2.2.2.2 i))
+    ((have hx_12_i := hx_12 i))
+    ((have hx_13_i := hx_13 i))
+    ((have hx_14_i := hx_14 i))
+    ((have hx_15_i := hx_15 i))
     have hw5 : ∀ (j : Fin n), (∀ (i : Fin n), (lam i < lam j) → (u i = w i)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j)) := by
       intro j
       have hi1_j := hi1 j
-      (have hi3_1_j := (hi3).1 j)
-      (have hi3_2_2_2_1_j := (hi3).2.2.2.1 j)
-      (have hi3_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.1 j)
-      (have hi3_2_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.2.1 j)
-      (have hi3_2_2_2_2_2_2_2_2_j := (hi3).2.2.2.2.2.2.2.2 j)
+      ((have hi3_1_j := (hi3).1 j))
+      ((have hi3_2_2_2_1_j := (hi3).2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_2_2_j := (hi3).2.2.2.2.2.2.2.2 j))
       have hx_j := hx j
       have hx_4_j := hx_4 j
       have hx_7_j := hx_7 j
@@ -255,7 +255,7 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
         obtain ⟨q_13, hx_26⟩ := id hx_13_j
         obtain ⟨q_14, hx_27⟩ := id hx_15_j
         ((have hr := hi1 j u w ⟨hi4, hx, hx_4, hx_2, hx_5, hx_3, hx_6⟩; obtain ⟨hx_28, hx_29⟩ := hr))
-        first | (exact hx_28) 
+        exact hx_28
       · obtain ⟨q_3, hx_16⟩ := id hx_8_i
         obtain ⟨q_4, hx_17⟩ := id hx_9_i
         obtain ⟨q_5, hx_18⟩ := id hi3_2_2_2_2_2_2_2_1_i_2
@@ -269,48 +269,59 @@ theorem lem_chart_core_lexcount : lem_chart_core_lexcount.statement := by
         obtain ⟨q_13, hx_26⟩ := id hx_13_j
         obtain ⟨q_14, hx_27⟩ := id hx_15_j
         ((have hr := hi1 j u w ⟨hi4, hx, hx_4, hx_2, hx_5, hx_3, hx_6⟩; obtain ⟨hx_28, hx_29⟩ := hr))
-        first | (exact hx_29) 
+        exact hx_29
     have hw6 : lam i ≤ lam i := by
       exact_mod_cast (by linear_combination : (lam i : ℚ) ≤ (lam i : ℚ))
     have hw7 : ∀ (j : Fin n), (lam j ≤ lam i) → (u j = w j) := by
-      first
-        | (first | exact lem_chart_core_lex (lam i) n D lam v u w (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast (hi3).2.2.2.2.2.2.2.1 ) (by first | exact_mod_cast (hi3).2.2.2.2.2.2.2.2 ) )
-        
+      intro j
+      have hw5_j := hw5 j
+      have hi1_j := hi1 j
+      ((have hi3_1_j := (hi3).1 j))
+      ((have hi3_2_2_2_1_j := (hi3).2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_2_1_j := (hi3).2.2.2.2.2.2.2.1 j))
+      ((have hi3_2_2_2_2_2_2_2_2_j := (hi3).2.2.2.2.2.2.2.2 j))
+      have hx_j := hx j
+      have hx_4_j := hx_4 j
+      have hx_7_j := hx_7 j
+      have hx_8_j := hx_8 j
+      have hx_9_j := hx_9 j
+      have hx_12_j := hx_12 j
+      have hx_13_j := hx_13 j
+      have hx_14_j := hx_14 j
+      have hx_15_j := hx_15 j
+      intro hi5
+      exact (lem_chart_core_lex (lam i) n D lam v u w (by (exact_mod_cast hw5)) (by (exact_mod_cast (hi3).2.2.2.2.2.2.2.1)) (by (exact_mod_cast (hi3).2.2.2.2.2.2.2.2))) j hi5
     obtain ⟨q_3, hx_16⟩ := id hx_8_i
     obtain ⟨q_4, hx_17⟩ := id hx_9_i
     obtain ⟨q_5, hx_18⟩ := id hi3_2_2_2_2_2_2_2_1_i_2
     obtain ⟨q_6, hx_19⟩ := id hi3_2_2_2_2_2_2_2_2_i_2
     obtain ⟨q_7, hx_20⟩ := id hx_13_i
     obtain ⟨q_8, hx_21⟩ := id hx_15_i
-    (have hr := hw7 i hw6)
-    first | (exact hr) 
+    ((have hr := hw7 i hw6))
+    exact hr
   have hw8 : (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (∑ v ∈ Finset.Icc 0 D, (if ∀ (i : Fin n), v i ≤ D i then (1 : ℚ) else 0)) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    (norm_cast0)
+    ((norm_cast0))
     refine Finset.card_le_card_of_forall_subsingleton (fun (u : Exponent n) (v : Exponent n) => (∀ (i : Fin n), v i ≤ D i) ∧ (∀ (j : Fin n), ∃ q : ℕ, u j = q * (D j + (1 : ℕ)) + v j)) ?_ ?_
     · intro u_inj hu_inj
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj
-      obtain ⟨v_inj, hv_inj⟩ := hw1 u_inj (by tauto)
+      obtain ⟨v_inj, hv_inj⟩ := hw1 u_inj (by exact ⟨(by exact_mod_cast (hu_inj).1), (by exact_mod_cast ((hu_inj).2).1), (by exact_mod_cast ((hu_inj).2).2)⟩)
       refine ⟨v_inj, ?_, hv_inj⟩
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and]
-      have hv_inj2 := hv_inj
-      (skip)
-      (norm_cast0 at hv_inj2)
-      tauto
+      exact ⟨(by exact_mod_cast (hv_inj).1), (by exact_mod_cast (hv_inj).1)⟩
     · intro v_inj _ u_inj hu_inj w_inj hw_inj
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj hw_inj
       funext i_inj
-      exact hw4 u_inj w_inj v_inj (by tauto) i_inj
+      exact hw4 u_inj w_inj v_inj (by exact ⟨(by exact_mod_cast ((hu_inj).1).1), (by exact_mod_cast (((hu_inj).1).2).1), (by exact_mod_cast (((hu_inj).1).2).2), (by exact_mod_cast ((hw_inj).1).1), (by exact_mod_cast (((hw_inj).1).2).1), (by exact_mod_cast (((hw_inj).1).2).2), (by exact_mod_cast ((hu_inj).2).1), (by exact_mod_cast ((hu_inj).2).2), (by exact_mod_cast ((hw_inj).2).2)⟩) i_inj
   have hw9 : (∑ v ∈ Finset.Icc 0 D, (if ∀ (i : Fin n), v i ≤ D i then (1 : ℚ) else 0)) ≤ ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    have hcard : (((Finset.Icc (0 : Fin n → ℕ) D).card : ℕ) : ℚ) = ∏ i : Fin n, ((D i : ℚ) + 1) := by simp [Pi.card_Icc]
+    have hcard : (((Finset.Icc (0 : Fin n → ℕ) D).card : ℕ) : ℚ) = ∏ i : Fin n, ((D i : ℚ) + 1) := by simp only [Pi.card_Icc, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Pi.zero_apply, Nat.card_Icc, tsub_zero, Finset.prod_singleton, Nat.cast_prod, Nat.cast_add, Nat.cast_one]
     push_cast
     rw [← hcard]
-    (norm_cast0)
+    all_goals norm_cast0
     exact Finset.card_le_card (Finset.filter_subset _ _)
-  first
-    | exact (Trans.trans hw8 hw9)
-    
+  exact_mod_cast (Trans.trans hw8 hw9)
 
 /-- The statement of lem:chart(core pivotstep), modules/charts/charts.qpp:33: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_pivotstep.statement : Prop :=
@@ -320,16 +331,15 @@ def lem_chart_core_pivotstep.statement : Prop :=
 theorem lem_chart_core_pivotstep : lem_chart_core_pivotstep.statement := by
   intro N x x2 D t a y z hp_a h_1 h_2 h_3 h_4 h_5 h_6
   have hw1 : (2 : ℚ) ^ N * (y + z) ≤ (2 : ℚ) ^ N * ((2 : ℚ) / (2 : ℚ) ^ t) := by
-    gcongr
-    all_goals first | (((skip)) <;> ((skip)) <;> (first | nlinarith [(pow_pos (show (0 : ℚ) < 2 by norm_num) N), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := N)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := N)), (pow_pos (show (0 : ℚ) < 2 by norm_num) t), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := t)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := t)), ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ t from (pow_pos (by norm_num) _))).1 h_4), ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ t from (pow_pos (by norm_num) _))).1 h_5), (show (2 : ℚ) ^ t * ((2 : ℚ) / (2 : ℚ) ^ t) = (2 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) t).ne'), (div_le_self (show (0 : ℚ) ≤ (2 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := t))), (show (2 : ℚ) ^ t * ((1 : ℚ) / (2 : ℚ) ^ t) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) t).ne'), (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := t))), (show (0 : ℚ) ≤ (N : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (t : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (x : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (x2 : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (D : ℚ) from Nat.cast_nonneg _)] )) 
+    linear_combination mul_le_mul_of_nonneg_left h_4 (pow_pos (show (0 : ℚ) < 2 by norm_num) N).le + mul_le_mul_of_nonneg_left h_5 (pow_pos (show (0 : ℚ) < 2 by norm_num) N).le
   have hw2 : (2 : ℚ) ^ N * ((2 : ℚ) / (2 : ℚ) ^ t) ≤ a * (D : ℚ) := by
-    first | (field_simp <;> nlinarith) 
+    linear_combination mul_le_mul_of_nonneg_left h_6 (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) (pow_pos (show (0 : ℚ) < 2 by norm_num) t).le) + ((D : ℚ) * a) * mul_inv_cancel₀ (pow_ne_zero t (show (2 : ℚ) ≠ 0 by norm_num))
   have hw3 : a * ((x : ℚ) / (1 : ℚ)) ≤ a * (((x2 : ℚ) + (D : ℚ)) / (1 : ℚ)) := by
-    first | linarith 
+    linear_combination h_3 + hw1 + hw2
   have hw4 : (x : ℚ) / (1 : ℚ) ≤ ((x2 : ℚ) + (D : ℚ)) / (1 : ℚ) := by
-    have hdv1 : (0 : ℚ) < a := by first | exact hp_a 
+    have hdv1 : (0 : ℚ) < a := by (exact hp_a)
     refine le_of_mul_le_mul_left ?_ hdv1
-    first | (exact_mod_cast hw3) 
+    exact_mod_cast hw3
   exact_mod_cast (by linear_combination hw4 : (x : ℚ) ≤ (x2 : ℚ) + (D : ℚ))
 
 /-- The statement of lem:chart(core level), modules/charts/charts.qpp:34: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
@@ -340,8 +350,8 @@ def lem_chart_core_level.statement : Prop :=
 theorem lem_chart_core_level : lem_chart_core_level.statement := by
   intro n lam
   intro j
-  refine le_trans ?_ (Finset.single_le_sum (f := fun (i : Fin n) => lam i) (fun i _ => by first | exact Nat.zero_le _ ) (Finset.mem_univ j))
-  (skip)
+  refine le_trans ?_ (Finset.single_le_sum (f := fun (i : Fin n) => lam i) (fun i _ => by (exact Nat.zero_le _)) (Finset.mem_univ j))
+  ((dsimp (failIfUnchanged := false) only))
   exact le_refl _
 
 /-- The statement of lem:chart(core power), modules/charts/charts.qpp:35: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
@@ -352,11 +362,11 @@ def lem_chart_core_power.statement : Prop :=
 theorem lem_chart_core_power : lem_chart_core_power.statement := by
   intro n N D t K hp_K h_1
   have hw1 : ∃ kk : Point n, ∀ (j : Fin n), (kk j : ℚ) = K * (2 : ℚ) ^ N := by
-    refine ⟨(fun j => ⟨K * (2 : ℚ) ^ N, by first | exact (mul_nonneg hp_K.le (pow_nonneg (by norm_num) _)) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun j => ⟨K * (2 : ℚ) ^ N, by (exact (mul_nonneg hp_K.le (pow_nonneg (by norm_num) _)))⟩), ?_⟩
+    beta_reduce
     intro j
     have h_1_j := h_1 j
-    first | (norm_num; done) 
+    rfl
   obtain ⟨kk, hx⟩ := hw1
   have hw2 : (∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) = (∏ j : Fin n, (D j + (1 : ℕ))) * (∏ j : Fin n, (2 : ℕ) ^ t j) := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
@@ -366,29 +376,29 @@ theorem lem_chart_core_power : lem_chart_core_power.statement := by
     all_goals (push_cast; all_goals ring1)
   have hw4 : (∏ j : Fin n, (D j + (1 : ℕ))) * (∏ j : Fin n, (2 : ℕ) ^ t j) = (∏ j : Fin n, (D j + (1 : ℕ))) * (2 : ℕ) ^ (∑ j : Fin n, t j) := by
     apply le_antisymm
-    · first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.le) (Nat.zero_le _))) 
-    · first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.ge) (Nat.zero_le _))) 
+    · exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.le) (Nat.zero_le _))
+    · exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.ge) (Nat.zero_le _))
   have hw5 : ∀ (j : Fin n), ((D j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j ≤ (kk j : ℚ) := by
     intro j
     have h_1_j := h_1 j
     have hx_j := hx j
-    first | linarith [(show ((∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
+    linear_combination h_1_j + (-(1 : ℚ)) * hx_j
   have hw6 : ((∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) ≤ (∏ j : Fin n, (kk j : ℚ)) := by
-    refine Finset.prod_le_prod₀ (fun j _ => by first | exact (mul_nonneg (add_nonneg (Nat.cast_nonneg _) (by norm_num)) (pow_nonneg (by norm_num) _)) ) (fun j j_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun j _ => by (exact (mul_nonneg (add_nonneg (Nat.cast_nonneg _) (by norm_num)) (pow_nonneg (by norm_num) _)))) (fun j j_mem => ?_)
     have h_1_j := h_1 j
     have hw5_j := hw5 j
-    (simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero])
-    first | (exact_mod_cast hw5 j) 
+    ((simp (failIfUnchanged := false) only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
+    exact_mod_cast hw5 j
   have hw7 : (K * (2 : ℚ) ^ N) ^ n = (∏ j : Fin n, (kk j : ℚ)) := by
     symm
     refine Eq.trans ?_ (show ∏ _j : Fin n, (K * (2 : ℚ) ^ N) = _ by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
     refine Finset.prod_congr rfl (fun j j_mem => ?_)
     have h_1_j := h_1 j
     have hw5_j := hw5 j
-    first | (exact_mod_cast hx j) 
+    exact_mod_cast hx j
   have hw8 : (K * (2 : ℚ) ^ N) ^ n = K ^ n * (2 : ℚ) ^ (n * N) := by
-    first | ring1 
-  first | linarith [(show ((∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
+    ring1
+  linear_combination hw6 + hw8 + (-(1 : ℚ)) * (by exact_mod_cast hw2 : ((∏ j : Fin n, (D j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw4 : ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j)) + (-(1 : ℚ)) * hw7
 
 /-- The statement of lem:chart(core powerBelow), modules/charts/charts.qpp:36: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_powerBelow.statement : Prop :=
@@ -398,11 +408,11 @@ def lem_chart_core_powerBelow.statement : Prop :=
 theorem lem_chart_core_powerBelow : lem_chart_core_powerBelow.statement := by
   intro n N W t K hp_K h_1
   have hw1 : ∃ kk : Point n, ∀ (j : Fin n), (kk j : ℚ) = K * (2 : ℚ) ^ N := by
-    refine ⟨(fun j => ⟨K * (2 : ℚ) ^ N, by first | exact (mul_nonneg hp_K.le (pow_nonneg (by norm_num) _)) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun j => ⟨K * (2 : ℚ) ^ N, by (exact (mul_nonneg hp_K.le (pow_nonneg (by norm_num) _)))⟩), ?_⟩
+    beta_reduce
     intro j
     have h_1_j := h_1 j
-    first | (norm_num; done) 
+    rfl
   obtain ⟨kk, hx⟩ := hw1
   have hw2 : (∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) = (∏ j : Fin n, (W j + (1 : ℕ))) * (∏ j : Fin n, (2 : ℕ) ^ t j) := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
@@ -412,29 +422,29 @@ theorem lem_chart_core_powerBelow : lem_chart_core_powerBelow.statement := by
     all_goals (push_cast; all_goals ring1)
   have hw4 : (∏ j : Fin n, (W j + (1 : ℕ))) * (∏ j : Fin n, (2 : ℕ) ^ t j) = (∏ j : Fin n, (W j + (1 : ℕ))) * (2 : ℕ) ^ (∑ j : Fin n, t j) := by
     apply le_antisymm
-    · first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.le) (Nat.zero_le _))) 
-    · first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.ge) (Nat.zero_le _))) 
+    · exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.le) (Nat.zero_le _))
+    · exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3.ge) (Nat.zero_le _))
   have hw5 : ∀ (j : Fin n), (kk j : ℚ) ≤ ((W j : ℚ) + (1 : ℚ)) * (2 : ℚ) ^ t j := by
     intro j
     have h_1_j := h_1 j
     have hx_j := hx j
-    first | linarith [(show ((∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
+    linear_combination h_1_j + hx_j
   have hw6 : (∏ j : Fin n, (kk j : ℚ)) ≤ ((∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) := by
-    refine Finset.prod_le_prod₀ (fun j _ => by first | exact (NNRat.coe_nonneg _) ) (fun j j_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun j _ => by (exact (NNRat.coe_nonneg _))) (fun j j_mem => ?_)
     have h_1_j := h_1 j
     have hw5_j := hw5 j
-    (simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero])
-    first | (exact_mod_cast hw5 j) 
+    ((simp (failIfUnchanged := false) only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
+    exact_mod_cast hw5 j
   have hw7 : (K * (2 : ℚ) ^ N) ^ n = (∏ j : Fin n, (kk j : ℚ)) := by
     symm
     refine Eq.trans ?_ (show ∏ _j : Fin n, (K * (2 : ℚ) ^ N) = _ by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
     refine Finset.prod_congr rfl (fun j j_mem => ?_)
     have h_1_j := h_1 j
     have hw5_j := hw5 j
-    first | (exact_mod_cast hx j) 
+    exact_mod_cast hx j
   have hw8 : (K * (2 : ℚ) ^ N) ^ n = K ^ n * (2 : ℚ) ^ (n * N) := by
-    first | ring1 
-  first | linarith [(show ((∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) by exact_mod_cast hw2), (show ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw3), (show ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw4)] 
+    ring1
+  linear_combination (by exact_mod_cast hw2 : ((∏ j : Fin n, (W j + (1 : ℕ)) * (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ)) + (by exact_mod_cast hw4 : ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * ((∏ j : Fin n, (2 : ℕ) ^ t j) : ℚ) = ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j)) + hw6 + hw7 + (-(1 : ℚ)) * hw8
 
 /-- The statement of lem:chart(core build), modules/charts/charts.qpp:37: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_core_build.statement : Prop :=
@@ -445,22 +455,22 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
   intro n k lam b o W v M h_1 h_2 h_3
   induction k with
   | zero =>
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw1 : ∃ z0 : Exponent n, ∀ (i : Fin n), z0 i = (0 : ℕ) := by
         refine ⟨(fun i => (0 : ℕ)), ?_⟩
-        (simp only [NNRat.coe_mk])
+        beta_reduce
         intro i
         have h_1_i := h_1 i
         have h_3_i := h_3 i
-        first | (norm_num; done) 
+        rfl
       obtain ⟨z0, hx⟩ := hw1
       have hw2 : ∀ (i : Fin n), z0 i ≤ b i := by
         intro i
         have h_1_i := h_1 i
         have h_3_i := h_3 i
         have hx_i := hx i
-        first | linarith 
+        exact_mod_cast (by linear_combination (by exact_mod_cast hx_i : (z0 i : ℚ) = (0 : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((b i) : ℕ) : ℚ)) : (z0 i : ℚ) ≤ (b i : ℚ))
       have hw3 : ∃ y0 : Exponent n, M z0 = y0 := by
         refine ⟨(M z0), ?_⟩
         rfl
@@ -480,10 +490,10 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
           have hx_i := hx i
           intro hi2
           refine ⟨?_, ?_⟩
-          · first | linarith 
-          · first | linarith 
-        (have hr := h_2 z0 hw2 y0 hx_2 j hw5)
-        first | (exact hr) 
+          · exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hi1 : (lam j : ℚ) ≤ (0 : ℚ)) + (by exact_mod_cast hi2 : (lam i : ℚ) < (lam j : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((lam i) : ℕ) : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
+          · exact_mod_cast (by linear_combination (by exact_mod_cast hx_i : (z0 i : ℚ) = (0 : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((W i) : ℕ) : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((o i) : ℕ) : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((y0 i) : ℕ) : ℚ)) : (z0 i : ℚ) ≤ (y0 i : ℚ) + (o i : ℚ) + (W i : ℚ))
+        ((have hr := h_2 z0 hw2 y0 hx_2 j hw5))
+        exact hr
       have hw6 : ∀ (i : Fin n), ∃ x : ℕ, (x ≤ b i) ∧ ((lam i ≤ (0 : ℕ)) → (x = y0 i + o i + v i)) ∧ (((0 : ℕ) < lam i) → (x = (0 : ℕ))) := by
         intro i
         have h_1_i := h_1 i
@@ -495,24 +505,24 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         · refine ⟨(y0 i + o i + v i), ?_⟩
           refine ⟨?_, ?_, ?_⟩
           · have hw7 : y0 i + o i + W i ≤ b i := by
-              (have hr := hw4 i hc1)
-              first | (exact hr) 
+              ((have hr := hw4 i hc1))
+              exact hr
             exact_mod_cast (by linear_combination (by exact_mod_cast (h_3 i) : (v i : ℚ) ≤ (W i : ℚ)) + (by exact_mod_cast hw7 : (y0 i : ℚ) + (o i : ℚ) + (W i : ℚ) ≤ (b i : ℚ)) : (y0 i : ℚ) + (o i : ℚ) + (v i : ℚ) ≤ (b i : ℚ))
           · intro hi3
-            (have hr := hw4 i hc1)
-            first | (exact rfl) 
+            ((have hr := hw4 i hc1))
+            simp only
           · intro hi4
-            (have hr := hw4 i hc1)
-            first | linarith 
+            ((have hr := hw4 i hc1))
+            exact Nat.le_antisymm (by exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hc1 : (lam i : ℚ) ≤ (0 : ℚ)) + (by exact_mod_cast hi4 : (0 : ℚ) < (lam i : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)) (by exact (Nat.zero_le _))
         · have hn1 : (0 : ℕ) < lam i := (not_le.mp hc1)
           refine ⟨(0 : ℕ), ?_⟩
           refine ⟨?_, ?_, ?_⟩
           · exact (Nat.zero_le _)
           · intro hi5
-            (have hr := hw4 i hi5)
-            first | linarith 
+            ((have hr := hw4 i hi5))
+            exact Nat.le_antisymm (by exact (Nat.zero_le _)) (by exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hn1 : (0 : ℚ) < (lam i : ℚ)) + (by exact_mod_cast hi5 : (lam i : ℚ) ≤ (0 : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0))
           · intro hi6
-            first | (exact rfl) 
+            simp only
       have hw8 : ∃ w : Exponent n, ∀ (i : Fin n), (w i ≤ b i) ∧ ((lam i ≤ (0 : ℕ)) → (w i = y0 i + o i + v i)) ∧ (((0 : ℕ) < lam i) → (w i = (0 : ℕ))) := by
         exact ⟨fun i => (hw6 i).choose, fun i => (hw6 i).choose_spec⟩
       obtain ⟨w, hx_3⟩ := hw8
@@ -527,7 +537,7 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         have hx_3_i := hx_3 i
         obtain ⟨x, ⟨hx_4, hx_5, hx_6⟩⟩ := id hw6_i
         obtain ⟨hx_7, hx_8, hx_9⟩ := id hx_3_i
-        first | (exact (hx_3_i).1) 
+        exact (hx_3_i).1
       refine ⟨w, ?_⟩
       refine ⟨?_, ?_⟩
       · intro i
@@ -541,7 +551,7 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         have hx_3_i := hx_3 i
         obtain ⟨x, ⟨hx_4, hx_5, hx_6⟩⟩ := id hw6_i
         obtain ⟨hx_7, hx_8, hx_9⟩ := id hx_3_i
-        first | (exact (hx_3_i).1) 
+        exact (hx_3_i).1
       · intro y
         intro hi7
         intro j
@@ -556,9 +566,9 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         intro hi8
         obtain ⟨x, ⟨hx_4, hx_5, hx_6⟩⟩ := id hw6_j
         obtain ⟨hx_7, hx_8, hx_9⟩ := id hx_3_j
-        (have hr := hw4 j hi8)
-        (have hr_2 := hx_5 hi8)
-        (have hr_3 := hx_8 hi8)
+        ((have hr := hw4 j hi8))
+        ((have hr_2 := hx_5 hi8))
+        ((have hr_3 := hx_8 hi8))
         have hw10 : ∀ (i : Fin n), (lam i < lam j) → (w i = z0 i) := by
           intro i
           have h_1_i := h_1 i
@@ -572,17 +582,17 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
           intro hi9
           obtain ⟨x_2, ⟨hx_10, hx_11, hx_12⟩⟩ := id hw6_i
           obtain ⟨hx_13, hx_14, hx_15⟩ := id hx_3_i
-          first | linarith 
+          exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hi8 : (lam j : ℚ) ≤ (0 : ℚ)) + (by exact_mod_cast hi9 : (lam i : ℚ) < (lam j : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((lam i) : ℕ) : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
         have hw11 : y j = y0 j := by
-          (have hr_4 := h_1 j w z0 ⟨hw9, hw2, hw10⟩ y hi7 y0 hx_2)
-          first | (exact hr_4) 
+          ((have hr_4 := h_1 j w z0 ⟨hw9, hw2, hw10⟩ y hi7 y0 hx_2))
+          exact hr_4
         have hw12 : w j = y0 j + o j + v j := by
-          (have hr_4 := h_1 j w z0 ⟨hw9, hw2, hw10⟩ y hi7 y0 hx_2)
-          first | (exact hr_3) 
+          ((have hr_4 := h_1 j w z0 ⟨hw9, hw2, hw10⟩ y hi7 y0 hx_2))
+          exact hr_3
         exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw11 : (y j : ℚ) = (y0 j : ℚ)) + (by exact_mod_cast hw12 : (w j : ℚ) = (y0 j : ℚ) + (o j : ℚ) + (v j : ℚ)) : (w j : ℚ) = (y j : ℚ) + (o j : ℚ) + (v j : ℚ))
   | succ k ih_k =>
     obtain ⟨u, ⟨hx, hx_2⟩⟩ := ih_k
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw13 : ∃ y1 : Exponent n, M u = y1 := by
         refine ⟨(M u), ?_⟩
@@ -603,13 +613,13 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
           have hw16 : lam i ≤ k := by
             exact_mod_cast (by linear_combination (by exact_mod_cast hi10 : (lam j : ℚ) = (k : ℚ) + (1 : ℚ)) + (by exact_mod_cast hi11 : (lam i : ℚ) + 1 ≤ (lam j : ℚ)) : (lam i : ℚ) ≤ (k : ℚ))
           have hw17 : u i = y1 i + o i + v i := by
-            (have hr := hx_2 y1 hx_3 i hw16)
-            first | (exact hr) 
+            ((have hr := hx_2 y1 hx_3 i hw16))
+            exact hr
           refine ⟨?_, ?_⟩
           · exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw17 : (u i : ℚ) = (y1 i : ℚ) + (o i : ℚ) + (v i : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((v i) : ℕ) : ℚ)) : (y1 i : ℚ) + (o i : ℚ) ≤ (u i : ℚ))
           · exact_mod_cast (by linear_combination (by exact_mod_cast (h_3 i) : (v i : ℚ) ≤ (W i : ℚ)) + (by exact_mod_cast hw17 : (u i : ℚ) = (y1 i : ℚ) + (o i : ℚ) + (v i : ℚ)) : (u i : ℚ) ≤ (y1 i : ℚ) + (o i : ℚ) + (W i : ℚ))
-        (have hr := h_2 u hx y1 hx_3 j hw15)
-        first | (exact hr) 
+        ((have hr := h_2 u hx y1 hx_3 j hw15))
+        exact hr
       have hw18 : ∀ (i : Fin n), ∃ x : ℕ, (x ≤ b i) ∧ ((lam i ≤ k) → (x = u i)) ∧ ((lam i = k + (1 : ℕ)) → (x = y1 i + o i + v i)) ∧ ((k + (1 : ℕ) < lam i) → (x = u i)) := by
         intro i
         have h_1_i := h_1 i
@@ -620,31 +630,31 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         · refine ⟨(y1 i + o i + v i), ?_⟩
           refine ⟨?_, ?_, ?_, ?_⟩
           · have hw19 : y1 i + o i + W i ≤ b i := by
-              (have hr := hw14 i hc2)
-              first | (exact hr) 
+              ((have hr := hw14 i hc2))
+              exact hr
             exact_mod_cast (by linear_combination (by exact_mod_cast (h_3 i) : (v i : ℚ) ≤ (W i : ℚ)) + (by exact_mod_cast hw19 : (y1 i : ℚ) + (o i : ℚ) + (W i : ℚ) ≤ (b i : ℚ)) : (y1 i : ℚ) + (o i : ℚ) + (v i : ℚ) ≤ (b i : ℚ))
           · intro hi12
-            (have hr := hx_2 y1 hx_3 i hi12)
-            (have hr_2 := hw14 i hc2)
-            first | linarith 
+            ((have hr := hx_2 y1 hx_3 i hi12))
+            ((have hr_2 := hw14 i hc2))
+            simp only [hr] <;> ring1
           · intro hi13
-            (have hr := hw14 i hc2)
-            first | (exact rfl) 
+            ((have hr := hw14 i hc2))
+            simp only
           · intro hi14
-            (have hr := hw14 i hc2)
-            first | linarith 
+            ((have hr := hw14 i hc2))
+            exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination (by exact_mod_cast hc2 : (lam i : ℚ) = (k : ℚ) + (1 : ℚ)) + (by exact_mod_cast hi14 : (k : ℚ) + (1 : ℚ) < (lam i : ℚ)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
         · have hn2 : lam i ≠ k + (1 : ℕ) := hc2
           refine ⟨(u i), ?_⟩
           refine ⟨?_, ?_, ?_, ?_⟩
-          · first | (exact hx_i) 
+          · exact hx_i
           · intro hi15
-            (have hr := hx_2 y1 hx_3 i hi15)
-            first | (exact rfl) 
+            ((have hr := hx_2 y1 hx_3 i hi15))
+            simp only
           · intro hi16
-            (have hr := hw14 i hi16)
-            first | (exact ((hn2 hi16)).elim) 
+            ((have hr := hw14 i hi16))
+            exact hx_2 y1 hx_3 i (by exact absurd hi16 hn2)
           · intro hi17
-            first | (exact rfl) 
+            simp only
       have hw20 : ∃ w : Exponent n, ∀ (i : Fin n), (w i ≤ b i) ∧ ((lam i ≤ k) → (w i = u i)) ∧ ((lam i = k + (1 : ℕ)) → (w i = y1 i + o i + v i)) ∧ ((k + (1 : ℕ) < lam i) → (w i = u i)) := by
         exact ⟨fun i => (hw18 i).choose, fun i => (hw18 i).choose_spec⟩
       obtain ⟨w, hx_4⟩ := hw20
@@ -658,7 +668,7 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         have hx_4_i := hx_4 i
         obtain ⟨x, ⟨hx_5, hx_6, hx_7, hx_8⟩⟩ := id hw18_i
         obtain ⟨hx_9, hx_10, hx_11, hx_12⟩ := id hx_4_i
-        first | (exact (hx_4_i).1) 
+        exact (hx_4_i).1
       refine ⟨w, ?_⟩
       refine ⟨?_, ?_⟩
       · intro i
@@ -671,7 +681,7 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
         have hx_4_i := hx_4 i
         obtain ⟨x, ⟨hx_5, hx_6, hx_7, hx_8⟩⟩ := id hw18_i
         obtain ⟨hx_9, hx_10, hx_11, hx_12⟩ := id hx_4_i
-        first | (exact (hx_4_i).1) 
+        exact (hx_4_i).1
       · intro y
         intro hi18
         intro j
@@ -697,33 +707,33 @@ theorem lem_chart_core_build : lem_chart_core_build.statement := by
           intro hi20
           obtain ⟨x_2, ⟨hx_13, hx_14, hx_15, hx_16⟩⟩ := id hw18_i
           obtain ⟨hx_17, hx_18, hx_19, hx_20⟩ := id hx_4_i
-          first | (first | omega ) 
+          exact hx_18 (by exact_mod_cast (by linear_combination (by exact_mod_cast hi19 : (lam j : ℚ) ≤ (k : ℚ) + (1 : ℚ)) + (by exact_mod_cast hi20 : (lam i : ℚ) + 1 ≤ (lam j : ℚ)) : (lam i : ℚ) ≤ (k : ℚ)))
         have hw23 : y j = y1 j := by
-          (have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3)
-          first | (exact hr) 
+          ((have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3))
+          exact hr
         rcases em (lam j ≤ k) with hc3 | hc3
         · have hw24 : w j = u j := by
-            (have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3)
-            (have hr_2 := hx_2 y1 hx_3 j hc3)
-            (have hr_3 := hx_6 hc3)
-            (have hr_4 := hx_10 hc3)
-            first | (exact hr_4) 
+            ((have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3))
+            ((have hr_2 := hx_2 y1 hx_3 j hc3))
+            ((have hr_3 := hx_6 hc3))
+            ((have hr_4 := hx_10 hc3))
+            exact hr_4
           have hw25 : u j = y1 j + o j + v j := by
-            (have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3)
-            (have hr_2 := hx_2 y1 hx_3 j hc3)
-            (have hr_3 := hx_6 hc3)
-            (have hr_4 := hx_10 hc3)
-            first | (exact hr_2) 
+            ((have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3))
+            ((have hr_2 := hx_2 y1 hx_3 j hc3))
+            ((have hr_3 := hx_6 hc3))
+            ((have hr_4 := hx_10 hc3))
+            exact hr_2
           exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw23 : (y j : ℚ) = (y1 j : ℚ)) + (by exact_mod_cast hw24 : (w j : ℚ) = (u j : ℚ)) + (by exact_mod_cast hw25 : (u j : ℚ) = (y1 j : ℚ) + (o j : ℚ) + (v j : ℚ)) : (w j : ℚ) = (y j : ℚ) + (o j : ℚ) + (v j : ℚ))
         · have hn3 : k < lam j := (not_le.mp hc3)
           have hw26 : lam j = k + (1 : ℕ) := by
-            first | linarith 
+            exact Nat.le_antisymm (by exact (by exact_mod_cast hi19)) (by exact (Nat.lt_iff_add_one_le.mp (by exact_mod_cast hn3)))
           have hw27 : w j = y1 j + o j + v j := by
-            (have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3)
-            (have hr_2 := hw14 j hw26)
-            (have hr_3 := hx_7 hw26)
-            (have hr_4 := hx_11 hw26)
-            first | (exact hr_4) 
+            ((have hr := h_1 j w u ⟨hw21, hx, hw22⟩ y hi18 y1 hx_3))
+            ((have hr_2 := hw14 j hw26))
+            ((have hr_3 := hx_7 hw26))
+            ((have hr_4 := hx_11 hw26))
+            exact hr_4
           exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw23 : (y j : ℚ) = (y1 j : ℚ)) + (by exact_mod_cast hw27 : (w j : ℚ) = (y1 j : ℚ) + (o j : ℚ) + (v j : ℚ)) : (w j : ℚ) = (y j : ℚ) + (o j : ℚ) + (v j : ℚ))
 
 /-- The statement of lem:chart(core windows), modules/charts/charts.qpp:38: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
@@ -739,12 +749,14 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
     intro v
     intro hi2
     have hw2 : ∃ u : Exponent n, (∀ (i : Fin n), u i ≤ b i) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), (lam j ≤ (∑ i : Fin n, lam i)) → (u j = y j + o j + v j))) := by
-      first | exact lem_chart_core_build n (∑ i : Fin n, lam i) lam b o W v M (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast hi2 ) 
+      exact lem_chart_core_build n (∑ i : Fin n, lam i) lam b o W v M (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast hi2))
     obtain ⟨u, ⟨hx, hx_2⟩⟩ := hw2
     have hw3 : ∀ (j : Fin n), lam j ≤ (∑ i : Fin n, lam i) := by
-      first
-        | (first | exact lem_chart_core_level n lam )
-        
+      intro j
+      have h_2_j := h_2 j
+      have hi2_j := hi2 j
+      have hx_j := hx j
+      exact (lem_chart_core_level n lam) j
     have hw4 : ∃ y : Exponent n, M u = y := by
       refine ⟨(M u), ?_⟩
       rfl
@@ -755,8 +767,8 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
       have hw3_j := hw3 j
       have hi2_j := hi2 j
       have hx_j := hx j
-      (have hr := hx_2 y hx_3 j hw3_j)
-      first | (exact hr) 
+      ((have hr := hx_2 y hx_3 j hw3_j))
+      exact hr
     refine ⟨u, ?_⟩
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro i
@@ -766,12 +778,12 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
       have hi2_i := hi2 i
       have hx_i := hx i
       ((have hr := hi1 u v ⟨hx, hi2⟩ y ⟨hx_3, hw5⟩; obtain ⟨hx_4, hx_5⟩ := hr))
-      (have hr_2 := hx_2 y hx_3 i hw3_i)
-      first | (exact hx_i) 
+      ((have hr_2 := hx_2 y hx_3 i hw3_i))
+      exact hx_i
     · ((have hr := hi1 u v ⟨hx, hi2⟩ y ⟨hx_3, hw5⟩; obtain ⟨hx_4, hx_5⟩ := hr))
-      first | (exact hx_4) 
+      exact hx_4
     · ((have hr := hi1 u v ⟨hx, hi2⟩ y ⟨hx_3, hw5⟩; obtain ⟨hx_4, hx_5⟩ := hr))
-      first | (exact hx_5) 
+      exact hx_5
     · intro y_2
       intro hi3
       intro j
@@ -781,9 +793,9 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
       have hi2_j := hi2 j
       have hx_j := hx j
       ((have hr := hi1 u v ⟨hx, hi2⟩ y ⟨hx_3, hw5⟩; obtain ⟨hx_4, hx_5⟩ := hr))
-      (have hr_2 := hx_2 y_2 hi3 j hw3_j)
-      (have hr_3 := hx_2 y hx_3 j hw3_j)
-      first | (exact hr_2) 
+      ((have hr_2 := hx_2 y_2 hi3 j hw3_j))
+      ((have hr_3 := hx_2 y hx_3 j hw3_j))
+      exact hr_2
   have hw6 : ∀ v v2 u : Exponent n, ((∀ (i : Fin n), v i ≤ W i) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), u j = y j + o j + v j)) ∧ (∀ (i : Fin n), v2 i ≤ W i) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), u j = y j + o j + v2 j))) → (∀ (i : Fin n), v i = v2 i) := by
     intro v
     intro v2
@@ -791,64 +803,61 @@ theorem lem_chart_core_windows : lem_chart_core_windows.statement := by
     intro hi4
     intro i
     have h_2_i := h_2 i
-    (have hi4_1_i := (hi4).1 i)
-    (have hi4_2_2_1_i := (hi4).2.2.1 i)
+    ((have hi4_1_i := (hi4).1 i))
+    ((have hi4_2_2_1_i := (hi4).2.2.1 i))
     obtain ⟨hx, hx_2, hx_3, hx_4⟩ := id hi4
     ((have hr := hw1 v hx; obtain ⟨u_2, ⟨hx_5, hx_6, hx_7, hx_8⟩⟩ := hr))
     ((have hr_2 := hw1 v2 hx_3; obtain ⟨u_3, ⟨hx_9, hx_10, hx_11, hx_12⟩⟩ := hr_2))
-    (have hx_i := hx i)
-    (have hx_3_i := hx_3 i)
-    (have hi4_1_i_2 := (hi4).1 i)
-    (have hi4_2_2_1_i_2 := (hi4).2.2.1 i)
-    (have hx_5_i := hx_5 i)
-    (have hx_9_i := hx_9 i)
+    ((have hx_i := hx i))
+    ((have hx_3_i := hx_3 i))
+    ((have hi4_1_i_2 := (hi4).1 i))
+    ((have hi4_2_2_1_i_2 := (hi4).2.2.1 i))
+    ((have hx_5_i := hx_5 i))
+    ((have hx_9_i := hx_9 i))
     have hw7 : ∃ y : Exponent n, M u = y := by
       refine ⟨(M u), ?_⟩
       rfl
     obtain ⟨y, hx_13⟩ := hw7
-    (have hr := hx_2 y hx_13)
-    (have hr_2 := hx_4 y hx_13)
-    (have hr_i := hr i)
-    (have hr_2_i := hr_2 i)
+    ((have hr := hx_2 y hx_13))
+    ((have hr_2 := hx_4 y hx_13))
+    ((have hr_i := hr i))
+    ((have hr_2_i := hr_2 i))
     have hw8 : u i = y i + o i + v i := by
-      first | (exact hr_i) 
+      exact hr_i
     have hw9 : u i = y i + o i + v2 i := by
-      first | (exact hr_2_i) 
+      exact hr_2_i
     exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw8 : (u i : ℚ) = (y i : ℚ) + (o i : ℚ) + (v i : ℚ)) + (by exact_mod_cast hw9 : (u i : ℚ) = (y i : ℚ) + (o i : ℚ) + (v2 i : ℚ)) : (v i : ℚ) = (v2 i : ℚ))
   have hw10 : ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) ≤ (∑ v ∈ Finset.Icc 0 W, (if ∀ (i : Fin n), v i ≤ W i then (1 : ℚ) else 0)) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    have hcard : (((Finset.Icc (0 : Fin n → ℕ) W).card : ℕ) : ℚ) = ∏ i : Fin n, ((W i : ℚ) + 1) := by simp [Pi.card_Icc]
+    have hcard : (((Finset.Icc (0 : Fin n → ℕ) W).card : ℕ) : ℚ) = ∏ i : Fin n, ((W i : ℚ) + 1) := by simp only [Pi.card_Icc, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Pi.zero_apply, Nat.card_Icc, tsub_zero, Finset.prod_singleton, Nat.cast_prod, Nat.cast_add, Nat.cast_one]
     push_cast
     rw [← hcard]
-    (norm_cast0)
+    all_goals norm_cast0
     refine Finset.card_le_card ?_
     intro v hv
     simp only [Finset.mem_filter, Finset.mem_Icc] at hv ⊢
     refine ⟨⟨hv.1, fun j_box => ?_⟩, ?_⟩
     · have hv_j_box := hv.2 j_box
       have h_2_j_box := h_2 j_box
-      first | omega 
-    · first | (casesm* _ ∧ _ <;> assumption) 
+      exact hv_j_box
+    · ((have hr := hw1 v hv.2; obtain ⟨u, ⟨hx, hx_2, hx_3, hx_4⟩⟩ := hr))
+      ((have hr_2 := hw6 v v u ⟨hv.2, hx_4, hv.2, hx_4⟩))
+      exact hv.2
   have hw11 : (∑ v ∈ Finset.Icc 0 W, (if ∀ (i : Fin n), v i ≤ W i then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    (norm_cast0)
+    ((norm_cast0))
     refine Finset.card_le_card_of_forall_subsingleton (fun (v : Exponent n) (u : Exponent n) => (∀ (i : Fin n), u i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ (S u = s) ∧ (∀ y : Exponent n, (M u = y) → (∀ (j : Fin n), u j = y j + o j + v j))) ?_ ?_
     · intro u_inj hu_inj
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj
-      obtain ⟨v_inj, hv_inj⟩ := hw1 u_inj (by tauto)
+      obtain ⟨v_inj, hv_inj⟩ := hw1 u_inj (by exact_mod_cast (hu_inj).1)
       refine ⟨v_inj, ?_, hv_inj⟩
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and]
-      have hv_inj2 := hv_inj
-      (skip)
-      (norm_cast0 at hv_inj2)
-      tauto
+      exact ⟨(by exact_mod_cast (hv_inj).1), (by exact ⟨(by exact_mod_cast (hv_inj).2.1), (by exact_mod_cast (hv_inj).2.2.1)⟩)⟩
     · intro v_inj _ u_inj hu_inj w_inj hw_inj
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj hw_inj
       funext i_inj
-      exact hw6 u_inj w_inj v_inj (by tauto) i_inj
-  first
-    | exact (Trans.trans hw10 hw11)
-    
+      exact hw6 u_inj w_inj v_inj (by exact ⟨(by exact_mod_cast ((hu_inj).1).1), (by exact_mod_cast ((hu_inj).2).2.2.2), (by exact_mod_cast ((hw_inj).1).1), (by exact_mod_cast ((hw_inj).2).2.2.2)⟩) i_inj
+  exact_mod_cast (Trans.trans hw10 hw11)
 
 /-- The statement of lem:chart(above), modules/charts/charts.qpp:39: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_above.statement : Prop :=
@@ -864,18 +873,18 @@ theorem lem_chart_above : lem_chart_above.statement := by
     intro j
     have h_2_j := h_2 j
     have h_3_j := h_3 j
-    (have hi1_2_2_2_j := (hi1).2.2.2 j)
+    ((have hi1_2_2_2_j := (hi1).2.2.2 j))
     have hx_4_j := hx_4 j
     intro u
     intro w
     intro hi2
     obtain ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩ := id hi2
-    (have hx_5_j := hx_5 j)
-    (have hx_6_j := hx_6 j)
-    (have hx_7_j := hx_7 j)
-    (have hi2_1_j := (hi2).1 j)
-    (have hi2_2_1_j := (hi2).2.1 j)
-    (have hi2_2_2_1_j := (hi2).2.2.1 j)
+    ((have hx_5_j := hx_5 j))
+    ((have hx_6_j := hx_6 j))
+    ((have hx_7_j := hx_7 j))
+    ((have hi2_1_j := (hi2).1 j))
+    ((have hi2_2_1_j := (hi2).2.1 j))
+    ((have hi2_2_2_1_j := (hi2).2.2.1 j))
     have hw2 : ∃ y : Point n, F u = y := by
       refine ⟨(F u), ?_⟩
       rfl
@@ -884,84 +893,84 @@ theorem lem_chart_above : lem_chart_above.statement := by
       refine ⟨(F w), ?_⟩
       rfl
     obtain ⟨z, hx_13⟩ := hw3
-    (have hr := hx_3 u ⟨hx_6, hx_8, hx_10⟩ y hx_12)
-    (have hr_2 := hx_3 w ⟨hx_7, hx_9, hx_11⟩ z hx_13)
-    (have hr_3 := hx_4 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩ y hx_12 z hx_13)
-    (have hr_j := hr j)
-    (have hr_2_j := hr_2 j)
+    ((have hr := hx_3 u ⟨hx_6, hx_8, hx_10⟩ y hx_12))
+    ((have hr_2 := hx_3 w ⟨hx_7, hx_9, hx_11⟩ z hx_13))
+    ((have hr_3 := hx_4 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩ y hx_12 z hx_13))
+    ((have hr_j := hr j))
+    ((have hr_2_j := hr_2 j))
     have hw4 : a * (u j : ℚ) ≤ a * (w j : ℚ) + (2 : ℚ) ^ N * ((y j : ℚ) + (z j : ℚ)) := by
-      first | (exact hr_3) 
+      exact hr_3
     have hw5 : (y j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ t j := by
-      first | (exact hr_j) 
+      exact hr_j
     have hw6 : (z j : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ t j := by
-      first | (exact hr_2_j) 
+      exact hr_2_j
     have hw7 : (2 : ℚ) * (2 : ℚ) ^ N ≤ a * (D j : ℚ) * (2 : ℚ) ^ t j := by
-      first | (exact h_2_j) 
-    first | exact lem_chart_core_pivotstep N (u j) (w j) (D j) (t j) a (y j : ℚ) (z j : ℚ) (by first | exact hp_a ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hr_3 ) (by first | exact_mod_cast hr_j ) (by first | exact_mod_cast hr_2_j ) (by first | exact_mod_cast h_2_j ) 
+      exact h_2_j
+    exact (lem_chart_core_pivotstep N (u j) (w j) (D j) (t j) a (y j : ℚ) (z j : ℚ) (by (exact hp_a)) (by (exact (NNRat.coe_nonneg _))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hr_3)) (by (exact_mod_cast hr_j)) (by (exact_mod_cast hr_2_j)) (by (exact_mod_cast h_2_j)))
   have hw8 : ∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ ((G w : ℚ) ≤ e) ∧ (S u = s) ∧ (S w = s)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j)) := by
     intro j
     have h_2_j := h_2 j
     have h_3_j := h_3 j
     have hw1_j := hw1 j
-    (have hi1_2_2_2_j := (hi1).2.2.2 j)
+    ((have hi1_2_2_2_j := (hi1).2.2.2 j))
     have hx_4_j := hx_4 j
     intro u
     intro w
     intro hi3
     refine ⟨?_, ?_⟩
     · obtain ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩ := id hi3
-      (have hr := hw1 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩)
-      (have hx_5_j := hx_5 j)
-      (have hx_6_j := hx_6 j)
-      (have hx_7_j := hx_7 j)
-      (have hi3_1_j := (hi3).1 j)
-      (have hi3_2_1_j := (hi3).2.1 j)
-      (have hi3_2_2_1_j := (hi3).2.2.1 j)
-      first | (exact hr) 
+      ((have hr := hw1 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩))
+      ((have hx_5_j := hx_5 j))
+      ((have hx_6_j := hx_6 j))
+      ((have hx_7_j := hx_7 j))
+      ((have hi3_1_j := (hi3).1 j))
+      ((have hi3_2_1_j := (hi3).2.1 j))
+      ((have hi3_2_2_1_j := (hi3).2.2.1 j))
+      exact hr
     · obtain ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩ := id hi3
-      (have hr := hw1 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩)
-      (have hx_5_j := hx_5 j)
-      (have hx_6_j := hx_6 j)
-      (have hx_7_j := hx_7 j)
-      (have hi3_1_j := (hi3).1 j)
-      (have hi3_2_1_j := (hi3).2.1 j)
-      (have hi3_2_2_1_j := (hi3).2.2.1 j)
+      ((have hr := hw1 j u w ⟨hx_5, hx_6, hx_7, hx_8, hx_9, hx_10, hx_11⟩))
+      ((have hx_5_j := hx_5 j))
+      ((have hx_6_j := hx_6 j))
+      ((have hx_7_j := hx_7 j))
+      ((have hi3_1_j := (hi3).1 j))
+      ((have hi3_2_1_j := (hi3).2.1 j))
+      ((have hi3_2_2_1_j := (hi3).2.2.1 j))
       have hw9 : ∀ (i : Fin n), (lam i < lam j) → (w i = u i) := by
         intro i
         have h_2_i := h_2 i
         have h_3_i := h_3 i
         have hw1_i := hw1 i
-        (have hi1_2_2_2_i := (hi1).2.2.2 i)
+        ((have hi1_2_2_2_i := (hi1).2.2.2 i))
         have hx_4_i := hx_4 i
-        (have hi3_1_i := (hi3).1 i)
-        (have hi3_2_1_i := (hi3).2.1 i)
-        (have hi3_2_2_1_i := (hi3).2.2.1 i)
+        ((have hi3_1_i := (hi3).1 i))
+        ((have hi3_2_1_i := (hi3).2.1 i))
+        ((have hi3_2_2_1_i := (hi3).2.2.1 i))
         have hx_5_i := hx_5 i
         have hx_6_i := hx_6 i
         have hx_7_i := hx_7 i
         intro hi4
-        (have hr_2 := hx_5 i hi4)
-        first | linarith 
-      (have hr_2 := hw1 j w u ⟨hw9, hx_7, hx_6, hx_9, hx_8, hx_11, hx_10⟩)
-      first | (exact hr_2) 
+        ((have hr_2 := hx_5 i hi4))
+        exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hr_2 : (u i : ℚ) = (w i : ℚ)) : (w i : ℚ) = (u i : ℚ))
+      ((have hr_2 := hw1 j w u ⟨hw9, hx_7, hx_6, hx_9, hx_8, hx_11, hx_10⟩))
+      exact hr_2
   have hw10 : ∀ s2 : Exponent r, (∀ (j : Fin n), ∀ u w : Exponent n, ((∀ (i : Fin n), (lam i < lam j) → (u i = w i)) ∧ (∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ ((G u : ℚ) ≤ e) ∧ ((G w : ℚ) ≤ e) ∧ (S u = s2) ∧ (S w = s2)) → ((u j ≤ w j + D j) ∧ (w j ≤ u j + D j))) → ((∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s2) then (1 : ℚ) else 0)) ≤ ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ)) := by
-    first
-      | (first | exact lem_chart_core_lexcount n r b D lam G S e (by first | exact_mod_cast h_1 ) )
-      
+    intro s2
+    intro hi5
+    exact (lem_chart_core_lexcount n r b D lam G S e (by (exact_mod_cast h_1))) s2 hi5
   have hw11 : (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) := by
-    (have hr := hw10 s hw8)
-    first | (exact hr) 
+    ((have hr := hw10 s hw8))
+    exact hr
   have hw12 : ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) ≤ K ^ n * (2 : ℚ) ^ (n * N) := by
-    exact (lem_chart_core_power n N D t K (by first | exact hp_K ) (by first | exact_mod_cast h_3 ))
+    exact (lem_chart_core_power n N D t K (by (exact hp_K)) (by (exact_mod_cast h_3)))
   have hw13 : (2 : ℕ) ^ (∑ X : Fin r, c X * s X) ≤ (2 : ℕ) ^ (∑ j : Fin n, t j) := by
-    first | (exact (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hi1.2.1))) 
+    exact (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hi1.2.1))
   have hw14 : (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) * (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ ((∏ j : Fin n, (D j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) := by
-    first | (exact (mul_le_mul (by exact_mod_cast hw11) (by have h := (Nat.cast_le (α := ℚ)).mpr hw13; push_cast at h ⊢; exact h) (pow_nonneg (by norm_num) _) (Finset.prod_nonneg (fun j _ => (add_nonneg (Nat.cast_nonneg _) (by norm_num)))))) 
+    exact (mul_le_mul (by exact_mod_cast hw11) (by have h := (Nat.cast_le (α := ℚ)).mpr hw13; push_cast at h ⊢; exact h) (pow_nonneg (by norm_num) _) (Finset.prod_nonneg (fun j _ => (add_nonneg (Nat.cast_nonneg _) (by norm_num)))))
   have hw15 : (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) ≤ (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * (K ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by
-    first | (field_simp <;> nlinarith [(show ((∑ X : Fin r, c X * s X) : ℚ) ≤ ((∑ j : Fin n, t j) : ℚ) by exact_mod_cast (hi1).2.1), (show ((∑ X : Fin r, c X * s X) : ℚ) ≤ ((∑ j : Fin n, t j) : ℚ) by exact_mod_cast hx_2), (show (2 : ℚ) ^ (∑ X : Fin r, c X * s X) ≤ (2 : ℚ) ^ (∑ j : Fin n, t j) by exact_mod_cast hw13)]) 
-  have hdv1 : (0 : ℚ) < ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by first | exact (pow_pos (by norm_num) _) 
+    linear_combination hw14 + hw12 + (-((2 : ℚ) ^ (n * N)) * (K ^ n)) * mul_inv_cancel₀ (pow_ne_zero (∑ X : Fin r, c X * s X) (show (2 : ℚ) ≠ 0 by norm_num))
+  have hdv1 : (0 : ℚ) < ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by (exact (pow_pos (by norm_num) _))
   refine le_of_mul_le_mul_left ?_ hdv1
-  first | (exact_mod_cast hw15) 
+  exact_mod_cast hw15
 
 /-- The statement of lem:chart(below), modules/charts/charts.qpp:41: A class of a chart is counted level by level: from above its points differ by a bounded amount in each coordinate (above), from below it contains a box of windows (below), so it holds about \(2^{nN-c\cdot s}\) points. -/
 def lem_chart_below.statement : Prop :=
@@ -974,23 +983,23 @@ theorem lem_chart_below : lem_chart_below.statement := by
   intro hi1
   obtain ⟨hx, hx_2, hx_3⟩ := id hi1
   have hw1 : ∀ s2 : Exponent r, (∀ u v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), v i ≤ W i)) → (∀ y : Exponent n, ((M u = y) ∧ (∀ (j : Fin n), u j = y j + o j + v j)) → (((G u : ℚ) ≤ e) ∧ (S u = s2)))) → (((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s2) then (1 : ℚ) else 0))) := by
-    first
-      | (first | exact lem_chart_core_windows n r lam b o W M G S e (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) )
-      
+    intro s2
+    intro hi2
+    exact (lem_chart_core_windows n r lam b o W M G S e (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3))) s2 hi2
   have hw2 : ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
-    (have hr := hw1 s hx_3)
-    first | (exact hr) 
+    ((have hr := hw1 s hx_3))
+    exact hr
   have hw3 : K ^ n * (2 : ℚ) ^ (n * N) ≤ ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) := by
-    exact (lem_chart_core_powerBelow n N W t K (by first | exact hp_K ) (by first | exact_mod_cast h_4 ))
+    exact (lem_chart_core_powerBelow n N W t K (by (exact hp_K)) (by (exact_mod_cast h_4)))
   have hw4 : (2 : ℕ) ^ (∑ j : Fin n, t j) ≤ (2 : ℕ) ^ (∑ X : Fin r, c X * s X) := by
-    first | (exact (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hi1.2.1))) 
+    exact (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hi1.2.1))
   have hw5 : ((∏ j : Fin n, (W j + (1 : ℕ))) : ℚ) * (2 : ℚ) ^ (∑ j : Fin n, t j) ≤ (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) * (2 : ℚ) ^ (∑ X : Fin r, c X * s X) := by
-    first | (exact (mul_le_mul (by exact_mod_cast hw2) (by have h := (Nat.cast_le (α := ℚ)).mpr hw4; push_cast at h ⊢; exact h) (pow_nonneg (by norm_num) _) (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))))) 
+    exact (mul_le_mul (by exact_mod_cast hw2) (by have h := (Nat.cast_le (α := ℚ)).mpr hw4; push_cast at h ⊢; exact h) (pow_nonneg (by norm_num) _) (Finset.sum_nonneg (fun u _ => (ite_nonneg zero_le_one le_rfl))))
   have hw6 : (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * (K ^ n * (2 : ℚ) ^ (n * N) / (2 : ℚ) ^ (∑ X : Fin r, c X * s X)) ≤ (2 : ℚ) ^ (∑ X : Fin r, c X * s X) * (∑ u ∈ Finset.Icc 0 b, (if ((G u : ℚ) ≤ e) ∧ (S u = s) then (1 : ℚ) else 0)) := by
-    first | (field_simp <;> nlinarith [(show ((∑ j : Fin n, t j) : ℚ) ≤ ((∑ X : Fin r, c X * s X) : ℚ) by exact_mod_cast (hi1).2.1), (show ((∑ j : Fin n, t j) : ℚ) ≤ ((∑ X : Fin r, c X * s X) : ℚ) by exact_mod_cast hx_2), (show (2 : ℚ) ^ (∑ j : Fin n, t j) ≤ (2 : ℚ) ^ (∑ X : Fin r, c X * s X) by exact_mod_cast hw4)]) 
-  have hdv1 : (0 : ℚ) < ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by first | exact (pow_pos (by norm_num) _) 
+    linear_combination hw3 + hw5 + (((2 : ℚ) ^ (n * N)) * (K ^ n)) * mul_inv_cancel₀ (pow_ne_zero (∑ X : Fin r, c X * s X) (show (2 : ℚ) ≠ 0 by norm_num))
+  have hdv1 : (0 : ℚ) < ((2 : ℚ) ^ (∑ X : Fin r, c X * s X)) := by (exact (pow_pos (by norm_num) _))
   refine le_of_mul_le_mul_left ?_ hdv1
-  first | (exact_mod_cast hw6) 
+  exact_mod_cast hw6
 
 end QppMathlib
 

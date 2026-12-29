@@ -29,7 +29,7 @@ variable {p : ℕ} [Fact p.Prime] {k : ℕ}
 
 theorem eval_eta (c : Fin k → ℤ_[p]) (v : ℤ_[p]) :
     eval (fun _ => v) (eta p k c) = ∏ i, (v + c i) := by
-  simp [eta, map_prod]
+  simp only [eta, Fin.isValue, map_prod, map_add, eval_X, eval_C]
 
 theorem zeta_eta_eq (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ) (s : ℂ) :
     zeta p 1 (eta p k c) ω s = ∫ v, qc ω s (∏ i, (v + c i)) ∂haar1 p := by
@@ -53,7 +53,7 @@ theorem classInt_of_far (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ) (s :
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [show b + (p : ℤ_[p]) ^ e * z + c i = (b + c i) + (p : ℤ_[p]) ^ e * z by ring]
     exact qc_add_of_norm_lt ω s ((norm_p_pow_mul_le e z).trans_lt (hfar i))
-  simp_rw [h]; simp
+  simp_rw [h]; simp only [integral_const, probReal_univ, one_smul]
 
 /-- A class on which exactly the factor `i0` is near `0` gives `T ^ e ∏_{j ≠ i0} qc(b + c_j) I(ω, s)`. -/
 theorem classInt_of_near (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ) (s : ℂ) (e : ℕ) (b : ℤ_[p]) (i0 : Fin k)
@@ -105,8 +105,8 @@ theorem zeta_eta_char (c : Fin k → ℤ_[p]) (hc : Function.Injective fun i => 
       intro j hj
       rw [← not_le, norm_le_inv_p_iff, hfac]
       intro h
-      exact hj (hc (by simpa using (show PadicInt.toZMod (c j) = PadicInt.toZMod (c i0) by
-        linear_combination h - hi0)))
+      exact hj (hc (show PadicInt.toZMod (c j) = PadicInt.toZMod (c i0) by
+        linear_combination h - hi0))
     rw [classInt_of_near c ω s 1 _ i0 (by rw [norm_le_inv_p_iff, hfac]; exact hi0) hfar, hI, mul_zero,
       Finset.prod_eq_zero (Finset.mem_univ i0) hi0, mulChar_zero]
   · push Not at hroot
@@ -124,7 +124,7 @@ theorem differentiable_qc_s (ω : MulChar (ZMod p) ℂ) (x : ℤ_[p]) : Differen
     exact (Differentiable.const_cpow differentiable_id (Or.inl hpos)).const_mul _
 
 theorem differentiable_T_pow (e : ℕ) : Differentiable ℂ fun s : ℂ => ((p : ℂ) ^ (-s)) ^ e :=
-  Differentiable.fun_pow (Differentiable.const_cpow (by fun_prop : Differentiable ℂ fun s : ℂ => -s)
+  Differentiable.fun_pow (Differentiable.const_cpow (Differentiable.fun_neg differentiable_id : Differentiable ℂ fun s : ℂ => -s)
     (Or.inl (p_ne_zero_complex (p := p)))) e
 
 /-- A depth at which distinct `p`-adic integers are distinct modulo `p ^ D`. -/
@@ -136,13 +136,13 @@ theorem exists_depth (c : Fin k → ℤ_[p]) (hc : Function.Injective c) :
     · exact ⟨0, fun h' => absurd h h'⟩
     · have hpos : 0 < ‖c ij.1 - c ij.2‖ := norm_pos_iff.2 (sub_ne_zero.2 fun h' => h (hc h'))
       obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hpos (inv_lt_one_of_one_lt₀ (one_lt_p_real (p := p)))
-      exact ⟨n, fun _ => by rwa [zpow_neg, zpow_natCast, ← inv_pow]⟩
+      exact ⟨n, fun _ => by rw [zpow_neg, zpow_natCast, ← inv_pow]; exact hn⟩
   choose n hn using hpair
   refine ⟨Finset.univ.sup n, fun i j hij => ?_⟩
   refine lt_of_le_of_lt ?_ (hn (i, j) hij)
   apply zpow_le_zpow_right₀ one_lt_p_real.le
   have : n (i, j) ≤ Finset.univ.sup n := Finset.le_sup (Finset.mem_univ _)
-  omega
+  exact neg_le_neg (Int.ofNat_le.mpr this)
 
 /-- For the `c_i` distinct, `Z_η(ω)(s) = A(s) + B(s) I(ω, s)` on `0 ≤ re s`, with `A` and `B` entire. -/
 theorem zeta_eta_entire (c : Fin k → ℤ_[p]) (hc : Function.Injective c) (ω : MulChar (ZMod p) ℂ) :
@@ -162,7 +162,7 @@ theorem zeta_eta_entire (c : Fin k → ℤ_[p]) (hc : Function.Injective c) (ω 
         have h2 : ‖c j - c i0‖ ≤ (p : ℝ) ^ (-(D : ℤ)) := by
           rw [show c j - c i0 = (rep D a + c j) + -(rep D a + c i0) by ring]
           exact (PadicInt.nonarchimedean _ _).trans (by rw [norm_neg]; exact max_le hle hi0)
-        linarith
+        exact absurd h1 (not_lt.mpr h2)
       refine ⟨fun _ => 0, fun s => ((p : ℂ) ^ (-s)) ^ D * qc ω s (∏ j ∈ Finset.univ.erase i0, (rep D a + c j)),
         differentiable_const 0, (differentiable_T_pow D).mul (differentiable_qc_s ω _), fun s => ?_⟩
       rw [classInt_of_near c ω s D _ i0 hi0 hfar, zero_add]

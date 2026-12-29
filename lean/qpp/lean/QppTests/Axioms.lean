@@ -8,7 +8,6 @@ import all QppKernel.Tactic
 import all QppKernel.Mass
 import all QppKernel.MassTactic
 import all QppKernel.Laws
-import all QppKernel.Instance
 import all QppKernel.Order
 import all QppKernel.Sum
 import all QppKernel.Scale

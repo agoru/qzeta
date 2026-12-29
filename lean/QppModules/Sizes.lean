@@ -59,7 +59,7 @@ def lem_rules_core_weigh.statement : Prop :=
 /-- [qpp:lem:rules] (core weigh) (generated) modules/sizes/sizes.qpp:35 -/
 theorem lem_rules_core_weigh : lem_rules_core_weigh.statement := by
   intro K l h_1
-  first | (exact (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by norm_num) _) (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast h_1)))) 
+  exact (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by norm_num) _) (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast h_1)))
 
 /-- The statement of lem:rules(sum), modules/sizes/sizes.qpp:13: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
 def lem_rules_sum.statement : Prop :=
@@ -80,7 +80,7 @@ def lem_rules_least.statement : Prop :=
 /-- [qpp:lem:rules] (least) (generated) modules/sizes/sizes.qpp:37 -/
 theorem lem_rules_least : lem_rules_least.statement := by
   intro X Y a b hp_X hp_Y hp_a hp_b h_1 h_2 h_3
-  first | (linear_combination mul_le_mul_of_nonneg_left h_1 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_2 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + ((2 : ℚ) * Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < X from hp_X)) + (-(2 : ℚ) * X * Y * ((X)⁻¹) - X + (2 : ℚ) * Y) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * Y from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_Y))))) 
+  linear_combination mul_le_mul_of_nonneg_left h_1 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_2 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + ((2 : ℚ) * Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < X from hp_X)) + (-(2 : ℚ) * X * Y * ((X)⁻¹) - X + (2 : ℚ) * Y) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * Y from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_Y))))
 
 /-- The statement of lem:rules(twice), modules/sizes/sizes.qpp:19: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
 def lem_rules_twice.statement : Prop :=
@@ -89,7 +89,7 @@ def lem_rules_twice.statement : Prop :=
 /-- [qpp:lem:rules] (twice) (generated) modules/sizes/sizes.qpp:38 -/
 theorem lem_rules_twice : lem_rules_twice.statement := by
   intro X Y Z a b c hp_X hp_Y hp_Z hp_a hp_b hp_c h_1 h_2 h_3 h_4 h_5
-  first | (linear_combination ((2 : ℚ) * X * Y) * h_1 + mul_le_mul_of_nonneg_left h_2 (div_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Z.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + mul_le_mul_of_nonneg_left h_4 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_5 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + ((2 : ℚ) * X ^ 2 * Y * ((X)⁻¹) * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Z from hp_Z)) + ((2 : ℚ) * X * Y * ((Y)⁻¹) - (2 : ℚ) * X * Y * Z * ((Y)⁻¹) * ((Z)⁻¹) - Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * X from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_X)))) + (X * Y * ((X)⁻¹) - (2 : ℚ) * X * Z * ((Z)⁻¹) + (4 : ℚ) * X - Y) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Y from hp_Y))) 
+  linear_combination ((2 : ℚ) * X * Y) * h_1 + mul_le_mul_of_nonneg_left h_2 (div_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Z.le) + mul_lt_mul_of_pos_left h_3 (mul_pos (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X) hp_Y) + mul_le_mul_of_nonneg_left h_4 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + mul_le_mul_of_nonneg_left h_5 (mul_nonneg (mul_nonneg (by norm_num : (0 : ℚ) ≤ 2) hp_X.le) hp_Y.le) + ((2 : ℚ) * X ^ 2 * Y * ((X)⁻¹) * ((Y)⁻¹)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Z from hp_Z)) + ((2 : ℚ) * X * Y * ((Y)⁻¹) - (2 : ℚ) * X * Y * Z * ((Y)⁻¹) * ((Z)⁻¹) - Y ^ 2 * ((Y)⁻¹)) * mul_inv_cancel₀ (right_ne_zero_of_mul (ne_of_gt (show (0 : ℚ) < (2 : ℚ) * X from (mul_pos (by norm_num : (0 : ℚ) < (2 : ℚ)) hp_X)))) + (X * Y * ((X)⁻¹) - (2 : ℚ) * X * Z * ((Z)⁻¹) + (4 : ℚ) * X - Y) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < Y from hp_Y))
 
 /-- The statement of lem:rules(size), modules/sizes/sizes.qpp:22: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
 def lem_rules_size.statement : Prop :=
@@ -102,29 +102,31 @@ theorem lem_rules_size : lem_rules_size.statement := by
   · refine ⟨B, ?_⟩
     refine ⟨?_, ?_, ?_⟩
     · exact_mod_cast (by linear_combination : (B : ℚ) ≤ (B : ℚ))
-    · first | (exact_mod_cast hc1) 
-    · first | solve_by_elim 
+    · exact_mod_cast hc1
+    · exact Or.inl rfl
   · have hn1 : (1 : ℚ) / (2 : ℚ) ^ B < m := (not_le.mp hc1)
-    have hw1 : ∃ z : ℕ, ((1 : ℚ) / (2 : ℚ) ^ (z + (1 : ℕ)) < m) ∧ (m ≤ (1 : ℚ) / (2 : ℚ) ^ z) := by
+    have hw1 : (0 : ℚ) < m := by
+      linear_combination hn1 + (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) (pow_pos (show (0 : ℚ) < 2 by norm_num) B).le)
+    have hw2 : ∃ z : ℕ, ((1 : ℚ) / (2 : ℚ) ^ (z + (1 : ℕ)) < m) ∧ (m ≤ (1 : ℚ) / (2 : ℚ) ^ z) := by
       have hdy1_pos : (0 : ℚ) < m := by
-        first | (((skip)) <;> ((skip)) <;> (first | nlinarith [((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ B from (pow_pos (by norm_num) _))).1 hn1), (pow_pos (show (0 : ℚ) < 2 by norm_num) B), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := B)), (show (2 : ℚ) ^ B * ((1 : ℚ) / (2 : ℚ) ^ B) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) B).ne'), (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := B))), (show (0 : ℚ) ≤ (B : ℚ) from Nat.cast_nonneg _)] )) 
+        exact_mod_cast hw1
       have hdy1_le : m ≤ (1 : ℚ) := by
-        first | (exact_mod_cast h_2) 
+        exact_mod_cast h_2
       obtain ⟨z, hdy1_1, hdy1_2⟩ := exists_nat_pow_near_of_lt_one hdy1_pos hdy1_le (show (0 : ℚ) < 1 / 2 by norm_num) (show (1 : ℚ) / 2 < 1 by norm_num)
-      exact ⟨z, by simpa only [one_div_pow] using hdy1_1, by simpa only [one_div_pow] using hdy1_2⟩
-    obtain ⟨z, ⟨hx, hx_2⟩⟩ := hw1
+      exact ⟨z, (one_div_pow _ _).symm.trans_lt hdy1_1, hdy1_2.trans_eq (one_div_pow _ _)⟩
+    obtain ⟨z, ⟨hx, hx_2⟩⟩ := hw2
     refine ⟨z, ?_⟩
     refine ⟨?_, ?_, ?_⟩
     · rcases em (z ≤ B) with hc2 | hc2
       · exact_mod_cast (by linear_combination (by exact_mod_cast hc2 : (z : ℚ) ≤ (B : ℚ)) : (z : ℚ) ≤ (B : ℚ))
       · have hn2 : B < z := (not_le.mp hc2)
-        have hw2 : B + (1 : ℕ) ≤ z := by
+        have hw3 : B + (1 : ℕ) ≤ z := by
           exact (Nat.lt_iff_add_one_le.mp (by exact_mod_cast hn2))
-        have hw3 : (1 : ℚ) / (2 : ℚ) ^ z ≤ (1 : ℚ) / (2 : ℚ) ^ (B + (1 : ℕ)) := by
-          first | exact lem_rules_core_weigh z (B + (1 : ℕ)) (by first | exact_mod_cast hw2 ) 
-        first | (((skip)) <;> ((skip)) <;> (first | rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)] ) <;> push_cast <;> ((have hq_0 := (show (B : ℚ) < (z : ℚ) by exact_mod_cast hn2))) <;> ((have hq_1 := (show (B : ℚ) + (1 : ℚ) ≤ (z : ℚ) by exact_mod_cast hw2))) <;> ((have hq_2 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ B from (pow_pos (by norm_num) _))).1 hn1))) <;> ((have hq_3 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (z + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 hx))) <;> ((have hq_4 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ z from (pow_pos (by norm_num) _))).1 hx_2))) <;> ((have hq_5 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (B + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 hw3))) <;> ((have hq_6 := ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ z from (pow_pos (by norm_num) _))).1 hw3))) <;> ((have hq_7 := (pow_pos (show (0 : ℚ) < 2 by norm_num) B))) <;> ((have hq_8 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := B)))) <;> ((have hq_9 := (pow_pos (show (0 : ℚ) < 2 by norm_num) z))) <;> ((have hq_10 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := z)))) <;> ((have hq_11 := (show (2 : ℚ) ^ B * ((1 : ℚ) / (2 : ℚ) ^ B) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) B).ne'))) <;> ((have hq_12 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := B))))) <;> ((have hq_13 := (show (2 : ℚ) ^ (z + (1 : ℕ)) * ((1 : ℚ) / (2 : ℚ) ^ (z + (1 : ℕ))) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (z + (1 : ℕ))).ne'))) <;> ((have hq_14 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (z + (1 : ℕ))))))) <;> ((have hq_15 := (show (2 : ℚ) ^ z * ((1 : ℚ) / (2 : ℚ) ^ z) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) z).ne'))) <;> ((have hq_16 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := z))))) <;> ((have hq_17 := (show (2 : ℚ) ^ (B + (1 : ℕ)) * ((1 : ℚ) / (2 : ℚ) ^ (B + (1 : ℕ))) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (B + (1 : ℕ))).ne'))) <;> ((have hq_18 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (B + (1 : ℕ))))))) <;> ((have hq_19 := (show (0 : ℚ) ≤ (z : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_20 := (show (0 : ℚ) ≤ (B : ℚ) from Nat.cast_nonneg _))) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | nlinarith [] )) 
-    · first | (exact_mod_cast hx_2) 
-    · first | (exact Or.inr hx) 
+        have hw4 : (1 : ℚ) / (2 : ℚ) ^ z ≤ (1 : ℚ) / (2 : ℚ) ^ (B + (1 : ℕ)) := by
+          have h_ref := lem_rules_core_weigh z (B + (1 : ℕ)) (by (exact_mod_cast hw3)); push_cast at h_ref ⊢; linear_combination h_ref
+        exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination mul_lt_mul_of_pos_left hn1 (by norm_num : (0 : ℚ) < 1/3) + mul_lt_mul_of_pos_left hx (by norm_num : (0 : ℚ) < 2/3) + hx_2 + mul_le_mul_of_nonneg_left hw4 (by norm_num : (0 : ℚ) ≤ 2/3) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
+    · exact_mod_cast hx_2
+    · exact Or.inr hx
 
 /-- The statement of lem:rules(several), modules/sizes/sizes.qpp:24: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
 def lem_rules_several.statement : Prop :=
@@ -137,7 +139,7 @@ theorem lem_rules_several : lem_rules_several.statement := by
     refine le_trans ?_ (le_of_eq (show ∑ _i : Fin r, (D) = _ by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_comm]))
     refine Finset.sum_le_sum (fun i i_mem => ?_)
     have h_4_i := h_4 i
-    first | (exact_mod_cast h_4 i) 
+    exact_mod_cast h_4 i
   linear_combination h_3 + hw1
 
 /-- The statement of lem:rules(sides), modules/sizes/sizes.qpp:26: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
@@ -148,21 +150,21 @@ def lem_rules_sides.statement : Prop :=
 theorem lem_rules_sides : lem_rules_sides.statement := by
   intro a b c X Y Z hp_a hp_b hp_c hp_X hp_Y hp_Z h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   rcases em (a = b + c) with hc1 | hc1
-  · exact (lem_rules_twice X Y Z a b c (by first | exact hp_X ) (by first | exact hp_Y ) (by first | exact hp_Z ) (by first | exact hp_a ) (by first | exact hp_b ) (by first | exact hp_c ) (by first | exact_mod_cast hc1 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_9 ))
+  · exact (lem_rules_twice X Y Z a b c (by (exact hp_X)) (by (exact hp_Y)) (by (exact hp_Z)) (by (exact hp_a)) (by (exact hp_b)) (by (exact hp_c)) (by (exact_mod_cast hc1)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_9)))
   · have hn1 : a ≠ b + c := hc1
     rcases em (b = a + c) with hc2 | hc2
     · have hw1 : a ≤ b := by
         linear_combination (-(1 : ℚ)) * hc2 + (hp_c : (0 : ℚ) < c)
       have hw2 : Y < (2 : ℚ) * X := by
-        exact (lem_rules_least Y X b a (by first | exact hp_Y ) (by first | exact hp_X ) (by first | exact hp_b ) (by first | exact hp_a ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_4 ))
+        exact (lem_rules_least Y X b a (by (exact hp_Y)) (by (exact hp_X)) (by (exact hp_b)) (by (exact hp_a)) (by (exact_mod_cast hw1)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_4)))
       linear_combination hw2 + (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X)
     · have hn2 : b ≠ a + c := hc2
       have hw3 : c = a + b := by
-        first | (exact (h_1).elim (fun ho1_1 => (ho1_1).elim (fun ho2_1 => ((hn1 ho2_1)).elim) (fun ho2_2 => ((hn2 ho2_2)).elim)) (fun ho1_2 => ho1_2)) 
+        exact (h_1).elim (fun ho1_1 => (ho1_1).elim (fun ho2_1 => ((hn1 ho2_1)).elim) (fun ho2_2 => ((hn2 ho2_2)).elim)) (fun ho1_2 => ho1_2)
       have hw4 : a ≤ c := by
         linear_combination (-(1 : ℚ)) * hw3 + (hp_b : (0 : ℚ) < b)
       have hw5 : Z < (2 : ℚ) * X := by
-        exact (lem_rules_least Z X c a (by first | exact hp_Z ) (by first | exact hp_X ) (by first | exact hp_c ) (by first | exact hp_a ) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_4 ))
+        exact (lem_rules_least Z X c a (by (exact hp_Z)) (by (exact hp_X)) (by (exact hp_c)) (by (exact hp_a)) (by (exact_mod_cast hw4)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_4)))
       linear_combination h_3 + hw5 + (mul_pos (by norm_num : (0 : ℚ) < 2) hp_X)
 
 /-- The statement of lem:rules(core scale), modules/sizes/sizes.qpp:28: The size of a mass \(a\) is a scale \(X\) with \(1/(2X)<a\le1/X\), such as its dyadic level \(X=2^x\). A larger mass has a scale below twice the other (least). At a tie \(a=b+c\) a term has a scale below four times that of the sum (twice), so in a tie of three terms the least scale is attained twice up to that factor (sides); at the dyadic levels the factors are one level. At the depth \(N\) each level has a window of counts (window). -/
@@ -173,7 +175,7 @@ def lem_rules_core_scale.statement : Prop :=
 theorem lem_rules_core_scale : lem_rules_core_scale.statement := by
   intro N s p W h_1 h_2
   have hw1 : (2 : ℕ) ^ N = (2 : ℕ) * (2 : ℕ) ^ s * (2 : ℕ) ^ p := by
-    (subst h_1)
+    ((subst h_1))
     ring1
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * (2 : ℚ) ^ p) + (-((2 : ℚ) * ((2 : ℚ) ^ s))) * (by exact_mod_cast h_2 : (W : ℚ) + (1 : ℚ) = (2 : ℚ) ^ p) : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)))
 
@@ -185,30 +187,30 @@ def lem_rules_window.statement : Prop :=
 theorem lem_rules_window : lem_rules_window.statement := by
   intro N s W v f h_1 h_2 h_3 h_4
   have hw1 : (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * f = (W : ℚ) + (2 : ℚ) + (v : ℚ) := by
-    first | (field_simp <;> nlinarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_2), (show (v : ℚ) ≤ (W : ℚ) by exact_mod_cast h_4)]) 
+    linear_combination h_3 + (-f) * (by exact_mod_cast h_2 : (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)))
   have hw2 : (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) * ((2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) = (W : ℚ) + (1 : ℚ) := by
-    first | (linear_combination ((W : ℚ) + (1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))) 
+    linear_combination ((W : ℚ) + (1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))
   have hw3 : (1 : ℚ) / (2 : ℚ) ^ s * ((2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ))) = (2 : ℚ) * (W : ℚ) + (2 : ℚ) := by
-    first | (linear_combination ((2 : ℚ) * (W : ℚ) + (2 : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < ((2 : ℚ) ^ s) from (pow_pos (by norm_num) _)))) 
+    linear_combination ((2 : ℚ) * (W : ℚ) + (2 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))
   have hw4 : (0 : ℕ) < (2 : ℕ) * (2 : ℕ) ^ s * (W + (1 : ℕ)) := by
-    first | (exact (mul_pos (mul_pos (by norm_num) (pow_pos (by norm_num) _)) (add_pos_of_nonneg_of_pos (Nat.zero_le _) (by norm_num)))) 
+    exact (Nat.succ_le_of_lt (mul_pos (mul_pos (by norm_num) (pow_pos (by norm_num) _)) (add_pos_of_nonneg_of_pos (Nat.zero_le _) (by norm_num))))
   refine ⟨?_, ?_⟩
   · rcases em ((1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) < f) with hc1 | hc1
-    · first | (exact_mod_cast hc1) 
+    · exact_mod_cast hc1
     · have hn1 : f ≤ (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) := (not_lt.mp hc1)
       have hw5 : f ≤ (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) := by
-        first | (exact_mod_cast hn1) 
+        exact_mod_cast hn1
       have hw6 : (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * f ≤ (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * ((1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ))) := by
-        first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hn1) (by have h := (Nat.cast_le (α := ℚ)).mpr hw4.le; push_cast at h ⊢; exact h))) 
-      first | linarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_2), (show (v : ℚ) ≤ (W : ℚ) by exact_mod_cast h_4)] 
+        exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hn1) (by have h := (Nat.cast_le (α := ℚ)).mpr hw4.le; push_cast at h ⊢; exact h))
+      exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination hw6 + (-(1 : ℚ)) * hw1 + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((v : ℕ) : ℚ)) + (by norm_num : (0 : ℚ) < 1) + ((W : ℚ) + (1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
   · rcases em (f ≤ (1 : ℚ) / (2 : ℚ) ^ s) with hc2 | hc2
-    · first | (exact_mod_cast hc2) 
+    · exact_mod_cast hc2
     · have hn2 : (1 : ℚ) / (2 : ℚ) ^ s < f := (not_le.mp hc2)
       have hw7 : (1 : ℚ) / (2 : ℚ) ^ s < f := by
-        first | (exact_mod_cast hn2) 
+        exact_mod_cast hn2
       have hw8 : (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * ((1 : ℚ) / (2 : ℚ) ^ s) < (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) * f := by
-        first | (exact (mul_lt_mul_of_pos_left (by exact_mod_cast hn2) (by have h := (Nat.cast_lt (α := ℚ)).mpr hw4; push_cast at h ⊢; exact h))) 
-      first | linarith [(show (2 : ℚ) ^ N = (2 : ℚ) * (2 : ℚ) ^ s * ((W : ℚ) + (1 : ℚ)) by exact_mod_cast h_2), (show (v : ℚ) ≤ (W : ℚ) by exact_mod_cast h_4)] 
+        exact (mul_lt_mul_of_pos_left (by exact_mod_cast hn2) (by have h := (Nat.cast_lt (α := ℚ)).mpr hw4; push_cast at h ⊢; exact h))
+      exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination hw8 + hw1 + (by exact_mod_cast h_4 : (v : ℚ) ≤ (W : ℚ)) + (-(2 : ℚ) * (W : ℚ) - (2 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num)) : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
 
 end QppMathlib
 

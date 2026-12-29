@@ -9,6 +9,7 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The bridge of masses: `Mass ≃ ℚ>0` and `Mass0 ≃ ℚ≥0`
@@ -49,7 +50,7 @@ theorem toRat_pos (x : Mass) : 0 < toRat x := by
   induction x using Quotient.inductionOn with
   | h a =>
     show 0 < (a.num.toNat : ℚ) / a.den.toNat
-    have := Count.toNat_pos a.num; have := Count.toNat_pos a.den; positivity
+    exact div_pos (Nat.cast_pos.mpr (Count.toNat_pos a.num)) (Nat.cast_pos.mpr (Count.toNat_pos a.den))
 
 theorem toRat_ne_zero (x : Mass) : toRat x ≠ 0 := (toRat_pos x).ne'
 
@@ -58,7 +59,7 @@ def ofPos (q : {q : ℚ // 0 < q}) : Mass := mk (Count.ofNat q.1.num.toNat) (Cou
 
 theorem toRat_ofPos (q : {q : ℚ // 0 < q}) : toRat (ofPos q) = q.1 := by
   have hn : 0 < q.1.num := Rat.num_pos.mpr q.2
-  rw [ofPos, toRat_mk, Count.toNat_ofNat_of_pos (by omega), Count.toNat_ofNat_of_pos q.1.den_pos]
+  rw [ofPos, toRat_mk, Count.toNat_ofNat_of_pos (Int.pos_iff_toNat_pos.mp hn), Count.toNat_ofNat_of_pos q.1.den_pos]
   have e : ((q.1.num.toNat : ℕ) : ℚ) = (q.1.num : ℚ) := by exact_mod_cast Int.toNat_of_nonneg hn.le
   rw [e]
   exact Rat.num_div_den q.1
@@ -120,11 +121,11 @@ theorem toRat_ofRat {q : ℚ} (h : 0 < q) : toRat (ofRat q) = q := by
     field_simp
 
 @[qpp_bridge] theorem toRat_one : toRat 1 = 1 := by
-  show ((1 : Count).toNat : ℚ) / (1 : Count).toNat = 1; simp [Count.toNat_one']
+  show ((1 : Count).toNat : ℚ) / (1 : Count).toNat = 1; simp only [Count.toNat_one', Nat.cast_one, ne_eq, one_ne_zero, not_false_eq_true, div_self]
 
 @[qpp_bridge] theorem toRat_ofNat (n : ℕ) : toRat (no_index (OfNat.ofNat (n + 1)) : Mass) = ((n + 1 : ℕ) : ℚ) := by
   show ((Count.ofNatSucc n).toNat : ℚ) / (1 : Count).toNat = _
-  rw [Count.toNat_ofNatSucc, Count.toNat_one']; simp
+  rw [Count.toNat_ofNatSucc, Count.toNat_one']; simp only [Nat.cast_add, Nat.cast_one, div_one]
 
 @[qpp_bridge] theorem toRat_mul (x y : Mass) : toRat (x * y) = toRat x * toRat y := by
   show toRat (x / (1 / y)) = _
@@ -135,7 +136,7 @@ theorem toRat_ofRat {q : ℚ} (h : 0 < q) : toRat (ofRat q) = q := by
   rw [toRat_div, toRat_one, one_div]
 
 @[qpp_bridge] theorem toRat_ofCount (c : Count) : toRat (ofCount c) = (c.toNat : ℚ) := by
-  show (c.toNat : ℚ) / (1 : Count).toNat = _; simp [Count.toNat_one']
+  show (c.toNat : ℚ) / (1 : Count).toNat = _; simp only [Count.toNat_one', Nat.cast_one, div_one]
 
 @[qpp_bridge] theorem toRat_npow (x : Mass) (k : ℕ) : toRat (x ^ k) = toRat x ^ k := by
   induction k with
@@ -160,10 +161,10 @@ theorem toRat_powCount (x : Mass) (e : Count) : toRat (powCount x e) = toRat x ^
 @[qpp_bridge] theorem toRat_lt {x y : Mass} : x < y ↔ toRat x < toRat y := by
   constructor
   · rintro ⟨z, rfl⟩
-    rw [toRat_add]; linarith [toRat_pos z]
+    rw [toRat_add]; (linear_combination (toRat_pos z))
   · intro h
     refine ⟨ofRat (toRat y - toRat x), toRat_injective ?_⟩
-    rw [toRat_add, toRat_ofRat (by linarith)]; ring
+    rw [toRat_add, toRat_ofRat (by (linear_combination h))]; ring
 
 @[qpp_bridge] theorem toRat_le {x y : Mass} : x ≤ y ↔ toRat x ≤ toRat y := by
   show x = y ∨ x < y ↔ _
@@ -243,7 +244,7 @@ theorem ofNNRat_toNNRat (x : Mass0) : ofNNRat (toNNRat x) = x := equivNNRat.left
 
 @[qpp_bridge] theorem toRat_ofCount0 (c : Count0) : toRat (ofCount0 c) = (c.toNat : ℚ) := by
   cases c with
-  | none => simp [ofCount0, toRat, Count0.toNat]
+  | none => simp only [toRat, ofCount0, Count0.toNat, Nat.cast_zero]
   | some c => exact Mass.toRat_ofCount c
 
 @[qpp_bridge] theorem toRat_add (x y : Mass0) : toRat (x + y) = toRat x + toRat y := by
@@ -290,10 +291,10 @@ theorem toRat_powCount (x : Mass0) (e : Count) : toRat (powCount x e) = toRat x 
 @[qpp_bridge] theorem toRat_lt {x y : Mass0} : x < y ↔ toRat x < toRat y := by
   constructor
   · rintro ⟨z, rfl⟩
-    rw [toRat_add, toRat_of]; linarith [Mass.toRat_pos z]
+    rw [toRat_add, toRat_of]; (linear_combination (Mass.toRat_pos z))
   · intro h
     refine ⟨Mass.ofRat (toRat y - toRat x), toRat_injective ?_⟩
-    rw [toRat_add, toRat_of, Mass.toRat_ofRat (by linarith)]; ring
+    rw [toRat_add, toRat_of, Mass.toRat_ofRat (by (linear_combination h))]; ring
 
 @[qpp_bridge] theorem toRat_le {x y : Mass0} : x ≤ y ↔ toRat x ≤ toRat y := by
   show x = y ∨ x < y ↔ _
@@ -319,7 +320,7 @@ theorem toRat_powCount (x : Mass0) (e : Count) : toRat (powCount x e) = toRat x 
     rw [toRat_add, toRat_of] at e
     rw [toRat_of, e, add_sub_cancel_left, max_eq_left (Mass.toRat_pos _).le]
   · rw [toRat_lt, not_lt] at h
-    rw [toRat_zero, max_eq_right (by linarith)]
+    rw [toRat_zero, max_eq_right (by (exact_mod_cast (show a.toRat - b.toRat ≤ (0 : ℚ) by linear_combination (by exact_mod_cast h : a.toRat ≤ b.toRat))))]
 
 @[qpp_bridge] theorem toRat_iverson (P : Prop) [Decidable P] : toRat (iverson P) = if P then 1 else 0 := by
   unfold iverson; split_ifs

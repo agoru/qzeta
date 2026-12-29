@@ -90,10 +90,10 @@ def lem_compare_core_unit.statement : Prop :=
 theorem lem_compare_core_unit : lem_compare_core_unit.statement := by
   intro s y h_1 h_2
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) * (2 : ℚ) ^ (s + (1 : ℕ)) = (1 : ℚ) := by
-    first | (linear_combination ((1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))) 
+    linear_combination ((1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))
   have hw2 : (1 : ℚ) / (2 : ℚ) ^ (s + (1 : ℕ)) * (2 : ℚ) ^ (s + (1 : ℕ)) < y * (2 : ℚ) ^ (s + (1 : ℕ)) := by
-    first | (exact (mul_lt_mul_of_pos_right (by exact_mod_cast h_2) (pow_pos (by norm_num) _))) 
-  first | linarith 
+    exact (mul_lt_mul_of_pos_right (by exact_mod_cast h_2) (pow_pos (by norm_num) _))
+  linear_combination hw2 + (-(1 : ℚ)) * mul_inv_cancel₀ (pow_ne_zero s (show (2 : ℚ) ≠ 0 by norm_num))
 
 /-- The statement of lem:compare(core lift), modules/compare/compare.qpp:18: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_lift.statement : Prop :=
@@ -104,16 +104,18 @@ theorem lem_compare_core_lift : lem_compare_core_lift.statement := by
   intro d E t h_1 h_2 h_3
   rcases em ((1 : ℕ) ≤ E) with hc1 | hc1
   · have hw1 : (1 : ℚ) ≤ t := by
-      (have hr := h_3 hc1)
-      first | (exact hr) 
+      ((have hr := h_3 hc1))
+      exact hr
     have hw2 : E * d ≤ E := by
       exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_2 : (d : ℚ) ≤ (1 : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((E : ℕ) : ℚ)) : (E : ℚ) * (d : ℚ) ≤ (E : ℚ))
-    first | (exact (pow_le_pow_right₀ (by exact_mod_cast hw1) (by exact_mod_cast hw2))) 
+    exact (pow_le_pow_right₀ (by exact_mod_cast hw1) (by exact_mod_cast hw2))
   · have hn1 : E < (1 : ℕ) := (not_le.mp hc1)
     have hw3 : E = (0 : ℕ) := by
-      first | linarith [(show (d : ℚ) ≤ (1 : ℚ) by exact_mod_cast h_2)] 
-    (subst hw3)
-    first | (norm_num; done) 
+      apply le_antisymm
+      · exact_mod_cast (by linear_combination (by exact_mod_cast hn1 : (E : ℚ) + 1 ≤ (1 : ℚ)) : (E : ℚ) ≤ (0 : ℚ))
+      · exact_mod_cast (by linear_combination ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((E : ℕ) : ℚ)) : (0 : ℚ) ≤ (E : ℚ))
+    ((subst hw3))
+    exact le_of_eq (by ring1)
 
 /-- The statement of lem:compare(core term), modules/compare/compare.qpp:19: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_term.statement : Prop :=
@@ -128,18 +130,18 @@ theorem lem_compare_core_term : lem_compare_core_term.statement := by
     have hw1 : m + a ≤ L := by
       exact (Nat.le_of_lt_succ (by exact_mod_cast hn1))
     have hw2 : (1 : ℚ) / (2 : ℚ) ^ L ≤ (1 : ℚ) / (2 : ℚ) ^ (m + a) := by
-      first | exact lem_rules_core_weigh L (m + a) (by first | exact_mod_cast hw1 ) 
+      have h_ref := lem_rules_core_weigh L (m + a) (by (exact_mod_cast hw1)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw3 : c * (1 / 2 : ℚ) ^ m = c * (2 : ℚ) ^ a * ((1 : ℚ) / (2 : ℚ) ^ (m + a)) := by
-      first | (linear_combination (c) * (one_div_pow (2 : ℚ) m) + (-c * ((((2 : ℚ) ^ m))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero a (show (2 : ℚ) ≠ 0 by norm_num))) 
+      linear_combination (c) * (one_div_pow (2 : ℚ) m) + (-c * ((((2 : ℚ) ^ m))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero a (show (2 : ℚ) ≠ 0 by norm_num))
     have hw4 : (0 : ℚ) < (1 : ℚ) / (2 : ℚ) ^ (m + a) := by
-      first | (exact (div_pos (by norm_num) (pow_pos (by norm_num) _))) 
+      exact (div_pos (by norm_num) (pow_pos (by norm_num) _))
     have hw5 : (1 : ℚ) / (2 : ℚ) ^ (m + a) ≤ c * (2 : ℚ) ^ a * ((1 : ℚ) / (2 : ℚ) ^ (m + a)) := by
-      first | (field_simp <;> nlinarith) 
+      linear_combination mul_le_mul_of_nonneg_left h_3 (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) (mul_pos (pow_pos (show (0 : ℚ) < 2 by norm_num) a) (pow_pos (show (0 : ℚ) < 2 by norm_num) m)).le)
     have hw6 : (0 : ℚ) < c * (1 / 2 : ℚ) ^ m := by
-      first | linarith 
+      linear_combination hw4 + hw5 + (-(1 : ℚ)) * hw3
     have hw7 : c * (1 / 2 : ℚ) ^ m * (1 : ℚ) < c * (1 / 2 : ℚ) ^ m * t := by
-      first | (exact (mul_lt_mul_of_pos_left (by exact_mod_cast h_4) (by exact_mod_cast hw6))) 
-    first | linarith 
+      exact (mul_lt_mul_of_pos_left (by exact_mod_cast h_4) (by exact_mod_cast hw6))
+    exact absurd (show (0 : ℕ) < 0 by exact absurd (by linear_combination h_5 + hw2 + hw5 + hw7 + (-(1 : ℚ)) * hw3 : (0 : ℚ) < (0 : ℚ)) (by norm_num)) (Nat.lt_irrefl 0)
 
 /-- The statement of lem:compare(core single), modules/compare/compare.qpp:20: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_single.statement : Prop :=
@@ -149,8 +151,8 @@ def lem_compare_core_single.statement : Prop :=
 theorem lem_compare_core_single : lem_compare_core_single.statement := by
   intro r E s
   intro X
-  refine le_trans ?_ (Finset.single_le_sum (f := fun (Z : Fin r) => E Z * s Z) (fun Z _ => by first | exact Nat.zero_le _ ) (Finset.mem_univ X))
-  (skip)
+  refine le_trans ?_ (Finset.single_le_sum (f := fun (Z : Fin r) => E Z * s Z) (fun Z _ => by (exact Nat.zero_le _)) (Finset.mem_univ X))
+  ((dsimp (failIfUnchanged := false) only))
   exact le_refl _
 
 /-- The statement of lem:compare(core point), modules/compare/compare.qpp:21: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
@@ -163,24 +165,24 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
   have h_10_1 := h_10.h1; have h_10_2 := h_10.h2; have h_10_3 := h_10.h3
   rcases em (∃ (X1 : Fin r), ((1 : ℕ) ≤ E X1) ∧ (s X1 = B X1)) with hc1 | hc1
   · obtain ⟨X1, ⟨hx, hx_2⟩⟩ := hc1
-    (have h_5_X1 := h_5 X1)
-    (have h_10_1_X1 := h_10_1 X1)
-    (have h_10_2_X1 := h_10_2 X1)
-    (have h_10_3_X1 := h_10_3 X1)
+    ((have h_5_X1 := h_5 X1))
+    ((have h_10_1_X1 := h_10_1 X1))
+    ((have h_10_2_X1 := h_10_2 X1))
+    ((have h_10_3_X1 := h_10_3 X1))
     obtain ⟨X0, hx_3⟩ := id h_4
-    (have hr := h_5 X1 hx)
-    (have hr_2 := h_5 X0 hx_3)
+    ((have hr := h_5 X1 hx))
+    ((have hr_2 := h_5 X0 hx_3))
     have hw1 : L + (1 : ℕ) ≤ E X1 * B X1 + (∑ Z : Fin r, E Z) + a := by
-      first | (exact hr) 
+      exact hr
     have hw2 : E X1 * s X1 ≤ (∑ Z : Fin r, E Z * s Z) := by
-      first | (exact (lem_compare_core_single r E s) X1) 
+      exact (lem_compare_core_single r E s) X1
     have hw2_q1 : (E X1 : ℚ) * (s X1 : ℚ) ≤ ((∑ Z : Fin r, E Z * s Z) : ℚ) := by exact_mod_cast hw2
     have hw3 : (∑ X : Fin r, E X * (s X + (1 : ℕ))) = (∑ X : Fin r, E X * s X) + (∑ X : Fin r, E X) := by
       conv_rhs => rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl (fun X X_mem => ?_)
       have h_5_X := h_5 X
-      first | (exact_mod_cast (by linear_combination : (E X : ℚ) * ((s X : ℚ) + (1 : ℚ)) = (E X : ℚ) * (s X : ℚ) + (E X : ℚ))) 
-    first | nlinarith 
+      exact_mod_cast (by linear_combination : (E X : ℚ) * ((s X : ℚ) + (1 : ℚ)) = (E X : ℚ) * (s X : ℚ) + (E X : ℚ))
+    exact_mod_cast (by linear_combination (by exact_mod_cast hr : (L : ℚ) + (1 : ℚ) ≤ (E X1 : ℚ) * (B X1 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ)) + (by exact_mod_cast hw2 : (E X1 : ℚ) * (s X1 : ℚ) ≤ ((∑ Z : Fin r, E Z * s Z) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw3 : ((∑ X : Fin r, E X * (s X + (1 : ℕ))) : ℚ) = ((∑ X : Fin r, E X * s X) : ℚ) + ((∑ X : Fin r, E X) : ℚ)) + (-((((E X1) : ℕ) : ℚ))) * (by exact_mod_cast hx_2 : (s X1 : ℚ) = (B X1 : ℚ)) : (L : ℚ) + (1 : ℚ) ≤ ((∑ X : Fin r, E X * (s X + (1 : ℕ))) : ℚ) + (a : ℚ))
   · have hn1 : ∀ (X1 : Fin r), ((1 : ℕ) ≤ E X1) → (s X1 ≠ B X1) := fun x_neg1 => fun a_neg2 => (not_and.mp (not_exists.mp hc1 x_neg1) a_neg2)
     have hw4 : ∀ (X : Fin r), ((1 : ℕ) ≤ E X) → ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ)) < (y X : ℚ)) := by
       intro X
@@ -191,11 +193,11 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
       have h_10_3_X := h_10_3 X
       intro hi1
       obtain ⟨X0, hx⟩ := id h_4
-      (have hr := h_5 X hi1)
-      (have hr_2 := h_5 X0 hx)
-      (have hr_3 := hn1 X hi1)
-      (have hr_4 := hn1 X0 hx)
-      first | (exact (h_10_3_X).elim (fun ho1_1 => ((hr_3 ho1_1)).elim) (fun ho1_2 => ho1_2)) 
+      ((have hr := h_5 X hi1))
+      ((have hr_2 := h_5 X0 hx))
+      ((have hr_3 := hn1 X hi1))
+      ((have hr_4 := hn1 X0 hx))
+      exact (h_10_3_X).elim (fun ho1_1 => ((hr_3 ho1_1)).elim) (fun ho1_2 => ho1_2)
     have hw5 : ∀ (X : Fin r), ((1 : ℕ) ≤ E X) → ((1 : ℚ) ≤ (y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) := by
       intro X
       have h_5_X := h_5 X
@@ -206,36 +208,36 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
       have h_10_3_X := h_10_3 X
       intro hi2
       obtain ⟨X0, hx⟩ := id h_4
-      (have hr := h_5 X hi2)
-      (have hr_2 := h_5 X0 hx)
-      (have hr_3 := hn1 X hi2)
-      (have hr_4 := hn1 X0 hx)
-      (have hr_5 := hw4 X hi2)
-      (have hr_6 := hw4 X0 hx)
+      ((have hr := h_5 X hi2))
+      ((have hr_2 := h_5 X0 hx))
+      ((have hr_3 := hn1 X hi2))
+      ((have hr_4 := hn1 X0 hx))
+      ((have hr_5 := hw4 X hi2))
+      ((have hr_6 := hw4 X0 hx))
       have hw6 : (1 : ℚ) < (y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ)) := by
-        first | exact lem_compare_core_unit (s X) (y X : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hr_5 ) 
+        have h_ref := lem_compare_core_unit (s X) (y X : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hr_5)); push_cast at h_ref ⊢; linear_combination h_ref
       linear_combination hw6
     obtain ⟨X0, hx⟩ := id h_4
-    (have hr := h_5 X0 hx)
-    (have hr_2 := hn1 X0 hx)
-    (have hr_3 := hw4 X0 hx)
-    (have hr_4 := hw5 X0 hx)
+    ((have hr := h_5 X0 hx))
+    ((have hr_2 := hn1 X0 hx))
+    ((have hr_3 := hw4 X0 hx))
+    ((have hr_4 := hw5 X0 hx))
     have hw7 : (1 : ℚ) < (y X0 : ℚ) * (2 : ℚ) ^ (s X0 + (1 : ℕ)) := by
-      first | exact lem_compare_core_unit (s X0) (y X0 : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hr_3 ) 
+      have h_ref := lem_compare_core_unit (s X0) (y X0 : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hr_3)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw8 : ((y X0 : ℚ) * (2 : ℚ) ^ (s X0 + (1 : ℕ))) ^ 1 ≤ ((y X0 : ℚ) * (2 : ℚ) ^ (s X0 + (1 : ℕ))) ^ E X0 := by
-      first | (exact (pow_le_pow_right₀ (by exact_mod_cast hr_4) (by exact_mod_cast hx))) 
+      exact (pow_le_pow_right₀ (by exact_mod_cast hr_4) (by exact_mod_cast hx))
     have hw9 : (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ (E X * (if X = X0 then (1 : ℕ) else 0))) = ((y X0 : ℚ) * (2 : ℚ) ^ (s X0 + (1 : ℕ))) ^ E X0 := by
-      conv_lhs => rw [Finset.prod_eq_single X0 (fun b _ hb => by simp [hb, Ne.symm hb]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul, pow_one]
+      conv_lhs => rw [Finset.prod_eq_single X0 (fun b _ hb => by simp only [hb, Ne.symm hb, ↓reduceIte, zero_mul, mul_zero, pow_zero]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul, pow_one]
       all_goals rfl
     have hw10 : (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ (E X * (if X = X0 then (1 : ℕ) else 0))) ≤ (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) := by
-      refine Finset.prod_le_prod₀ (fun X _ => by first | exact (pow_nonneg (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)) _) ) (fun X X_mem => ?_)
+      refine Finset.prod_le_prod₀ (fun X _ => by (exact (pow_nonneg (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)) _))) (fun X X_mem => ?_)
       have h_5_X := h_5 X
       have hn1_X := hn1 X
       have hw4_X := hw4 X
       have hw5_X := hw5 X
       have side_1 : (if X = X0 then (1 : ℕ) else 0) ≤ (1 : ℕ) := by
-        first | (split_ifs at hw9 ⊢ <;> ((push_cast)) <;> first | (exfalso; omega) | first | linarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)] | linarith | (field_simp at *; linarith) | (field_simp at * <;> nlinarith) | (((try simp only [← Nat.cast_lt (α := ℚ), ← Nat.cast_le (α := ℚ)] at *)) <;> ((try push_cast at *)) <;> first | linarith | (field_simp at *; linarith)) | (norm_num; done) | ring1 | (rw [← sub_nonneg]; ring_nf <;> positivity) | (rw [← sub_pos]; ring_nf <;> positivity) | (rw [← sub_nonneg]; field_simp <;> ring_nf <;> positivity) | (field_simp <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> ring1) | (simp only [div_pow, mul_pow, pow_add] <;> field_simp <;> ring1) | (field_simp <;> nlinarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)]) | nlinarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)] | (((try rw [ge_iff_le])) <;> ((try rw [gt_iff_lt])) <;> ((try have hq_0 := (show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr))) <;> ((try have hq_1 := (show (1 : ℚ) ≤ (E X0 : ℚ) by exact_mod_cast hx))) <;> ((try have hq_2 := ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ L from (pow_pos (by norm_num) _))).1 h_7))) <;> ((try have hq_3 := ((div_lt_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (s X0 + (1 : ℕ)) from (pow_pos (by norm_num) _))).1 hr_3))) <;> ((try have hq_4 := (pow_pos (show (0 : ℚ) < 2 by norm_num) a))) <;> ((try have hq_5 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := a)))) <;> ((try have hq_6 := (pow_pos (show (0 : ℚ) < 2 by norm_num) L))) <;> ((try have hq_7 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L)))) <;> ((try have hq_8 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)))) <;> ((try have hq_9 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X))))) <;> ((try have hq_10 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X0)))) <;> ((try have hq_11 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X0))))) <;> ((try have hq_12 := (show (2 : ℚ) ^ L * ((1 : ℚ) / (2 : ℚ) ^ L) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) L).ne'))) <;> ((try have hq_13 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := L))))) <;> ((try have hq_14 := (show (2 : ℚ) ^ (s X) * ((1 : ℚ) / (2 : ℚ) ^ (s X)) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X)).ne'))) <;> ((try have hq_15 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X)))))) <;> ((try have hq_16 := (show (2 : ℚ) ^ (s X + (1 : ℕ)) * ((1 : ℚ) / (2 : ℚ) ^ (s X + (1 : ℕ))) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X + (1 : ℕ))).ne'))) <;> ((try have hq_17 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X + (1 : ℕ))))))) <;> ((try have hq_18 := (show (2 : ℚ) ^ (s X0 + (1 : ℕ)) * ((1 : ℚ) / (2 : ℚ) ^ (s X0 + (1 : ℕ))) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (s X0 + (1 : ℕ))).ne'))) <;> ((try have hq_19 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (s X0 + (1 : ℕ))))))) <;> ((try have hq_20 := (show (0 : ℚ) ≤ (y X : ℚ) from NNRat.coe_nonneg _))) <;> ((try have hq_21 := (show (0 : ℚ) ≤ (y X0 : ℚ) from NNRat.coe_nonneg _))) <;> ((try have hq_22 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((try have hq_23 := (show (0 : ℚ) ≤ (a : ℚ) from Nat.cast_nonneg _))) <;> ((try simp only [max_def] at *)) <;> ((try split_ifs at *)) <;> ((try simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] | nlinarith [])); done) 
-      first | exact lem_compare_core_lift (if X = X0 then (1 : ℕ) else 0) (E X) ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) (by first | exact (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)) ) side_1 (by first | exact_mod_cast hw5 X ) 
+        exact ite_le_one le_rfl zero_le_one
+      have h_ref := lem_compare_core_lift (if X = X0 then (1 : ℕ) else 0) (E X) ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) (by (exact (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)))) side_1 (by (exact_mod_cast hw5 X)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw11 : (∏ X : Fin r, (y X : ℚ) ^ E X) = (1 / 2 : ℚ) ^ (∑ X : Fin r, E X * (s X + (1 : ℕ))) * (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) := by
       have hw12 : (∏ X : Fin r, (y X : ℚ) ^ E X) = (∏ X : Fin r, (1 / 2 : ℚ) ^ (E X * (s X + (1 : ℕ))) * ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) := by
         refine Finset.prod_congr rfl (fun X X_mem => ?_)
@@ -243,7 +245,7 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
         have hn1_X := hn1 X
         have hw4_X := hw4 X
         have hw5_X := hw5 X
-        first | (linear_combination (-((1 / 2 : ℚ) ^ (E X * s X)) * ((2 : ℚ) ^ (E X * s X)) * ((2 : ℚ) ^ (E X)) * ((y X) ^ (E X))) * (one_div_pow (2 : ℚ) (E X)) + (-((2 : ℚ) ^ (E X * s X)) * ((2 : ℚ) ^ (E X)) * ((y X) ^ (E X)) * ((((2 : ℚ) ^ (E X)))⁻¹)) * (one_div_pow (2 : ℚ) (E X * s X)) + (-((2 : ℚ) ^ (E X * s X)) * ((y X) ^ (E X)) * ((((2 : ℚ) ^ (E X * s X)))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero (E X) (show (2 : ℚ) ≠ 0 by norm_num)) + (-((y X) ^ (E X))) * mul_inv_cancel₀ (pow_ne_zero (E X * s X) (show (2 : ℚ) ≠ 0 by norm_num))) 
+        linear_combination (-((1 / 2 : ℚ) ^ ((E X) * (s X))) * ((2 : ℚ) ^ ((E X) * (s X))) * ((2 : ℚ) ^ (E X)) * ((y X) ^ (E X))) * (one_div_pow (2 : ℚ) (E X)) + (-((2 : ℚ) ^ ((E X) * (s X))) * ((2 : ℚ) ^ (E X)) * ((y X) ^ (E X)) * ((((2 : ℚ) ^ (E X)))⁻¹)) * (one_div_pow (2 : ℚ) ((E X) * (s X))) + (-((2 : ℚ) ^ ((E X) * (s X))) * ((y X) ^ (E X)) * ((((2 : ℚ) ^ ((E X) * (s X))))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero (E X) (show (2 : ℚ) ≠ 0 by norm_num)) + (-((y X) ^ (E X))) * mul_inv_cancel₀ (pow_ne_zero ((E X) * (s X)) (show (2 : ℚ) ≠ 0 by norm_num))
       have hw13 : (∏ X : Fin r, (1 / 2 : ℚ) ^ (E X * (s X + (1 : ℕ))) * ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) = (∏ X : Fin r, (1 / 2 : ℚ) ^ (E X * (s X + (1 : ℕ)))) * (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) := by
         conv_rhs => rw [← Finset.prod_mul_distrib]
         all_goals (push_cast; all_goals ring1)
@@ -251,15 +253,15 @@ theorem lem_compare_core_point : lem_compare_core_point.statement := by
         have hw15 : (∏ X : Fin r, (1 / 2 : ℚ) ^ (E X * (s X + (1 : ℕ)))) = (1 / 2 : ℚ) ^ (∑ X : Fin r, E X * (s X + (1 : ℕ))) := by
           conv_lhs => rw [Finset.prod_pow_eq_pow_sum]
           all_goals (push_cast; all_goals ring1)
-        first | (field_simp <;> nlinarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)]) 
+        linear_combination ((∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X)) * hw15
       exact (Trans.trans (Trans.trans hw12 hw13) hw14)
     have hw16 : c * ((1 / 2 : ℚ) ^ (∑ X : Fin r, E X * (s X + (1 : ℕ))) * (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X)) ≤ c * (∏ X : Fin r, (y X : ℚ) ^ E X) := by
-      first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw11.ge) (by exact_mod_cast h_1))) 
+      exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw11.ge) (by exact_mod_cast h_1))
     have hw17 : c * ((1 / 2 : ℚ) ^ (∑ X : Fin r, E X * (s X + (1 : ℕ))) * (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X)) ≤ (1 : ℚ) / (2 : ℚ) ^ L := by
-      first | linarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)] 
+      linear_combination h_7 + h_8 + h_9 + hw16
     have hw18 : (1 : ℚ) < (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) := by
-      first | linarith [(show (L : ℚ) + (1 : ℚ) ≤ (E X0 : ℚ) * (B X0 : ℚ) + ((∑ Z : Fin r, E Z) : ℚ) + (a : ℚ) by exact_mod_cast hr)] 
-    first | exact lem_compare_core_term L (∑ X : Fin r, E X * (s X + (1 : ℕ))) a c (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) (by first | exact_mod_cast h_1 ) (by first | exact (Finset.prod_nonneg (fun X _ => (pow_nonneg (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)) _))) ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast hw18 ) (by first | exact_mod_cast hw17 ) 
+      linear_combination hw7 + hw8 + hw10 + (-(1 : ℚ)) * hw9
+    exact (lem_compare_core_term L (∑ X : Fin r, E X * (s X + (1 : ℕ))) a c (∏ X : Fin r, ((y X : ℚ) * (2 : ℚ) ^ (s X + (1 : ℕ))) ^ E X) (by (exact_mod_cast h_1)) (by (exact (Finset.prod_nonneg (fun X _ => (pow_nonneg (mul_nonneg (NNRat.coe_nonneg _) (pow_nonneg (by norm_num) _)) _))))) (by (exact_mod_cast h_6)) (by (exact_mod_cast hw18)) (by (exact_mod_cast hw17)))
 
 /-- The statement of lem:compare(above), modules/compare/compare.qpp:23: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_above.statement : Prop :=
@@ -280,15 +282,15 @@ theorem lem_compare_above : lem_compare_above.statement := by
   have h_3_3_kappa := h_3_3 kappa
   obtain ⟨hx, hx_2⟩ := id hi1
   obtain ⟨X, hx_3⟩ := id h_3_2_kappa
-  (have hr := h_4 kappa X hx_3)
+  ((have hr := h_4 kappa X hx_3))
   have hw1 : ∃ y : Point r, Y u = y := by
     refine ⟨(Y u), ?_⟩
     rfl
   obtain ⟨y, hx_4⟩ := hw1
-  (have hr_2 := h_2_1 u hx y hx_4 s hi2)
-  (have hr_3 := h_3_1 u hx y hx_4)
-  (have hr_3_kappa := hr_3 kappa)
-  first | exact lem_compare_core_point r L (Te.A kappa) B (Te.E kappa) s y (Te.q kappa : ℚ) (G u : ℚ) e (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_3_2_kappa ) (by first | exact_mod_cast h_4_kappa ) (by first | exact_mod_cast h_3_3_kappa ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hr_3_kappa ) (by first | exact_mod_cast (hi1).2 ) (by first | exact_mod_cast hr_2 ) 
+  ((have hr_2 := h_2_1 u hx y hx_4 s hi2))
+  ((have hr_3 := h_3_1 u hx y hx_4))
+  ((have hr_3_kappa := hr_3 kappa))
+  exact (lem_compare_core_point r L (Te.A kappa) B (Te.E kappa) s y (Te.q kappa : ℚ) (G u : ℚ) e (by (exact (NNRat.coe_nonneg _))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_3_2_kappa)) (by (exact_mod_cast h_4_kappa)) (by (exact_mod_cast h_3_3_kappa)) (by (exact_mod_cast h_5)) (by (exact_mod_cast hr_3_kappa)) (by (exact_mod_cast (hi1).2)) (by (exact_mod_cast hr_2)))
 
 /-- The statement of lem:compare(core down), modules/compare/compare.qpp:25: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_down.statement : Prop :=
@@ -298,9 +300,9 @@ def lem_compare_core_down.statement : Prop :=
 theorem lem_compare_core_down : lem_compare_core_down.statement := by
   intro E s y h_1 h_2
   have hw1 : (1 / 2 : ℚ) ^ (E * s) = ((1 : ℚ) / (2 : ℚ) ^ s) ^ E := by
-    first | (linear_combination ((1 : ℚ)) * (one_div_pow (2 : ℚ) (E * s))) 
+    linear_combination ((1 : ℚ)) * (one_div_pow (2 : ℚ) (E * s))
   have hw2 : y ^ E ≤ ((1 : ℚ) / (2 : ℚ) ^ s) ^ E := by
-    first | (exact (pow_le_pow_left₀ (by exact_mod_cast h_1) (by exact_mod_cast h_2) _)) 
+    exact (pow_le_pow_left₀ (by exact_mod_cast h_1) (by exact_mod_cast h_2) _)
   linear_combination hw2 + (-(1 : ℚ)) * hw1
 
 /-- The statement of lem:compare(core power), modules/compare/compare.qpp:26: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
@@ -311,9 +313,9 @@ def lem_compare_core_power.statement : Prop :=
 theorem lem_compare_core_power : lem_compare_core_power.statement := by
   intro E A d w y h_1 h_2 h_3
   have hw1 : w ^ E ≤ ((2 : ℚ) ^ A * y ^ d) ^ E := by
-    first | (exact (pow_le_pow_left₀ (by exact_mod_cast h_1) (by exact_mod_cast h_3) _)) 
+    exact (pow_le_pow_left₀ (by exact_mod_cast h_1) (by exact_mod_cast h_3) _)
   have hw2 : ((2 : ℚ) ^ A * y ^ d) ^ E = (2 : ℚ) ^ (A * E) * y ^ (d * E) := by
-    first | ring1 
+    ring1
   linear_combination hw1 + hw2
 
 /-- The statement of lem:compare(core termup), modules/compare/compare.qpp:27: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
@@ -324,20 +326,20 @@ def lem_compare_core_termup.statement : Prop :=
 theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
   intro r A d E D w y q p h_1 h_2 h_3 h_4 h_5
   have hw1 : (∏ X : Fin r, (w X : ℚ) ^ E X) ≤ (∏ X : Fin r, (2 : ℚ) ^ (A * E X) * (y X : ℚ) ^ (d X * E X)) := by
-    refine Finset.prod_le_prod₀ (fun X _ => by first | exact (pow_nonneg (NNRat.coe_nonneg _) _) ) (fun X X_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun X _ => by (exact (pow_nonneg (NNRat.coe_nonneg _) _))) (fun X X_mem => ?_)
     have h_3_X := h_3 X
     have h_4_X := h_4 X
-    first | exact lem_compare_core_power (E X) A (d X) (w X : ℚ) (y X : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast h_3 X ) 
+    have h_ref := lem_compare_core_power (E X) A (d X) (w X : ℚ) (y X : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast h_3 X)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw2 : (∏ X : Fin r, (2 : ℚ) ^ (A * E X) * (y X : ℚ) ^ (d X * E X)) = ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
     all_goals (push_cast; all_goals ring1)
   have hw3 : (∏ X : Fin r, (w X : ℚ) ^ E X) ≤ ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) := by
-    first | linarith 
+    linear_combination hw1 + hw2
   have hw4 : (∏ X : Fin r, (y X : ℚ) ^ D X) = (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) := by
     refine Finset.prod_congr rfl (fun X X_mem => ?_)
     have h_3_X := h_3 X
     have h_4_X := h_4 X
-    first | (simp only [h_5, h_4] <;> ring1) 
+    simp only [h_4] <;> ring1
   have hw5 : (∏ X : Fin r, (2 : ℕ) ^ (A * E X)) = (2 : ℕ) ^ (∑ X : Fin r, A * E X) := by
     conv_lhs => rw [Finset.prod_pow_eq_pow_sum]
     all_goals (push_cast; all_goals ring1)
@@ -345,19 +347,19 @@ theorem lem_compare_core_termup : lem_compare_core_termup.statement := by
     conv_rhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
   have hw7 : (2 : ℕ) ^ (∑ X : Fin r, A * E X) ≤ (2 : ℕ) ^ (A * (∑ X : Fin r, E X)) := by
-    first | (exact pow_le_pow_right₀ (by norm_num) (by first | omega )) 
+    exact (Nat.pow_le_pow_right (Nat.succ_le_of_lt (by norm_num)) (Nat.le_of_eq (by exact_mod_cast (hw6))))
   have hw8 : (∏ X : Fin r, (2 : ℕ) ^ (A * E X)) ≤ (2 : ℕ) ^ (A * (∑ X : Fin r, E X)) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw5 : ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) = (2 : ℚ) ^ (∑ X : Fin r, A * E X)) + (by exact_mod_cast hw7 : (2 : ℚ) ^ (∑ X : Fin r, A * E X) ≤ (2 : ℚ) ^ (A * (∑ X : Fin r, E X))) : ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) ≤ (2 : ℚ) ^ (A * (∑ X : Fin r, E X)))
   have hw9 : q * (∏ X : Fin r, (w X : ℚ) ^ E X) ≤ q * (((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X))) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (by exact_mod_cast h_1))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw3) (by exact_mod_cast h_1))
   have hw10 : q * (((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X))) ≤ q * ((2 : ℚ) ^ (A * (∑ X : Fin r, E X)) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X))) := by
-    first | (exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr hw8; push_cast at h ⊢; exact h) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _)))) (by exact_mod_cast h_1))) 
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr hw8; push_cast at h ⊢; exact h) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _)))) (by exact_mod_cast h_1))
   have hw11 : q * ((2 : ℚ) ^ (A * (∑ X : Fin r, E X)) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X))) = q * (2 : ℚ) ^ (A * (∑ X : Fin r, E X)) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) := by
     ring1
   have hw12 : q * (2 : ℚ) ^ (A * (∑ X : Fin r, E X)) * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) ≤ p * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_5.ge) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _))))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_5.ge) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _))))
   have hw13 : p * (∏ X : Fin r, (y X : ℚ) ^ (d X * E X)) = p * (∏ X : Fin r, (y X : ℚ) ^ D X) := by
-    first | (field_simp <;> nlinarith [(show ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) = (2 : ℚ) ^ (∑ X : Fin r, A * E X) by exact_mod_cast hw5), (show ((∑ X : Fin r, A * E X) : ℚ) = (A : ℚ) * ((∑ X : Fin r, E X) : ℚ) by exact_mod_cast hw6), (show (2 : ℚ) ^ (∑ X : Fin r, A * E X) ≤ (2 : ℚ) ^ (A * (∑ X : Fin r, E X)) by exact_mod_cast hw7), (show ((∏ X : Fin r, (2 : ℕ) ^ (A * E X)) : ℚ) ≤ (2 : ℚ) ^ (A * (∑ X : Fin r, E X)) by exact_mod_cast hw8)]) 
+    linear_combination (-p) * hw4
   exact (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw9 hw10) hw11) hw12) hw13)
 
 /-- The statement of lem:compare(core mass), modules/compare/compare.qpp:28: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
@@ -368,16 +370,15 @@ def lem_compare_core_mass.statement : Prop :=
 theorem lem_compare_core_mass : lem_compare_core_mass.statement := by
   intro a b m q p h_1 h_2 h_3 h_4 h_5
   have hw1 : q * (2 : ℚ) ^ m ≤ (2 : ℚ) ^ a * (2 : ℚ) ^ m := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_3) (pow_nonneg (by norm_num) _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_3) (pow_nonneg (by norm_num) _))
   have hw2 : p ≤ (2 : ℚ) ^ a * (2 : ℚ) ^ m := by
     linear_combination h_4 + hw1
   have hw3 : (2 : ℕ) ^ a * (2 : ℕ) ^ m = (2 : ℕ) ^ (a + m) := by
-    (subst h_4 h_5)
-    ring1
+    ((subst h_4 h_5))
+    exact_mod_cast (by linear_combination : (2 : ℚ) ^ a * (2 : ℚ) ^ m = (2 : ℚ) ^ (a + m))
   have hw4 : (2 : ℕ) ^ (a + m) ≤ (2 : ℕ) ^ b := by
-    first | (exact pow_le_pow_right₀ (by norm_num) (by first | omega )) 
-  first
-    | first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (b : ℚ) = (a : ℚ) + (m : ℚ) by exact_mod_cast h_5))) <;> ((have hq_1 := (pow_pos (show (0 : ℚ) < 2 by norm_num) b))) <;> ((have hq_2 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := b)))) <;> ((have hq_3 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := b)))) <;> ((have hq_4 := (show (2 : ℚ) ^ a * (2 : ℚ) ^ m = (2 : ℚ) ^ (a + m) by exact_mod_cast hw3))) <;> ((have hq_5 := (show (2 : ℚ) ^ (a + m) ≤ (2 : ℚ) ^ b by exact_mod_cast hw4))) <;> ((have hq_6 := (pow_pos (show (0 : ℚ) < 2 by norm_num) a))) <;> ((have hq_7 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := a)))) <;> ((have hq_8 := (pow_pos (show (0 : ℚ) < 2 by norm_num) m))) <;> ((have hq_9 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := m)))) <;> ((have hq_10 := (show (0 : ℚ) ≤ (b : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_11 := (show (0 : ℚ) ≤ (a : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_12 := (show (0 : ℚ) ≤ (m : ℚ) from Nat.cast_nonneg _))) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] ))     
+    exact (Nat.pow_le_pow_right (Nat.succ_le_of_lt (by norm_num)) (Nat.le_of_eq (by exact_mod_cast (h_5).symm)))
+  exact_mod_cast (Trans.trans (Trans.trans hw2 (show (2 : ℚ) ^ a * (2 : ℚ) ^ m = (2 : ℚ) ^ (a + m) by exact_mod_cast hw3)) (show (2 : ℚ) ^ (a + m) ≤ (2 : ℚ) ^ b by exact_mod_cast hw4))
 
 /-- The statement of lem:compare(core dominate), modules/compare/compare.qpp:29: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_dominate.statement : Prop :=
@@ -397,26 +398,26 @@ theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
       refine ⟨(Y u), ?_⟩
       rfl
     obtain ⟨w, hx_3⟩ := hw1
-    (have hr := h_2 u hi1 w hx_3 y ⟨hx, hx_2⟩)
+    ((have hr := h_2 u hi1 w hx_3 y ⟨hx, hx_2⟩))
     have hw2 : ∀ (X : Fin r), (0 : ℚ) < (w X : ℚ) := by
       intro X
-      (have hi2_2_X := (hi2).2 X)
+      ((have hi2_2_X := (hi2).2 X))
       have hx_2_X := hx_2 X
       have hr_X := hr X
       obtain ⟨hx_4, hx_5⟩ := id hr_X
-      first | (exact (hr_X).1) 
+      exact (hr_X).1
     have hw3 : (G u : ℚ) ≤ (∑ kappa : Fin k, (Te.q kappa : ℚ) * (∏ X : Fin r, (w X : ℚ) ^ Te.E kappa X)) := by
-      (have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩)
-      first | (exact hr_2) 
+      ((have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩))
+      exact hr_2
     have hw4 : ∀ (X : Fin r), (w X : ℚ) ≤ (2 : ℚ) ^ A * (y X : ℚ) ^ d X := by
       intro X
       have hw2_X := hw2 X
-      (have hi2_2_X := (hi2).2 X)
+      ((have hi2_2_X := (hi2).2 X))
       have hx_2_X := hx_2 X
       have hr_X := hr X
       obtain ⟨hx_4, hx_5⟩ := id hr_X
-      (have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩)
-      first | (exact (hr_X).2) 
+      ((have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩))
+      exact (hr_X).2
     have hw5 : (∑ kappa : Fin k, (Te.q kappa : ℚ) * (∏ X : Fin r, (w X : ℚ) ^ Te.E kappa X)) ≤ (∑ kappa : Fin k, (Tf.q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ Tf.E kappa X)) := by
       refine Finset.sum_le_sum (fun kappa kappa_mem => ?_)
       have h_3_kappa := h_3 kappa
@@ -427,16 +428,16 @@ theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
         have hw2_X := hw2 X
         have hw4_X := hw4 X
         have h_3_kappa_X := h_3_kappa X
-        (have hi2_2_X := (hi2).2 X)
+        ((have hi2_2_X := (hi2).2 X))
         have hx_2_X := hx_2 X
         have hr_X := hr X
         obtain ⟨hx_4, hx_5⟩ := id hr_X
-        (have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩)
-        first | (exact h_3 kappa X) 
+        ((have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩))
+        exact h_3 kappa X
       have hw7 : (Tf.q kappa : ℚ) = (Te.q kappa : ℚ) * (2 : ℚ) ^ (A * (∑ X : Fin r, Te.E kappa X)) := by
-        (have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩)
-        first | (exact h_4 kappa) 
-      exact (lem_compare_core_termup r A d (Te.E kappa) (Tf.E kappa) w y (Te.q kappa : ℚ) (Tf.q kappa : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast hw6 ) (by first | exact_mod_cast hw7 ))
+        ((have hr_2 := h_1_1 u hi1 w ⟨hx_3, hw2⟩))
+        exact h_4 kappa
+      exact (lem_compare_core_termup r A d (Te.E kappa) (Tf.E kappa) w y (Te.q kappa : ℚ) (Tf.q kappa : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hw4)) (by (exact_mod_cast hw6)) (by (exact_mod_cast hw7)))
     linear_combination hw3 + hw5
   · intro kappa
     have h_3_kappa := h_3 kappa
@@ -444,12 +445,12 @@ theorem lem_compare_core_dominate : lem_compare_core_dominate.statement := by
     have h_5_kappa := h_5 kappa
     have h_1_2_kappa := h_1_2 kappa
     have hw8 : (Te.q kappa : ℚ) ≤ (2 : ℚ) ^ Te.A kappa := by
-      first | (exact h_1_2_kappa) 
+      exact h_1_2_kappa
     have hw9 : (Tf.q kappa : ℚ) = (Te.q kappa : ℚ) * (2 : ℚ) ^ (A * (∑ X : Fin r, Te.E kappa X)) := by
-      first | (exact h_4_kappa) 
+      exact h_4_kappa
     have hw10 : Tf.A kappa = Te.A kappa + A * (∑ X : Fin r, Te.E kappa X) := by
-      first | (exact h_5_kappa) 
-    first | exact lem_compare_core_mass (Te.A kappa) (Tf.A kappa) (A * (∑ X : Fin r, Te.E kappa X)) (Te.q kappa : ℚ) (Tf.q kappa : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast h_1_2_kappa ) (by first | exact_mod_cast h_4_kappa ) (by first | exact_mod_cast h_5_kappa ) 
+      exact h_5_kappa
+    have h_ref := lem_compare_core_mass (Te.A kappa) (Tf.A kappa) (A * (∑ X : Fin r, Te.E kappa X)) (Te.q kappa : ℚ) (Tf.q kappa : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast h_1_2_kappa)) (by (exact_mod_cast h_4_kappa)) (by (exact_mod_cast h_5_kappa)); push_cast at h_ref ⊢; linear_combination h_ref
 
 /-- The statement of lem:compare(core termdown), modules/compare/compare.qpp:31: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_termdown.statement : Prop :=
@@ -459,15 +460,14 @@ def lem_compare_core_termdown.statement : Prop :=
 theorem lem_compare_core_termdown : lem_compare_core_termdown.statement := by
   intro m A L h c p h_1 h_2 h_3 h_4 h_5
   have hw1 : (1 : ℚ) / (2 : ℚ) ^ m ≤ (1 : ℚ) / (2 : ℚ) ^ (L + A + h) := by
-    first | exact lem_rules_core_weigh m (L + A + h) (by first | exact_mod_cast h_5 ) 
+    have h_ref := lem_rules_core_weigh m (L + A + h) (by (exact_mod_cast h_5)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw2 : (1 / 2 : ℚ) ^ m = (1 : ℚ) / (2 : ℚ) ^ m := by
-    first | (linear_combination ((1 : ℚ)) * (one_div_pow (2 : ℚ) m)) 
+    linear_combination ((1 : ℚ)) * (one_div_pow (2 : ℚ) m)
   have hw3 : c * p ≤ (2 : ℚ) ^ A * ((1 : ℚ) / (2 : ℚ) ^ (L + A + h)) := by
-    gcongr
-    all_goals first | linarith [(show (L : ℚ) + (A : ℚ) + (h : ℚ) ≤ (m : ℚ) by exact_mod_cast h_5)] 
+    linear_combination mul_le_mul_of_nonneg_left h_3 ((pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _) : (0 : ℚ) ≤ (1 / 2 : ℚ) ^ m) + mul_le_mul_of_nonneg_left hw1 (pow_pos (show (0 : ℚ) < 2 by norm_num) A).le + ((2 : ℚ) ^ A) * hw2 + mul_le_mul_of_nonneg_left h_4 ((by exact_mod_cast h_1) : (0 : ℚ) ≤ c)
   have hw4 : (2 : ℚ) ^ A * ((1 : ℚ) / (2 : ℚ) ^ (L + A + h)) = (1 / 2 : ℚ) ^ (L + h) := by
-    first | (linear_combination (-((1 / 2 : ℚ) ^ h)) * (one_div_pow (2 : ℚ) L) + (-((((2 : ℚ) ^ L))⁻¹)) * (one_div_pow (2 : ℚ) h) + (((((2 : ℚ) ^ L))⁻¹) * ((((2 : ℚ) ^ h))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero A (show (2 : ℚ) ≠ 0 by norm_num))) 
-  first | linarith [(show (L : ℚ) + (A : ℚ) + (h : ℚ) ≤ (m : ℚ) by exact_mod_cast h_5)] 
+    linear_combination (-((1 / 2 : ℚ) ^ h)) * (one_div_pow (2 : ℚ) L) + (-((((2 : ℚ) ^ L))⁻¹)) * (one_div_pow (2 : ℚ) h) + (((((2 : ℚ) ^ L))⁻¹) * ((((2 : ℚ) ^ h))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero A (show (2 : ℚ) ≠ 0 by norm_num))
+  linear_combination hw3 + hw4
 
 /-- The statement of lem:compare(core pointdown), modules/compare/compare.qpp:32: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_core_pointdown.statement : Prop :=
@@ -482,33 +482,33 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
     have h_7_1_X := h_7_1 X
     have h_7_2_X := h_7_2 X
     have h_7_3_X := h_7_3 X
-    first | (exact h_7_2_X) 
+    exact h_7_2_X
   have hw2 : ∀ (kappa : Fin k), (q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X) ≤ (1 / 2 : ℚ) ^ (L + h) := by
     intro kappa
     have h_4_kappa := h_4 kappa
     have h_8_kappa := h_8 kappa
     have hw3 : (∏ X : Fin r, (y X : ℚ) ^ E kappa X) ≤ (1 / 2 : ℚ) ^ (∑ X : Fin r, E kappa X * s X) := by
       have hw4 : (∏ X : Fin r, (y X : ℚ) ^ E kappa X) ≤ (∏ X : Fin r, (1 / 2 : ℚ) ^ (E kappa X * s X)) := by
-        refine Finset.prod_le_prod₀ (fun X _ => by first | exact (pow_nonneg (NNRat.coe_nonneg _) _) ) (fun X X_mem => ?_)
+        refine Finset.prod_le_prod₀ (fun X _ => by (exact (pow_nonneg (NNRat.coe_nonneg _) _))) (fun X X_mem => ?_)
         have hw1_X := hw1 X
-        first | exact lem_compare_core_down (E kappa X) (s X) (y X : ℚ) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast h_7_2 X ) 
+        have h_ref := lem_compare_core_down (E kappa X) (s X) (y X : ℚ) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast h_7_2 X)); push_cast at h_ref ⊢; linear_combination h_ref
       have hw5 : (∏ X : Fin r, (1 / 2 : ℚ) ^ (E kappa X * s X)) = (1 / 2 : ℚ) ^ (∑ X : Fin r, E kappa X * s X) := by
         conv_lhs => rw [Finset.prod_pow_eq_pow_sum]
         all_goals (push_cast; all_goals ring1)
       exact (Trans.trans hw4 hw5)
     have hw6 : (q kappa : ℚ) ≤ (2 : ℚ) ^ A kappa := by
-      first | (exact h_4_kappa) 
+      exact h_4_kappa
     have hw7 : L + A kappa + h ≤ (∑ X : Fin r, E kappa X * s X) := by
-      first | (exact h_8_kappa) 
-    first | exact lem_compare_core_termdown (∑ X : Fin r, E kappa X * s X) (A kappa) L h (q kappa : ℚ) (∏ X : Fin r, (y X : ℚ) ^ E kappa X) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _))) ) (by first | exact_mod_cast h_4_kappa ) (by first | exact_mod_cast hw3 ) (by first | exact_mod_cast h_8_kappa ) 
+      exact h_8_kappa
+    exact (lem_compare_core_termdown (∑ X : Fin r, E kappa X * s X) (A kappa) L h (q kappa : ℚ) (∏ X : Fin r, (y X : ℚ) ^ E kappa X) (by (exact (NNRat.coe_nonneg _))) (by (exact (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _))))) (by (exact_mod_cast h_4_kappa)) (by (exact_mod_cast hw3)) (by (exact_mod_cast h_8_kappa)))
   have hw8 : ∃ m : Point k, ∀ (kappa : Fin k), (m kappa : ℚ) = (q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X) := by
-    refine ⟨(fun kappa => ⟨(q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X), by first | exact (mul_nonneg (NNRat.coe_nonneg _) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _)))) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun kappa => ⟨(q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X), by (exact (mul_nonneg (NNRat.coe_nonneg _) (Finset.prod_nonneg (fun X _ => (pow_nonneg (NNRat.coe_nonneg _) _)))))⟩), ?_⟩
+    beta_reduce
     intro kappa
     have h_4_kappa := h_4 kappa
     have h_8_kappa := h_8 kappa
     have hw2_kappa := hw2 kappa
-    first | (norm_num; done) 
+    rfl
   obtain ⟨m, hx⟩ := hw8
   have hw9 : ∀ (kappa : Fin k), (q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X) = (m kappa : ℚ) := by
     intro kappa
@@ -516,7 +516,7 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
     have h_8_kappa := h_8 kappa
     have hw2_kappa := hw2 kappa
     have hx_kappa := hx kappa
-    first | linarith [(show (k : ℚ) ≤ (2 : ℚ) ^ h by exact_mod_cast h_3), (show (L : ℚ) + (A kappa : ℚ) + (h : ℚ) ≤ ((∑ X : Fin r, E kappa X * s X) : ℚ) by exact_mod_cast h_8_kappa)] 
+    linear_combination (-(1 : ℚ)) * hx_kappa
   have hw10 : ∀ (kappa : Fin k), (m kappa : ℚ) ≤ (1 / 2 : ℚ) ^ (L + h) := by
     intro kappa
     have h_4_kappa := h_4 kappa
@@ -524,7 +524,7 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
     have hw2_kappa := hw2 kappa
     have hw9_kappa := hw9 kappa
     have hx_kappa := hx kappa
-    first | linarith [(show (k : ℚ) ≤ (2 : ℚ) ^ h by exact_mod_cast h_3), (show (L : ℚ) + (A kappa : ℚ) + (h : ℚ) ≤ ((∑ X : Fin r, E kappa X * s X) : ℚ) by exact_mod_cast h_8_kappa)] 
+    linear_combination hw2_kappa + (-(1 : ℚ)) * hw9_kappa
   have hw11 : g ≤ (∑ kappa : Fin k, (m kappa : ℚ)) := by
     have hw12 : (∑ kappa : Fin k, (q kappa : ℚ) * (∏ X : Fin r, (y X : ℚ) ^ E kappa X)) = (∑ kappa : Fin k, (m kappa : ℚ)) := by
       refine Finset.sum_congr rfl (fun kappa kappa_mem => ?_)
@@ -533,15 +533,15 @@ theorem lem_compare_core_pointdown : lem_compare_core_pointdown.statement := by
       have hw2_kappa := hw2 kappa
       have hw9_kappa := hw9 kappa
       have hw10_kappa := hw10 kappa
-      first | (exact_mod_cast hw9 kappa) 
+      exact_mod_cast hw9 kappa
     linear_combination h_6 + hw12
   have hw13 : g ≤ (k : ℚ) * (1 / 2 : ℚ) ^ (L + h) := by
-    exact (lem_rules_several k g ((1 / 2 : ℚ) ^ (L + h)) m (by first | exact_mod_cast h_1 ) (by first | exact (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _) ) (by first | exact_mod_cast hw11 ) (by first | exact_mod_cast hw10 ))
+    exact (lem_rules_several k g ((1 / 2 : ℚ) ^ (L + h)) m (by (exact_mod_cast h_1)) (by (exact (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _))) (by (exact_mod_cast hw11)) (by (exact_mod_cast hw10)))
   have hw14 : (k : ℚ) * (1 / 2 : ℚ) ^ (L + h) ≤ (2 : ℚ) ^ h * (1 / 2 : ℚ) ^ (L + h) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_3; push_cast at h ⊢; exact h) (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _))) 
+    exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_3; push_cast at h ⊢; exact h) (pow_nonneg (div_nonneg (by norm_num) (by norm_num)) _))
   have hw15 : (2 : ℚ) ^ h * (1 / 2 : ℚ) ^ (L + h) = (1 : ℚ) / (2 : ℚ) ^ L := by
-    first | (linear_combination (((1 / 2 : ℚ) ^ h) * ((2 : ℚ) ^ h)) * (one_div_pow (2 : ℚ) L) + (((2 : ℚ) ^ h) * ((((2 : ℚ) ^ L))⁻¹)) * (one_div_pow (2 : ℚ) h) + (((((2 : ℚ) ^ L))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero h (show (2 : ℚ) ≠ 0 by norm_num))) 
-  first | linarith [(show (k : ℚ) ≤ (2 : ℚ) ^ h by exact_mod_cast h_3)] 
+    linear_combination (((1 / 2 : ℚ) ^ h) * ((2 : ℚ) ^ h)) * (one_div_pow (2 : ℚ) L) + (((2 : ℚ) ^ h) * ((((2 : ℚ) ^ L))⁻¹)) * (one_div_pow (2 : ℚ) h) + (((((2 : ℚ) ^ L))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero h (show (2 : ℚ) ≠ 0 by norm_num))
+  linear_combination h_5 + hw13 + hw14 + hw15
 
 /-- The statement of lem:compare(below), modules/compare/compare.qpp:33: A potential compared with a positive sum of monomials in the moduli gives the rows of its chamber: a counted point has sizes on the side of each row (above), and a point whose sizes clear every row is counted (below). -/
 def lem_compare_below.statement : Prop :=
@@ -560,9 +560,9 @@ theorem lem_compare_below : lem_compare_below.statement := by
   intro hi3
   obtain ⟨hx, hx_2⟩ := id hi2
   obtain ⟨hx_3, hx_4⟩ := id hi3
-  (have hr := h_2_1 u hi1 y hx s hx_3)
-  (have hr_2 := h_3_1 u hi1 y ⟨hx, hx_2⟩)
-  exact (lem_compare_core_pointdown r k L h Te.A Te.E s B y Te.q (G u : ℚ) e (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_3_2 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hr_2 ) (by first | exact_mod_cast hr ) (by first | exact_mod_cast (hi3).2 ))
+  ((have hr := h_2_1 u hi1 y hx s hx_3))
+  ((have hr_2 := h_3_1 u hi1 y ⟨hx, hx_2⟩))
+  exact (lem_compare_core_pointdown r k L h Te.A Te.E s B y Te.q (G u : ℚ) e (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_3_2)) (by (exact_mod_cast h_5)) (by (exact_mod_cast hr_2)) (by (exact_mod_cast hr)) (by (exact_mod_cast (hi3).2)))
 
 end QppMathlib
 

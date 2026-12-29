@@ -41,7 +41,7 @@ def lem_parity_product.statement : Prop :=
 /-- [qpp:lem:parity] (product) (generated) modules/parity/parity.qpp:35 -/
 theorem lem_parity_product : lem_parity_product.statement := by
   intro E O X F P Y hp_E hp_O hp_X hp_F hp_P hp_Y h_1 h_2
-  (subst h_1 h_2)
+  ((subst h_1 h_2))
   ring1
 
 /-- The statement of lem:parity(core tie), modules/parity/parity.qpp:19: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
@@ -53,67 +53,67 @@ theorem lem_parity_core_tie : lem_parity_core_tie.statement := by
   intro n N x w E O X hp_n hp_N hp_x hp_w hp_E hp_O hp_X h_1 h_2 h_3 h_4 h_5 h_6 h_7
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : (1 : ℚ) = w (1 : ℕ) + x (1 : ℕ) := by
-        (have hr := h_1 (1 : ℕ) (by first | (exact (le_refl _)) ) hi1)
+        ((have hr := h_1 (1 : ℕ) (by (exact (le_refl _))) hi1))
         ((have hrc := hr; push_cast at hrc))
-        first | (exact hr) 
+        exact hr
       linear_combination h_2 + (-(1 : ℚ)) * h_3 + (-(1 : ℚ)) * h_4 + hw1
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw2 : n ≤ N := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (N : ℚ))
       have hw3 : E n = O n + X n := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_3 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := h_6 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_5 := h_7 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_6 := ih_n hw2)
-        first | (exact hr_6) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_3 := h_5 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := h_6 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_5 := h_7 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_6 := ih_n hw2))
+        exact hr_6
       have hw4 : (1 : ℚ) = w (n + (1 : ℕ)) + x (n + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_3 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := h_6 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_5 := h_7 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_6 := ih_n hw2)
-        first | (exact hr) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_3 := h_5 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := h_6 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_5 := h_7 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_6 := ih_n hw2))
+        exact hr
       have hw5 : E n * (1 : ℚ) + O n * w (n + (1 : ℕ)) = E n * w (n + (1 : ℕ)) + O n * (1 : ℚ) + X n * x (n + (1 : ℕ)) := by
-        first | exact lem_parity_product (E n) (O n) (X n) (1 : ℚ) (w (n + (1 : ℕ))) (x (n + (1 : ℕ))) (by first | exact (hp_E n) ) (by first | exact (hp_O n) ) (by first | exact (hp_X n) ) (by first | exact (by norm_num) ) (by first | exact (hp_w (n + (1 : ℕ))) ) (by first | exact (hp_x (n + (1 : ℕ))) ) (by first | exact_mod_cast hw3 ) (by first | exact_mod_cast hw4 ) 
+        exact (lem_parity_product (E n) (O n) (X n) (1 : ℚ) (w (n + (1 : ℕ))) (x (n + (1 : ℕ))) (by (exact (hp_E n))) (by (exact (hp_O n))) (by (exact (hp_X n))) (by (exact (by norm_num))) (by (exact (hp_w (n + (1 : ℕ))))) (by (exact (hp_x (n + (1 : ℕ))))) (by (exact_mod_cast hw3)) (by (exact_mod_cast hw4)))
       have hw6 : E (n + (1 : ℕ)) = E n + O n * w (n + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_3 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := h_6 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_5 := h_7 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_6 := ih_n hw2)
-        first | (exact hr_3) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_3 := h_5 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := h_6 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_5 := h_7 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_6 := ih_n hw2))
+        exact hr_3
       have hw7 : O (n + (1 : ℕ)) = O n + E n * w (n + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_3 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := h_6 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_5 := h_7 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_6 := ih_n hw2)
-        first | (exact hr_4) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_3 := h_5 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := h_6 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_5 := h_7 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_6 := ih_n hw2))
+        exact hr_4
       have hw8 : X (n + (1 : ℕ)) = X n * x (n + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw2)
-        (have hr_3 := h_5 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_4 := h_6 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_5 := h_7 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_6 := ih_n hw2)
-        first | (exact hr_5) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw2))
+        ((have hr_3 := h_5 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_4 := h_6 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_5 := h_7 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_6 := ih_n hw2))
+        exact hr_5
       linear_combination hw5 + hw6 + (-(1 : ℚ)) * hw7 + (-(1 : ℚ)) * hw8
 
 /-- The statement of lem:parity(tie), modules/parity/parity.qpp:20: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
@@ -126,12 +126,11 @@ theorem lem_parity_tie : lem_parity_tie.statement := by
   have hw1 : N ≤ N := by
     exact (le_refl _)
   have hw2 : (N ≤ N) → (E N = O N + X N) := by
-    first
-      | (first | exact lem_parity_core_tie N N x w E O X (by first | exact_mod_cast hp_N ) (by first | exact_mod_cast hp_N ) (by first | exact hp_x ) (by first | exact hp_w ) (by first | exact hp_E ) (by first | exact hp_O ) (by first | exact hp_X ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) )
-      
-  (have hr := h_1 N (by first | (exact_mod_cast hp_N) ) hw1)
-  (have hr_2 := hw2 hw1)
-  first | (exact hr_2) 
+    intro hi1
+    exact (lem_parity_core_tie N N x w E O X (by (exact_mod_cast hp_N)) (by (exact_mod_cast hp_N)) (by (exact hp_x)) (by (exact hp_w)) (by (exact hp_E)) (by (exact hp_O)) (by (exact hp_X)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7))) hw1
+  ((have hr := h_1 N (by (exact_mod_cast hp_N)) hw1))
+  ((have hr_2 := hw2 hw1))
+  exact hr_2
 
 /-- The statement of lem:parity(core wall), modules/parity/parity.qpp:25: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
 def lem_parity_core_wall.statement : Prop :=
@@ -142,31 +141,31 @@ theorem lem_parity_core_wall : lem_parity_core_wall.statement := by
   intro n N w E O hp_n hp_N hp_w hp_E hp_O h_1 h_2 h_3
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       linear_combination h_1
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw1 : n ≤ N := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (N : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (N : ℚ))
       have hw2 : E n = O n := by
-        (have hr := h_2 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_3 := ih_n hw1)
-        first | (exact hr_3) 
+        ((have hr := h_2 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_3 := ih_n hw1))
+        exact hr_3
       have hw3 : E (n + (1 : ℕ)) = E n + O n * w (n + (1 : ℕ)) := by
-        (have hr := h_2 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_3 := ih_n hw1)
-        first | (exact hr) 
+        ((have hr := h_2 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_3 := ih_n hw1))
+        exact hr
       have hw4 : O (n + (1 : ℕ)) = O n + E n * w (n + (1 : ℕ)) := by
-        (have hr := h_2 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_2 := h_3 n (by first | (exact_mod_cast hp_n) ) hi2)
-        (have hr_3 := ih_n hw1)
-        first | (exact hr_2) 
+        ((have hr := h_2 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_2 := h_3 n (by (exact_mod_cast hp_n)) hi2))
+        ((have hr_3 := ih_n hw1))
+        exact hr_2
       linear_combination hw3 + (-(1 : ℚ)) * hw4 + hw2 + (-(w (n + (1 : ℕ)))) * hw2
 
 /-- The statement of lem:parity(wall), modules/parity/parity.qpp:26: Three positive rationals with \(E=O+X\) have an even part \(E\), an odd part \(O\) and a third part \(X\). Two such identities, \(E=O+X\) and \(F=P+Y\), give \(EF+OP=EP+OF+XY\) (product), the expansion of \((E-O)(F-P)=XY\). For \(w_j+x_j=1\), \(j=1,\dots,N\), the parts \(E_1=1\), \(O_1=w_1\), \(X_1=x_1\) and \(E_{j+1}=E_j+O_jw_{j+1}\), \(O_{j+1}=O_j+E_jw_{j+1}\), \(X_{j+1}=X_jx_{j+1}\) satisfy \(E_N=O_N+X_N\) at every length (tie): \(E_N\) and \(O_N\) are the sums of \(w^J=\prod_{j\in J}w_j\) over the subsets \(J\) of even and of odd size, and the identity is the expansion of \(\prod_j(1-w_j)=\sum_J(-1)^{|J|}w^J\). If \(E_1=O_1\), the recursion keeps \(E_N=O_N\) at every length, since each step commutes with the exchange of the even and the odd parts (wall). -/
@@ -179,11 +178,10 @@ theorem lem_parity_wall : lem_parity_wall.statement := by
   have hw1 : N ≤ N := by
     exact (le_refl _)
   have hw2 : (N ≤ N) → (E N = O N) := by
-    first
-      | (first | exact lem_parity_core_wall N N w E O (by first | exact_mod_cast hp_N ) (by first | exact_mod_cast hp_N ) (by first | exact hp_w ) (by first | exact hp_E ) (by first | exact hp_O ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) )
-      
-  (have hr := hw2 hw1)
-  first | (exact hr) 
+    intro hi1
+    exact (lem_parity_core_wall N N w E O (by (exact_mod_cast hp_N)) (by (exact_mod_cast hp_N)) (by (exact hp_w)) (by (exact hp_E)) (by (exact hp_O)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3))) hw1
+  ((have hr := hw2 hw1))
+  exact hr
 
 end QppMathlib
 

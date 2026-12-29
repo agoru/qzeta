@@ -53,7 +53,7 @@ theorem root_mod_zpoly_iff (a0 : Fin n) (h e g t : MvPolynomial (Fin n) ℤ) (hh
         (zpolyOf a0 t r padt) a m ↔
       aeval (fun i => ((a * (u i : ℕ) : ℕ) : ZMod m)) (h ^ k * (1 + e) + g + t) = 0 := by
   rw [Qpp.Igusa.root_power_unit_plus_tail_scale_mod_iff]
-  have hz : ∀ i, 0 < (fun i => a * (u i : ℕ)) i := fun i => Nat.mul_pos (by omega) (u i).2
+  have hz : ∀ i, 0 < (fun i => a * (u i : ℕ)) i := fun i => Nat.mul_pos ha (u i).2
   have eh := cast_sides_sub a0 h hh hrh hph m (fun i => a * (u i : ℕ))
   have ee := cast_sides_sub a0 e he hre hpe m (fun i => a * (u i : ℕ))
   have eg := cast_sides_sub a0 g hg hrg hpg m (fun i => a * (u i : ℕ))
@@ -66,7 +66,8 @@ theorem root_mod_zpoly_iff (a0 : Fin n) (h e g t : MvPolynomial (Fin n) ℤ) (hh
   have e1 : ∀ A B : ZMod m, A + -1 * B = A - B := fun A B => by ring
   constructor
   · rintro ⟨-, -, -, -, -, M, -, hMm, htie⟩
-    have hc := (tie_mod_iff_cast (by omega) (by omega) (by omega)).mp htie
+    have hc := (tie_mod_iff_cast (Nat.le_add_right_of_le (Nat.le_add_left_of_le g1))
+      (Nat.le_add_right_of_le g2) (Nat.le_of_succ_le hm)).mp htie
     have hMc : (M : ZMod m) = -1 := by
       have : ((M + 1 : ℕ) : ZMod m) = 0 := by rw [hMm, ZMod.natCast_self]
       push_cast at this; linear_combination this
@@ -76,8 +77,9 @@ theorem root_mod_zpoly_iff (a0 : Fin n) (h e g t : MvPolynomial (Fin n) ℤ) (hh
     linear_combination hc
   · intro h0
     refine ⟨hr1, hn, hk, ha, hm, ?_⟩
-    obtain ⟨M, hMm⟩ : ∃ M, M + 1 = m := ⟨m - 1, by omega⟩
-    refine ⟨M, by omega, hMm, (tie_mod_iff_cast (by omega) (by omega) (by omega)).mpr ?_⟩
+    obtain ⟨M, hMm⟩ : ∃ M, M + 1 = m := ⟨m - 1, Nat.sub_add_cancel (Nat.le_of_succ_le hm)⟩
+    refine ⟨M, Nat.le_of_succ_le_succ (hm.trans_eq hMm.symm), hMm, (tie_mod_iff_cast (Nat.le_add_right_of_le (Nat.le_add_left_of_le g1))
+      (Nat.le_add_right_of_le g2) (Nat.le_of_succ_le hm)).mpr ?_⟩
     have hMc : (M : ZMod m) = -1 := by
       have : ((M + 1 : ℕ) : ZMod m) = 0 := by rw [hMm, ZMod.natCast_self]
       push_cast at this; linear_combination this
@@ -95,11 +97,11 @@ noncomputable def zerosAt (p : ℕ) [Fact p.Prime] (n : ℕ) (f : MvPolynomial (
 
 theorem mem_zerosAt (f : MvPolynomial (Fin n) ℤ) (k : ℕ) (z : Fin n → ZMod (p ^ k)) :
     z ∈ zerosAt p n f k ↔ (∀ i, p ∣ (z i).val) ∧ aeval z f = 0 := by
-  unfold zerosAt; simp
+  unfold zerosAt; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem zero_mem_zerosAt (f : MvPolynomial (Fin n) ℤ) (hf : constantCoeff f = 0) (k : ℕ) :
     0 ∈ zerosAt p n f k := by
-  rw [mem_zerosAt]; exact ⟨fun i => by simp, by simp [aeval_zero, hf]⟩
+  rw [mem_zerosAt]; exact ⟨fun i => by simp only [Pi.zero_apply, ZMod.val_zero, dvd_zero], by simp only [aeval_zero, algebraMap_int_eq, hf, eq_intCast, Int.cast_zero]⟩
 
 /-- The reduction modulo `p ^ k` commutes with the evaluation of an integer polynomial. -/
 theorem aeval_reduce (k : ℕ) (x : Fin n → ℤ_[p]) (f : MvPolynomial (Fin n) ℤ) :
@@ -110,7 +112,7 @@ theorem aeval_reduce (k : ℕ) (x : Fin n → ℤ_[p]) (f : MvPolynomial (Fin n)
 theorem norm_lt_one_iff_dvd_val {k : ℕ} (hk : 1 ≤ k) (y : ℤ_[p]) :
     ‖y‖ < 1 ↔ p ∣ (PadicInt.toZModPow k y).val := by
   have h1 : ‖y‖ < 1 ↔ PadicInt.toZModPow 1 y = 0 := by
-    rw [toZModPow_eq_zero_iff, PadicInt.norm_le_pow_iff_norm_lt_pow_add_one]; simp
+    rw [toZModPow_eq_zero_iff, PadicInt.norm_le_pow_iff_norm_lt_pow_add_one]; simp only [Nat.cast_one, Int.reduceNeg, neg_add_cancel, zpow_ofNat, pow_zero]
   rw [h1, ← PadicInt.cast_toZModPow 1 k hk, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff, pow_one]
 
 /-- For `k ≥ 1`, `sub f k` is the preimage of `zerosAt f k` under the reduction modulo `p ^ k`. -/
@@ -137,7 +139,7 @@ noncomputable def muLine (p : ℕ) [hpf : Fact p.Prime] (n : ℕ) (f : MvPolynom
 
 theorem mu_eq_muLine (f : MvPolynomial (Fin n) ℤ) (hf : constantCoeff f = 0) (k : ℕ+) :
     mu p n f k = ((muLine p n f hf k : ℚ) : ℝ) := by
-  rw [mu_eq_card f k.pos]; simp [muLine]
+  rw [mu_eq_card f k.pos]; simp only [muLine, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow]
 
 /-- `p * a` and `p * b` agree modulo `p ^ (j + 1)` exactly when `a` and `b` agree modulo `p ^ j`. -/
 theorem cast_p_mul_iff (j a b : ℕ) :
@@ -165,21 +167,21 @@ theorem poincare_muLine (a0 : Fin n) (h e g t : MvPolynomial (Fin n) ℤ) (hh : 
     have : ((muLine p n F hF 1 : ℚ) : ℝ) * (p : ℝ) ^ n = 1 := by rw [← h1]; field_simp
     exact_mod_cast this
   · refine ⟨(zerosAt p n F ((j : ℕ) + 1)).card, Finset.card_pos.mpr ⟨0, zero_mem_zerosAt F hF _⟩, ?_, ?_⟩
-    · have hm : 2 ≤ p ^ ((j : ℕ) + 1) := le_trans hp2 (Nat.le_self_pow (by omega) p)
+    · have hm : 2 ≤ p ^ ((j : ℕ) + 1) := le_trans hp2 (Nat.le_self_pow (Nat.succ_ne_zero _) p)
       have hb : 1 ≤ p ^ (j : ℕ) := Nat.one_le_pow _ _ hpf.out.pos
-      refine ⟨hr1, hn, hk, Finset.card_pos.mpr ⟨0, zero_mem_zerosAt F hF _⟩, by omega, hb, hm, ?_⟩
+      refine ⟨hr1, hn, hk, Finset.card_pos.mpr ⟨0, zero_mem_zerosAt F hF _⟩, Nat.le_of_succ_le hp2, hb, hm, ?_⟩
       classical
       let P : (Fin n → ZMod (p ^ ((j : ℕ) + 1))) → Prop := fun z => (∀ i, p ∣ (z i).val) ∧ aeval z F = 0
       refine classes_of_map (b := p ^ (j : ℕ)) (fun u => root_power_unit_plus_tail_scale_mod u (zpolyOf a0 h r padh)
         k0 (zpolyOf a0 e r pade) (zpolyOf a0 g r padg) (zpolyOf a0 t r padt) p (p ^ ((j : ℕ) + 1))) P (fun u i => ((p * (u i : ℕ) : ℕ) : ZMod (p ^ ((j : ℕ) + 1)))) (fun u => ?_)
         (fun u v => ?_) (fun z hz => ?_) _ ?_
-      · rw [root_mod_zpoly_iff a0 h e g t hh he hg ht hr1 hrh hre hrg hrt hph hpe hpg hpt hn u hk (by omega) hm]
+      · rw [root_mod_zpoly_iff a0 h e g t hh he hg ht hr1 hrh hre hrg hrt hph hpe hpg hpt hn u hk (Nat.le_of_succ_le hp2) hm]
         refine ⟨fun h0 => ⟨fun i => ?_, h0⟩, fun h0 => h0.2⟩
         rw [ZMod.val_natCast]
-        exact (Nat.dvd_mod_iff (dvd_pow_self p (by omega))).mpr (dvd_mul_right p _)
+        exact (Nat.dvd_mod_iff (dvd_pow_self p (Nat.succ_ne_zero _))).mpr (dvd_mul_right p _)
       · rw [cong_mod_iff hn hb, funext_iff, funext_iff]
         exact forall_congr' fun i => (cast_p_mul_iff (j : ℕ) _ _).symm
-      · refine ⟨fun i => ⟨(z i).val / p + p ^ (j : ℕ), by positivity⟩, funext fun i => ?_⟩
+      · refine ⟨fun i => ⟨(z i).val / p + p ^ (j : ℕ), Nat.add_pos_right _ hb⟩, funext fun i => ?_⟩
         simp only
         rw [Nat.mul_add, Nat.mul_div_cancel' (hz.1 i), ← pow_succ', Nat.cast_add, ZMod.natCast_self, add_zero,
           ZMod.natCast_zmod_val]

@@ -19,6 +19,7 @@ name, which ring1 checks: no discharger, no search. The certificate is computed 
 the generator writes them, read as ring1 reads them (numerals, casts and applications as atoms, powers by numerals
 expanded, a power by a variable exponent split at the summands of its exponent).
 """
+import hashlib
 import re
 from fractions import Fraction as F
 
@@ -33,7 +34,6 @@ class Unread(Exception):
 
 # ------------------------------------------------------------------------------------------------------- reading
 
-OPS = "+-*/^,:"
 INV = "\u207b\u00b9"  # the superscript -1 of Lean
 
 
@@ -277,6 +277,16 @@ class Model:
         # an atom (p / q) ^ e (p / q a positive numeral, q > 1): (the Lean text of e, p, q). ring1 reads it apart from
         # p ^ e * (q ^ e)^-1, and the equation div_pow (one_div_pow at p = 1) gives the one for the other
         self.fracpow = {}
+        # the laws that ring1 does not apply by itself where a base with a variable exponent is a sum times a factor:
+        # it multiplies the base out first, so (2 * (e + 1)) ^ k is an atom of its own until mul_pow has split it
+        self.split = set()
+
+    def many(self, x):
+        """whether the term x is a sum of two monomials or more"""
+        try:
+            return len(self.poly(x).t) > 1
+        except (Unread, ZeroDivisionError, RecursionError):
+            return False
 
     def atom(self, text):
         a = canon(text)
@@ -323,11 +333,13 @@ class Model:
             if s[0] == "num" and s[1].denominator == 1 and s[1] >= 0:
                 out = out * self.poly(base).pow(int(s[1]))
             else:
-                a = self.atom(f"{bt} ^ {wrap(lean_of(s))}")
+                # an exponent is a natural number: its numerals in N
+                st = re.sub("\\((\\d+) : \u211a\\)", "(\\1 : \u2115)", lean_of(s))
+                a = self.atom(f"{bt} ^ {wrap(st)}")
                 if base[0] == "num" and base[1] != 0:
-                    self.numpow[next(iter(a.atoms()))] = (base[1], lean_of(s))
+                    self.numpow[next(iter(a.atoms()))] = (base[1], st)
                 if base[0] == "num" and base[1] > 0 and base[1].denominator > 1:
-                    self.fracpow[next(iter(a.atoms()))] = (lean_of(s), base[1].numerator, base[1].denominator)
+                    self.fracpow[next(iter(a.atoms()))] = (st, base[1].numerator, base[1].denominator)
                 out = out * a
         return out
 
@@ -343,8 +355,12 @@ class Model:
             # a quotient of numerals: ring1 reads (1 / 2) ^ k as one constant to the power, the first reading
             return None
         if k == "mul":
+            if self.many(base[1]) or self.many(base[2]):
+                self.split.add("mul_pow")
             return self.powv(base[1], e) * self.powv(base[2], e)
         if k == "div":
+            if self.many(base[1]):
+                self.split.add("div_pow")
             return self.powv(base[1], e) * self.inverse(self.powv(base[2], e))
         if k == "inv":
             return self.inverse(self.powv(base[1], e))
@@ -364,7 +380,7 @@ class Model:
             if not m:
                 out = out * self.poly(base).pow(c)
                 continue
-            mt = " * ".join(m)
+            mt = " * ".join(wrap(f) for f in m)
             a = self.atom(f"{bt} ^ {wrap(mt)}")
             if base[0] == "num" and base[1] != 0:
                 self.numpow[next(iter(a.atoms()))] = (base[1], mt)
@@ -396,6 +412,43 @@ class Model:
 
     def of_text(self, s):
         return self.poly(parse(s))
+
+
+PRIME = (1 << 61) - 1  # the values of holds are read modulo this prime
+
+
+def holds(la, lb):
+    """whether la = lb is an identity of fields in its atoms, the atoms of a denominator other than 0: the exponents
+    read as polynomials, the difference of the two sides evaluated at one point modulo PRIME, each inverse the inverse
+    of the value of its base (an identity of rational functions that holds at a point drawn from so many holds; Lean
+    checks the proof in any case). None where a side is not read"""
+    model = Model(True)
+    try:
+        diff = model.of_text(la) - model.of_text(lb)
+    except (Unread, ZeroDivisionError, RecursionError):
+        return None
+    if not diff.t:
+        return True
+    at = {}
+
+    def value(a):
+        if a not in at:
+            if a in model.inv:
+                at[a] = pow(poly(model.inv[a]), PRIME - 2, PRIME)
+            else:
+                at[a] = int.from_bytes(hashlib.sha256(a.encode()).digest()[:8], "big") % PRIME
+        return at[a]
+
+    def poly(p):
+        out = 0
+        for m, c in p.t.items():
+            c = F(c)
+            v = c.numerator * pow(c.denominator, PRIME - 2, PRIME)
+            for a, e in m:
+                v = v * pow(value(a), e if e > 0 else (PRIME - 1) * -e + e, PRIME) % PRIME
+            out += v
+        return out % PRIME
+    return poly(diff) == 0
 
 
 def _has_atom(x):

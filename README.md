@@ -31,7 +31,7 @@ when $m=2$ and $\omega^{2k}=1$.
 | `latex/` | the article: `article.tex` and its bibliography `duals.bib`, the source of the second version, its text as deposited |
 | `lean/` | the Lake project of the formalization (Lean 4.35.0 and Mathlib); `lean/README.md` describes its folders |
 | `lean/modules/` | the Q++ modules: `M/M.qpp` states the results of one section of the article as *rows*; `igusa/` holds the Q++ sources of the formed corner, from which the Palomar entry proves its theorems on it |
-| `lean/qpp/` | the Q++ language: the generator (Python 3, standard library alone), its reference `README.md`, its kernel `qpp/lean` (a Lake package on Lean core alone), the closer tables and the examples |
+| `lean/qpp/` | the Q++ language: the generator (Python 3, standard library alone), its reference `README.md`, its kernel `qpp/lean` (a Lake package on Lean core alone), and the examples of the language |
 | `lean/palomar/` | the Palomar entry: `Challenge.lean`, `Solution.lean` and `comparator.json`; `lean/formalization.yaml` holds its metadata |
 | `tests/` | the fixtures, `tests/fixtures/M` for the module `M`: exact rational data for its rows, each with its expected verdict; `tests/run.py` checks them; `tests/README.md` says how |
 | `Makefile` | the commands below, each as a target of `make` |

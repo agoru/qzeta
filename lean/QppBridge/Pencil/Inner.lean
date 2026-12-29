@@ -88,9 +88,9 @@ theorem qc_one_char {s : ℂ} (hs : s ≠ 0) (x : ℤ_[p]) : qc 1 s x = ((‖x�
 /-- `qc(-x ^ m) = χ(-1) |x| ^ (m s)` for `χ ^ m = 1`. -/
 theorem qc_neg_pow (χ : MulChar (ZMod p) ℂ) {m : ℕ} (hm : m ≠ 0) (hχ : χ ^ m = 1) {s : ℂ} (hs : s ≠ 0)
     (x : ℤ_[p]) : qc χ s (-x ^ m) = χ (-1) * ((‖x‖ : ℝ) : ℂ) ^ ((m : ℂ) * s) := by
-  rw [show -x ^ m = ((-1 : ℤ_[p]ˣ) : ℤ_[p]) * x ^ m by simp, qc_mul, qc_unit, qc_pow_eq, qc_pow χ s hm, hχ,
+  rw [show -x ^ m = ((-1 : ℤ_[p]ˣ) : ℤ_[p]) * x ^ m by simp only [Units.val_neg, Units.val_one, neg_mul, one_mul], qc_mul, qc_unit, qc_pow_eq, qc_pow χ s hm, hχ,
     qc_one_char (mul_ne_zero (by exact_mod_cast hm) hs)]
-  simp
+  simp only [Units.val_neg, Units.val_one, map_neg, map_one]
 
 theorem measurable_qc_member (χ : MulChar (ZMod p) ℂ) (s : ℂ) (m : ℕ) :
     Measurable fun x : Fin 3 → ℤ_[p] => qc χ s (eval x (member p m)) :=
@@ -98,11 +98,11 @@ theorem measurable_qc_member (χ : MulChar (ZMod p) ℂ) (s : ℂ) (m : ℕ) :
 
 theorem wedge_eq (a : ℕ) (α : ℂ) (y : ℤ_[p]) :
     wedge p (a + 1) α y = ∫ x in {x : ℤ_[p] | ‖x‖ ^ (a + 1) ≤ ‖y‖ ^ a}, ((‖x‖ : ℝ) : ℂ) ^ α ∂haar1 p := by
-  simp [wedge]
+  simp only [wedge, add_tsub_cancel_right]
 
 theorem wedge_zero (a : ℕ) (y : ℤ_[p]) :
     wedge p (a + 1) 0 y = ∫ _ in {x : ℤ_[p] | ‖x‖ ^ (a + 1) ≤ ‖y‖ ^ a}, (1 : ℂ) ∂haar1 p := by
-  rw [wedge_eq]; simp
+  rw [wedge_eq]; simp only [Complex.cpow_zero, integral_const, MeasurableSet.univ, measureReal_restrict_apply, Set.univ_inter, Complex.real_smul, mul_one]
 
 /-- With `χ ^ m = 1`: `Z_G(χ) = I(χ, s) Q(0, a s) + χ(-1) (J(m s) - Q(m s, 0))`. -/
 theorem zeta_member_eq (a : ℕ) (χ : MulChar (ZMod p) ℂ) (hχ : χ ^ (a + 1) = 1) {s : ℂ} (hs : 0 < s.re) :
@@ -111,7 +111,7 @@ theorem zeta_member_eq (a : ℕ) (χ : MulChar (ZMod p) ℂ) (hχ : χ ^ (a + 1)
         χ (-1) * (intNorm p (((a + 1 : ℕ) : ℂ) * s) - plane p (a + 1) (((a + 1 : ℕ) : ℂ) * s) 0) := by
   have hs0 : s ≠ 0 := fun h => by rw [h, Complex.zero_re] at hs; exact lt_irrefl _ hs
   have hre : ∀ n : ℕ, 0 ≤ ((n : ℂ) * s).re := fun n => by
-    rw [show ((n : ℂ) * s).re = n * s.re by simp]; positivity
+    rw [show ((n : ℂ) * s).re = n * s.re by simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg n) hs.le
   rw [zeta_eq_integral_qc, integral_haar_three (measurable_qc_member χ s _) 1
     (fun x => norm_qc_le_one χ hs.le _)]
   simp only [eval_member, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
@@ -135,7 +135,7 @@ theorem zeta_member_eq (a : ℕ) (χ : MulChar (ZMod p) ℂ) (hχ : χ ^ (a + 1)
       simp only [Set.indicator, Set.mem_ofPred_eq]
       split_ifs
       · ring
-      · rw [qc_neg_pow χ (by omega) hχ hs0]; ring
+      · rw [qc_neg_pow χ (Nat.succ_ne_zero a) hχ hs0]; ring
     simp_rw [hsplit]
     have hA : Integrable (fun x => {x : ℤ_[p] | ‖x‖ ^ (a + 1) ≤ ‖y‖ ^ a}.indicator
         (fun _ => ((‖y‖ : ℝ) : ℂ) ^ ((a : ℂ) * s) * intQc χ s) x) (haar1 p) :=
@@ -150,8 +150,8 @@ theorem zeta_member_eq (a : ℕ) (χ : MulChar (ZMod p) ℂ) (hχ : χ ^ (a + 1)
     simp only [Complex.real_smul, mul_one]
     ring
   rw [integral_congr_ae (ae_ne_zero.mono fun y hy => hinner y hy)]
-  have hQ1 := integrable_plane (p := p) (a + 1) (α := 0) (β := (a : ℂ) * s) (by simp) (hre a)
-  have hQ2 := integrable_plane (p := p) (a + 1) (α := ((a + 1 : ℕ) : ℂ) * s) (β := 0) (hre _) (by simp)
+  have hQ1 := integrable_plane (p := p) (a + 1) (α := 0) (β := (a : ℂ) * s) (by simp only [Complex.zero_re, Std.le_refl]) (hre a)
+  have hQ2 := integrable_plane (p := p) (a + 1) (α := ((a + 1 : ℕ) : ℂ) * s) (β := 0) (hre _) (by simp only [Complex.zero_re, Std.le_refl])
   simp only [Complex.cpow_zero, mul_one] at hQ2
   have hQ1' : Integrable (fun y : ℤ_[p] =>
       intQc χ s * (wedge p (a + 1) 0 y * ((‖y‖ : ℝ) : ℂ) ^ ((a : ℂ) * s))) (haar1 p) := hQ1.const_mul _
@@ -253,7 +253,7 @@ theorem integral_z_pencil {ω : MulChar (ZMod p) ℂ} {s : ℂ} (hs : 0 ≤ s.re
     have h1 := norm_far_of_not_cond hy hc hw
     have h2 : ‖w‖ = ‖-x ^ (a + 1)‖ := by
       have := norm_add_of_norm_lt h1
-      rwa [add_sub_cancel] at this
+      rw [add_sub_cancel] at this; exact this
     rw [h2, norm_y_pow' hy]
     rw [cond_iff_mem hy, mem_cls_zero_iff, not_le] at hc
     exact lt_of_le_of_lt (zpow_le_zpow_right₀ one_lt_p_real.le (neg_le_neg (by exact_mod_cast hle))) hc
@@ -262,7 +262,7 @@ theorem norm_dfun_le (ω : MulChar (ZMod p) ℂ) {s : ℂ} (hs : 0 ≤ s.re) {k 
     (y w : ℤ_[p]) : ‖dfun ω s c m y w‖ ≤ 2 := by
   rw [dfun]
   refine (norm_sub_le _ _).trans ?_
-  linarith [norm_qc_le_one ω hs (∏ i, (w + c i * y ^ m)), norm_qc_le_one ω hs (w ^ k)]
+  exact (add_le_add (norm_qc_le_one ω hs (∏ i, (w + c i * y ^ m))) (norm_qc_le_one ω hs (w ^ k))).trans_eq one_add_one_eq_two
 
 /-- With `ω ^ (m k) = 1`: `Z_f(ω)(s) - Z_G(ω ^ k)(k s) = Q(0, 1 + m k s) (Z_η(ω)(s) - Z_{v ^ k}(ω)(s))`. -/
 theorem zeta_pencil_sub (a : ℕ) {k : ℕ} (hk : k ≠ 0) (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ)
@@ -285,7 +285,7 @@ theorem zeta_pencil_sub (a : ℕ) {k : ℕ} (hk : k ≠ 0) (c : Fin k → ℤ_[p
           (qc (ω ^ k) ((k : ℂ) * s) ∘ fun x => eval x (member p (a + 1))) := by
       funext x; exact (hφ x).symm
     rw [he]; exact h
-  have hks : 0 ≤ ((k : ℂ) * s).re := by rw [show ((k : ℂ) * s).re = k * s.re by simp]; positivity
+  have hks : 0 ≤ ((k : ℂ) * s).re := by rw [show ((k : ℂ) * s).re = k * s.re by simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg k) hs
   have hI1 : Integrable (fun x => qc ω s (eval x (pencil p (a + 1) k c))) (IgusaCorner.haar p 3) :=
     integrable_of_bound ((measurable_qc ω s).comp hpe.measurable) 1 (fun x => norm_qc_le_one ω hs _)
   have hI2 : Integrable (fun x => qc (ω ^ k) ((k : ℂ) * s) (eval x (member p (a + 1)))) (IgusaCorner.haar p 3) :=

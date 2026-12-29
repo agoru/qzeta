@@ -69,8 +69,8 @@ def fact_floor_core.statement : Prop :=
 /-- [fact:floor(core)]: proved by Mathlib's Nat.floor_le, Nat.lt_floor_add_one. -/
 theorem fact_floor_core.holds : fact_floor_core.statement := by
   unfold fact_floor_core.statement
-  intros
-  first | exact ⟨_, Nat.floor_le (by assumption), Nat.lt_floor_add_one (by assumption)⟩ 
+  intro x h_1
+  exact ⟨_, Nat.floor_le h_1, Nat.lt_floor_add_one x⟩
 
 /-- [fact:mmatrix(1)] modules/root/root.qpp:27: cited, doi 10.21136/cmj.1962.100526. -/
 def fact_mmatrix_1.statement : Prop :=
@@ -84,7 +84,7 @@ def lem_count_weak.statement : Prop :=
 theorem lem_count_weak : lem_count_weak.statement := by
   intro k n P N y b c v h_1 h_2
   have dual_le : (∑ iota : Fin k, (y iota : ℚ) * ((∑ i : Fin n, (N iota i : ℚ) * (v i : ℚ)) + (b iota : ℚ))) ≤ (∑ iota : Fin k, (y iota : ℚ) * (∑ i : Fin n, (P iota i : ℚ) * (v i : ℚ))) :=
-    Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by first | exact h_2 iota ) (by first | positivity )
+    Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by (exact h_2 iota)) (by exact (NNRat.coe_nonneg _))
   have dual_e : (∑ iota : Fin k, (y iota : ℚ) * ((∑ i : Fin n, (N iota i : ℚ) * (v i : ℚ)) + (b iota : ℚ))) = (∑ iota : Fin k, (y iota : ℚ) * (∑ i : Fin n, (N iota i : ℚ) * (v i : ℚ))) + (∑ iota : Fin k, (y iota : ℚ) * (b iota : ℚ)) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring
@@ -103,15 +103,16 @@ def lem_count_core_geometric.statement : Prop :=
 theorem lem_count_core_geometric : lem_count_core_geometric.statement := by
   intro k J
   have geo : ∀ k n : ℕ, (∑ j ∈ Finset.range n, (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j) ≤ (2 : ℚ) ^ (k + 1) := by
-    have mono : ∀ k n : ℕ, (∑ j ∈ Finset.range n, (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j) ≤ ∑ j ∈ Finset.range (n + 1), (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j := by
+    have rise : ∀ k n : ℕ, (∑ j ∈ Finset.range n, (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j) ≤ ∑ j ∈ Finset.range (n + 1), (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j := by
       intro k n
       rw [Finset.sum_range_succ]
-      have : (0 : ℚ) ≤ (Nat.choose (n + k) k : ℚ) / (2 : ℚ) ^ n := by positivity
+      have : (0 : ℚ) ≤ (Nat.choose (n + k) k : ℚ) / (2 : ℚ) ^ n :=
+        div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)
       linear_combination this
     have shift : ∀ k n : ℕ, (∑ j ∈ Finset.range (n + 1), (Nat.choose (j + (k + 1)) (k + 1) : ℚ) / (2 : ℚ) ^ j) = (∑ j ∈ Finset.range (n + 1), (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j) + (∑ j ∈ Finset.range n, (Nat.choose (j + (k + 1)) (k + 1) : ℚ) / (2 : ℚ) ^ j) / 2 := by
       intro k n
       induction n with
-      | zero => simp
+      | zero => simp only [zero_add, Finset.range_one, Finset.sum_singleton, Nat.choose_self, Nat.cast_one, pow_zero, ne_eq, one_ne_zero, not_false_eq_true, div_self, Finset.range_zero, Finset.sum_empty, zero_div, add_zero]
       | succ n ih =>
         have hc : (Nat.choose (n + 1 + (k + 1)) (k + 1) : ℚ) / (2 : ℚ) ^ (n + 1) = (Nat.choose (n + 1 + k) k : ℚ) / (2 : ℚ) ^ (n + 1) + (Nat.choose (n + (k + 1)) (k + 1) : ℚ) / (2 : ℚ) ^ n / 2 := by
           rw [show n + 1 + (k + 1) = (n + k + 1) + 1 by ring, Nat.choose_succ_succ, show n + 1 + k = n + k + 1 by ring, show n + (k + 1) = n + k + 1 by ring, pow_succ]
@@ -136,17 +137,17 @@ theorem lem_count_core_geometric : lem_count_core_geometric.statement := by
           have e2 : (2 : ℚ) / 2 ^ n = 2 * (1 / 2 ^ n) := by ring
           linear_combination ih + e - e2
       have h1 := h0 n
-      have h2 : (0 : ℚ) ≤ 2 / (2 : ℚ) ^ n := by positivity
+      have h2 : (0 : ℚ) ≤ 2 / (2 : ℚ) ^ n := div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)
       have h3 : (2 : ℚ) ^ (0 + 1) = 2 := by norm_num
       rw [h3]
       linear_combination h2 + h1
     | succ k ih =>
       intro n
       cases n with
-      | zero => simp only [Finset.range_zero, Finset.sum_empty]; positivity
+      | zero => simp only [Finset.range_zero, Finset.sum_empty]; exact pow_nonneg (by norm_num) _
       | succ n =>
         have h1 := shift k n
-        have h2 := mono (k + 1) n
+        have h2 := rise (k + 1) n
         have h3 := ih (n + 1)
         rw [pow_succ]
         linear_combination 2 * h3 + h2 + 2 * h1
@@ -169,10 +170,10 @@ theorem lem_count_core_geometric : lem_count_core_geometric.statement := by
         apply Finset.sum_le_sum
         intro j _
         rw [← mul_div_assoc]
-        exact div_le_div_of_nonneg_right (hterm j) (by positivity)
+        exact div_le_div_of_nonneg_right (hterm j) (pow_nonneg (by norm_num) _)
       _ = ((k).factorial : ℚ) * ∑ j ∈ Finset.Icc (0 : ℕ) J, (Nat.choose (j + k) k : ℚ) / (2 : ℚ) ^ j := by
         rw [Finset.mul_sum]
-      _ ≤ ((k).factorial : ℚ) * (2 : ℚ) ^ (k + 1) := by gcongr
+      _ ≤ ((k).factorial : ℚ) * (2 : ℚ) ^ (k + 1) := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
 
 /-- The statement of lem:count(core scale), modules/root/root.qpp:41: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_scale.statement : Prop :=
@@ -181,7 +182,7 @@ def lem_count_core_scale.statement : Prop :=
 /-- [qpp:lem:count] (core scale) (generated) modules/root/root.qpp:149 -/
 theorem lem_count_core_scale : lem_count_core_scale.statement := by
   intro g X Y h_1
-  (subst h_1)
+  ((subst h_1))
   ring1
 
 /-- The statement of lem:count(core rationalScale), modules/root/root.qpp:42: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -191,8 +192,8 @@ def lem_count_core_rationalScale.statement : Prop :=
 /-- [qpp:lem:count] (core rationalScale) (generated) modules/root/root.qpp:150 -/
 theorem lem_count_core_rationalScale : lem_count_core_rationalScale.statement := by
   intro a X Y h_1 h_2
-  (subst h_2)
-  first | ring1 
+  ((subst h_2))
+  ring1
 
 /-- The statement of lem:count(core rowCap), modules/root/root.qpp:43: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_rowCap.statement : Prop :=
@@ -208,7 +209,7 @@ theorem lem_count_core_rowCap : lem_count_core_rowCap.statement := by
     linear_combination (-(1 : ℚ)) * (by exact_mod_cast (h_6 iota) : ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) = ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ))
   have hw2 : ((∑ i : Fin n, M * c i * u i) : ℚ) + (∑ iota : Fin k, (mu iota : ℚ) * ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ))) ≥ (∑ iota : Fin k, (mu iota : ℚ) * (((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ)) / (1 : ℚ))) := by
     have dual_le : (∑ iota : Fin k, (mu iota : ℚ) * (((∑ i : Fin n, N iota i * u i) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ)) / (1 : ℚ))) ≤ (∑ iota : Fin k, (mu iota : ℚ) * (((∑ i : Fin n, P iota i * u i) : ℚ) + ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)))) :=
-      Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by first | exact hw1 iota ) (by first | positivity )
+      Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by (exact hw1 iota)) (by exact (NNRat.coe_nonneg _))
     have dual_e : (∑ iota : Fin k, (mu iota : ℚ) * (((∑ i : Fin n, N iota i * u i) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ)) / (1 : ℚ))) = (∑ iota : Fin k, (mu iota : ℚ) * ((∑ i : Fin n, N iota i * u i) : ℚ)) + (∑ iota : Fin k, (mu iota : ℚ) * (((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ)) / (1 : ℚ))) := by
       rw [← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun _ _ => by ring
@@ -225,20 +226,20 @@ theorem lem_count_core_rowCap : lem_count_core_rowCap.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_3_i := h_3 i
-    first | (exact_mod_cast (by linear_combination : (M : ℚ) * (c i : ℚ) * (u i : ℚ) = (M : ℚ) * ((c i : ℚ) * (u i : ℚ)))) 
+    exact_mod_cast (by linear_combination : (M : ℚ) * (c i : ℚ) * (u i : ℚ) = (M : ℚ) * ((c i : ℚ) * (u i : ℚ)))
   have hw4 : M * (∑ i : Fin n, c i * u i) ≤ M * (kappa + s) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_7) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_7) (Nat.zero_le _))
   have hw5 : (M : ℚ) * (kappa : ℚ) ≤ (M : ℚ) * (lambda * (L : ℚ)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_8) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_8) (Nat.cast_nonneg _))
   have hw6 : ((M : ℚ) * lambda + (∑ iota : Fin k, (mu iota : ℚ) * (epsP iota : ℚ))) * (L : ℚ) ≤ ((∑ iota : Fin k, (mu iota : ℚ) * (epsM iota : ℚ)) + (gamma : ℚ)) * (L : ℚ) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_5) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_5) (Nat.cast_nonneg _))
   have hw7 : (∑ iota : Fin k, (mu iota : ℚ) * ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ))) = (∑ iota : Fin k, (mu iota : ℚ) * (op iota : ℚ)) + (∑ iota : Fin k, (mu iota : ℚ) * (epsP iota : ℚ) * (L : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_iota := h_2 iota
     have h_6_iota := h_6 iota
     have hw1_iota := hw1 iota
-    first | (linear_combination) 
+    linear_combination
   have hw8 : (∑ iota : Fin k, (mu iota : ℚ) * (epsP iota : ℚ) * (L : ℚ)) = (∑ iota : Fin k, (mu iota : ℚ) * (epsP iota : ℚ)) * (L : ℚ) := by
     conv_rhs => rw [Finset.sum_mul]
     all_goals (push_cast; all_goals ring1)
@@ -248,14 +249,14 @@ theorem lem_count_core_rowCap : lem_count_core_rowCap.statement := by
     have h_2_iota := h_2 iota
     have h_6_iota := h_6 iota
     have hw1_iota := hw1 iota
-    first | (linear_combination) 
+    linear_combination
   have hw10 : (∑ iota : Fin k, (mu iota : ℚ) * ((epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ))) = (∑ iota : Fin k, (mu iota : ℚ) * (epsM iota : ℚ) * (L : ℚ)) + (∑ iota : Fin k, (mu iota : ℚ) * (sig iota : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_iota := h_2 iota
     have h_6_iota := h_6 iota
     have hw1_iota := hw1 iota
-    first | (linear_combination) 
+    linear_combination
   have hw11 : (∑ iota : Fin k, (mu iota : ℚ) * (epsM iota : ℚ) * (L : ℚ)) = (∑ iota : Fin k, (mu iota : ℚ) * (epsM iota : ℚ)) * (L : ℚ) := by
     conv_rhs => rw [Finset.sum_mul]
     all_goals (push_cast; all_goals ring1)
@@ -264,15 +265,15 @@ theorem lem_count_core_rowCap : lem_count_core_rowCap.statement := by
     have h_2_iota := h_2 iota
     have h_6_iota := h_6 iota
     have hw1_iota := hw1 iota
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2 iota)) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2 iota)) (Nat.cast_nonneg _))
   have hw13 : ((∑ iota : Fin k, zeta iota * sig iota) : ℚ) ≤ (∑ iota : Fin k, (mu iota : ℚ) * (sig iota : ℚ)) := by
     refine Finset.sum_le_sum (fun iota iota_mem => ?_)
     have h_2_iota := h_2 iota
     have h_6_iota := h_6 iota
     have hw1_iota := hw1 iota
     have hw12_iota := hw12 iota
-    first | (exact_mod_cast hw12 iota) 
-  first | (((skip)) <;> ((skip)) <;> (first | rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)] ) <;> push_cast <;> (first | linarith [(show ((∑ i : Fin n, c i * u i) : ℚ) ≤ (kappa : ℚ) + (s : ℚ) by exact_mod_cast h_7), (show ((∑ i : Fin n, M * c i * u i) : ℚ) = (M : ℚ) * ((∑ i : Fin n, c i * u i) : ℚ) by exact_mod_cast hw3), (show (M : ℚ) * ((∑ i : Fin n, c i * u i) : ℚ) ≤ (M : ℚ) * ((kappa : ℚ) + (s : ℚ)) by exact_mod_cast hw4), (show (0 : ℚ) ≤ (M : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (s : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (gamma : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (O : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (kappa : ℚ) from Nat.cast_nonneg _)] )) 
+    exact_mod_cast hw12 iota
+  exact_mod_cast (by linear_combination h_4 + hw2 + (by exact_mod_cast hw3 : ((∑ i : Fin n, M * c i * u i) : ℚ) = (M : ℚ) * ((∑ i : Fin n, c i * u i) : ℚ)) + (by exact_mod_cast hw4 : (M : ℚ) * ((∑ i : Fin n, c i * u i) : ℚ) ≤ (M : ℚ) * ((kappa : ℚ) + (s : ℚ))) + hw5 + hw6 + hw7 + hw8 + hw13 + (-(1 : ℚ)) * hw9 + (-(1 : ℚ)) * hw10 + (-(1 : ℚ)) * hw11 : ((∑ iota : Fin k, zeta iota * sig iota) : ℚ) ≤ (M : ℚ) * (s : ℚ) + (gamma : ℚ) * (L : ℚ) + (O : ℚ))
 
 /-- The statement of lem:count(core inject), modules/root/root.qpp:44: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_inject.statement : Prop :=
@@ -286,54 +287,54 @@ theorem lem_count_core_inject : lem_count_core_inject.statement := by
   intro hi1
   intro i
   have h_1_i := h_1 i
-  (have hi1_1_i := (hi1).1 i)
-  (have hi1_2_1_i := (hi1).2.1 i)
-  (have hi1_2_2_i := (hi1).2.2 i)
+  ((have hi1_1_i := (hi1).1 i))
+  ((have hi1_2_1_i := (hi1).2.1 i))
+  ((have hi1_2_2_i := (hi1).2.2 i))
   obtain ⟨hx, hx_2, hx_3⟩ := id hi1
-  (have hr := h_1_i w)
-  (have hr_2 := h_1_i u)
-  (have hr_3 := h_1_i b)
-  (have hx_i := hx i)
-  (have hx_2_i := hx_2 i)
-  (have hx_3_i := hx_3 i)
-  (have hi1_1_i_2 := (hi1).1 i)
-  (have hi1_2_1_i_2 := (hi1).2.1 i)
-  (have hi1_2_2_i_2 := (hi1).2.2 i)
+  ((have hr := h_1_i w))
+  ((have hr_2 := h_1_i u))
+  ((have hr_3 := h_1_i b))
+  ((have hx_i := hx i))
+  ((have hx_2_i := hx_2 i))
+  ((have hx_3_i := hx_3 i))
+  ((have hi1_1_i_2 := (hi1).1 i))
+  ((have hi1_2_1_i_2 := (hi1).2.1 i))
+  ((have hi1_2_2_i_2 := (hi1).2.2 i))
   have hw1 : (u i : ℚ) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ))) := by
-    first | (exact hr_2) 
+    exact hr_2
   have hw2 : (w i : ℚ) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ))) := by
-    first | (exact hr) 
+    exact hr
   have hw3 : ∀ (alpha : Fin n), (nuP i alpha : ℚ) * (((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ)) = (nuP i alpha : ℚ) * (((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ)) := by
     intro alpha
     have h_1_alpha := h_1 alpha
-    (have hi1_1_alpha := (hi1).1 alpha)
-    (have hi1_2_1_alpha := (hi1).2.1 alpha)
-    (have hi1_2_2_alpha := (hi1).2.2 alpha)
+    ((have hi1_1_alpha := (hi1).1 alpha))
+    ((have hi1_2_1_alpha := (hi1).2.1 alpha))
+    ((have hi1_2_2_alpha := (hi1).2.2 alpha))
     have hx_alpha := hx alpha
     have hx_2_alpha := hx_2 alpha
     have hx_3_alpha := hx_3 alpha
-    (have hr_4 := h_1_alpha w)
-    (have hr_5 := h_1_alpha u)
-    (have hr_6 := h_1_alpha b)
+    ((have hr_4 := h_1_alpha w))
+    ((have hr_5 := h_1_alpha u))
+    ((have hr_6 := h_1_alpha b))
     have hw4 : (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) := by
-      first | (exact hi1_2_2_alpha) 
-    first | (exact_mod_cast lem_count_core_rationalScale (nuP i alpha : ℚ) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j))) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j))) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hi1_2_2_alpha )) 
+      exact hi1_2_2_alpha
+    have h_ref := lem_count_core_rationalScale (nuP i alpha : ℚ) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j))) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hi1_2_2_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw5 : ∀ (alpha : Fin n), (nuM i alpha : ℚ) * (((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ)) = (nuM i alpha : ℚ) * (((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ)) := by
     intro alpha
     have h_1_alpha := h_1 alpha
     have hw3_alpha := hw3 alpha
-    (have hi1_1_alpha := (hi1).1 alpha)
-    (have hi1_2_1_alpha := (hi1).2.1 alpha)
-    (have hi1_2_2_alpha := (hi1).2.2 alpha)
+    ((have hi1_1_alpha := (hi1).1 alpha))
+    ((have hi1_2_1_alpha := (hi1).2.1 alpha))
+    ((have hi1_2_2_alpha := (hi1).2.2 alpha))
     have hx_alpha := hx alpha
     have hx_2_alpha := hx_2 alpha
     have hx_3_alpha := hx_3 alpha
-    (have hr_4 := h_1_alpha w)
-    (have hr_5 := h_1_alpha u)
-    (have hr_6 := h_1_alpha b)
+    ((have hr_4 := h_1_alpha w))
+    ((have hr_5 := h_1_alpha u))
+    ((have hr_6 := h_1_alpha b))
     have hw6 : (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) := by
-      first | (exact hi1_2_2_alpha) 
-    first | (exact_mod_cast lem_count_core_rationalScale (nuM i alpha : ℚ) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j))) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j))) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hi1_2_2_alpha )) 
+      exact hi1_2_2_alpha
+    have h_ref := lem_count_core_rationalScale (nuM i alpha : ℚ) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j))) ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j))) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hi1_2_2_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw7 : (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ))) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ))) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ))) := by
     conv_lhs => rw [← Finset.sum_add_distrib]
     conv_rhs => rw [← Finset.sum_add_distrib]
@@ -399,13 +400,13 @@ theorem lem_count_core_basisPrices : lem_count_core_basisPrices.statement := by
     simp only [mul_ite, ite_mul, mul_one, one_mul, mul_zero, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_const_zero, add_zero, zero_add] at hg1
     exact_mod_cast hg1
   have hw2 : (∑ i : Fin n, (c i : ℚ) * (∑ alpha : Fin n, (nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * N iota j) : ℚ))) = (∑ iota : Fin k, (piP iota : ℚ) * (N iota j : ℚ)) := by
-    first | (exact (lem_count_core_basisSum n k zeta nuP N c piP (by first | exact_mod_cast h_2 )) j) 
+    exact (lem_count_core_basisSum n k zeta nuP N c piP (by (exact_mod_cast h_2))) j
   have hw3 : (∑ i : Fin n, (c i : ℚ) * (∑ alpha : Fin n, (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * P iota j) : ℚ))) = (∑ iota : Fin k, (piM iota : ℚ) * (P iota j : ℚ)) := by
-    first | (exact (lem_count_core_basisSum n k zeta nuM P c piM (by first | exact_mod_cast h_3 )) j) 
+    exact (lem_count_core_basisSum n k zeta nuM P c piM (by (exact_mod_cast h_3))) j
   have hw4 : (∑ i : Fin n, (c i : ℚ) * (∑ alpha : Fin n, (nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * P iota j) : ℚ))) = (∑ iota : Fin k, (piP iota : ℚ) * (P iota j : ℚ)) := by
-    first | (exact (lem_count_core_basisSum n k zeta nuP P c piP (by first | exact_mod_cast h_2 )) j) 
+    exact (lem_count_core_basisSum n k zeta nuP P c piP (by (exact_mod_cast h_2))) j
   have hw5 : (∑ i : Fin n, (c i : ℚ) * (∑ alpha : Fin n, (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * N iota j) : ℚ))) = (∑ iota : Fin k, (piM iota : ℚ) * (N iota j : ℚ)) := by
-    first | (exact (lem_count_core_basisSum n k zeta nuM N c piM (by first | exact_mod_cast h_3 )) j) 
+    exact (lem_count_core_basisSum n k zeta nuM N c piM (by (exact_mod_cast h_3))) j
   have hw6 : (c j : ℚ) + (∑ iota : Fin k, (piP iota : ℚ) * (N iota j : ℚ)) + (∑ iota : Fin k, (piM iota : ℚ) * (P iota j : ℚ)) = (∑ iota : Fin k, (piP iota : ℚ) * (P iota j : ℚ)) + (∑ iota : Fin k, (piM iota : ℚ) * (N iota j : ℚ)) := by
     have hw7 : (c j : ℚ) + (∑ iota : Fin k, (piP iota : ℚ) * (N iota j : ℚ)) + (∑ iota : Fin k, (piM iota : ℚ) * (P iota j : ℚ)) = (c j : ℚ) + ((∑ iota : Fin k, (piP iota : ℚ) * (N iota j : ℚ)) + (∑ iota : Fin k, (piM iota : ℚ) * (P iota j : ℚ))) := by
       ring1
@@ -639,13 +640,28 @@ theorem lem_count_core_pivotsInject : lem_count_core_pivotsInject.statement := b
   have h_3_i := h_3 i
   intro x
   have hw1 : ∀ (i : Fin n), ∀ x : Exponent n, (∑ a : Fin n, (∑ b : Fin n, (nuP i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (nuD d a : ℚ))) * (∑ c : Fin n, (D a c : ℚ) * (x c : ℚ))) = (∑ b : Fin n, (nuP i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (x d : ℚ))) := by
-    first
-      | (first | exact lem_count_core_pivotsRead n D R nuD nuP (by first | exact_mod_cast h_1 ) )
-      
+    intro i_2
+    have h_1_i_2 := h_1 i_2
+    have h_2_i_2 := h_2 i_2
+    have h_3_i_2 := h_3 i_2
+    have h_2_i_i_2 := h_2_i i_2
+    have h_3_i_i_2 := h_3_i i_2
+    have h_2_i_2_i := h_2_i_2 i
+    have h_3_i_2_i := h_3_i_2 i
+    intro x
+    exact (lem_count_core_pivotsRead n D R nuD nuP (by (exact_mod_cast h_1))) i_2 x
   have hw2 : ∀ (i : Fin n), ∀ x : Exponent n, (∑ a : Fin n, (∑ b : Fin n, (nuM i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (nuD d a : ℚ))) * (∑ c : Fin n, (D a c : ℚ) * (x c : ℚ))) = (∑ b : Fin n, (nuM i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (x d : ℚ))) := by
-    first
-      | (first | exact lem_count_core_pivotsRead n D R nuD nuM (by first | exact_mod_cast h_1 ) )
-      
+    intro i_2
+    have h_1_i_2 := h_1 i_2
+    have h_2_i_2 := h_2 i_2
+    have h_3_i_2 := h_3 i_2
+    have h_2_i_i_2 := h_2_i i_2
+    have h_3_i_i_2 := h_3_i i_2
+    have hw1_i_2 := hw1 i_2
+    have h_2_i_2_i := h_2_i_2 i
+    have h_3_i_2_i := h_3_i_2 i
+    intro x
+    exact (lem_count_core_pivotsRead n D R nuD nuM (by (exact_mod_cast h_1))) i_2 x
   have hw3 : (x i : ℚ) + (∑ a : Fin n, (nuM i a : ℚ) * (∑ b : Fin n, ((D a b : ℚ) + (R a b : ℚ)) * (x b : ℚ))) = (x i : ℚ) + (∑ a : Fin n, (nuM i a : ℚ) * (∑ b : Fin n, ((D a b : ℚ) * (x b : ℚ) + (R a b : ℚ) * (x b : ℚ)))) := by
     refine congrArg₂ (· + ·) ?_ ?_
     · rfl
@@ -813,13 +829,32 @@ theorem lem_count_core_pivotsDirections : lem_count_core_pivotsDirections.statem
   have h_3_a := h_3 a
   intro y
   have hw1 : ∀ (a : Fin n), ∀ y : Exponent n, (∑ b : Fin n, (D a b : ℚ) * (∑ i : Fin n, (∑ c : Fin n, (nuD b c : ℚ) * (∑ d : Fin n, (R c d : ℚ) * (nuP d i : ℚ))) * (y i : ℚ))) = (∑ d : Fin n, (R a d : ℚ) * (∑ i : Fin n, (nuP d i : ℚ) * (y i : ℚ))) := by
-    first
-      | (first | exact lem_count_core_pivotsReadRight n D R nuD nuP (by first | exact_mod_cast h_1 ) )
-      
+    intro a_2
+    have h_1_a_2 := h_1 a_2
+    have h_2_a_2 := h_2 a_2
+    have h_3_a_2 := h_3 a_2
+    have h_1_a_a_2 := h_1_a a_2
+    have h_2_a_a_2 := h_2_a a_2
+    have h_3_a_a_2 := h_3_a a_2
+    have h_1_a_2_a := h_1_a_2 a
+    have h_2_a_2_a := h_2_a_2 a
+    have h_3_a_2_a := h_3_a_2 a
+    intro y
+    exact (lem_count_core_pivotsReadRight n D R nuD nuP (by (exact_mod_cast h_1))) a_2 y
   have hw2 : ∀ (a : Fin n), ∀ y : Exponent n, (∑ b : Fin n, (D a b : ℚ) * (∑ i : Fin n, (∑ c : Fin n, (nuD b c : ℚ) * (∑ d : Fin n, (R c d : ℚ) * (nuM d i : ℚ))) * (y i : ℚ))) = (∑ d : Fin n, (R a d : ℚ) * (∑ i : Fin n, (nuM d i : ℚ) * (y i : ℚ))) := by
-    first
-      | (first | exact lem_count_core_pivotsReadRight n D R nuD nuM (by first | exact_mod_cast h_1 ) )
-      
+    intro a_2
+    have h_1_a_2 := h_1 a_2
+    have h_2_a_2 := h_2 a_2
+    have h_3_a_2 := h_3 a_2
+    have h_1_a_a_2 := h_1_a a_2
+    have h_2_a_a_2 := h_2_a a_2
+    have h_3_a_a_2 := h_3_a a_2
+    have hw1_a_2 := hw1 a_2
+    have h_1_a_2_a := h_1_a_2 a
+    have h_2_a_2_a := h_2_a_2 a
+    have h_3_a_2_a := h_3_a_2 a
+    intro y
+    exact (lem_count_core_pivotsReadRight n D R nuD nuM (by (exact_mod_cast h_1))) a_2 y
   have hw3 : (y a : ℚ) + (∑ b : Fin n, ((D a b : ℚ) + (R a b : ℚ)) * (∑ i : Fin n, (nuM b i : ℚ) * (y i : ℚ))) = (y a : ℚ) + (∑ b : Fin n, ((D a b : ℚ) * (∑ i : Fin n, (nuM b i : ℚ) * (y i : ℚ)) + (R a b : ℚ) * (∑ i : Fin n, (nuM b i : ℚ) * (y i : ℚ)))) := by
     refine congrArg₂ (· + ·) ?_ ?_
     · rfl
@@ -945,9 +980,13 @@ theorem lem_count_core_pivotsOneSign : lem_count_core_pivotsOneSign.statement :=
   have h_2_i := h_2 i
   intro x
   have hw1 : ∀ (i : Fin n), ∀ x : Exponent n, (∑ a : Fin n, (∑ b : Fin n, (nu i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (nuD d a : ℚ))) * (∑ c : Fin n, (D a c : ℚ) * (x c : ℚ))) = (∑ b : Fin n, (nu i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (x d : ℚ))) := by
-    first
-      | (first | exact lem_count_core_pivotsRead n D R nuD nu (by first | exact_mod_cast h_1 ) )
-      
+    intro i_2
+    have h_1_i_2 := h_1 i_2
+    have h_2_i_2 := h_2 i_2
+    have h_2_i_i_2 := h_2_i i_2
+    have h_2_i_2_i := h_2_i_2 i
+    intro x
+    exact (lem_count_core_pivotsRead n D R nuD nu (by (exact_mod_cast h_1))) i_2 x
   have hw2 : (x i : ℚ) + (∑ a : Fin n, (nu i a : ℚ) * (∑ b : Fin n, (R a b : ℚ) * (x b : ℚ))) = (∑ a : Fin n, (nuD i a : ℚ) * (∑ c : Fin n, (D a c : ℚ) * (x c : ℚ))) + (∑ a : Fin n, (∑ b : Fin n, (nu i b : ℚ) * (∑ d : Fin n, (R b d : ℚ) * (nuD d a : ℚ))) * (∑ c : Fin n, (D a c : ℚ) * (x c : ℚ))) := by
     refine congrArg₂ (· + ·) ?_ ?_
     · exact_mod_cast (h_1 i x).symm
@@ -983,12 +1022,12 @@ theorem lem_count_core_least : lem_count_core_least.statement := by
     have h_1_alpha := h_1 alpha
     refine Finset.sum_le_sum (fun iota iota_mem => ?_)
     have hw1_iota := hw1 iota
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hw1 iota)) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hw1 iota)) (Nat.zero_le _))
   have hw3 : (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, Pr.P iota j * u j) + Pr.op iota + Pr.epsP iota * L)) : ℚ)) ≥ (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, Pr.N iota j * u j) + Pr.om iota + Pr.epsM iota * L)) : ℚ)) := by
     refine Finset.sum_le_sum (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
     have hw2_alpha := hw2 alpha
-    first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw2 alpha); push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw2 alpha); push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
   have hw4 : (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, Pr.P iota j * u j) + Pr.op iota + Pr.epsP iota * L)) : ℚ)) = (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, Pr.P iota j * u j)) : ℚ)) + (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (Pr.op iota + Pr.epsP iota * L)) : ℚ)) := by
     have hw5 : (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, Pr.P iota j * u j) + Pr.op iota + Pr.epsP iota * L)) : ℚ)) = (∑ alpha : Fin n, (nu i alpha : ℚ) * ((∑ iota : Fin k, (zeta alpha iota * (∑ j : Fin n, Pr.P iota j * u j) + zeta alpha iota * (Pr.op iota + Pr.epsP iota * L))) : ℚ)) := by
       refine Finset.sum_congr rfl (fun alpha _ => ?_)
@@ -1077,9 +1116,7 @@ theorem lem_count_core_tieAtPoint : lem_count_core_tieAtPoint.statement := by
     · rfl
     · refine Finset.sum_congr rfl (fun b _ => ?_)
       exact (Finset.mul_sum _ _ _).symm
-  first
-    | exact (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw1 hw2) hw3) hw4) hw5) hw6) hw7) hw8) hw9)
-    
+  exact_mod_cast (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw1 hw2) hw3) hw4) hw5) hw6) hw7) hw8) hw9)
 
 /-- The statement of lem:count(core leastTie), modules/root/root.qpp:66: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_leastTie.statement : Prop :=
@@ -1101,7 +1138,7 @@ theorem lem_count_core_leastTie : lem_count_core_leastTie.statement := by
     have h_1_a := h_1 a
     have h_2_a := h_2 a
     have h_3_a := h_3 a
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_3 a)) (NNRat.coe_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_3 a)) (NNRat.coe_nonneg _))
   have hw4 : (∑ a : Fin n, (nu i a : ℚ) * ((d a : ℚ) * (xs a : ℚ) + (bp a : ℚ))) = (∑ a : Fin n, (nu i a : ℚ) * ((∑ b : Fin n, (R a b : ℚ) * (xs b : ℚ)) + (bm a : ℚ))) := by
     refine Finset.sum_congr rfl (fun a a_mem => ?_)
     have h_1_a := h_1 a
@@ -1152,16 +1189,24 @@ theorem lem_count_core_leastReadout : lem_count_core_leastReadout.statement := b
   have h_2_i := h_2 i
   have h_3_i := h_3 i
   have hw1 : ∃ nu : Forms n n, ∀ (j : Fin n), ∀ (c : Fin n), (nu j c : ℚ) * (d c : ℚ) = (if j = c then (1 : ℚ) else 0) + (∑ b : Fin n, (nu j b : ℚ) * (R b c : ℚ)) := by
-    exact h_fact_mmatrix_1 n d xh R (by first | exact_mod_cast h_1 )
+    exact h_fact_mmatrix_1 n d xh R (by (exact_mod_cast h_1))
   obtain ⟨nu, hx⟩ := hw1
   have hw2 : ∀ (j : Fin n), ∀ x : Point n, (∑ a : Fin n, (nu j a : ℚ) * ((d a : ℚ) * (x a : ℚ))) = (x j : ℚ) + (∑ a : Fin n, (nu j a : ℚ) * (∑ b : Fin n, (R a b : ℚ) * (x b : ℚ))) := by
-    first
-      | (first | exact lem_count_core_tieAtPoint n d R nu (by first | exact_mod_cast hx ) )
-      
+    intro j
+    have h_1_j := h_1 j
+    have h_2_j := h_2 j
+    have h_3_j := h_3 j
+    have hx_j := hx j
+    intro x
+    exact (lem_count_core_tieAtPoint n d R nu (by (exact_mod_cast hx))) j x
   have hw3 : ∀ (j : Fin n), (y j : ℚ) ≥ (xs j : ℚ) := by
-    first
-      | (first | exact lem_count_core_leastTie n d bp bm xs y R nu (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) )
-      
+    intro j
+    have h_1_j := h_1 j
+    have h_2_j := h_2 j
+    have h_3_j := h_3 j
+    have hw2_j := hw2 j
+    have hx_j := hx j
+    exact (lem_count_core_leastTie n d bp bm xs y R nu (by (exact_mod_cast hw2)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3))) j
   linear_combination (hw3 i)
 
 /-- The statement of lem:count(core shell), modules/root/root.qpp:71: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -1173,13 +1218,13 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
   intro n k L s O kappa P N op om epsP epsM c b M gamma mu zeta lambda h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have hw1 : ∃ crn : Exponent n, ∀ (alpha : Fin n), crn alpha = M alpha * s + gamma alpha * L + O := by
     refine ⟨(fun alpha => (M alpha * s + gamma alpha * L + O)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_2_alpha := h_2 alpha
     have h_3_alpha := h_3 alpha
     have h_4_alpha := h_4 alpha
     have h_5_alpha := h_5 alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨crn, hx⟩ := hw1
   have hw2 : ∀ u : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + s)) → (∃ v : Exponent n, (∀ (alpha : Fin n), v alpha ≤ crn alpha) ∧ (∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) + v alpha)) := by
     intro u
@@ -1187,9 +1232,9 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
     obtain ⟨hx_2, hx_3, hx_4⟩ := id hi1
     have hw3 : ∃ sig : Exponent k, ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L = (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L + sig iota := by
       refine ⟨(fun iota => (max ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L - ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L)) 0)), ?_⟩
-      (simp only [NNRat.coe_mk])
+      ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
       intro iota
-      (have hi1_2_1_iota := (hi1).2.1 iota)
+      ((have hi1_2_1_iota := (hi1).2.1 iota))
       have hx_3_iota := hx_3 iota
       exact_mod_cast (by linear_combination (-(1 : ℚ)) * (((1 : ℚ)) * (by exact_mod_cast (show (max ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L - ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L)) 0) + ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) = ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L) from (congrArg (· + ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L)) (max_eq_left (Nat.zero_le (((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L) - ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L))))).trans (Nat.sub_add_cancel (by exact_mod_cast hi1_2_1_iota : ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ≤ ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L)))) : (((max ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L - ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L)) 0) : ℕ) : ℚ) + (((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) = (((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)))) : ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) = ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (((max ((∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L - ((∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L)) 0) : ℕ) : ℚ))
     obtain ⟨sig, hx_5⟩ := hw3
@@ -1200,9 +1245,9 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
       have h_4_alpha := h_4 alpha
       have h_5_alpha := h_5 alpha
       have hx_alpha := hx alpha
-      (have hi1_1_alpha := (hi1).1 alpha)
+      ((have hi1_1_alpha := (hi1).1 alpha))
       have hx_2_alpha := hx_2 alpha
-      first | exact lem_count_core_rowCap n k L s O (M alpha) (gamma alpha) kappa P N op om epsP epsM (zeta alpha) sig c u (mu alpha) lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2_alpha ) (by first | exact_mod_cast h_3_alpha ) (by first | exact_mod_cast h_4_alpha ) (by first | exact_mod_cast h_5_alpha ) (by first | exact_mod_cast hx_5 ) (by first | exact_mod_cast (hi1).2.2 ) (by first | exact_mod_cast h_7 ) 
+      exact (lem_count_core_rowCap n k L s O (M alpha) (gamma alpha) kappa P N op om epsP epsM (zeta alpha) sig c u (mu alpha) lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2_alpha)) (by (exact_mod_cast h_3_alpha)) (by (exact_mod_cast h_4_alpha)) (by (exact_mod_cast h_5_alpha)) (by (exact_mod_cast hx_5)) (by (exact_mod_cast (hi1).2.2)) (by (exact_mod_cast h_7)))
     have hw5 : ∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) + (∑ iota : Fin k, zeta alpha iota * sig iota) := by
       intro alpha
       have h_2_alpha := h_2 alpha
@@ -1211,43 +1256,43 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
       have h_5_alpha := h_5 alpha
       have hw4_alpha := hw4 alpha
       have hx_alpha := hx alpha
-      (have hi1_1_alpha := (hi1).1 alpha)
+      ((have hi1_1_alpha := (hi1).1 alpha))
       have hx_2_alpha := hx_2 alpha
       have hw6 : ∀ (iota : Fin k), zeta alpha iota * ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L)) = zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota) := by
         intro iota
         have h_2_alpha_iota := h_2_alpha iota
-        (have hi1_2_1_iota := (hi1).2.1 iota)
+        ((have hi1_2_1_iota := (hi1).2.1 iota))
         have hx_3_iota := hx_3 iota
         have hx_5_iota := hx_5 iota
         have side_1 : (∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L) = (∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota := by
-          first | linarith 
-        first | exact lem_count_core_scale (zeta alpha iota) ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L)) ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota) side_1 
+          exact_mod_cast (by linear_combination (by exact_mod_cast hx_5_iota : ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) = ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) + (sig iota : ℚ)) : ((∑ j : Fin n, P iota j * u j) : ℚ) + ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)) = ((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) + (sig iota : ℚ))
+        exact (lem_count_core_scale (zeta alpha iota) ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L)) ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota) side_1)
       have hw7 : (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L))) := by
         conv_lhs => rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
         have h_2_alpha_iota := h_2_alpha iota
         have hw6_iota := hw6 iota
-        first | (exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * ((∑ j : Fin n, P iota j * u j) : ℚ) + (zeta alpha iota : ℚ) * ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)) = (zeta alpha iota : ℚ) * (((∑ j : Fin n, P iota j * u j) : ℚ) + ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ))))) 
+        exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * ((∑ j : Fin n, P iota j * u j) : ℚ) + (zeta alpha iota : ℚ) * ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)) = (zeta alpha iota : ℚ) * (((∑ j : Fin n, P iota j * u j) : ℚ) + ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ))))
       have hw8 : (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L))) = (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota)) := by
         refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
         have h_2_alpha_iota := h_2_alpha iota
         have hw6_iota := hw6 iota
-        first | (exact_mod_cast hw6 iota) 
+        exact_mod_cast hw6 iota
       have hw9 : (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota)) = (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L))) + (∑ iota : Fin k, zeta alpha iota * sig iota) := by
         conv_rhs => rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
         have h_2_alpha_iota := h_2_alpha iota
         have hw6_iota := hw6 iota
-        first | (exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) + (sig iota : ℚ)) = (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))) + (zeta alpha iota : ℚ) * (sig iota : ℚ))) 
+        exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) + (sig iota : ℚ)) = (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))) + (zeta alpha iota : ℚ) * (sig iota : ℚ))
       have hw10 : (∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L))) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) := by
         conv_rhs => rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
         have h_2_alpha_iota := h_2_alpha iota
         have hw6_iota := hw6 iota
-        first | (exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))) = (zeta alpha iota : ℚ) * ((∑ j : Fin n, N iota j * u j) : ℚ) + (zeta alpha iota : ℚ) * ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)))) 
+        exact_mod_cast (by linear_combination : (zeta alpha iota : ℚ) * (((∑ j : Fin n, N iota j * u j) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))) = (zeta alpha iota : ℚ) * ((∑ j : Fin n, N iota j * u j) : ℚ) + (zeta alpha iota : ℚ) * ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)))
       exact_mod_cast (by linear_combination (by exact_mod_cast hw7 : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L))) : ℚ)) + (by exact_mod_cast hw8 : ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, P iota j * u j) + (op iota + epsP iota * L))) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota)) : ℚ)) + (by exact_mod_cast hw9 : ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L) + sig iota)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L))) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ)) + (by exact_mod_cast hw10 : ((∑ iota : Fin k, zeta alpha iota * ((∑ j : Fin n, N iota j * u j) + (om iota + epsM iota * L))) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ)) : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ))
     refine ⟨(fun alpha => (∑ iota : Fin k, zeta alpha iota * sig iota)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
     refine ⟨?_, ?_⟩
     · intro alpha
       have h_2_alpha := h_2 alpha
@@ -1257,9 +1302,9 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
       have hw4_alpha := hw4 alpha
       have hw5_alpha := hw5 alpha
       have hx_alpha := hx alpha
-      (have hi1_1_alpha := (hi1).1 alpha)
+      ((have hi1_1_alpha := (hi1).1 alpha))
       have hx_2_alpha := hx_2 alpha
-      first | linarith 
+      exact_mod_cast (by linear_combination (by exact_mod_cast hw4_alpha : ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ) ≤ (M alpha : ℚ) * (s : ℚ) + (gamma alpha : ℚ) * (L : ℚ) + (O : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hx_alpha : (crn alpha : ℚ) = (M alpha : ℚ) * (s : ℚ) + (gamma alpha : ℚ) * (L : ℚ) + (O : ℚ)) : ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ) ≤ (crn alpha : ℚ))
     · intro alpha
       have h_2_alpha := h_2 alpha
       have h_3_alpha := h_3 alpha
@@ -1268,7 +1313,7 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
       have hw4_alpha := hw4 alpha
       have hw5_alpha := hw5 alpha
       have hx_alpha := hx alpha
-      (have hi1_1_alpha := (hi1).1 alpha)
+      ((have hi1_1_alpha := (hi1).1 alpha))
       have hx_2_alpha := hx_2 alpha
       exact_mod_cast (by linear_combination (by exact_mod_cast (hw5 alpha) : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ)) : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * sig iota) : ℚ))
   have hw11 : ∀ u w : Exponent n, ∀ v : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) + v alpha) ∧ (∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) + v alpha)) → (∀ (i : Fin n), u i = w i) := by
@@ -1282,19 +1327,19 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
     have h_4_i := h_4 i
     have h_5_i := h_5 i
     have hx_i := hx i
-    (have hi2_1_i := (hi2).1 i)
-    (have hi2_2_1_i := (hi2).2.1 i)
-    (have hi2_2_2_1_i := (hi2).2.2.1 i)
-    (have hi2_2_2_2_i := (hi2).2.2.2 i)
+    ((have hi2_1_i := (hi2).1 i))
+    ((have hi2_2_1_i := (hi2).2.1 i))
+    ((have hi2_2_2_1_i := (hi2).2.2.1 i))
+    ((have hi2_2_2_2_i := (hi2).2.2.2 i))
     obtain ⟨hx_2, hx_3, hx_4, hx_5⟩ := id hi2
-    (have hx_2_i := hx_2 i)
-    (have hx_3_i := hx_3 i)
-    (have hx_4_i := hx_4 i)
-    (have hx_5_i := hx_5 i)
-    (have hi2_1_i_2 := (hi2).1 i)
-    (have hi2_2_1_i_2 := (hi2).2.1 i)
-    (have hi2_2_2_1_i_2 := (hi2).2.2.1 i)
-    (have hi2_2_2_2_i_2 := (hi2).2.2.2 i)
+    ((have hx_2_i := hx_2 i))
+    ((have hx_3_i := hx_3 i))
+    ((have hx_4_i := hx_4 i))
+    ((have hx_5_i := hx_5 i))
+    ((have hi2_1_i_2 := (hi2).1 i))
+    ((have hi2_2_1_i_2 := (hi2).2.1 i))
+    ((have hi2_2_2_1_i_2 := (hi2).2.2.1 i))
+    ((have hi2_2_2_2_i_2 := (hi2).2.2.2 i))
     have hw12 : ∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) + (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) := by
       intro alpha
       have h_2_alpha := h_2 alpha
@@ -1304,39 +1349,36 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
       have h_3_i_alpha := h_3_i alpha
       have h_3_alpha_i := h_3_alpha i
       have hx_alpha := hx alpha
-      (have hi2_1_alpha := (hi2).1 alpha)
-      (have hi2_2_1_alpha := (hi2).2.1 alpha)
-      (have hi2_2_2_1_alpha := (hi2).2.2.1 alpha)
-      (have hi2_2_2_2_alpha := (hi2).2.2.2 alpha)
+      ((have hi2_1_alpha := (hi2).1 alpha))
+      ((have hi2_2_1_alpha := (hi2).2.1 alpha))
+      ((have hi2_2_2_1_alpha := (hi2).2.2.1 alpha))
+      ((have hi2_2_2_2_alpha := (hi2).2.2.2 alpha))
       have hx_2_alpha := hx_2 alpha
       have hx_3_alpha := hx_3 alpha
       have hx_4_alpha := hx_4 alpha
       have hx_5_alpha := hx_5 alpha
-      first | linarith 
-    first | (exact h_6 u w ⟨(hi2).1, (hi2).2.1, hw12⟩ i) 
+      exact_mod_cast (by linear_combination (by exact_mod_cast hi2_2_2_1_alpha : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ) + (v alpha : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hi2_2_2_2_alpha : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) : ℚ) + (v alpha : ℚ)) : ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * w j)) : ℚ) = ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * w j)) : ℚ) + ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) : ℚ))
+    exact h_6 u w ⟨(hi2).1, (hi2).2.1, hw12⟩ i
   have hw13 : (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + s) then (1 : ℚ) else 0)) ≤ (∑ v ∈ Finset.Icc 0 crn, (if ∀ (alpha : Fin n), v alpha ≤ crn alpha then (1 : ℚ) else 0)) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    (norm_cast0)
+    ((norm_cast0))
     refine Finset.card_le_card_of_forall_subsingleton (fun (u : Exponent n) (v : Exponent n) => (∀ (alpha : Fin n), v alpha ≤ crn alpha) ∧ (∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, P iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (op iota + epsP iota * L)) = (∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, N iota j * u j)) + (∑ iota : Fin k, zeta alpha iota * (om iota + epsM iota * L)) + v alpha)) ?_ ?_
     · intro u_inj hu_inj
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj
-      obtain ⟨v_inj, hv_inj⟩ := hw2 u_inj (by tauto)
+      obtain ⟨v_inj, hv_inj⟩ := hw2 u_inj (by exact ⟨(by exact_mod_cast (hu_inj).1), (by exact_mod_cast ((hu_inj).2).1), (by exact_mod_cast ((hu_inj).2).2)⟩)
       refine ⟨v_inj, ?_, hv_inj⟩
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and]
-      have hv_inj2 := hv_inj
-      (skip)
-      (norm_cast0 at hv_inj2)
-      tauto
+      exact ⟨(by exact_mod_cast (hv_inj).1), (by exact_mod_cast (hv_inj).1)⟩
     · intro v_inj _ u_inj hu_inj w_inj hw_inj
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj hw_inj
       funext i_inj
-      exact hw11 u_inj w_inj v_inj (by tauto) i_inj
+      exact hw11 u_inj w_inj v_inj (by exact ⟨(by exact_mod_cast ((hu_inj).1).1), (by exact_mod_cast ((hw_inj).1).1), (by exact_mod_cast ((hu_inj).2).2), (by exact_mod_cast ((hw_inj).2).2)⟩) i_inj
   have hw14 : (∑ v ∈ Finset.Icc 0 crn, (if ∀ (alpha : Fin n), v alpha ≤ crn alpha then (1 : ℚ) else 0)) ≤ ((∏ alpha : Fin n, (crn alpha + (1 : ℕ))) : ℚ) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    have hcard : (((Finset.Icc (0 : Fin n → ℕ) crn).card : ℕ) : ℚ) = ∏ i : Fin n, ((crn i : ℚ) + 1) := by simp [Pi.card_Icc]
+    have hcard : (((Finset.Icc (0 : Fin n → ℕ) crn).card : ℕ) : ℚ) = ∏ i : Fin n, ((crn i : ℚ) + 1) := by simp only [Pi.card_Icc, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Pi.zero_apply, Nat.card_Icc, tsub_zero, Finset.prod_singleton, Nat.cast_prod, Nat.cast_add, Nat.cast_one]
     push_cast
     rw [← hcard]
-    (norm_cast0)
+    all_goals norm_cast0
     exact Finset.card_le_card (Finset.filter_subset _ _)
   have hw15 : (∏ alpha : Fin n, (crn alpha + (1 : ℕ))) = (∏ alpha : Fin n, (M alpha * s + gamma alpha * L + O + (1 : ℕ))) := by
     refine Finset.prod_congr rfl (fun alpha alpha_mem => ?_)
@@ -1344,9 +1386,8 @@ theorem lem_count_core_shell : lem_count_core_shell.statement := by
     have h_3_alpha := h_3 alpha
     have h_4_alpha := h_4 alpha
     have h_5_alpha := h_5 alpha
-    first | (simp only [hx] <;> ring1) 
-  first
-    | first | linarith [(show ((∏ alpha : Fin n, (crn alpha + (1 : ℕ))) : ℚ) = ((∏ alpha : Fin n, (M alpha * s + gamma alpha * L + O + (1 : ℕ))) : ℚ) by exact_mod_cast hw15)]     
+    simp only [hx] <;> ring1
+  exact_mod_cast (Trans.trans (Trans.trans hw13 hw14) (show ((∏ alpha : Fin n, (crn alpha + (1 : ℕ))) : ℚ) = ((∏ alpha : Fin n, (M alpha * s + gamma alpha * L + O + (1 : ℕ))) : ℚ) by exact_mod_cast hw15))
 
 /-- The statement of lem:count(core mass), modules/root/root.qpp:72: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_mass.statement : Prop :=
@@ -1355,8 +1396,8 @@ def lem_count_core_mass.statement : Prop :=
 /-- [qpp:lem:count] (core mass) (generated) modules/root/root.qpp:166 -/
 theorem lem_count_core_mass : lem_count_core_mass.statement := by
   intro l O m h_1
-  (subst h_1)
-  first | (linear_combination (-((((2 : ℚ) ^ l))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero O (show (2 : ℚ) ≠ 0 by norm_num))) 
+  ((subst h_1))
+  linear_combination (-((((2 : ℚ) ^ l))⁻¹)) * mul_inv_cancel₀ (pow_ne_zero O (show (2 : ℚ) ≠ 0 by norm_num))
 
 /-- The statement of lem:count(core leastValue), modules/root/root.qpp:73: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_leastValue.statement : Prop :=
@@ -1371,7 +1412,7 @@ theorem lem_count_core_leastValue : lem_count_core_leastValue.statement := by
     linear_combination (by exact_mod_cast (h_5 iota) : ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) ≥ ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))
   have hw2 : ((∑ i : Fin n, c i * u i) : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ))) ≥ (∑ iota : Fin k, (pi iota : ℚ) * (((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) / (1 : ℚ))) := by
     have dual_le : (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, N iota i * u i) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) / (1 : ℚ))) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, P iota i * u i) : ℚ) + ((op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ)))) :=
-      Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by first | exact hw1 iota ) (by first | positivity )
+      Finset.sum_le_sum fun iota _ => mul_le_mul_of_nonneg_left (by (exact hw1 iota)) (by exact (NNRat.coe_nonneg _))
     have dual_e : (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, N iota i * u i) : ℚ) + ((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) / (1 : ℚ))) = (∑ iota : Fin k, (pi iota : ℚ) * ((∑ i : Fin n, N iota i * u i) : ℚ)) + (∑ iota : Fin k, (pi iota : ℚ) * (((om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ)) / (1 : ℚ))) := by
       rw [← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun _ _ => by ring
@@ -1389,7 +1430,7 @@ theorem lem_count_core_leastValue : lem_count_core_leastValue.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_5_iota := h_5 iota
     have hw1_iota := hw1 iota
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (∑ iota : Fin k, (pi iota : ℚ) * (epsM iota : ℚ) * (L : ℚ)) = (∑ iota : Fin k, (pi iota : ℚ) * (epsM iota : ℚ)) * (L : ℚ) := by
     conv_rhs => rw [Finset.sum_mul]
     all_goals (push_cast; all_goals ring1)
@@ -1398,7 +1439,7 @@ theorem lem_count_core_leastValue : lem_count_core_leastValue.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_5_iota := h_5 iota
     have hw1_iota := hw1 iota
-    first | (linear_combination) 
+    linear_combination
   have hw6 : (∑ iota : Fin k, (pi iota : ℚ) * (epsP iota : ℚ) * (L : ℚ)) = (∑ iota : Fin k, (pi iota : ℚ) * (epsP iota : ℚ)) * (L : ℚ) := by
     conv_rhs => rw [Finset.sum_mul]
     all_goals (push_cast; all_goals ring1)
@@ -1406,7 +1447,7 @@ theorem lem_count_core_leastValue : lem_count_core_leastValue.statement := by
     refine congrArg₂ (· * ·) ?_ ?_
     · exact_mod_cast h_3
     · rfl
-  first | (first | (rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)]; push_cast; linarith) ) 
+  exact_mod_cast (by linear_combination h_4 + h_6 + hw2 + hw5 + hw6 + hw7 + (-(1 : ℚ)) * hw3 + (-(1 : ℚ)) * hw4 : (kappa : ℚ) ≤ ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ))
 
 /-- The statement of lem:count(core sort), modules/root/root.qpp:74: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_sort.statement : Prop :=
@@ -1417,24 +1458,24 @@ theorem lem_count_core_sort : lem_count_core_sort.statement := by
   intro n k L O kappa J P N op om epsP epsM c u h_1 h_2
   rcases em (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) with hc1 | hc1
   · have hw1 : kappa ≤ (∑ i : Fin n, c i * u i) + O := by
-      (have hr := h_2 hc1)
-      first | (exact hr) 
+      ((have hr := h_2 hc1))
+      exact hr
     have hw2 : ∃ j0 : ℕ, j0 = max ((∑ i : Fin n, c i * u i) + O - kappa) 0 := by
       refine ⟨(max ((∑ i : Fin n, c i * u i) + O - kappa) 0), ?_⟩
       exact_mod_cast (by linear_combination : (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ) = (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ))
     obtain ⟨j0, hx⟩ := hw2
     have hw3 : (∑ i : Fin n, c i * u i) + O = kappa + j0 := by
-      first | (first | omega ) 
-    refine le_trans ?_ (Finset.single_le_sum (f := fun (j : ℕ) => (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) (fun j _ => by first | exact (div_nonneg (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl)) (pow_nonneg (by norm_num) _)) ) (show j0 ∈ Finset.Icc ((0 : ℕ)) (J) from Finset.mem_Icc.2 ⟨(Nat.zero_le _), by omega⟩))
-    (skip)
-    first | (rw [((if_pos (by exact_mod_cast hw3)) : (if (∑ i : Fin n, c i * u i) + O = kappa + j0 then (1 : ℚ) else 0) = (1 : ℚ))] <;> linear_combination) 
+      exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hx : (j0 : ℚ) = (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ)) + (-(1 : ℚ)) * (((1 : ℚ)) * (by exact_mod_cast (show (max ((∑ i : Fin n, c i * u i) + O - kappa) 0) + kappa = ((∑ i : Fin n, c i * u i) + O) from (congrArg (· + kappa) (max_eq_left (Nat.zero_le (((∑ i : Fin n, c i * u i) + O) - kappa)))).trans (Nat.sub_add_cancel (by exact_mod_cast hw1 : kappa ≤ ((∑ i : Fin n, c i * u i) + O)))) : (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ) + (kappa : ℚ) = (((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ)))) : ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) = (kappa : ℚ) + (j0 : ℚ))
+    refine le_trans ?_ (Finset.single_le_sum (f := fun (j : ℕ) => (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) (fun j _ => by (exact (div_nonneg (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl)) (pow_nonneg (by norm_num) _)))) (show j0 ∈ Finset.Icc ((0 : ℕ)) (J) from Finset.mem_Icc.2 ⟨(Nat.zero_le _), by exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) ≤ (J : ℚ) + (kappa : ℚ)) + (by exact_mod_cast hx : (j0 : ℚ) = (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ)) + (-(1 : ℚ)) * ((-(1 : ℚ)) * (by exact_mod_cast (show (max ((∑ i : Fin n, c i * u i) + O - kappa) 0) + kappa = ((∑ i : Fin n, c i * u i) + O) from (congrArg (· + kappa) (max_eq_left (Nat.zero_le (((∑ i : Fin n, c i * u i) + O) - kappa)))).trans (Nat.sub_add_cancel (by exact_mod_cast hw1 : kappa ≤ ((∑ i : Fin n, c i * u i) + O)))) : (((max ((∑ i : Fin n, c i * u i) + O - kappa) 0) : ℕ) : ℚ) + (kappa : ℚ) = (((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ)))) : (j0 : ℚ) ≤ (J : ℚ))⟩))
+    ((dsimp (failIfUnchanged := false) only))
+    rw [((if_pos (by exact_mod_cast hw3)) : (if (∑ i : Fin n, c i * u i) + O = kappa + j0 then (1 : ℚ) else 0) = (1 : ℚ))] <;> linear_combination
   · have hn1 : ∃ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L < (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L := (Classical.not_forall.mp hc1).imp fun _ h_neg1 => (not_le.mp h_neg1)
     obtain ⟨iota, hx⟩ := hn1
     have hw4 : (0 : ℚ) ≤ (∑ j ∈ Finset.Icc (0 : ℕ) J, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
       refine Finset.sum_nonneg (fun j j_mem => ?_)
       have j_rng := Finset.mem_Icc.1 j_mem
-      first | (exact (div_nonneg (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl)) (pow_nonneg (by norm_num) _))) 
-    first | (((skip)) <;> ((skip)) <;> ((skip)) <;> ((split_ifs at *)) <;> (first | rw [div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ i : Fin n, c i * u i) from (pow_pos (by norm_num) _))] ) <;> (first | nlinarith [(show ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) ≤ (J : ℚ) + (kappa : ℚ) by exact_mod_cast h_1), (show ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) < ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) by exact_mod_cast hx), (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))), (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'), (div_le_self (show (0 : ℚ) ≤ (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) from (ite_nonneg zero_le_one le_rfl)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))), (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (J : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (O : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (kappa : ℚ) from Nat.cast_nonneg _)] )) 
+      exact (div_nonneg (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl)) (pow_nonneg (by norm_num) _))
+    linear_combination (-(1 : ℚ)) * ((-((1 : ℚ) / ((2 : ℚ) ^ (∑ i : Fin n, c i * u i)))) * ((if_neg (fun hall => absurd (hall iota) (not_le.mpr (by exact_mod_cast hx)))) : (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) = (0 : ℚ))) + ((by exact_mod_cast hw4) : (0 : ℚ) ≤ (∑ j ∈ Finset.Icc (0 : ℕ) J, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)))
 
 /-- The statement of lem:count(core shellPoint), modules/root/root.qpp:75: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_shellPoint.statement : Prop :=
@@ -1460,7 +1501,7 @@ theorem lem_count_core_shellPoint : lem_count_core_shellPoint.statement := by
     · have hw4 : (∑ i : Fin n, c i * u i) ≤ kappa + j := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hc2 : ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) = (kappa : ℚ) + (j : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ)) : ((∑ i : Fin n, c i * u i) : ℚ) ≤ (kappa : ℚ) + (j : ℚ))
       have hw5 : (1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i) = (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) := by
-        first | exact lem_count_core_mass (∑ i : Fin n, c i * u i) O (kappa + j) (by first | solve_by_elim ) 
+        have h_ref := lem_count_core_mass (∑ i : Fin n, c i * u i) O (kappa + j) (by (exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hc2 : ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) = (kappa : ℚ) + (j : ℚ)) : (kappa : ℚ) + (j : ℚ) = ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ)))); push_cast at h_ref ⊢; linear_combination h_ref
       have hw6 : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0) = (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) := by
         refine if_congr ?_ rfl rfl
         refine ⟨?_, ?_⟩
@@ -1472,20 +1513,20 @@ theorem lem_count_core_shellPoint : lem_count_core_shellPoint.statement := by
             have hw2_iota := hw2 iota
             have hw3_iota := hw3 iota
             have hc1_iota := hc1 iota
-            first | (exact hc1_iota) 
+            exact hc1_iota
           · exact (by exact_mod_cast hw4)
-      first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (0 : ℚ) ≤ ((∑ i : Fin n, c i * u i) : ℚ) by exact_mod_cast hw1))) <;> ((have hq_1 := (show ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) = (kappa : ℚ) + (j : ℚ) by exact_mod_cast hc2))) <;> ((have hq_2 := (show ((∑ i : Fin n, c i * u i) : ℚ) ≤ (kappa : ℚ) + (j : ℚ) by exact_mod_cast hw4))) <;> ((have hq_3 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)))) <;> ((have hq_4 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))))) <;> ((have hq_5 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))))) <;> ((have hq_6 := (pow_pos (show (0 : ℚ) < 2 by norm_num) O))) <;> ((have hq_7 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := O)))) <;> ((have hq_8 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := O)))) <;> ((have hq_9 := (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa))) <;> ((have hq_10 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := kappa)))) <;> ((have hq_11 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := kappa)))) <;> ((have hq_12 := (pow_pos (show (0 : ℚ) < 2 by norm_num) j))) <;> ((have hq_13 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := j)))) <;> ((have hq_14 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := j)))) <;> ((have hq_15 := (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'))) <;> ((have hq_16 := (div_le_self (show (0 : ℚ) ≤ (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) from (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl))) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))))) <;> ((have hq_17 := (show (2 : ℚ) ^ (kappa + j) * ((2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j)) = (2 : ℚ) ^ O from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (kappa + j)).ne'))) <;> ((have hq_18 := (div_le_self (show (0 : ℚ) ≤ (2 : ℚ) ^ O from (pow_nonneg (by norm_num) _)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (kappa + j)))))) <;> ((have hq_19 := (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'))) <;> ((have hq_20 := (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))))) <;> ((have hq_21 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_22 := (show (0 : ℚ) ≤ (O : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_23 := (show (0 : ℚ) ≤ (kappa : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_24 := (show (0 : ℚ) ≤ (j : ℚ) from Nat.cast_nonneg _))) <;> ((skip)) <;> ((split_ifs at *)) <;> (first | rw [div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ i : Fin n, c i * u i) from (pow_pos (by norm_num) _))] ) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] | nlinarith [])) 
+      rw [((if_pos ⟨(by exact_mod_cast hc1), (by exact_mod_cast hw4)⟩) : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0) = (1 : ℚ)), ((if_pos (by exact_mod_cast hc2)) : (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) = (1 : ℚ)), ((if_pos (by exact_mod_cast hc1)) : (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) = (1 : ℚ))] <;> linear_combination hw5
     · have hn2 : (∑ i : Fin n, c i * u i) + O ≠ kappa + j := hc2
       have hw7 : (0 : ℚ) ≤ (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0) := by
-        first | (exact (mul_nonneg (div_nonneg (pow_nonneg (by norm_num) _) (pow_nonneg (by norm_num) _)) (ite_nonneg zero_le_one le_rfl))) 
-      first | (rw [((if_neg (by exact_mod_cast hn2)) : (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination (div_nonneg (mul_nonneg (pow_pos (show (0 : ℚ) < 2 by norm_num) O).le ((ite_nonneg zero_le_one le_rfl) : (0 : ℚ) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0))) (mul_pos (pow_pos (show (0 : ℚ) < 2 by norm_num) j) (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa)).le)) 
+        exact (mul_nonneg (div_nonneg (pow_nonneg (by norm_num) _) (pow_nonneg (by norm_num) _)) (ite_nonneg zero_le_one le_rfl))
+      rw [((if_neg (by exact_mod_cast hn2)) : (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination (div_nonneg (mul_nonneg (pow_pos (show (0 : ℚ) < 2 by norm_num) O).le ((ite_nonneg zero_le_one le_rfl) : (0 : ℚ) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0))) (mul_pos (pow_pos (show (0 : ℚ) < 2 by norm_num) j) (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa)).le)
   · have hn1 : ∃ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L < (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L := (Classical.not_forall.mp hc1).imp fun _ h_neg1 => (not_le.mp h_neg1)
     obtain ⟨iota, hx⟩ := hn1
-    (have hw2_iota := hw2 iota)
-    (have hw3_iota := hw3 iota)
+    ((have hw2_iota := hw2 iota))
+    ((have hw3_iota := hw3 iota))
     have hw8 : (0 : ℚ) ≤ (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0) := by
-      first | (exact (mul_nonneg (div_nonneg (pow_nonneg (by norm_num) _) (pow_nonneg (by norm_num) _)) (ite_nonneg zero_le_one le_rfl))) 
-    first | (((skip)) <;> ((skip)) <;> ((have hq_0 := (show (0 : ℚ) ≤ ((∑ i : Fin n, c i * u i) : ℚ) by exact_mod_cast hw1))) <;> ((have hq_1 := (show ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) < ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ) by exact_mod_cast hx))) <;> ((have hq_2 := (show (0 : ℚ) ≤ ((∑ i : Fin n, P iota i * u i) : ℚ) by exact_mod_cast hw2_iota))) <;> ((have hq_3 := (show (0 : ℚ) ≤ ((∑ i : Fin n, N iota i * u i) : ℚ) by exact_mod_cast hw3_iota))) <;> ((have hq_4 := (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)))) <;> ((have hq_5 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))))) <;> ((have hq_6 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))))) <;> ((have hq_7 := (pow_pos (show (0 : ℚ) < 2 by norm_num) O))) <;> ((have hq_8 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := O)))) <;> ((have hq_9 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := O)))) <;> ((have hq_10 := (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa))) <;> ((have hq_11 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := kappa)))) <;> ((have hq_12 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := kappa)))) <;> ((have hq_13 := (pow_pos (show (0 : ℚ) < 2 by norm_num) j))) <;> ((have hq_14 := (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := j)))) <;> ((have hq_15 := (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := j)))) <;> ((have hq_16 := (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'))) <;> ((have hq_17 := (div_le_self (show (0 : ℚ) ≤ (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) from (mul_nonneg (ite_nonneg zero_le_one le_rfl) (ite_nonneg zero_le_one le_rfl))) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))))) <;> ((have hq_18 := (show (2 : ℚ) ^ (kappa + j) * ((2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j)) = (2 : ℚ) ^ O from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (kappa + j)).ne'))) <;> ((have hq_19 := (div_le_self (show (0 : ℚ) ≤ (2 : ℚ) ^ O from (pow_nonneg (by norm_num) _)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (kappa + j)))))) <;> ((have hq_20 := (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_21 := (show (0 : ℚ) ≤ (O : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_22 := (show (0 : ℚ) ≤ (kappa : ℚ) from Nat.cast_nonneg _))) <;> ((have hq_23 := (show (0 : ℚ) ≤ (j : ℚ) from Nat.cast_nonneg _))) <;> ((skip)) <;> ((split_ifs at *)) <;> (first | rw [div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ i : Fin n, c i * u i) from (pow_pos (by norm_num) _))] ) <;> ((simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, Nat.zero_mul, Nat.mul_zero, pow_zero, pow_one, pow_add, one_mul, mul_one] at *)) <;> (first | linarith [] | nlinarith [])) 
+      exact (mul_nonneg (div_nonneg (pow_nonneg (by norm_num) _) (pow_nonneg (by norm_num) _)) (ite_nonneg zero_le_one le_rfl))
+    rw [((if_neg (fun hand => (fun hall => absurd (hall iota) (not_le.mpr (by exact_mod_cast hx))) hand.1)) : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0) = (0 : ℚ)), ((if_neg (fun hall => absurd (hall iota) (not_le.mpr (by exact_mod_cast hx)))) : (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination
 
 /-- The statement of lem:count(core shellMass), modules/root/root.qpp:76: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_shellMass.statement : Prop :=
@@ -1505,8 +1546,8 @@ theorem lem_count_core_shellMass : lem_count_core_shellMass.statement := by
     have u_rng := Finset.mem_Icc.1 u_mem
     have u_box : ∀ i, u i ≤ b i := fun i => u_rng.2 i
     have hw1_u := hw1 u
-    first | linarith 
-  first | linarith 
+    linear_combination hw1_u
+  linear_combination hw3 + (-(1 : ℚ)) * hw2
 
 /-- The statement of lem:count(core rowFactor), modules/root/root.qpp:77: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_rowFactor.statement : Prop :=
@@ -1519,7 +1560,7 @@ theorem lem_count_core_rowFactor : lem_count_core_rowFactor.statement := by
     exact (Nat.zero_le _)
   have hw2 : (0 : ℕ) ≤ O * j := by
     exact (Nat.zero_le _)
-  first | (exact_mod_cast (by linear_combination (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ)) + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ)) : (M : ℚ) * (j : ℚ) + (gamma : ℚ) * (L : ℚ) + (O : ℚ) + (1 : ℚ) ≤ ((M : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma : ℚ) * (L : ℚ)) * ((j : ℚ) + (1 : ℚ)))) 
+  exact_mod_cast (by linear_combination (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((gamma : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((M : ℕ) : ℚ)) + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((O : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ))) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((j : ℕ) : ℚ)) : (M : ℚ) * (j : ℚ) + (gamma : ℚ) * (L : ℚ) + (O : ℚ) + (1 : ℚ) ≤ ((M : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma : ℚ) * (L : ℚ)) * ((j : ℚ) + (1 : ℚ)))
 
 /-- The statement of lem:count(core factors), modules/root/root.qpp:78: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_factors.statement : Prop :=
@@ -1530,39 +1571,39 @@ theorem lem_count_core_factors : lem_count_core_factors.statement := by
   intro n O L j M gamma
   have hw1 : ∃ T : Exponent n, ∀ (alpha : Fin n), T alpha = j + (1 : ℕ) := by
     refine ⟨(fun alpha => (j + (1 : ℕ))), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨T, hx⟩ := hw1
   have hw2 : (∏ alpha : Fin n, T alpha) = (j + (1 : ℕ)) ^ n := by
     refine Eq.trans ?_ (show ∏ _alpha : Fin n, (j + (1 : ℕ)) = _ by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
     refine Finset.prod_congr rfl (fun alpha alpha_mem => ?_)
-    first | (exact_mod_cast hx alpha) 
+    exact_mod_cast hx alpha
   have hw3 : ∀ (alpha : Fin n), M alpha * j + gamma alpha * L + O + (1 : ℕ) ≤ (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * T alpha := by
     intro alpha
     have hx_alpha := hx alpha
     have hw4 : M alpha * j + gamma alpha * L + O + (1 : ℕ) ≤ (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * (j + (1 : ℕ)) := by
-      first | exact lem_count_core_rowFactor (M alpha) (gamma alpha) O L j 
+      exact (lem_count_core_rowFactor (M alpha) (gamma alpha) O L j)
     have hw4_q1 : (M alpha : ℚ) * (j : ℚ) + (gamma alpha : ℚ) * (L : ℚ) + (O : ℚ) + (1 : ℚ) ≤ ((M alpha : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma alpha : ℚ) * (L : ℚ)) * ((j : ℚ) + (1 : ℚ)) := by exact_mod_cast hw4
     have hw5 : T alpha = j + (1 : ℕ) := by
-      first | (exact hx_alpha) 
+      exact hx_alpha
     have hw6 : (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * (j + (1 : ℕ)) ≤ (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * T alpha := by
-      first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hx alpha).ge) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hx alpha).ge) (Nat.zero_le _))
     exact_mod_cast (by linear_combination (by exact_mod_cast hw4 : (M alpha : ℚ) * (j : ℚ) + (gamma alpha : ℚ) * (L : ℚ) + (O : ℚ) + (1 : ℚ) ≤ ((M alpha : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma alpha : ℚ) * (L : ℚ)) * ((j : ℚ) + (1 : ℚ))) + (by exact_mod_cast hw6 : ((M alpha : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma alpha : ℚ) * (L : ℚ)) * ((j : ℚ) + (1 : ℚ)) ≤ ((M alpha : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma alpha : ℚ) * (L : ℚ)) * (T alpha : ℚ)) : (M alpha : ℚ) * (j : ℚ) + (gamma alpha : ℚ) * (L : ℚ) + (O : ℚ) + (1 : ℚ) ≤ ((M alpha : ℚ) + (O : ℚ) + (1 : ℚ)) * ((1 : ℚ) + (gamma alpha : ℚ) * (L : ℚ)) * (T alpha : ℚ))
   have hw7 : (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L)) = (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) * (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
     all_goals (push_cast; all_goals ring1)
   have hw8 : (∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) ≤ (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * T alpha) := by
-    refine Finset.prod_le_prod₀ (fun alpha _ => by first | exact (add_nonneg (add_nonneg (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (Nat.cast_nonneg _)) (by norm_num)) ) (fun alpha alpha_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun alpha _ => by (exact (add_nonneg (add_nonneg (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (Nat.cast_nonneg _)) (by norm_num)))) (fun alpha alpha_mem => ?_)
     have hw3_alpha := hw3 alpha
     exact (by exact_mod_cast hw3 alpha)
   have hw9 : (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L) * T alpha) = (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L)) * (∏ alpha : Fin n, T alpha) := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
     all_goals (push_cast; all_goals ring1)
   have hw10 : (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L)) * (∏ alpha : Fin n, T alpha) ≤ (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L)) * (j + (1 : ℕ)) ^ n := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2.le) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2.le) (Nat.zero_le _))
   have hw11 : (∏ alpha : Fin n, (M alpha + O + (1 : ℕ)) * ((1 : ℕ) + gamma alpha * L)) * (j + (1 : ℕ)) ^ n ≤ (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) * (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) * (j + (1 : ℕ)) ^ n := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw7.le) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw7.le) (Nat.zero_le _))
   exact (Trans.trans (Trans.trans (Trans.trans hw8 hw9) hw10) hw11)
 
 /-- The statement of lem:count(core shells), modules/root/root.qpp:79: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -1591,7 +1632,7 @@ theorem lem_count_core_shells : lem_count_core_shells.statement := by
       have h_7_i := h_7 i
       have h_8_i := h_8 i
       have hi1_i := hi1 i
-      first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hi1 i)) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (hi1 i)) (Nat.zero_le _))
     have hw4 : (∑ i : Fin n, c i * u i) ≤ (∑ i : Fin n, c i * b i) := by
       refine Finset.sum_le_sum (fun i i_mem => ?_)
       have h_2_i := h_2 i
@@ -1605,27 +1646,26 @@ theorem lem_count_core_shells : lem_count_core_shells.statement := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hw4 : ((∑ i : Fin n, c i * u i) : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((kappa : ℕ) : ℚ)) : ((∑ i : Fin n, c i * u i) : ℚ) + (O : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) + (O : ℚ) + (kappa : ℚ))
     have hw6 : (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) → (kappa ≤ (∑ i : Fin n, c i * u i) + O) := by
       intro hi2
-      exact (lem_count_core_leastValue n k L O kappa P N op om epsP epsM c u pi lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast hi2 ) (by first | exact_mod_cast h_10 ))
-    first | exact lem_count_core_sort n k L O kappa ((∑ i : Fin n, c i * b i) + O) P N op om epsP epsM c u (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw6 ) 
+      exact (lem_count_core_leastValue n k L O kappa P N op om epsP epsM c u pi lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast hi2)) (by (exact_mod_cast h_10)))
+    exact (lem_count_core_sort n k L O kappa ((∑ i : Fin n, c i * b i) + O) P N op om epsP epsM c u (by (exact_mod_cast hw5)) (by (exact_mod_cast hw6)))
   have hw7 : ∀ j : ℕ, (∑ u ∈ Finset.Icc 0 b, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n) := by
     intro j
     have hw8 : (∑ u ∈ Finset.Icc 0 b, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0)) := by
       exact (lem_count_core_shellMass n k L O kappa j P N op om epsP epsM c b)
     have hw9 : (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0)) ≤ ((∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) : ℚ) := by
-      exact (lem_count_core_shell n k L j O kappa P N op om epsP epsM c b M gamma mu zeta lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ))
+      exact (lem_count_core_shell n k L j O kappa P N op om epsP epsM c b M gamma mu zeta lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)))
     have hw10 : (∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) ≤ (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) * (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) * (j + (1 : ℕ)) ^ n := by
       exact (lem_count_core_factors n O L j M gamma)
     have hw10_q1 : ((∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) : ℚ) ≤ ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n := by exact_mod_cast hw10
     have hw11 : (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + j) then (1 : ℚ) else 0)) ≤ (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n) := by
-      gcongr
-      all_goals first | linarith [(show (0 : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) by exact_mod_cast hw1), (show ((∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) : ℚ) ≤ ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n by exact_mod_cast hw10)] 
-    first | linarith [(show (0 : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) by exact_mod_cast hw1), (show ((∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) : ℚ) ≤ ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n by exact_mod_cast hw10)] 
+      linear_combination mul_le_mul_of_nonneg_left hw9 (div_nonneg (pow_pos (show (0 : ℚ) < 2 by norm_num) O).le (mul_pos (pow_pos (show (0 : ℚ) < 2 by norm_num) j) (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa)).le) + mul_le_mul_of_nonneg_left (by exact_mod_cast hw10 : ((∏ alpha : Fin n, (M alpha * j + gamma alpha * L + O + (1 : ℕ))) : ℚ) ≤ ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n) (div_nonneg (pow_pos (show (0 : ℚ) < 2 by norm_num) O).le (mul_pos (pow_pos (show (0 : ℚ) < 2 by norm_num) j) (pow_pos (show (0 : ℚ) < 2 by norm_num) kappa)).le)
+    linear_combination hw8 + hw11
   have hw12 : (∑ u ∈ Finset.Icc 0 b, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (∑ u ∈ Finset.Icc 0 b, (∑ j ∈ Finset.Icc (0 : ℕ) ((∑ i : Fin n, c i * b i) + O), (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i))) := by
     refine Finset.sum_le_sum (fun u u_mem => ?_)
     have u_rng := Finset.mem_Icc.1 u_mem
     have u_box : ∀ i, u i ≤ b i := fun i => u_rng.2 i
     have hw2_u := hw2 u (fun i => u_rng.2 i)
-    first | linarith [(show (0 : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) by exact_mod_cast hw1)] 
+    linear_combination hw2_u
   have hw13 : (∑ u ∈ Finset.Icc 0 b, (∑ j ∈ Finset.Icc (0 : ℕ) ((∑ i : Fin n, c i * b i) + O), (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i))) = (∑ j ∈ Finset.Icc (0 : ℕ) ((∑ i : Fin n, c i * b i) + O), (∑ u ∈ Finset.Icc 0 b, (if ∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L then (1 : ℚ) else 0) * (if (∑ i : Fin n, c i * u i) + O = kappa + j then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i))) := by
     conv_lhs => rw [Finset.sum_comm]
     all_goals rfl
@@ -1633,7 +1673,7 @@ theorem lem_count_core_shells : lem_count_core_shells.statement := by
     refine Finset.sum_le_sum (fun j j_mem => ?_)
     have j_rng := Finset.mem_Icc.1 j_mem
     have hw7_j := hw7 j
-    first | linarith [(show (0 : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) by exact_mod_cast hw1), (show (0 : ℚ) ≤ (j : ℚ) by exact_mod_cast (j_rng).1), (show (j : ℚ) ≤ ((∑ i : Fin n, c i * b i) : ℚ) + (O : ℚ) by exact_mod_cast (j_rng).2), j_rng.1, j_rng.2] 
+    linear_combination hw7_j
   refine ⟨((∑ i : Fin n, c i * b i) + O), ?_⟩
   linear_combination hw12 + hw13 + hw14
 
@@ -1648,7 +1688,7 @@ theorem lem_count_core_upper : lem_count_core_upper.statement := by
   have hw1 : ∃ J : ℕ, (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (∑ j ∈ Finset.Icc (0 : ℕ) J, (2 : ℚ) ^ O / (2 : ℚ) ^ (kappa + j) * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) * ((j : ℚ) + (1 : ℚ)) ^ n)) := by
     simp only [feasible_level_iff]
     all_goals
-      exact lem_count_core_shells n k L O kappa Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM c b M gamma pi mu zeta lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2_2 ) (by first | exact_mod_cast h_2_3 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_10 )
+      exact lem_count_core_shells n k L O kappa Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM c b M gamma pi mu zeta lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2_2)) (by (exact_mod_cast h_2_3)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_10))
   obtain ⟨J, hx⟩ := hw1
   have hw2 : (∑ j ∈ Finset.Icc (0 : ℕ) J, ((j : ℚ) + (1 : ℚ)) ^ n / (2 : ℚ) ^ j) ≤ ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) := by
     exact (lem_count_core_geometric n J)
@@ -1656,15 +1696,14 @@ theorem lem_count_core_upper : lem_count_core_upper.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun j j_mem => ?_)
     have j_rng := Finset.mem_Icc.1 j_mem
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (2 : ℚ) ^ O * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ)) / (2 : ℚ) ^ kappa * (∑ j ∈ Finset.Icc (0 : ℕ) J, ((j : ℚ) + (1 : ℚ)) ^ n / (2 : ℚ) ^ j) ≤ (2 : ℚ) ^ O * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ)) / (2 : ℚ) ^ kappa * (((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ))) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2) (div_nonneg (mul_nonneg (pow_nonneg (by norm_num) _) (mul_nonneg (Finset.prod_nonneg (fun alpha _ => (add_nonneg (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (by norm_num)))) (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2) (div_nonneg (mul_nonneg (pow_nonneg (by norm_num) _) (mul_nonneg (Finset.prod_nonneg (fun alpha _ => (add_nonneg (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (by norm_num)))) (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))))) (pow_nonneg (by norm_num) _)))
   have hw5 : (2 : ℚ) ^ O * (((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ)) / (2 : ℚ) ^ kappa * (((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ))) = (2 : ℚ) ^ O * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) / (2 : ℚ) ^ kappa := by
-    first | (linear_combination) 
+    linear_combination
   have hw6 : (2 : ℚ) ^ O * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) / (2 : ℚ) ^ kappa ≤ (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) / (2 : ℚ) ^ kappa := by
-    first | (exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_9; push_cast at h ⊢; exact h) (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))))) (pow_nonneg (by norm_num) _))) 
-  first
-    | first | linarith [(show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_9; push_cast at h_nc; first | exact h_nc ) )]     
+    exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_9; push_cast at h ⊢; exact h) (Finset.prod_nonneg (fun alpha _ => (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))))) (pow_nonneg (by norm_num) _))
+  linear_combination hx + hw3 + hw4 + hw6
 
 /-- The statement of lem:count(core combination), modules/root/root.qpp:82: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_combination.statement : Prop :=
@@ -1676,7 +1715,7 @@ theorem lem_count_core_combination : lem_count_core_combination.statement := by
   have hw1 : ∀ (i : Fin n), a i * u i = a i * (u0 i + (∑ l : Fin r, x l * R l i)) := by
     intro i
     have h_1_i := h_1 i
-    first | exact lem_count_core_scale (a i) (u i) (u0 i + (∑ l : Fin r, x l * R l i)) (by first | exact_mod_cast h_1_i ) 
+    exact (lem_count_core_scale (a i) (u i) (u0 i + (∑ l : Fin r, x l * R l i)) (by (exact_mod_cast h_1_i)))
   have hw2 : (∑ i : Fin n, a i * u i) = (∑ i : Fin n, (a i * u0 i + a i * (∑ l : Fin r, x l * R l i))) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -1700,9 +1739,8 @@ theorem lem_count_core_combination : lem_count_core_combination.statement := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (exact_mod_cast (by linear_combination : (a i : ℚ) * ((x l : ℚ) * (R l i : ℚ)) = (x l : ℚ) * ((a i : ℚ) * (R l i : ℚ)))) 
-  first
-    | first | linarith     
+    exact_mod_cast (by linear_combination : (a i : ℚ) * ((x l : ℚ) * (R l i : ℚ)) = (x l : ℚ) * ((a i : ℚ) * (R l i : ℚ)))
+  exact_mod_cast (by linear_combination (by exact_mod_cast hw2 : ((∑ i : Fin n, a i * u i) : ℚ) = ((∑ i : Fin n, (a i * u0 i + a i * (∑ l : Fin r, x l * R l i))) : ℚ)) + (by exact_mod_cast hw3 : ((∑ i : Fin n, (a i * u0 i + a i * (∑ l : Fin r, x l * R l i))) : ℚ) = ((∑ i : Fin n, a i * u0 i) : ℚ) + ((∑ i : Fin n, a i * (∑ l : Fin r, x l * R l i)) : ℚ)) + (by exact_mod_cast hw4 : ((∑ i : Fin n, a i * (∑ l : Fin r, x l * R l i)) : ℚ) = ((∑ i : Fin n, (∑ l : Fin r, a i * (x l * R l i))) : ℚ)) + (by exact_mod_cast hw5 : ((∑ i : Fin n, (∑ l : Fin r, a i * (x l * R l i))) : ℚ) = ((∑ l : Fin r, (∑ i : Fin n, a i * (x l * R l i))) : ℚ)) + (by exact_mod_cast hw6 : ((∑ l : Fin r, (∑ i : Fin n, a i * (x l * R l i))) : ℚ) = ((∑ l : Fin r, x l * (∑ i : Fin n, a i * R l i)) : ℚ)) : ((∑ i : Fin n, a i * u i) : ℚ) = ((∑ i : Fin n, a i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, a i * R l i)) : ℚ))
 
 /-- The statement of lem:count(core rationalCombination), modules/root/root.qpp:83: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_rationalCombination.statement : Prop :=
@@ -1715,8 +1753,8 @@ theorem lem_count_core_rationalCombination : lem_count_core_rationalCombination.
     intro i
     have h_1_i := h_1 i
     have hw2 : (0 : ℚ) ≤ (a i : ℚ) := by
-      first | (exact (NNRat.coe_nonneg _)) 
-    first | (exact_mod_cast lem_count_core_rationalScale (a i : ℚ) (u i) (u0 i + (∑ l : Fin r, x l * R l i)) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast h_1_i )) 
+      exact (NNRat.coe_nonneg _)
+    have h_ref := lem_count_core_rationalScale (a i : ℚ) (u i) (u0 i + (∑ l : Fin r, x l * R l i)) (by (exact_mod_cast hw2)) (by (exact_mod_cast h_1_i)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw3 : (∑ i : Fin n, (a i : ℚ) * (u i : ℚ)) = (∑ i : Fin n, ((a i : ℚ) * (u0 i : ℚ) + (a i : ℚ) * ((∑ l : Fin r, x l * R l i) : ℚ))) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -1740,9 +1778,8 @@ theorem lem_count_core_rationalCombination : lem_count_core_rationalCombination.
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (linear_combination) 
-  first
-    | first | linarith     
+    linear_combination
+  linear_combination hw3 + hw4 + hw5 + hw6 + hw7
 
 /-- The statement of lem:count(core naturalScale), modules/root/root.qpp:84: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_naturalScale.statement : Prop :=
@@ -1751,7 +1788,7 @@ def lem_count_core_naturalScale.statement : Prop :=
 /-- [qpp:lem:count] (core naturalScale) (generated) modules/root/root.qpp:177 -/
 theorem lem_count_core_naturalScale : lem_count_core_naturalScale.statement := by
   intro a X Y h_1 h_2 h_3
-  (subst h_3)
+  ((subst h_3))
   ring1
 
 /-- The statement of lem:count(core tieAtAPoint), modules/root/root.qpp:85: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -1765,21 +1802,21 @@ theorem lem_count_core_tieAtAPoint : lem_count_core_tieAtAPoint.statement := by
     intro i
     have h_1_i := h_1 i
     have hw2 : (0 : ℚ) ≤ (c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ)) := by
-      first | (exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+      exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
     have hw3 : (0 : ℚ) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ)) := by
       linear_combination (h_1 i) + hw2
-    first | linarith [lem_count_core_naturalScale (v i) ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ)) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw3 ) (by first | exact_mod_cast h_1_i )] 
+    have h_ref := lem_count_core_naturalScale (v i) ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ)) (by (exact_mod_cast hw2)) (by (exact_mod_cast hw3)) (by (exact_mod_cast h_1_i)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw4 : (∑ i : Fin n, ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ))) * (v i : ℚ)) = (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ)) * (v i : ℚ)) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (exact_mod_cast hw1 i) 
+    exact_mod_cast hw1 i
   have hw5 : (∑ i : Fin n, ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ))) * (v i : ℚ)) = ((∑ i : Fin n, c i * v i) : ℚ) + (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ)) * (v i : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (linear_combination) 
+    linear_combination
   have hw6 : (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ)) * (v i : ℚ)) = (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (N iota i : ℚ) * (v i : ℚ))) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -1795,7 +1832,7 @@ theorem lem_count_core_tieAtAPoint : lem_count_core_tieAtAPoint.statement := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (linear_combination) 
+    linear_combination
   have hw9 : (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ)) * (v i : ℚ)) = (∑ i : Fin n, (∑ iota : Fin k, (pi iota : ℚ) * (P iota i : ℚ) * (v i : ℚ))) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -1811,9 +1848,8 @@ theorem lem_count_core_tieAtAPoint : lem_count_core_tieAtAPoint.statement := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
     have hw1_i := hw1 i
-    first | (linear_combination) 
-  first
-    | first | linarith     
+    linear_combination
+  linear_combination hw4 + hw9 + hw10 + hw11 + (-(1 : ℚ)) * hw5 + (-(1 : ℚ)) * hw6 + (-(1 : ℚ)) * hw7 + (-(1 : ℚ)) * hw8
 
 /-- The statement of lem:count(core simplexPoints), modules/root/root.qpp:86: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_simplexPoints.statement : Prop :=
@@ -1826,15 +1862,15 @@ theorem lem_count_core_simplexPoints : lem_count_core_simplexPoints.statement :=
   have h_1_iota := h_1 iota
   have h_2_iota := h_2 iota
   have hw1 : (∑ i : Fin n, P iota i * u i) = (∑ i : Fin n, P iota i * u0 i) + (∑ l : Fin r, x l * (∑ i : Fin n, P iota i * R l i)) := by
-    exact (lem_count_core_combination n r (P iota) u0 u R x (by first | exact_mod_cast h_5 ))
+    exact (lem_count_core_combination n r (P iota) u0 u R x (by (exact_mod_cast h_5)))
   have hw1_q1 : ((∑ i : Fin n, P iota i * u i) : ℚ) = ((∑ i : Fin n, P iota i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, P iota i * R l i)) : ℚ) := by exact_mod_cast hw1
   have hw2 : (∑ i : Fin n, N iota i * u i) = (∑ i : Fin n, N iota i * u0 i) + (∑ l : Fin r, x l * (∑ i : Fin n, N iota i * R l i)) := by
-    exact (lem_count_core_combination n r (N iota) u0 u R x (by first | exact_mod_cast h_5 ))
+    exact (lem_count_core_combination n r (N iota) u0 u R x (by (exact_mod_cast h_5)))
   have hw2_q1 : ((∑ i : Fin n, N iota i * u i) : ℚ) = ((∑ i : Fin n, N iota i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, N iota i * R l i)) : ℚ) := by exact_mod_cast hw2
   have hw3 : ∀ (l : Fin r), x l * ((∑ i : Fin n, P iota i * R l i) + q * epsP iota) ≥ x l * ((∑ i : Fin n, N iota i * R l i) + q * epsM iota) := by
     intro l
     have h_2_iota_l := h_2_iota l
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_2_iota l)) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast (h_2_iota l)) (Nat.zero_le _))
   have hw4 : (∑ l : Fin r, x l * ((∑ i : Fin n, P iota i * R l i) + q * epsP iota)) ≥ (∑ l : Fin r, x l * ((∑ i : Fin n, N iota i * R l i) + q * epsM iota)) := by
     refine Finset.sum_le_sum (fun l l_mem => ?_)
     have h_2_iota_l := h_2_iota l
@@ -1845,13 +1881,13 @@ theorem lem_count_core_simplexPoints : lem_count_core_simplexPoints.statement :=
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
     have h_2_iota_l := h_2_iota l
     have hw3_l := hw3 l
-    first | (exact_mod_cast (by linear_combination : (x l : ℚ) * (((∑ i : Fin n, P iota i * R l i) : ℚ) + (q : ℚ) * (epsP iota : ℚ)) = (x l : ℚ) * ((∑ i : Fin n, P iota i * R l i) : ℚ) + (q : ℚ) * (epsP iota : ℚ) * (x l : ℚ))) 
+    exact_mod_cast (by linear_combination : (x l : ℚ) * (((∑ i : Fin n, P iota i * R l i) : ℚ) + (q : ℚ) * (epsP iota : ℚ)) = (x l : ℚ) * ((∑ i : Fin n, P iota i * R l i) : ℚ) + (q : ℚ) * (epsP iota : ℚ) * (x l : ℚ))
   have hw6 : (∑ l : Fin r, x l * ((∑ i : Fin n, N iota i * R l i) + q * epsM iota)) = (∑ l : Fin r, x l * (∑ i : Fin n, N iota i * R l i)) + (∑ l : Fin r, q * epsM iota * x l) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
     have h_2_iota_l := h_2_iota l
     have hw3_l := hw3 l
-    first | (exact_mod_cast (by linear_combination : (x l : ℚ) * (((∑ i : Fin n, N iota i * R l i) : ℚ) + (q : ℚ) * (epsM iota : ℚ)) = (x l : ℚ) * ((∑ i : Fin n, N iota i * R l i) : ℚ) + (q : ℚ) * (epsM iota : ℚ) * (x l : ℚ))) 
+    exact_mod_cast (by linear_combination : (x l : ℚ) * (((∑ i : Fin n, N iota i * R l i) : ℚ) + (q : ℚ) * (epsM iota : ℚ)) = (x l : ℚ) * ((∑ i : Fin n, N iota i * R l i) : ℚ) + (q : ℚ) * (epsM iota : ℚ) * (x l : ℚ))
   have hw7 : q * epsP iota * (∑ l : Fin r, x l) = (∑ l : Fin r, q * epsP iota * x l) := by
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
@@ -1867,12 +1903,12 @@ theorem lem_count_core_simplexPoints : lem_count_core_simplexPoints.statement :=
     · rfl
     · exact_mod_cast h_3
   have hw11 : epsP iota * L = epsP iota * (q * m) := by
-    (subst h_3 h_4)
-    first | ring1 
+    ((subst h_3 h_4))
+    ring1
   have hw12 : epsM iota * L = epsM iota * (q * m) := by
-    (subst h_3 h_4)
-    first | ring1 
-  first | linarith [(show ((∑ l : Fin r, x l) : ℚ) = (m : ℚ) by exact_mod_cast h_3), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_4)] 
+    ((subst h_3 h_4))
+    ring1
+  exact_mod_cast (by linear_combination (by exact_mod_cast h_1_iota : ((∑ i : Fin n, P iota i * u0 i) : ℚ) + (op iota : ℚ) ≥ ((∑ i : Fin n, N iota i * u0 i) : ℚ) + (om iota : ℚ)) + (by exact_mod_cast hw2 : ((∑ i : Fin n, N iota i * u i) : ℚ) = ((∑ i : Fin n, N iota i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, N iota i * R l i)) : ℚ)) + (by exact_mod_cast hw4 : ((∑ l : Fin r, x l * ((∑ i : Fin n, P iota i * R l i) + q * epsP iota)) : ℚ) ≥ ((∑ l : Fin r, x l * ((∑ i : Fin n, N iota i * R l i) + q * epsM iota)) : ℚ)) + (by exact_mod_cast hw5 : ((∑ l : Fin r, x l * ((∑ i : Fin n, P iota i * R l i) + q * epsP iota)) : ℚ) = ((∑ l : Fin r, x l * (∑ i : Fin n, P iota i * R l i)) : ℚ) + ((∑ l : Fin r, q * epsP iota * x l) : ℚ)) + (by exact_mod_cast hw8 : (q : ℚ) * (epsM iota : ℚ) * ((∑ l : Fin r, x l) : ℚ) = ((∑ l : Fin r, q * epsM iota * x l) : ℚ)) + (by exact_mod_cast hw9 : (q : ℚ) * (epsP iota : ℚ) * ((∑ l : Fin r, x l) : ℚ) = (q : ℚ) * (epsP iota : ℚ) * (m : ℚ)) + (by exact_mod_cast hw12 : (epsM iota : ℚ) * (L : ℚ) = (epsM iota : ℚ) * ((q : ℚ) * (m : ℚ))) + (-(1 : ℚ)) * (by exact_mod_cast hw1 : ((∑ i : Fin n, P iota i * u i) : ℚ) = ((∑ i : Fin n, P iota i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, P iota i * R l i)) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw6 : ((∑ l : Fin r, x l * ((∑ i : Fin n, N iota i * R l i) + q * epsM iota)) : ℚ) = ((∑ l : Fin r, x l * (∑ i : Fin n, N iota i * R l i)) : ℚ) + ((∑ l : Fin r, q * epsM iota * x l) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw7 : (q : ℚ) * (epsP iota : ℚ) * ((∑ l : Fin r, x l) : ℚ) = ((∑ l : Fin r, q * epsP iota * x l) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw10 : (q : ℚ) * (epsM iota : ℚ) * ((∑ l : Fin r, x l) : ℚ) = (q : ℚ) * (epsM iota : ℚ) * (m : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw11 : (epsP iota : ℚ) * (L : ℚ) = (epsP iota : ℚ) * ((q : ℚ) * (m : ℚ))) : ((∑ i : Fin n, P iota i * u i) : ℚ) + (op iota : ℚ) + (epsP iota : ℚ) * (L : ℚ) ≥ ((∑ i : Fin n, N iota i * u i) : ℚ) + (om iota : ℚ) + (epsM iota : ℚ) * (L : ℚ))
 
 /-- The statement of lem:count(core massBelow), modules/root/root.qpp:87: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_massBelow.statement : Prop :=
@@ -1881,7 +1917,7 @@ def lem_count_core_massBelow.statement : Prop :=
 /-- [qpp:lem:count] (core massBelow) (generated) modules/root/root.qpp:180 -/
 theorem lem_count_core_massBelow : lem_count_core_massBelow.statement := by
   intro K l h_1
-  first | (exact (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by norm_num) _) (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast h_1)))) 
+  exact (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by norm_num) _) (pow_le_pow_right₀ (by norm_num) (by exact_mod_cast h_1)))
 
 /-- The statement of lem:count(core faceValue), modules/root/root.qpp:88: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_faceValue.statement : Prop :=
@@ -1891,21 +1927,21 @@ def lem_count_core_faceValue.statement : Prop :=
 theorem lem_count_core_faceValue : lem_count_core_faceValue.statement := by
   intro n k q P N epsP epsM c v pi lambda h_1 h_2 h_3 h_4
   have hw1 : ((∑ i : Fin n, c i * v i) : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * ((∑ i : Fin n, N iota i * v i) : ℚ)) = (∑ iota : Fin k, (pi iota : ℚ) * ((∑ i : Fin n, P iota i * v i) : ℚ)) := by
-    exact (lem_count_core_tieAtAPoint n k P N c v pi (by first | exact_mod_cast h_2 ))
+    exact (lem_count_core_tieAtAPoint n k P N c v pi (by (exact_mod_cast h_2)))
   have hw2 : (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, P iota i * v i) : ℚ) + (q : ℚ) * (epsP iota : ℚ))) = (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, N iota i * v i) : ℚ) + (q : ℚ) * (epsM iota : ℚ))) := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_4_iota := h_4 iota
-    first | (exact_mod_cast h_4 iota) 
+    exact_mod_cast h_4 iota
   have hw3 : (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, P iota i * v i) : ℚ) + (q : ℚ) * (epsP iota : ℚ))) = (∑ iota : Fin k, (pi iota : ℚ) * ((∑ i : Fin n, P iota i * v i) : ℚ)) + (∑ iota : Fin k, (q : ℚ) * ((pi iota : ℚ) * (epsP iota : ℚ))) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_4_iota := h_4 iota
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (∑ iota : Fin k, (pi iota : ℚ) * (((∑ i : Fin n, N iota i * v i) : ℚ) + (q : ℚ) * (epsM iota : ℚ))) = (∑ iota : Fin k, (pi iota : ℚ) * ((∑ i : Fin n, N iota i * v i) : ℚ)) + (∑ iota : Fin k, (q : ℚ) * ((pi iota : ℚ) * (epsM iota : ℚ))) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_4_iota := h_4 iota
-    first | (linear_combination) 
+    linear_combination
   have hw5 : (q : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (epsP iota : ℚ)) = (∑ iota : Fin k, (q : ℚ) * ((pi iota : ℚ) * (epsP iota : ℚ))) := by
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
@@ -1916,7 +1952,7 @@ theorem lem_count_core_faceValue : lem_count_core_faceValue.statement := by
     refine congrArg₂ (· * ·) ?_ ?_
     · rfl
     · exact_mod_cast h_3
-  first | linarith 
+  linear_combination hw1 + hw2 + hw4 + hw5 + (-(1 : ℚ)) * hw3 + (-(1 : ℚ)) * hw6 + (-(1 : ℚ)) * hw7
 
 /-- The statement of lem:count(core simplexValue), modules/root/root.qpp:89: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_simplexValue.statement : Prop :=
@@ -1926,21 +1962,21 @@ def lem_count_core_simplexValue.statement : Prop :=
 theorem lem_count_core_simplexValue : lem_count_core_simplexValue.statement := by
   intro n r q m L kappa K0 c u0 u R x lambda h_1 h_2 h_3 h_4 h_5 h_6 h_7
   have hw1 : (∑ i : Fin n, c i * u i) = (∑ i : Fin n, c i * u0 i) + (∑ l : Fin r, x l * (∑ i : Fin n, c i * R l i)) := by
-    exact (lem_count_core_combination n r c u0 u R x (by first | exact_mod_cast h_2 ))
+    exact (lem_count_core_combination n r c u0 u R x (by (exact_mod_cast h_2)))
   have hw1_q1 : ((∑ i : Fin n, c i * u i) : ℚ) = ((∑ i : Fin n, c i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, c i * R l i)) : ℚ) := by exact_mod_cast hw1
   have hw2 : (0 : ℚ) ≤ (q : ℚ) * lambda := by
-    first | (exact (mul_nonneg (Nat.cast_nonneg _) (by exact_mod_cast h_1))) 
+    exact (mul_nonneg (Nat.cast_nonneg _) (by exact_mod_cast h_1))
   have hw3 : ∀ (l : Fin r), (x l : ℚ) * ((∑ i : Fin n, c i * R l i) : ℚ) = (x l : ℚ) * ((q : ℚ) * lambda) := by
     intro l
     have h_3_l := h_3 l
     have hw4 : (0 : ℕ) ≤ (∑ i : Fin n, c i * R l i) := by
       exact (Nat.zero_le _)
-    first | exact lem_count_core_naturalScale (x l) ((∑ i : Fin n, c i * R l i) : ℚ) ((q : ℚ) * lambda) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast h_3_l ) 
+    have h_ref := lem_count_core_naturalScale (x l) ((∑ i : Fin n, c i * R l i) : ℚ) ((q : ℚ) * lambda) (by (exact_mod_cast hw4)) (by (exact_mod_cast hw2)) (by (exact_mod_cast h_3_l)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw5 : ((∑ l : Fin r, x l * (∑ i : Fin n, c i * R l i)) : ℚ) = (∑ l : Fin r, (x l : ℚ) * ((q : ℚ) * lambda)) := by
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
     have h_3_l := h_3 l
     have hw3_l := hw3 l
-    first | (exact_mod_cast hw3 l) 
+    exact_mod_cast hw3 l
   have hw6 : (q : ℚ) * lambda * ((∑ l : Fin r, x l) : ℚ) = (∑ l : Fin r, (x l : ℚ) * ((q : ℚ) * lambda)) := by
     conv_lhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
@@ -1952,9 +1988,8 @@ theorem lem_count_core_simplexValue : lem_count_core_simplexValue.statement := b
     · rfl
     · exact_mod_cast h_4
   have hw8 : lambda * ((q : ℚ) * (m : ℚ)) = lambda * (L : ℚ) := by
-    (subst h_4 h_5)
-    first | (norm_num; done) 
-  first | (((skip)) <;> ((skip)) <;> (first | rw [← Nat.lt_add_one_iff, ← Nat.cast_lt (α := ℚ)] ) <;> push_cast <;> (first | linarith [(show ((∑ l : Fin r, x l) : ℚ) = (m : ℚ) by exact_mod_cast h_4), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_5), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_7), (show ((∑ i : Fin n, c i * u i) : ℚ) = ((∑ i : Fin n, c i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, c i * R l i)) : ℚ) by exact_mod_cast hw1), (show (0 : ℚ) ≤ (kappa : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (K0 : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (q : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (m : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _)] )) 
+    linear_combination (-lambda) * (by exact_mod_cast h_5 : (L : ℚ) = (q : ℚ) * (m : ℚ))
+  exact Nat.le_of_lt_add_one (by exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : ((∑ i : Fin n, c i * u i) : ℚ) = ((∑ i : Fin n, c i * u0 i) : ℚ) + ((∑ l : Fin r, x l * (∑ i : Fin n, c i * R l i)) : ℚ)) + hw5 + hw7 + hw8 + h_6 + (by exact_mod_cast h_7 : ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ)) + (-(1 : ℚ)) * hw6 : ((∑ i : Fin n, c i * u i) : ℚ) < (kappa : ℚ) + (K0 : ℚ) + (1 : ℚ)))
 
 /-- The statement of lem:count(core simplexBox), modules/root/root.qpp:90: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_simplexBox.statement : Prop :=
@@ -1969,7 +2004,7 @@ theorem lem_count_core_simplexBox : lem_count_core_simplexBox.statement := by
   have hw1 : ∀ (l : Fin r), x l * R l i ≤ mb l * R l i := by
     intro l
     have h_2_l := h_2 l
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2 l)) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2 l)) (Nat.zero_le _))
   have hw2 : (∑ l : Fin r, x l * R l i) ≤ (∑ l : Fin r, mb l * R l i) := by
     refine Finset.sum_le_sum (fun l l_mem => ?_)
     have h_2_l := h_2 l
@@ -1986,16 +2021,16 @@ theorem lem_count_core_simplexDistinct : lem_count_core_simplexDistinct.statemen
   intro n r m R u0 v t t2 psiP psiM gP gM h_1 h_2 h_3 h_4 h_5
   intro kk
   have h_1_kk := h_1 kk
-  (have hr := h_1_kk t)
-  (have hr_2 := h_1_kk t2)
+  ((have hr := h_1_kk t))
+  ((have hr_2 := h_1_kk t2))
   have hw1 : (∑ i : Fin n, (psiP kk i : ℚ) * (v i : ℚ)) = (∑ i : Fin n, (psiP kk i : ℚ) * (u0 i : ℚ)) + (∑ l : Fin r, (t l : ℚ) * (∑ i : Fin n, (psiP kk i : ℚ) * (R l i : ℚ))) := by
-    exact (lem_count_core_rationalCombination n r (psiP kk) u0 v R t (by first | exact_mod_cast h_2 ))
+    exact (lem_count_core_rationalCombination n r (psiP kk) u0 v R t (by (exact_mod_cast h_2)))
   have hw2 : (∑ i : Fin n, (psiP kk i : ℚ) * (v i : ℚ)) = (∑ i : Fin n, (psiP kk i : ℚ) * (u0 i : ℚ)) + (∑ l : Fin r, (t2 l : ℚ) * (∑ i : Fin n, (psiP kk i : ℚ) * (R l i : ℚ))) := by
-    exact (lem_count_core_rationalCombination n r (psiP kk) u0 v R t2 (by first | exact_mod_cast h_3 ))
+    exact (lem_count_core_rationalCombination n r (psiP kk) u0 v R t2 (by (exact_mod_cast h_3)))
   have hw3 : (∑ i : Fin n, (psiM kk i : ℚ) * (v i : ℚ)) = (∑ i : Fin n, (psiM kk i : ℚ) * (u0 i : ℚ)) + (∑ l : Fin r, (t l : ℚ) * (∑ i : Fin n, (psiM kk i : ℚ) * (R l i : ℚ))) := by
-    exact (lem_count_core_rationalCombination n r (psiM kk) u0 v R t (by first | exact_mod_cast h_2 ))
+    exact (lem_count_core_rationalCombination n r (psiM kk) u0 v R t (by (exact_mod_cast h_2)))
   have hw4 : (∑ i : Fin n, (psiM kk i : ℚ) * (v i : ℚ)) = (∑ i : Fin n, (psiM kk i : ℚ) * (u0 i : ℚ)) + (∑ l : Fin r, (t2 l : ℚ) * (∑ i : Fin n, (psiM kk i : ℚ) * (R l i : ℚ))) := by
-    exact (lem_count_core_rationalCombination n r (psiM kk) u0 v R t2 (by first | exact_mod_cast h_3 ))
+    exact (lem_count_core_rationalCombination n r (psiM kk) u0 v R t2 (by (exact_mod_cast h_3)))
   have hw5 : (∑ l : Fin r, (t l : ℚ) * ((∑ i : Fin n, (psiP kk i : ℚ) * (R l i : ℚ)) + (gP kk : ℚ))) = (∑ l : Fin r, (t l : ℚ) * (∑ i : Fin n, (psiP kk i : ℚ) * (R l i : ℚ))) + (∑ l : Fin r, (gP kk : ℚ) * (t l : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
@@ -2013,8 +2048,7 @@ theorem lem_count_core_simplexDistinct : lem_count_core_simplexDistinct.statemen
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
   have hw9 : (gP kk : ℚ) * ((∑ l : Fin r, t l) : ℚ) = (gP kk : ℚ) * ((∑ l : Fin r, t2 l) : ℚ) := by
-    (subst h_4)
-    first | (((skip)) <;> ((skip)) <;> ((skip)) <;> ((skip)) <;> ((have hrl_1 := congrArg (Nat.cast (R := ℚ)) h_5)) <;> ((push_cast at hrl_1)) <;> ((rw [← hrl_1])) <;> (first | assumption_mod_cast | (field_simp <;> ring_nf <;> done))) 
+    linear_combination ((gP kk : ℚ)) * (by exact_mod_cast h_4 : ((∑ l : Fin r, t l) : ℚ) = (m : ℚ)) + (-((gP kk : ℚ))) * (by exact_mod_cast h_5 : ((∑ l : Fin r, t2 l) : ℚ) = (m : ℚ))
   have hw10 : (∑ l : Fin r, (t l : ℚ) * ((∑ i : Fin n, (psiM kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) = (∑ l : Fin r, (t l : ℚ) * (∑ i : Fin n, (psiM kk i : ℚ) * (R l i : ℚ))) + (∑ l : Fin r, (gM kk : ℚ) * (t l : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
@@ -2032,9 +2066,8 @@ theorem lem_count_core_simplexDistinct : lem_count_core_simplexDistinct.statemen
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
   have hw14 : (gM kk : ℚ) * ((∑ l : Fin r, t l) : ℚ) = (gM kk : ℚ) * ((∑ l : Fin r, t2 l) : ℚ) := by
-    (subst h_4)
-    first | (((skip)) <;> ((skip)) <;> ((skip)) <;> ((skip)) <;> ((have hrl_1 := congrArg (Nat.cast (R := ℚ)) h_5)) <;> ((push_cast at hrl_1)) <;> ((rw [← hrl_1])) <;> (first | assumption_mod_cast | (field_simp <;> ring_nf <;> done))) 
-  first | (first | (rw [← Nat.cast_inj (R := ℚ)]; push_cast; linarith) ) 
+    linear_combination ((gM kk : ℚ)) * (by exact_mod_cast h_4 : ((∑ l : Fin r, t l) : ℚ) = (m : ℚ)) + (-((gM kk : ℚ))) * (by exact_mod_cast h_5 : ((∑ l : Fin r, t2 l) : ℚ) = (m : ℚ))
+  exact_mod_cast (by linear_combination hr_2 + hw2 + hw3 + hw5 + hw8 + hw9 + hw11 + hw12 + (-(1 : ℚ)) * hr + (-(1 : ℚ)) * hw1 + (-(1 : ℚ)) * hw4 + (-(1 : ℚ)) * hw6 + (-(1 : ℚ)) * hw7 + (-(1 : ℚ)) * hw10 + (-(1 : ℚ)) * hw13 + (-(1 : ℚ)) * hw14 : (t kk : ℚ) = (t2 kk : ℚ))
 
 /-- The statement of lem:count(core pointMass), modules/root/root.qpp:92: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_pointMass.statement : Prop :=
@@ -2057,12 +2090,12 @@ theorem lem_count_core_pointMass : lem_count_core_pointMass.statement := by
     exact (Nat.zero_le _)
   rcases em ((∑ i : Fin n, c i * u i) ≤ K) with hc1 | hc1
   · have hw4 : (1 : ℚ) / (2 : ℚ) ^ K ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i) := by
-      first | exact lem_count_core_massBelow K (∑ i : Fin n, c i * u i) (by first | exact_mod_cast hc1 ) 
+      have h_ref := lem_count_core_massBelow K (∑ i : Fin n, c i * u i) (by (exact_mod_cast hc1)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw5 : (0 : ℚ) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) := by
       linear_combination ((ite_nonneg zero_le_one le_rfl) : (0 : ℚ) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0))
     have hw6 : (1 : ℚ) / (2 : ℚ) ^ K * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) := by
-      first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw4) (by exact_mod_cast hw5))) 
-    first | (((skip)) <;> ((skip)) <;> ((skip)) <;> ((split_ifs at *)) <;> (first | rw [le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ i : Fin n, c i * u i) from (pow_pos (by norm_num) _))] ) <;> (first | linarith [(show (0 : ℚ) ≤ ((∑ i : Fin n, c i * u i) : ℚ) by exact_mod_cast hw1), (show ((∑ i : Fin n, c i * u i) : ℚ) ≤ (K : ℚ) by exact_mod_cast hc1), (pow_pos (show (0 : ℚ) < 2 by norm_num) K), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := K)), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := K)), (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)), (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))), (one_le_pow₀ (show (1 : ℕ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i))), ((le_div_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ (∑ i : Fin n, c i * u i) from (pow_pos (by norm_num) _))).1 hw4), ((div_le_iff₀ (show (0 : ℚ) < (2 : ℚ) ^ K from (pow_pos (by norm_num) _))).1 hw4), (show (2 : ℚ) ^ K * ((1 : ℚ) / (2 : ℚ) ^ K) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) K).ne'), (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := K))), (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'), (div_le_self (show (0 : ℚ) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) from (ite_nonneg zero_le_one le_rfl)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))), (show (2 : ℚ) ^ (∑ i : Fin n, c i * u i) * ((1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) = (1 : ℚ) from mul_div_cancel₀ _ (pow_pos (show (0 : ℚ) < 2 by norm_num) (∑ i : Fin n, c i * u i)).ne'), (div_le_self (show (0 : ℚ) ≤ (1 : ℚ) from (by norm_num)) (one_le_pow₀ (show (1 : ℚ) ≤ 2 by norm_num) (n := (∑ i : Fin n, c i * u i)))), (show (0 : ℚ) ≤ (K : ℚ) from Nat.cast_nonneg _), (show (0 : ℚ) ≤ (L : ℚ) from Nat.cast_nonneg _)] )) 
+      exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hw4) (by exact_mod_cast hw5))
+    linear_combination hw6
   · have hn1 : K < (∑ i : Fin n, c i * u i) := (not_le.mp hc1)
     have hw7 : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) = (if (∑ i : Fin n, c i * u i) ≤ K then (1 : ℚ) else 0) := by
       refine if_congr ?_ rfl rfl
@@ -2078,8 +2111,8 @@ theorem lem_count_core_pointMass : lem_count_core_pointMass.statement := by
           exact absurd hi2 (not_le.mpr (by exact_mod_cast hn1))
         · exact absurd hi2 (not_le.mpr (by exact_mod_cast hn1))
     have hw8 : (0 : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i) := by
-      first | (exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _))) 
-    first | (rw [((if_neg (fun hand => (not_le.mpr (by exact_mod_cast hn1)) hand.2)) : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination) 
+      exact (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _))
+    rw [((if_neg (fun hand => (not_le.mpr (by exact_mod_cast hn1)) hand.2)) : (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ K) then (1 : ℚ) else 0) = (0 : ℚ))] <;> linear_combination
 
 /-- The statement of lem:count(core simplex), modules/root/root.qpp:93: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_simplex.statement : Prop :=
@@ -2093,35 +2126,38 @@ theorem lem_count_core_simplex : lem_count_core_simplex.statement := by
     have h_6_l := h_6 l
     have h_7_l := h_7 l
     have h_12_l := h_12 l
-    (have hr := h_7_l mb)
-    exact (lem_count_core_faceValue n k q P N epsP epsM c (R l) pi lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_6_l ))
+    ((have hr := h_7_l mb))
+    exact (lem_count_core_faceValue n k q P N epsP epsM c (R l) pi lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_6_l)))
   have hw2 : ∀ t : Exponent r, ((∀ (l : Fin r), t l ≤ mb l) ∧ ((∑ l : Fin r, t l) = m)) → (∃ v : Exponent n, (∀ (i : Fin n), v i ≤ b i) ∧ (∀ (iota : Fin k), (∑ i : Fin n, P iota i * v i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * v i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * v i) ≤ kappa + K0) ∧ (∀ (i : Fin n), v i = u0 i + (∑ l : Fin r, t l * R l i))) := by
     intro t
     intro hi1
     obtain ⟨hx, hx_2⟩ := id hi1
     have hw3 : ∃ w : Exponent n, ∀ (i : Fin n), w i = u0 i + (∑ l : Fin r, t l * R l i) := by
       refine ⟨(fun i => (u0 i + (∑ l : Fin r, t l * R l i))), ?_⟩
-      (simp only [NNRat.coe_mk])
+      ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
       intro i
       have h_2_i := h_2 i
       have h_13_i := h_13 i
-      first | (exact True.intro) 
+      simp only
     obtain ⟨w, hx_3⟩ := hw3
     refine ⟨(fun i => (w i)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
     refine ⟨?_, ?_, ?_, ?_⟩
-    · first
-        | (first | exact lem_count_core_simplexBox n r u0 w b R t mb (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast (hi1).1 ) (by first | exact_mod_cast h_13 ) )
-        
-    · first
-        | (first | exact lem_count_core_simplexPoints n k r L q m P N op om epsP epsM u0 w R t (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast (hi1).2 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast hx_3 ) )
-        
-    · exact (lem_count_core_simplexValue n r q m L kappa K0 c u0 w R t lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast (hi1).2 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 ))
     · intro i
       have h_2_i := h_2 i
       have h_13_i := h_13 i
       have hx_3_i := hx_3 i
-      first | (exact_mod_cast hx_3_i) 
+      exact (lem_count_core_simplexBox n r u0 w b R t mb (by (exact_mod_cast hx_3)) (by (exact_mod_cast (hi1).1)) (by (exact_mod_cast h_13))) i
+    · intro iota
+      have h_4_iota := h_4 iota
+      have h_5_iota := h_5 iota
+      exact (lem_count_core_simplexPoints n k r L q m P N op om epsP epsM u0 w R t (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast (hi1).2)) (by (exact_mod_cast h_9)) (by (exact_mod_cast hx_3))) iota
+    · exact (lem_count_core_simplexValue n r q m L kappa K0 c u0 w R t lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast hx_3)) (by (exact_mod_cast hw1)) (by (exact_mod_cast (hi1).2)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11)))
+    · intro i
+      have h_2_i := h_2 i
+      have h_13_i := h_13 i
+      have hx_3_i := hx_3 i
+      exact_mod_cast hx_3_i
   have hw4 : ∀ t t2 : Exponent r, ∀ v : Exponent n, ((∀ (i : Fin n), v i = u0 i + (∑ l : Fin r, t l * R l i)) ∧ (∀ (i : Fin n), v i = u0 i + (∑ l : Fin r, t2 l * R l i)) ∧ ((∑ l : Fin r, t l) = m) ∧ ((∑ l : Fin r, t2 l) = m)) → (∀ (l : Fin r), t l = t2 l) := by
     intro t
     intro t2
@@ -2133,27 +2169,24 @@ theorem lem_count_core_simplex : lem_count_core_simplex.statement := by
     have h_12_l := h_12 l
     have hw1_l := hw1 l
     obtain ⟨hx, hx_2, hx_3, hx_4⟩ := id hi2
-    (have hr := h_7_l t2)
-    (have hr_2 := h_7_l t)
-    (have hr_3 := h_7_l mb)
-    first | (exact (lem_count_core_simplexDistinct n r m R u0 v t t2 psiP psiM gP gM (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast (hi2).1 ) (by first | exact_mod_cast (hi2).2.1 ) (by first | exact_mod_cast (hi2).2.2.1 ) (by first | exact_mod_cast (hi2).2.2.2 )) l) 
+    ((have hr := h_7_l t2))
+    ((have hr_2 := h_7_l t))
+    ((have hr_3 := h_7_l mb))
+    exact (lem_count_core_simplexDistinct n r m R u0 v t t2 psiP psiM gP gM (by (exact_mod_cast h_7)) (by (exact_mod_cast (hi2).1)) (by (exact_mod_cast (hi2).2.1)) (by (exact_mod_cast (hi2).2.2.1)) (by (exact_mod_cast (hi2).2.2.2))) l
   have hw5 : (∑ t ∈ Finset.Icc 0 mb, (if (∑ l : Fin r, t l) = m then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) := by
     simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]
-    (norm_cast0)
+    ((norm_cast0))
     refine Finset.card_le_card_of_forall_subsingleton (fun (t : Exponent r) (v : Exponent n) => (∀ (i : Fin n), v i ≤ b i) ∧ (∀ (iota : Fin k), (∑ i : Fin n, P iota i * v i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * v i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * v i) ≤ kappa + K0) ∧ (∀ (i : Fin n), v i = u0 i + (∑ l : Fin r, t l * R l i))) ?_ ?_
     · intro u_inj hu_inj
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj
-      obtain ⟨v_inj, hv_inj⟩ := hw2 u_inj (by tauto)
+      obtain ⟨v_inj, hv_inj⟩ := hw2 u_inj (by exact ⟨(by exact_mod_cast (hu_inj).1), (by exact_mod_cast (hu_inj).2)⟩)
       refine ⟨v_inj, ?_, hv_inj⟩
       simp only [Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and]
-      have hv_inj2 := hv_inj
-      (skip)
-      (norm_cast0 at hv_inj2)
-      tauto
+      exact ⟨(by exact_mod_cast (hv_inj).1), (by exact ⟨(by exact_mod_cast (hv_inj).2.1), (by exact_mod_cast (hv_inj).2.2.1)⟩)⟩
     · intro v_inj _ u_inj hu_inj w_inj hw_inj
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, zero_le, implies_true, true_and] at hu_inj hw_inj
       funext i_inj
-      exact hw4 u_inj w_inj v_inj (by tauto) i_inj
+      exact hw4 u_inj w_inj v_inj (by exact ⟨(by exact_mod_cast ((hu_inj).2).2.2.2), (by exact_mod_cast ((hw_inj).2).2.2.2), (by exact_mod_cast ((hu_inj).1).2), (by exact_mod_cast ((hw_inj).1).2)⟩) i_inj
   have hw6 : (∑ t ∈ Finset.Icc 0 mb, (if (∑ l : Fin r, t l) = m then (1 : ℚ) else 0)) = (Nat.choose (m + d) d : ℚ) := by
     have simplex_card : ∀ (r m : ℕ) (c : Fin r → ℕ), (∀ k, m ≤ c k) →
         ((Finset.Icc 0 c).filter (fun t : Fin r → ℕ => ∑ k, t k = m)).card = (r + m - 1).choose m := by
@@ -2163,38 +2196,38 @@ theorem lem_count_core_simplex : lem_count_core_simplex.statement := by
         apply Finset.card_nbij' (fun t => Finsupp.equivFunOnFinite.symm t) (fun f => ⇑f)
         · intro t ht
           simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc] at ht
-          simp [Finset.mem_finsuppAntidiag, ht.2]
+          simp only [SetLike.mem_coe, Finset.mem_finsuppAntidiag, Finsupp.equivFunOnFinite_symm_apply_apply, ht.2, Finsupp.equivFunOnFinite_symm_apply_support, Finset.subset_univ, and_self]
         · intro f hf
           simp only [Finset.mem_coe, Finset.mem_finsuppAntidiag] at hf
           simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc]
           refine ⟨⟨fun k => Nat.zero_le _, fun k => ?_⟩, hf.1⟩
           exact le_trans (hf.1 ▸ Finset.single_le_sum (fun i _ => Nat.zero_le (f i)) (Finset.mem_univ k)) (hc k)
-        · intro t _; simp
-        · intro f _; simp
+        · intro t _; simp only [Finsupp.coe_equivFunOnFinite_symm]
+        · intro f _; simp only [Finsupp.equivFunOnFinite_symm_coe]
       rw [h1, Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin]
     rw [Finset.sum_boole, simplex_card _ m mb (fun k => h_12 k)]
     norm_cast0
-    rw [show r + m - 1 = (m + d) by omega]
-    all_goals first | exact Nat.choose_symm_of_eq_add (by omega) 
+    rw [show r + m - 1 = (m + d) from Nat.sub_eq_of_eq_add (by simp only [h_8] <;> ring1)]
+    exact Nat.choose_symm_of_eq_add (by rfl)
   have hw7 : (Nat.choose (m + d) d : ℚ) ≤ (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) := by
     linear_combination hw5 + (-(1 : ℚ)) * hw6
   have hw8 : ∀ u : Exponent n, (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) ≤ (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i) := by
     intro u
-    first | exact lem_count_core_pointMass n k L (kappa + K0) P N op om epsP epsM c u 
+    have h_ref := lem_count_core_pointMass n k L (kappa + K0) P N op om epsP epsM c u; push_cast at h_ref ⊢; linear_combination h_ref
   have hw9 : (∑ u ∈ Finset.Icc 0 b, (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) ≤ (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
     refine Finset.sum_le_sum (fun u u_mem => ?_)
     have u_rng := Finset.mem_Icc.1 u_mem
     have u_box : ∀ i, u i ≤ b i := fun i => u_rng.2 i
     have hw8_u := hw8 u
-    first | linarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_8), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_9), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_11)] 
+    linear_combination hw8_u
   have hw10 : (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) = (∑ u ∈ Finset.Icc 0 b, (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) := by
     conv_lhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
   have hw11 : (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (Nat.choose (m + d) d : ℚ) ≤ (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (∑ u ∈ Finset.Icc 0 b, (if (∀ (iota : Fin k), (∑ i : Fin n, P iota i * u i) + op iota + epsP iota * L ≥ (∑ i : Fin n, N iota i * u i) + om iota + epsM iota * L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw7) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw7) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))
   have hw12 : (Nat.choose (m + d) d : ℚ) / (2 : ℚ) ^ (kappa + K0) = (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (Nat.choose (m + d) d : ℚ) := by
-    first | (linear_combination) 
-  first | linarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_8), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_9), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_11)] 
+    linear_combination
+  linear_combination hw9 + hw10 + hw11
 
 /-- The statement of lem:count(core simplexSize), modules/root/root.qpp:94: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_simplexSize.statement : Prop :=
@@ -2205,19 +2238,18 @@ theorem lem_count_core_simplexSize : lem_count_core_simplexSize.statement := by
   intro d m L q h_1
   have hw1 : (m + (1 : ℕ)) ^ d ≤ (∏ i ∈ Finset.Icc (1 : ℕ) d, i) * Nat.choose (m + d) d := by
     have choose_lb := Nat.pow_le_choose (α := ℚ) d (m + d)
-    rw [show m + d + 1 - d = m + 1 from Nat.sub_eq_of_eq_add (Nat.add_right_comm (m) (d) 1), div_le_iff₀ (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb
+    rw [show m + d + 1 - d = m + 1 from Nat.sub_eq_of_eq_add (Nat.add_right_comm (m) (d) 1), div_le_iff₀' (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb
     rw [← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_id_eq_factorial]
-    first | (rw [mul_comm]; exact_mod_cast choose_lb) 
+    exact_mod_cast choose_lb
   have hw2 : L ≤ q * (m + (1 : ℕ)) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : (L : ℚ) ≤ (q : ℚ) * (m : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((q : ℕ) : ℚ)) : (L : ℚ) ≤ (q : ℚ) * ((m : ℚ) + (1 : ℚ)))
   have hw3 : L ^ d ≤ (q * (m + (1 : ℕ))) ^ d := by
-    first | (exact (pow_le_pow_left₀ (Nat.zero_le _) (by exact_mod_cast hw2) _)) 
+    exact (pow_le_pow_left₀ (Nat.zero_le _) (by exact_mod_cast hw2) _)
   have hw4 : (q * (m + (1 : ℕ))) ^ d = q ^ d * (m + (1 : ℕ)) ^ d := by
-    first | (simp only [div_pow, mul_pow, pow_add] <;> ring1) 
+    simp only [mul_pow] <;> ring1
   have hw5 : q ^ d * (m + (1 : ℕ)) ^ d ≤ q ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) * Nat.choose (m + d) d) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.zero_le _))) 
-  first
-    | first | linarith [(show (L : ℚ) ≤ (q : ℚ) * (m : ℚ) by exact_mod_cast h_1)]     
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.zero_le _))
+  exact (Nat.cast_le (α := ℚ)).mp (by push_cast; linear_combination (by exact_mod_cast hw3 : (L : ℚ) ^ d ≤ ((q : ℚ) * ((m : ℚ) + (1 : ℚ))) ^ d) + (by exact_mod_cast hw4 : ((q : ℚ) * ((m : ℚ) + (1 : ℚ))) ^ d = (q : ℚ) ^ d * ((m : ℚ) + (1 : ℚ)) ^ d) + (by have h_nc := (Nat.cast_le (α := ℚ)).mpr hw5; push_cast at h_nc; exact h_nc : (q : ℚ) ^ d * ((m : ℚ) + (1 : ℚ)) ^ d ≤ (q : ℚ) ^ d * (((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ))))
 
 /-- The statement of lem:count(core lower), modules/root/root.qpp:95: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_lower.statement : Prop :=
@@ -2230,23 +2262,21 @@ theorem lem_count_core_lower : lem_count_core_lower.statement := by
   have hw1 : (Nat.choose (m + d) d : ℚ) / (2 : ℚ) ^ (kappa + K0) ≤ (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
     simp only [feasible_level_iff]
     all_goals
-      exact (lem_count_core_simplex n k r d L q m kappa K0 Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM c u0 b pi lambda R psiP psiM gP gM mb (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2_2 ) (by first | exact_mod_cast h_2_3 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_13 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 ))
+      exact (lem_count_core_simplex n k r d L q m kappa K0 Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM c u0 b pi lambda R psiP psiM gP gM mb (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2_2)) (by (exact_mod_cast h_2_3)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_13)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11)))
   have hw2 : L ≤ q * m := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_8 : (L : ℚ) = (q : ℚ) * (m : ℚ)) : (L : ℚ) ≤ (q : ℚ) * (m : ℚ))
   have hw3 : L ^ d ≤ q ^ d * (∏ i ∈ Finset.Icc (1 : ℕ) d, i) * Nat.choose (m + d) d := by
-    exact (lem_count_core_simplexSize d m L q (by first | exact_mod_cast hw2 ))
-  have hw3_q1 : (L : ℚ) ^ d ≤ (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ) := by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr hw3; push_cast at h_nc; first | exact h_nc ) 
+    exact (lem_count_core_simplexSize d m L q (by (exact_mod_cast hw2)))
+  have hw3_q1 : (L : ℚ) ^ d ≤ (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ) := by have h_nc := (Nat.cast_le (α := ℚ)).mpr hw3; push_cast at h_nc; exact h_nc
   have hw4 : (L : ℚ) ^ d / (2 : ℚ) ^ (kappa + K0) = (L : ℚ) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (linear_combination) 
+    linear_combination
   have hw5 : (L : ℚ) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) ≤ (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr hw3; push_cast at h ⊢; exact h) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr hw3; push_cast at h ⊢; exact h) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))
   have hw6 : (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) = (D : ℚ) * ((Nat.choose (m + d) d : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (field_simp <;> nlinarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_7), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_8), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_9), (show (D : ℚ) = (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) by first | (have h_nc := congrArg (fun x : ℕ => (x : ℚ)) h_12; push_cast at h_nc; first | exact h_nc ) ), (show (L : ℚ) ^ d ≤ (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr hw3; push_cast at h_nc; first | exact h_nc ) )]) 
+    simp only [h_12, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_zero, Nat.cast_pow, Nat.cast_prod] <;> ring1
   have hw7 : (D : ℚ) * ((Nat.choose (m + d) d : ℚ) / (2 : ℚ) ^ (kappa + K0)) ≤ (D : ℚ) * (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.cast_nonneg _))) 
-  first
-    | exact (Trans.trans (Trans.trans (Trans.trans hw4 hw5) hw6) hw7)
-    
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw1) (Nat.cast_nonneg _))
+  exact_mod_cast (Trans.trans (Trans.trans (Trans.trans hw4 hw5) hw6) hw7)
 
 /-- The statement of lem:count(core lowerPositive), modules/root/root.qpp:97: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_lowerPositive.statement : Prop :=
@@ -2259,28 +2289,29 @@ theorem lem_count_core_lowerPositive : lem_count_core_lowerPositive.statement :=
     intro l
     have h_6_l := h_6 l
     have h_7_l := h_7 l
-    exact (lem_count_core_faceValue n k q Pr.P Pr.N Pr.epsP Pr.epsM (fun i => ((c) i : ℕ)) (R l) pi lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_6_l ))
+    exact (lem_count_core_faceValue n k q Pr.P Pr.N Pr.epsP Pr.epsM (fun i => ((c) i : ℕ)) (R l) pi lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_6_l)))
   have hw2 : ∀ t : Fin r -> {x : Nat // 0 < x}, ((∑ l : Fin r, (t l : ℕ)) = m + r) → (∃ v : Fin n -> {x : Nat // 0 < x}, (∀ (i : Fin n), (v i : ℕ) = (u0 i : ℕ) + (∑ l : Fin r, (t l : ℕ) * R l i)) ∧ ((∑ i : Fin n, (c i : ℕ) * (v i : ℕ)) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * (v i : ℕ)) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * (v i : ℕ)) + Pr.om iota + Pr.epsM iota * L)) := by
     intro t
     intro hi1
     have hw3 : ∃ w : Fin n -> {x : Nat // 0 < x}, ∀ (i : Fin n), (w i : ℕ) = (u0 i : ℕ) + (∑ l : Fin r, (t l : ℕ) * R l i) := by
-      refine ⟨(fun i => ⟨(u0 i : ℕ) + (∑ l : Fin r, (t l : ℕ) * R l i), by first | exact (add_pos_of_pos_of_nonneg (Subtype.prop _) (Nat.zero_le _)) ⟩), ?_⟩
-      (simp only [NNRat.coe_mk])
+      refine ⟨(fun i => ⟨(u0 i : ℕ) + (∑ l : Fin r, (t l : ℕ) * R l i), by (exact (add_pos_of_pos_of_nonneg (Subtype.prop _) (Nat.zero_le _)))⟩), ?_⟩
+      ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
       intro i
       have h_2_i := h_2 i
-      first | (exact True.intro) 
+      simp only
     obtain ⟨w, hx⟩ := hw3
-    refine ⟨(fun i => ⟨(w i : ℕ), by first | exact (Subtype.prop _) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun i => ⟨(w i : ℕ), by (exact (Subtype.prop _))⟩), ?_⟩
+    ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
     refine ⟨?_, ?_, ?_⟩
     · intro i
       have h_2_i := h_2 i
       have hx_i := hx i
-      first | (exact_mod_cast hx_i) 
-    · first | exact lem_count_core_simplexValue n r q (m + r) L kappa K0 (fun i => ((c) i : ℕ)) (fun i => ((u0) i : ℕ)) (fun i => ((w) i : ℕ)) R (fun i => ((t) i : ℕ)) lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast hx ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast hi1 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 ) 
-    · first
-        | (first | exact lem_count_core_simplexPoints n k r L q (m + r) Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM (fun i => ((u0) i : ℕ)) (fun i => ((w) i : ℕ)) R (fun i => ((t) i : ℕ)) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hi1 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast hx ) )
-        
+      exact_mod_cast hx_i
+    · exact (lem_count_core_simplexValue n r q (m + r) L kappa K0 (fun i => ((c) i : ℕ)) (fun i => ((u0) i : ℕ)) (fun i => ((w) i : ℕ)) R (fun i => ((t) i : ℕ)) lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast hx)) (by (exact_mod_cast hw1)) (by (exact_mod_cast hi1)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11)))
+    · intro iota
+      have h_4_iota := h_4 iota
+      have h_5_iota := h_5 iota
+      exact (lem_count_core_simplexPoints n k r L q (m + r) Pr.P Pr.N Pr.op Pr.om Pr.epsP Pr.epsM (fun i => ((u0) i : ℕ)) (fun i => ((w) i : ℕ)) R (fun i => ((t) i : ℕ)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast hi1)) (by (exact_mod_cast h_9)) (by (exact_mod_cast hx))) iota
   have hw4 : ∀ t t2 : Fin r -> {x : Nat // 0 < x}, ∀ v : Fin n -> {x : Nat // 0 < x}, (((∑ l : Fin r, (t l : ℕ)) = m + r) ∧ ((∑ l : Fin r, (t2 l : ℕ)) = m + r) ∧ (∀ (i : Fin n), (v i : ℕ) = (u0 i : ℕ) + (∑ l : Fin r, (t l : ℕ) * R l i)) ∧ (∀ (i : Fin n), (v i : ℕ) = (u0 i : ℕ) + (∑ l : Fin r, (t2 l : ℕ) * R l i))) → (∀ (l : Fin r), (t l : ℕ) = (t2 l : ℕ)) := by
     intro t
     intro t2
@@ -2293,7 +2324,7 @@ theorem lem_count_core_lowerPositive : lem_count_core_lowerPositive.statement :=
     obtain ⟨hx, hx_2, hx_3, hx_4⟩ := id hi2
     ((have hr := hw2 t hx; obtain ⟨v_2, ⟨hx_5, hx_6, hx_7⟩⟩ := hr))
     ((have hr_2 := hw2 t2 hx_2; obtain ⟨v_3, ⟨hx_8, hx_9, hx_10⟩⟩ := hr_2))
-    first | (exact (lem_count_core_simplexDistinct n r (m + r) R (fun i => ((u0) i : ℕ)) (fun i => ((v) i : ℕ)) (fun i => ((t) i : ℕ)) (fun i => ((t2) i : ℕ)) psiP psiM gP gM (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast (hi2).2.2.1 ) (by first | exact_mod_cast (hi2).2.2.2 ) (by first | exact_mod_cast (hi2).1 ) (by first | exact_mod_cast (hi2).2.1 )) l) 
+    exact (lem_count_core_simplexDistinct n r (m + r) R (fun i => ((u0) i : ℕ)) (fun i => ((v) i : ℕ)) (fun i => ((t) i : ℕ)) (fun i => ((t2) i : ℕ)) psiP psiM gP gM (by (exact_mod_cast h_7)) (by (exact_mod_cast (hi2).2.2.1)) (by (exact_mod_cast (hi2).2.2.2)) (by (exact_mod_cast (hi2).1)) (by (exact_mod_cast (hi2).2.1))) l
   have hw5 : (∑ t ∈ (Finset.Icc (1 : Fin r → ℕ) (fun _ => (m + r))).filter (fun t => (∑ l : Fin r, t l) = m + r), (1 : ℕ)) ≤ (∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℕ)) := by
     rw [Finset.sum_const, Finset.sum_const, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
     refine Finset.card_le_card_of_forall_subsingleton (fun (t : Fin r -> Nat) (v : Fin n -> Nat) => ∀ (i : Fin n), v i = (u0 i : ℕ) + (∑ l : Fin r, t l * R l i)) ?_ ?_
@@ -2312,14 +2343,14 @@ theorem lem_count_core_lowerPositive : lem_count_core_lowerPositive.statement :=
         apply Finset.card_nbij' (fun t => Finsupp.equivFunOnFinite.symm t) (fun f => ⇑f)
         · intro t ht
           simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc] at ht
-          simp [Finset.mem_finsuppAntidiag, ht.2]
+          simp only [SetLike.mem_coe, Finset.mem_finsuppAntidiag, Finsupp.equivFunOnFinite_symm_apply_apply, ht.2, Finsupp.equivFunOnFinite_symm_apply_support, Finset.subset_univ, and_self]
         · intro f hf
           simp only [Finset.mem_coe, Finset.mem_finsuppAntidiag] at hf
           simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc]
           refine ⟨⟨fun k => Nat.zero_le _, fun k => ?_⟩, hf.1⟩
           exact le_trans (hf.1 ▸ Finset.single_le_sum (fun i _ => Nat.zero_le (f i)) (Finset.mem_univ k)) (hc k)
-        · intro t _; simp
-        · intro f _; simp
+        · intro t _; simp only [Finsupp.coe_equivFunOnFinite_symm]
+        · intro f _; simp only [Finsupp.equivFunOnFinite_symm_coe]
       rw [h1, Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin]
     have pos_simplex_card : ∀ (r m : ℕ) (c : Fin r → ℕ), (∀ k, m + r ≤ c k) →
         ((Finset.Icc 1 c).filter (fun t : Fin r → ℕ => ∑ k, t k = m + r)).card =
@@ -2358,42 +2389,40 @@ theorem lem_count_core_lowerPositive : lem_count_core_lowerPositive.statement :=
     have u_cell := (Finset.mem_filter.1 u_mem).2
     have h_c1_u := u_cell.1
     have h_c2_u := u_cell.2
-    first | exact lem_count_core_massBelow (kappa + K0) (∑ i : Fin n, (c i : ℕ) * u i) (by first | exact_mod_cast h_c1_u ) 
+    have h_ref := lem_count_core_massBelow (kappa + K0) (∑ i : Fin n, (c i : ℕ) * u i) (by (exact_mod_cast h_c1_u)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw8 : (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * ((∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℕ)) : ℚ) = (∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
     conv_lhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun u u_mem => ?_)
     have u_cell := (Finset.mem_filter.1 u_mem).2
     have h_c1_u := u_cell.1
     have h_c2_u := u_cell.2
-    first | (linear_combination) 
+    simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one, Nat.cast_one]
   have hw9 : (m + (1 : ℕ)) ^ d ≤ (∏ i ∈ Finset.Icc (1 : ℕ) d, i) * Nat.choose (m + d) d := by
     have choose_lb := Nat.pow_le_choose (α := ℚ) d (m + d)
-    rw [show m + d + 1 - d = m + 1 from Nat.sub_eq_of_eq_add (Nat.add_right_comm (m) (d) 1), div_le_iff₀ (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb
+    rw [show m + d + 1 - d = m + 1 from Nat.sub_eq_of_eq_add (Nat.add_right_comm (m) (d) 1), div_le_iff₀' (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb
     rw [← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_id_eq_factorial]
-    first | (rw [mul_comm]; exact_mod_cast choose_lb) 
+    exact_mod_cast choose_lb
   have hw10 : m + r ≤ (d + (1 : ℕ)) * (m + (1 : ℕ)) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_8 : (r : ℚ) = (d : ℚ) + (1 : ℚ)) + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((d : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((m : ℕ) : ℚ))) : (m : ℚ) + (r : ℚ) ≤ ((d : ℚ) + (1 : ℚ)) * ((m : ℚ) + (1 : ℚ)))
   have hw11 : (L : ℚ) ^ d / (2 : ℚ) ^ (kappa + K0) = ((q : ℚ) * ((m : ℚ) + (r : ℚ))) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (((simp only [h_8, h_9, h_12])) <;> push_cast <;> ring_nf <;> done) 
+    simp only [h_8, h_9, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_zero] <;> ring1
   have hw12 : ((q : ℚ) * ((m : ℚ) + (r : ℚ))) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) ≤ ((q : ℚ) * (((d : ℚ) + (1 : ℚ)) * ((m : ℚ) + (1 : ℚ)))) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw10; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) _) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw10; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) _) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))
   have hw13 : ((q : ℚ) * (((d : ℚ) + (1 : ℚ)) * ((m : ℚ) + (1 : ℚ)))) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) = (q : ℚ) ^ d * ((d : ℚ) + (1 : ℚ)) ^ d * ((m : ℚ) + (1 : ℚ)) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (simp only [div_pow, mul_pow, pow_add] <;> ring1) 
+    simp only [mul_pow] <;> ring1
   have hw14 : (q : ℚ) ^ d * ((d : ℚ) + (1 : ℚ)) ^ d * ((m : ℚ) + (1 : ℚ)) ^ d * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) ≤ (q : ℚ) ^ d * ((d : ℚ) + (1 : ℚ)) ^ d * (((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ)) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
-    first | (exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw9; push_cast at h ⊢; exact h) (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (pow_nonneg (add_nonneg (Nat.cast_nonneg _) (by norm_num)) _))) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))) 
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw9; push_cast at h ⊢; exact h) (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (pow_nonneg (add_nonneg (Nat.cast_nonneg _) (by norm_num)) _))) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)))
   have hw15 : (q : ℚ) ^ d * ((d : ℚ) + (1 : ℚ)) ^ d * (((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) * (Nat.choose (m + d) d : ℚ)) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) = (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (Nat.choose (m + d) d : ℚ)) := by
     linear_combination (-(((((Nat.choose (m + d) d) : ℕ) : ℚ)) / (((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa)))) * (by have h_nc := congrArg (fun x : ℕ => (x : ℚ)) h_12; push_cast at h_nc; exact h_nc : (D : ℚ) = (q : ℚ) ^ d * ((d : ℚ) + (1 : ℚ)) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ))
   have hw16 : (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * (Nat.choose (m + d) d : ℚ)) = (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * ((∑ t ∈ (Finset.Icc (1 : Fin r → ℕ) (fun _ => (m + r))).filter (fun t => (∑ l : Fin r, t l) = m + r), (1 : ℕ)) : ℚ)) := by
     linear_combination (-((((D : ℕ) : ℚ)) / (((2 : ℚ) ^ K0) * ((2 : ℚ) ^ kappa)))) * (by exact_mod_cast hw6 : ((∑ t ∈ (Finset.Icc (1 : Fin r → ℕ) (fun _ => (m + r))).filter (fun t => (∑ l : Fin r, t l) = m + r), (1 : ℕ)) : ℚ) = (Nat.choose (m + d) d : ℚ))
   have hw17 : (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * ((∑ t ∈ (Finset.Icc (1 : Fin r → ℕ) (fun _ => (m + r))).filter (fun t => (∑ l : Fin r, t l) = m + r), (1 : ℕ)) : ℚ)) ≤ (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * ((∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℕ)) : ℚ)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw5; push_cast at h ⊢; exact h) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _))) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw5; push_cast at h ⊢; exact h) (div_nonneg (by norm_num) (pow_nonneg (by norm_num) _))) (Nat.cast_nonneg _))
   have hw18 : (D : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ (kappa + K0) * ((∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℕ)) : ℚ)) = (D : ℚ) * (∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) := by
     linear_combination (((D : ℕ) : ℚ)) * hw8
   have hw19 : (D : ℚ) * (∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℚ) / (2 : ℚ) ^ (kappa + K0)) ≤ (D : ℚ) * (∑ u ∈ (Finset.Icc (1 : Fin n → ℕ) (fun _ => (kappa + K0))).filter (fun u => ((∑ i : Fin n, (c i : ℕ) * u i) ≤ kappa + K0) ∧ (∀ (iota : Fin k), (∑ i : Fin n, Pr.P iota i * u i) + Pr.op iota + Pr.epsP iota * L ≥ (∑ i : Fin n, Pr.N iota i * u i) + Pr.om iota + Pr.epsM iota * L)), (1 : ℚ) / (2 : ℚ) ^ (∑ i : Fin n, (c i : ℕ) * u i)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw7) (Nat.cast_nonneg _))) 
-  first
-    | exact (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw11 hw12) hw13) hw14) hw15) hw16) hw17) hw18) hw19)
-    
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw7) (Nat.cast_nonneg _))
+  exact_mod_cast (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans (Trans.trans hw11 hw12) hw13) hw14) hw15) hw16) hw17) hw18) hw19)
 
 /-- The statement of lem:count(core gapTerm), modules/root/root.qpp:98: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_gapTerm.statement : Prop :=
@@ -2404,37 +2433,36 @@ theorem lem_count_core_gapTerm : lem_count_core_gapTerm.statement := by
   intro g h L h_1 h_2
   rcases em (g = (0 : ℕ)) with hc1 | hc1
   · rcases em (h = (0 : ℕ)) with hc2 | hc2
-    · (subst hc1 hc2)
-      first | linarith 
+    · ((subst hc1 hc2))
+      exact le_of_eq (by ring1)
     · have hn2 : (1 : ℕ) ≤ h := (Nat.one_le_iff_ne_zero.mpr hc2)
       have hw1 : (1 : ℕ) ≤ h := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hn2 : (1 : ℚ) ≤ (h : ℚ)) : (1 : ℚ) ≤ (h : ℚ))
       have hw2 : (1 : ℕ) ≤ L := by
-        first | nlinarith [(show (h : ℚ) ≤ (h : ℚ) * (L : ℚ) by exact_mod_cast h_1), (show (g : ℚ) ≤ (g : ℚ) * (h : ℚ) by exact_mod_cast h_2)] 
+        exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_1 : (h : ℚ) ≤ (h : ℚ) * (L : ℚ)) (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) ((Nat.cast_pos.2 (Nat.lt_of_lt_of_le Nat.zero_lt_one (by exact_mod_cast hn2))) : (0 : ℚ) < ((h : ℕ) : ℚ)).le) + ((L : ℚ) - (1 : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (h : ℚ) from (Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one hn2)))) : (1 : ℚ) ≤ (L : ℚ))
       have hw3 : L ^ 0 ≤ L ^ h := by
-        first | (exact (pow_le_pow_right₀ (by exact_mod_cast hw2) (Nat.zero_le _))) 
+        exact (pow_le_pow_right₀ (by exact_mod_cast hw2) (Nat.zero_le _))
       have hw4 : L ^ 0 = (1 : ℕ) := by
-        (subst hc1)
-        ring1
-      (subst hc1)
-      first | linarith [(show (h : ℚ) ≤ (h : ℚ) * (L : ℚ) by exact_mod_cast h_1)] 
+        ((subst hc1))
+        simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
+      exact_mod_cast (by linear_combination (((L : ℕ) : ℚ)) * (by exact_mod_cast hc1 : (g : ℚ) = (0 : ℚ)) + (by exact_mod_cast hw3 : (L : ℚ) ^ 0 ≤ (L : ℚ) ^ h) + (-(((L : ℚ) ^ h))) * (by exact_mod_cast hc1 : (g : ℚ) = (0 : ℚ)) : (1 : ℚ) + (g : ℚ) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h)
   · have hn1 : (1 : ℕ) ≤ g := (Nat.one_le_iff_ne_zero.mpr hc1)
     rcases em (h = (0 : ℕ)) with hc3 | hc3
-    · (subst hc3)
-      first | linarith 
+    · have hw5 : L ^ h = (1 : ℕ) := by
+        simp only [hc3] <;> ring1
+      exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_2 : (g : ℚ) ≤ (g : ℚ) * (h : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ)) + ((((L : ℕ) : ℚ)) * (((g : ℕ) : ℚ))) * (by exact_mod_cast hc3 : (h : ℚ) = (0 : ℚ)) + (-(1 : ℚ) - (((g : ℕ) : ℚ))) * (by exact_mod_cast hw5 : (L : ℚ) ^ h = (1 : ℚ)) + ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((g : ℕ) : ℚ)) : (1 : ℚ) + (g : ℚ) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h)
     · have hn3 : (1 : ℕ) ≤ h := (Nat.one_le_iff_ne_zero.mpr hc3)
-      have hw5 : (1 : ℕ) ≤ h := by
+      have hw6 : (1 : ℕ) ≤ h := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hn3 : (1 : ℚ) ≤ (h : ℚ)) : (1 : ℚ) ≤ (h : ℚ))
-      have hw6 : (1 : ℕ) ≤ L := by
-        first | nlinarith [(show (h : ℚ) ≤ (h : ℚ) * (L : ℚ) by exact_mod_cast h_1), (show (g : ℚ) ≤ (g : ℚ) * (h : ℚ) by exact_mod_cast h_2)] 
-      have hw7 : L ^ 1 ≤ L ^ h := by
-        first | (exact (pow_le_pow_right₀ (by exact_mod_cast hw6) (by exact_mod_cast hn3))) 
-      have hw8 : L ^ 1 = L := by
-        ring1
-      have hw9 : ((1 : ℕ) + g) * L ≤ ((1 : ℕ) + g) * L ^ h := by
-        gcongr
-        all_goals first | linarith [(show (h : ℚ) ≤ (h : ℚ) * (L : ℚ) by exact_mod_cast h_1), (show (g : ℚ) ≤ (g : ℚ) * (h : ℚ) by exact_mod_cast h_2)] 
-      exact_mod_cast (by linear_combination (by exact_mod_cast hw6 : (1 : ℚ) ≤ (L : ℚ)) + (by exact_mod_cast hw9 : ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h) : (1 : ℚ) + (g : ℚ) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h)
+      have hw7 : (1 : ℕ) ≤ L := by
+        exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_1 : (h : ℚ) ≤ (h : ℚ) * (L : ℚ)) (div_nonneg (by norm_num : (0 : ℚ) ≤ 1) ((Nat.cast_pos.2 (Nat.lt_of_lt_of_le Nat.zero_lt_one (by exact_mod_cast hn3))) : (0 : ℚ) < ((h : ℕ) : ℚ)).le) + ((L : ℚ) - (1 : ℚ)) * mul_inv_cancel₀ (ne_of_gt (show (0 : ℚ) < (h : ℚ) from (Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one hn3)))) : (1 : ℚ) ≤ (L : ℚ))
+      have hw8 : L ^ 1 ≤ L ^ h := by
+        exact (pow_le_pow_right₀ (by exact_mod_cast hw7) (by exact_mod_cast hn3))
+      have hw9 : L ^ 1 = L := by
+        simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
+      have hw10 : ((1 : ℕ) + g) * L ≤ ((1 : ℕ) + g) * L ^ h := by
+        exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast hw8 : (L : ℚ) ^ 1 ≤ (L : ℚ) ^ h) (add_nonneg (by norm_num : (0 : ℚ) ≤ 1) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((g : ℕ) : ℚ))) : ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h)
+      exact_mod_cast (by linear_combination (by exact_mod_cast hw7 : (1 : ℚ) ≤ (L : ℚ)) + (by exact_mod_cast hw10 : ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h) : (1 : ℚ) + (g : ℚ) * (L : ℚ) ≤ ((1 : ℚ) + (g : ℚ)) * (L : ℚ) ^ h)
 
 /-- The statement of lem:count(core gapPower), modules/root/root.qpp:99: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_gapPower.statement : Prop :=
@@ -2447,12 +2475,12 @@ theorem lem_count_core_gapPower : lem_count_core_gapPower.statement := by
     intro alpha
     have h_1_alpha := h_1 alpha
     have h_2_alpha := h_2 alpha
-    first | exact lem_count_core_gapTerm (gamma alpha) (h alpha) L (by first | exact_mod_cast h_1_alpha ) (by first | exact_mod_cast h_2_alpha ) 
+    exact (lem_count_core_gapTerm (gamma alpha) (h alpha) L (by (exact_mod_cast h_1_alpha)) (by (exact_mod_cast h_2_alpha)))
   have hw2 : (∏ alpha : Fin n, L ^ h alpha) = L ^ (∑ alpha : Fin n, h alpha) := by
     conv_lhs => rw [Finset.prod_pow_eq_pow_sum]
     all_goals (push_cast; all_goals ring1)
   have hw3 : (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) ≤ (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha) * L ^ h alpha) := by
-    refine Finset.prod_le_prod₀ (fun alpha _ => by first | exact (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) ) (fun alpha alpha_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun alpha _ => by (exact (add_nonneg (by norm_num) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))) (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
     have h_2_alpha := h_2 alpha
     have hw1_alpha := hw1 alpha
@@ -2461,7 +2489,7 @@ theorem lem_count_core_gapPower : lem_count_core_gapPower.statement := by
     conv_rhs => rw [← Finset.prod_mul_distrib]
     all_goals (push_cast; all_goals ring1)
   have hw5 : (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) * (∏ alpha : Fin n, L ^ h alpha) ≤ (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) * L ^ (∑ alpha : Fin n, h alpha) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2.le) (Nat.zero_le _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hw2.le) (Nat.zero_le _))
   exact (Trans.trans (Trans.trans hw3 hw4) hw5)
 
 /-- The statement of lem:count(core gapScale), modules/root/root.qpp:100: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -2471,7 +2499,7 @@ def lem_count_core_gapScale.statement : Prop :=
 /-- [qpp:lem:count] (core gapScale) (generated) modules/root/root.qpp:192 -/
 theorem lem_count_core_gapScale : lem_count_core_gapScale.statement := by
   intro a X Y h_1 h_2
-  first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_2) (by exact_mod_cast h_1))) 
+  exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_2) (by exact_mod_cast h_1))
 
 /-- The statement of lem:count(core upperPower), modules/root/root.qpp:101: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_upperPower.statement : Prop :=
@@ -2483,16 +2511,16 @@ theorem lem_count_core_upperPower : lem_count_core_upperPower.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have hw1 : (K : ℚ) / (2 : ℚ) ^ kappa * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) ≤ (K : ℚ) / (2 : ℚ) ^ kappa * (((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha)) := by
     have side_1 : (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) ≤ (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) * L ^ (∑ alpha : Fin n, h alpha) := by
-      exact (lem_count_core_gapPower n L gamma h (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_12 ))
-    first | (exact_mod_cast lem_count_core_gapScale ((K : ℚ) / (2 : ℚ) ^ kappa) (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) * L ^ (∑ alpha : Fin n, h alpha)) (by first | exact (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)) ) side_1) 
+      exact (lem_count_core_gapPower n L gamma h (by (exact_mod_cast h_10)) (by (exact_mod_cast h_12)))
+    have h_ref := lem_count_core_gapScale ((K : ℚ) / (2 : ℚ) ^ kappa) (∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) * L ^ (∑ alpha : Fin n, h alpha)) (by (exact (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)))) side_1; push_cast at h_ref ⊢; linear_combination h_ref
   have hw2 : (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) / (2 : ℚ) ^ kappa := by
-    exact (lem_count_core_upper n k L kappa O K Pr pi mu zeta M gamma c b lambda (by first | exact_mod_cast h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_11 ))
+    exact (lem_count_core_upper n k L kappa O K Pr pi mu zeta M gamma c b lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_11)))
   have hw3 : (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) / (2 : ℚ) ^ kappa = (K : ℚ) / (2 : ℚ) ^ kappa * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) := by
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (K : ℚ) / (2 : ℚ) ^ kappa * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha * L)) : ℚ) ≤ (K : ℚ) / (2 : ℚ) ^ kappa * (((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha)) := by
-    first | (exact_mod_cast hw1) 
+    exact_mod_cast hw1
   have hw5 : (K : ℚ) / (2 : ℚ) ^ kappa * (((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha)) = (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + gamma alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) / (2 : ℚ) ^ kappa := by
-    first | (linear_combination) 
+    linear_combination
   exact (Trans.trans (Trans.trans (Trans.trans hw2 hw3) hw4) hw5)
 
 /-- The statement of lem:count(core mixTie), modules/root/root.qpp:103: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -2519,31 +2547,31 @@ theorem lem_count_core_mixTie : lem_count_core_mixTie.statement := by
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
     have hw2 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_6_alpha iota) 
+      exact h_6_alpha iota
     linear_combination ((((Pr.N iota i) : ℕ) : ℚ)) * hw2
   have hw3 : (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.P iota i : ℚ)) = (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.P iota i : ℚ)) := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
     have hw4 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_6_alpha iota) 
+      exact h_6_alpha iota
     linear_combination ((((Pr.P iota i) : ℕ) : ℚ)) * hw4
   have hw5 : M alpha = A alpha + B alpha := by
-    first | (exact h_5_alpha) 
+    exact h_5_alpha
   have hw6 : (c i : ℚ) * (M alpha : ℚ) / (1 : ℚ) = (c i : ℚ) * ((A alpha : ℚ) + (B alpha : ℚ)) / (1 : ℚ) := by
-    first | (have h_cast := lem_count_core_rationalScale (c i : ℚ) (M alpha) (A alpha + B alpha) (by first | exact (Nat.cast_nonneg _) ) (by first | exact_mod_cast h_5_alpha ); push_cast at h_cast ⊢; linarith) 
+    have h_ref := lem_count_core_rationalScale (c i : ℚ) (M alpha) (A alpha + B alpha) (by (exact (Nat.cast_nonneg _))) (by (exact_mod_cast h_5_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw7 : (0 : ℚ) ≤ (c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.N iota i : ℚ)) := by
-    first | (exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+    exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
   have hw8 : (0 : ℚ) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (Pr.P iota i : ℚ)) := by
     linear_combination (h_3_2 i) + hw7
   have hw9 : (0 : ℚ) ≤ (c i : ℚ) + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.N iota i : ℚ)) := by
-    first | (exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+    exact (add_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
   have hw10 : (0 : ℚ) ≤ (∑ iota : Fin k, (rho iota : ℚ) * (Pr.P iota i : ℚ)) := by
     linear_combination (h_4_2 i) + hw9
   have hw11 : (A alpha : ℚ) * ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.N iota i : ℚ))) = (A alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.P iota i : ℚ)) := by
-    first | exact lem_count_core_naturalScale (A alpha) ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.N iota i : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (Pr.P iota i : ℚ)) (by first | exact_mod_cast hw7 ) (by first | exact_mod_cast hw8 ) (by first | exact_mod_cast h_3_2_i ) 
+    have h_ref := lem_count_core_naturalScale (A alpha) ((c i : ℚ) + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.N iota i : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (Pr.P iota i : ℚ)) (by (exact_mod_cast hw7)) (by (exact_mod_cast hw8)) (by (exact_mod_cast h_3_2_i)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw12 : (B alpha : ℚ) * ((c i : ℚ) + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.N iota i : ℚ))) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.P iota i : ℚ)) := by
-    first | exact lem_count_core_naturalScale (B alpha) ((c i : ℚ) + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.N iota i : ℚ))) (∑ iota : Fin k, (rho iota : ℚ) * (Pr.P iota i : ℚ)) (by first | exact_mod_cast hw9 ) (by first | exact_mod_cast hw10 ) (by first | exact_mod_cast h_4_2_i ) 
+    have h_ref := lem_count_core_naturalScale (B alpha) ((c i : ℚ) + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.N iota i : ℚ))) (∑ iota : Fin k, (rho iota : ℚ) * (Pr.P iota i : ℚ)) (by (exact_mod_cast hw9)) (by (exact_mod_cast hw10)) (by (exact_mod_cast h_4_2_i)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw13 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.N iota i : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.N iota i : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.N iota i : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
@@ -2555,13 +2583,13 @@ theorem lem_count_core_mixTie : lem_count_core_mixTie.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
-    first | (linear_combination) 
+    linear_combination
   have hw15 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.N iota i : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.N iota i : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
-    first | (linear_combination) 
+    linear_combination
   have hw16 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.P iota i : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.P iota i : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.P iota i : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
@@ -2573,14 +2601,14 @@ theorem lem_count_core_mixTie : lem_count_core_mixTie.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
-    first | (linear_combination) 
+    linear_combination
   have hw18 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.P iota i : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.P iota i : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_6_alpha_iota := h_6_alpha iota
     have h_6_i_iota := h_6_i iota
-    first | (linear_combination) 
-  first | linarith 
+    linear_combination
+  linear_combination hw1 + hw6 + hw11 + hw12 + hw13 + hw14 + hw15 + (-(1 : ℚ)) * hw3 + (-(1 : ℚ)) * hw16 + (-(1 : ℚ)) * hw17 + (-(1 : ℚ)) * hw18
 
 /-- The statement of lem:count(core mixOp), modules/root/root.qpp:104: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_mixOp.statement : Prop :=
@@ -2596,7 +2624,7 @@ theorem lem_count_core_mixOp : lem_count_core_mixOp.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
     have hw2 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_2_alpha iota) 
+      exact h_2_alpha iota
     linear_combination ((((Pr.op iota) : ℕ) : ℚ)) * hw2
   have hw3 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.op iota : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.op iota : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.op iota : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
@@ -2607,17 +2635,17 @@ theorem lem_count_core_mixOp : lem_count_core_mixOp.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw5 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.op iota : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw6 : (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.om iota : ℚ)) = (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.om iota : ℚ)) := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
     have hw7 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_2_alpha iota) 
+      exact h_2_alpha iota
     linear_combination ((((Pr.om iota) : ℕ) : ℚ)) * hw7
   have hw8 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.om iota : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.om iota : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.om iota : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
@@ -2628,15 +2656,15 @@ theorem lem_count_core_mixOp : lem_count_core_mixOp.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw10 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.om iota : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.om iota : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_2_alpha_iota := h_2_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw11 : (A alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (A alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.om iota : ℚ)) + (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.om iota : ℚ)) := by
-    first | (exact h_1_alpha) 
-  first | linarith 
+    exact h_1_alpha
+  linear_combination h_1_alpha + hw1 + hw3 + hw4 + hw5 + (-(1 : ℚ)) * hw6 + (-(1 : ℚ)) * hw8 + (-(1 : ℚ)) * hw9 + (-(1 : ℚ)) * hw10
 
 /-- The statement of lem:count(core netOffset), modules/root/root.qpp:105: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_netOffset.statement : Prop :=
@@ -2647,7 +2675,7 @@ theorem lem_count_core_netOffset : lem_count_core_netOffset.statement := by
   intro n k O Pr pi h_1
   have hw1 : (0 : ℚ) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
     refine Finset.sum_nonneg (fun iota iota_mem => ?_)
-    first | (exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))) 
+    exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))
   linear_combination h_1 + hw1
 
 /-- The statement of lem:count(core netOffsets), modules/root/root.qpp:106: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -2660,13 +2688,13 @@ theorem lem_count_core_netOffsets : lem_count_core_netOffsets.statement := by
   intro alpha
   have h_1_alpha := h_1 alpha
   have hw1 : (A alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) := by
-    first | (exact h_1_alpha) 
+    exact h_1_alpha
   have hw2 : (0 : ℚ) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
     refine Finset.sum_nonneg (fun iota iota_mem => ?_)
-    first | (exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))) 
+    exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))
   have hw3 : (0 : ℚ) ≤ (∑ iota : Fin k, (rho iota : ℚ) * (Pr.om iota : ℚ)) := by
     refine Finset.sum_nonneg (fun iota iota_mem => ?_)
-    first | (exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))) 
+    exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))
   linear_combination hw1 + mul_le_mul_of_nonneg_left hw2 ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((A alpha) : ℕ) : ℚ)) + mul_le_mul_of_nonneg_left hw3 ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((B alpha) : ℕ) : ℚ))
 
 /-- The statement of lem:count(core mixGap), modules/root/root.qpp:107: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -2688,36 +2716,36 @@ theorem lem_count_core_mixGap : lem_count_core_mixGap.statement := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
     have hw2 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_8_alpha iota) 
+      exact h_8_alpha iota
     linear_combination ((((Pr.epsP iota) : ℕ) : ℚ)) * hw2
   have hw3 : (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.epsM iota : ℚ)) = (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.epsM iota : ℚ)) := by
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
     have hw4 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact h_8_alpha iota) 
+      exact h_8_alpha iota
     linear_combination ((((Pr.epsM iota) : ℕ) : ℚ)) * hw4
   have hw5 : M alpha = A alpha + B alpha := by
-    first | (exact h_6_alpha) 
+    exact h_6_alpha
   have hw6 : lambda * (M alpha : ℚ) = lambda * ((A alpha : ℚ) + (B alpha : ℚ)) := by
-    first | (exact_mod_cast lem_count_core_rationalScale lambda (M alpha) (A alpha + B alpha) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_6_alpha )) 
+    have h_ref := lem_count_core_rationalScale lambda (M alpha) (A alpha + B alpha) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_6_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw7 : G alpha = B alpha * g := by
-    first | (exact h_7_alpha) 
+    exact h_7_alpha
   have hw8 : (G alpha : ℚ) / (1 : ℚ) = (B alpha : ℚ) * (g : ℚ) / (1 : ℚ) := by
-    first | (have h_cast := lem_count_core_rationalScale (1 : ℚ) (G alpha) (B alpha * g) (by first | exact (by norm_num) ) (by first | exact_mod_cast h_7_alpha ); push_cast at h_cast ⊢; linarith) 
+    have h_ref := lem_count_core_rationalScale (1 : ℚ) (G alpha) (B alpha * g) (by (exact (by norm_num))) (by (exact_mod_cast h_7_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw9 : (0 : ℚ) ≤ lambda + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsP iota : ℚ)) := by
-    first | (exact (add_nonneg (by exact_mod_cast h_1) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+    exact (add_nonneg (by exact_mod_cast h_1) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
   have hw10 : (0 : ℚ) ≤ (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsM iota : ℚ)) := by
-    first | (exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))) 
+    exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))
   have hw11 : (0 : ℚ) ≤ lambda2 + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsP iota : ℚ)) := by
-    first | (exact (add_nonneg (by exact_mod_cast h_2) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+    exact (add_nonneg (by exact_mod_cast h_2) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
   have hw12 : (0 : ℚ) ≤ (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsM iota : ℚ)) := by
-    first | (exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))) 
+    exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))
   have hw13 : (A alpha : ℚ) * (lambda + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsP iota : ℚ))) = (A alpha : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsM iota : ℚ)) := by
-    first | exact lem_count_core_naturalScale (A alpha) (lambda + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsP iota : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsM iota : ℚ)) (by first | exact_mod_cast hw9 ) (by first | exact_mod_cast hw10 ) (by first | exact_mod_cast h_3_3 ) 
+    have h_ref := lem_count_core_naturalScale (A alpha) (lambda + (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsP iota : ℚ))) (∑ iota : Fin k, (pi iota : ℚ) * (Pr.epsM iota : ℚ)) (by (exact_mod_cast hw9)) (by (exact_mod_cast hw10)) (by (exact_mod_cast h_3_3)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw14 : (B alpha : ℚ) * (lambda2 + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsP iota : ℚ))) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsM iota : ℚ)) := by
-    first | exact lem_count_core_naturalScale (B alpha) (lambda2 + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsP iota : ℚ))) (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsM iota : ℚ)) (by first | exact_mod_cast hw11 ) (by first | exact_mod_cast hw12 ) (by first | exact_mod_cast h_4_3 ) 
+    have h_ref := lem_count_core_naturalScale (B alpha) (lambda2 + (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsP iota : ℚ))) (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsM iota : ℚ)) (by (exact_mod_cast hw11)) (by (exact_mod_cast hw12)) (by (exact_mod_cast h_4_3)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw15 : (B alpha : ℚ) * lambda ≤ (B alpha : ℚ) * (lambda2 + (g : ℚ)) := by
-    first | (exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (Nat.cast_nonneg _))) 
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast h_5) (Nat.cast_nonneg _))
   have hw16 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.epsP iota : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.epsP iota : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.epsP iota : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
@@ -2727,12 +2755,12 @@ theorem lem_count_core_mixGap : lem_count_core_mixGap.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw18 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.epsP iota : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsP iota : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw19 : (∑ iota : Fin k, ((A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ)) * (Pr.epsM iota : ℚ)) = (∑ iota : Fin k, (A alpha : ℚ) * (pi iota : ℚ) * (Pr.epsM iota : ℚ)) + (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.epsM iota : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
@@ -2742,13 +2770,13 @@ theorem lem_count_core_mixGap : lem_count_core_mixGap.statement := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
-    first | (linear_combination) 
+    linear_combination
   have hw21 : (∑ iota : Fin k, (B alpha : ℚ) * (rho iota : ℚ) * (Pr.epsM iota : ℚ)) = (B alpha : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.epsM iota : ℚ)) := by
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun iota iota_mem => ?_)
     have h_8_alpha_iota := h_8_alpha iota
-    first | (linear_combination) 
-  first | linarith 
+    linear_combination
+  linear_combination hw1 + hw6 + hw13 + hw14 + hw15 + hw16 + hw17 + hw18 + (-(1 : ℚ)) * (by exact_mod_cast h_7_alpha : (G alpha : ℚ) = (B alpha : ℚ) * (g : ℚ)) + (-(1 : ℚ)) * hw3 + (-(1 : ℚ)) * hw19 + (-(1 : ℚ)) * hw20 + (-(1 : ℚ)) * hw21
 
 /-- The statement of lem:count(core mixture), modules/root/root.qpp:108: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_mixture.statement : Prop :=
@@ -2761,7 +2789,7 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
   have h_4_1 := h_4.h1; have h_4_2 := h_4.h2; have h_4_3 := h_4.h3
   have hw1 : ∃ M : Exponent n, ∀ (alpha : Fin n), M alpha = A alpha + B alpha := by
     refine ⟨(fun alpha => (A alpha + B alpha)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_7_alpha := h_7 alpha
     have h_8_alpha := h_8 alpha
@@ -2769,11 +2797,11 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have h_13_alpha := h_13 alpha
     have h_3_2_alpha := h_3_2 alpha
     have h_4_2_alpha := h_4_2 alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨M, hx⟩ := hw1
   have hw2 : ∃ G : Exponent n, ∀ (alpha : Fin n), G alpha = B alpha * g := by
     refine ⟨(fun alpha => (B alpha * g)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_7_alpha := h_7 alpha
     have h_8_alpha := h_8 alpha
@@ -2782,7 +2810,7 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have h_3_2_alpha := h_3_2 alpha
     have h_4_2_alpha := h_4_2 alpha
     have hx_alpha := hx alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨G, hx_2⟩ := hw2
   have hw3 : (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) = (∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) := by
     refine Finset.prod_congr rfl (fun alpha alpha_mem => ?_)
@@ -2791,25 +2819,25 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have h_12_alpha := h_12 alpha
     have h_13_alpha := h_13 alpha
     have hw4 : M alpha = A alpha + B alpha := by
-      first | (exact hx alpha) 
+      exact hx alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast hw4 : (M alpha : ℚ) = (A alpha : ℚ) + (B alpha : ℚ)) : (M alpha : ℚ) + (O : ℚ) + (1 : ℚ) = (A alpha : ℚ) + (B alpha : ℚ) + (O : ℚ) + (1 : ℚ))
   have hw5 : (2 : ℕ) ^ O * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) * (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) = (2 : ℕ) ^ O * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) * (∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) := by
-    first | exact lem_count_core_scale ((2 : ℕ) ^ O * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ))) (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) (∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) (by first | exact_mod_cast hw3 ) 
-  have hw5_q1 : (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) = (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) := by first | (have h_nc := congrArg (fun x : ℕ => (x : ℚ)) hw5; push_cast at h_nc; first | exact h_nc ) 
+    exact (lem_count_core_scale ((2 : ℕ) ^ O * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ))) (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) (∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) (by (exact_mod_cast hw3)))
+  have hw5_q1 : (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) = (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) := by have h_nc := congrArg (fun x : ℕ => (x : ℚ)) hw5; push_cast at h_nc; exact h_nc
   have hw6 : (∏ alpha : Fin n, ((1 : ℕ) + G alpha)) ≤ (∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) := by
-    refine Finset.prod_le_prod₀ (fun alpha _ => by first | exact (add_nonneg (by norm_num) (Nat.cast_nonneg _)) ) (fun alpha alpha_mem => ?_)
+    refine Finset.prod_le_prod₀ (fun alpha _ => by (exact (add_nonneg (by norm_num) (Nat.cast_nonneg _)))) (fun alpha alpha_mem => ?_)
     have h_7_alpha := h_7 alpha
     have h_8_alpha := h_8 alpha
     have h_12_alpha := h_12 alpha
     have h_13_alpha := h_13 alpha
     have hw7 : G alpha = B alpha * g := by
-      first | (exact hx_2 alpha) 
+      exact hx_2 alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast hw7 : (G alpha : ℚ) = (B alpha : ℚ) * (g : ℚ)) : (1 : ℚ) + (G alpha : ℚ) ≤ (1 : ℚ) + (B alpha : ℚ) * (g : ℚ))
   have hw8 : (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) ≤ (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) : ℚ) := by
-    first | (exact_mod_cast lem_count_core_gapScale ((K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha)) (∏ alpha : Fin n, ((1 : ℕ) + G alpha)) (∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) (by first | exact (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)) (pow_nonneg (Nat.cast_nonneg _) _)) ) (by first | exact_mod_cast hw6 )) 
+    have h_ref := lem_count_core_gapScale ((K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha)) (∏ alpha : Fin n, ((1 : ℕ) + G alpha)) (∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) (by (exact (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)) (pow_nonneg (Nat.cast_nonneg _) _)))) (by (exact_mod_cast hw6)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw9 : ∃ mu : Forms n k, ∀ (alpha : Fin n), ∀ (iota : Fin k), (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-    refine ⟨(fun alpha iota => ⟨(A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ), by first | exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _)) (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _))) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun alpha iota => ⟨(A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ), by (exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _)) (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _))))⟩), ?_⟩
+    beta_reduce
     intro alpha
     have h_7_alpha := h_7 alpha
     have h_8_alpha := h_8 alpha
@@ -2821,7 +2849,7 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have hx_2_alpha := hx_2 alpha
     intro iota
     have h_8_alpha_iota := h_8_alpha iota
-    first | (norm_num; done) 
+    rfl
   obtain ⟨mu, hx_3⟩ := hw9
   have hw10 : ∀ (alpha : Fin n), ∀ (iota : Fin k), (zeta alpha iota : ℚ) ≤ (mu alpha iota : ℚ) := by
     intro alpha
@@ -2838,22 +2866,63 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have h_8_alpha_iota := h_8_alpha iota
     have hx_3_alpha_iota := hx_3_alpha iota
     have hw11 : (mu alpha iota : ℚ) = (A alpha : ℚ) * (pi iota : ℚ) + (B alpha : ℚ) * (rho iota : ℚ) := by
-      first | (exact hx_3_alpha_iota) 
-    first | linarith [(show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_10; push_cast at h_nc; first | exact h_nc ) ), (show ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) = ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) by exact_mod_cast hw3), (show (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) = (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) by first | (have h_nc := congrArg (fun x : ℕ => (x : ℚ)) hw5; push_cast at h_nc; first | exact h_nc ) ), (show ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) ≤ ((∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) : ℚ) by exact_mod_cast hw6)] 
+      exact hx_3_alpha_iota
+    linear_combination h_8_alpha_iota + (-(1 : ℚ)) * hx_3_alpha_iota
   have hw12 : ∀ (alpha : Fin n), ∀ (i : Fin n), (M alpha : ℚ) * (c i : ℚ) + (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.N iota i : ℚ)) = (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.P iota i : ℚ)) := by
-    first
-      | (first | exact lem_count_core_mixTie n k Pr pi rho mu c A B M lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact h_3 ) (by first | exact h_4 ) (by first | exact_mod_cast hx ) (by first | exact_mod_cast hx_3 ) )
-      
+    intro alpha
+    have h_7_alpha := h_7 alpha
+    have h_8_alpha := h_8 alpha
+    have h_12_alpha := h_12 alpha
+    have h_13_alpha := h_13 alpha
+    have hw10_alpha := hw10 alpha
+    have h_3_2_alpha := h_3_2 alpha
+    have h_4_2_alpha := h_4_2 alpha
+    have hx_alpha := hx alpha
+    have hx_2_alpha := hx_2 alpha
+    have hx_3_alpha := hx_3 alpha
+    intro i
+    have h_7_i := h_7 i
+    have h_8_i := h_8 i
+    have h_12_i := h_12 i
+    have h_13_i := h_13 i
+    have hw10_i := hw10 i
+    have h_3_2_i := h_3_2 i
+    have h_4_2_i := h_4_2 i
+    have hx_i := hx i
+    have hx_2_i := hx_2 i
+    have hx_3_i := hx_3 i
+    exact (lem_count_core_mixTie n k Pr pi rho mu c A B M lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast hx)) (by (exact_mod_cast hx_3))) alpha i
   have hw13 : ∀ (alpha : Fin n), (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.om iota : ℚ)) := by
-    first
-      | (first | exact lem_count_core_mixOp n k O Pr pi rho mu A B (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast hx_3 ) )
-      
+    intro alpha
+    have h_7_alpha := h_7 alpha
+    have h_8_alpha := h_8 alpha
+    have h_12_alpha := h_12 alpha
+    have h_13_alpha := h_13 alpha
+    have hw10_alpha := hw10 alpha
+    have hw12_alpha := hw12 alpha
+    have h_3_2_alpha := h_3_2 alpha
+    have h_4_2_alpha := h_4_2 alpha
+    have hx_alpha := hx alpha
+    have hx_2_alpha := hx_2 alpha
+    have hx_3_alpha := hx_3 alpha
+    exact (lem_count_core_mixOp n k O Pr pi rho mu A B (by (exact_mod_cast h_7)) (by (exact_mod_cast hx_3))) alpha
   have hw14 : ∀ (alpha : Fin n), (M alpha : ℚ) * lambda + (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.epsP iota : ℚ)) ≤ (∑ iota : Fin k, (mu alpha iota : ℚ) * (Pr.epsM iota : ℚ)) + (G alpha : ℚ) := by
-    first
-      | (first | exact lem_count_core_mixGap n k g Pr pi rho mu c A B M G lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact h_3 ) (by first | exact h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hx ) (by first | exact_mod_cast hx_2 ) (by first | exact_mod_cast hx_3 ) )
-      
+    intro alpha
+    have h_7_alpha := h_7 alpha
+    have h_8_alpha := h_8 alpha
+    have h_12_alpha := h_12 alpha
+    have h_13_alpha := h_13 alpha
+    have hw10_alpha := hw10 alpha
+    have hw12_alpha := hw12 alpha
+    have hw13_alpha := hw13 alpha
+    have h_3_2_alpha := h_3_2 alpha
+    have h_4_2_alpha := h_4_2 alpha
+    have hx_alpha := hx alpha
+    have hx_2_alpha := hx_2 alpha
+    have hx_3_alpha := hx_3 alpha
+    exact (lem_count_core_mixGap n k g Pr pi rho mu c A B M G lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast hx)) (by (exact_mod_cast hx_2)) (by (exact_mod_cast hx_3))) alpha
   have hw15 : (2 : ℕ) ^ O * (∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) ≤ K := by
-    first | linarith [(show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_10; push_cast at h_nc; first | exact h_nc ) )] 
+    exact (Nat.cast_le (α := ℚ)).mp (by push_cast; linear_combination (by have h_nc := (Nat.cast_le (α := ℚ)).mpr h_10; push_cast at h_nc; exact h_nc : (2 : ℚ) ^ O * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ)) + (by have h_nc := congrArg (fun x : ℕ => (x : ℚ)) hw5; push_cast at h_nc; exact h_nc : (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (M alpha + O + (1 : ℕ))) : ℚ) = (2 : ℚ) ^ O * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ)))
   have hw16 : ∀ (alpha : Fin n), G alpha ≤ G alpha * h alpha := by
     intro alpha
     have h_7_alpha := h_7 alpha
@@ -2870,21 +2939,21 @@ theorem lem_count_core_mixture : lem_count_core_mixture.statement := by
     have hx_2_alpha := hx_2 alpha
     have hx_3_alpha := hx_3 alpha
     have hw17 : G alpha = B alpha * g := by
-      first | (exact hx_2_alpha) 
+      exact hx_2_alpha
     have hw18 : h alpha * G alpha = h alpha * (B alpha * g) := by
-      first | exact lem_count_core_scale (h alpha) (G alpha) (B alpha * g) (by first | exact_mod_cast hx_2_alpha ) 
+      exact (lem_count_core_scale (h alpha) (G alpha) (B alpha * g) (by (exact_mod_cast hx_2_alpha)))
     have hw18_q1 : (h alpha : ℚ) * (G alpha : ℚ) = (h alpha : ℚ) * ((B alpha : ℚ) * (g : ℚ)) := by exact_mod_cast hw18
     have hw19 : B alpha * g ≤ B alpha * g * h alpha := by
-      first | (exact h_12_alpha) 
-    first | linarith [(show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (A alpha + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_10; push_cast at h_nc; first | exact h_nc ) )] 
+      exact h_12_alpha
+    exact_mod_cast (by linear_combination (by exact_mod_cast h_12_alpha : (B alpha : ℚ) * (g : ℚ) ≤ (B alpha : ℚ) * (g : ℚ) * (h alpha : ℚ)) + (by exact_mod_cast hx_2_alpha : (G alpha : ℚ) = (B alpha : ℚ) * (g : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw18 : (h alpha : ℚ) * (G alpha : ℚ) = (h alpha : ℚ) * ((B alpha : ℚ) * (g : ℚ))) : (G alpha : ℚ) ≤ (G alpha : ℚ) * (h alpha : ℚ))
   have hw20 : (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) / (2 : ℚ) ^ kappa := by
-    exact (lem_count_core_upperPower n k L kappa O K Pr pi mu zeta M G c b h lambda (by first | exact_mod_cast h_1 ) (by first | exact h_3 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast hw10 ) (by first | exact_mod_cast hw12 ) (by first | exact_mod_cast hw13 ) (by first | exact_mod_cast hw14 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast hw15 ) (by first | exact_mod_cast h_13 ) (by first | exact_mod_cast h_11 ) (by first | exact_mod_cast hw16 ))
+    exact (lem_count_core_upperPower n k L kappa O K Pr pi mu zeta M G c b h lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_6)) (by (exact_mod_cast hw10)) (by (exact_mod_cast hw12)) (by (exact_mod_cast hw13)) (by (exact_mod_cast hw14)) (by (exact_mod_cast h_9)) (by (exact_mod_cast hw15)) (by (exact_mod_cast h_13)) (by (exact_mod_cast h_11)) (by (exact_mod_cast hw16)))
   have hw21 : (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) / (2 : ℚ) ^ kappa = (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) := by
-    first | (linear_combination) 
+    linear_combination
   have hw22 : (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + G alpha)) : ℚ) ≤ (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) : ℚ) := by
-    first | (exact_mod_cast hw8) 
+    exact_mod_cast hw8
   have hw23 : (K : ℚ) / (2 : ℚ) ^ kappa * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) * ((∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) : ℚ) = (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + B alpha * g)) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, h alpha) / (2 : ℚ) ^ kappa := by
-    first | (linear_combination) 
+    linear_combination
   exact (Trans.trans (Trans.trans (Trans.trans hw20 hw21) hw22) hw23)
 
 /-- The statement of lem:count(core unitScale), modules/root/root.qpp:109: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -2897,8 +2966,8 @@ theorem lem_count_core_unitScale : lem_count_core_unitScale.statement := by
   have hw1 : (1 : ℚ) / p * p = (1 : ℚ) := by
     exact (div_mul_cancel₀ _ (ne_of_gt (by exact_mod_cast h_2)))
   have hw2 : (1 : ℚ) / p * p ≤ (x : ℚ) * p := by
-    first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_3) (by exact_mod_cast h_1))) 
-  first | linarith 
+    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h_3) (by exact_mod_cast h_1))
+  linear_combination hw2 + (-(1 : ℚ)) * hw1
 
 /-- The statement of lem:count(core units), modules/root/root.qpp:110: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_units.statement : Prop :=
@@ -2909,32 +2978,32 @@ theorem lem_count_core_units : lem_count_core_units.statement := by
   intro k pi rho
   have hw1 : (0 : ℚ) ≤ (∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) := by
     refine Finset.sum_nonneg (fun j j_mem => ?_)
-    first | (exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _))) 
+    exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _))
   have hw2 : (0 : ℚ) ≤ (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ)) := by
     refine Finset.sum_nonneg (fun j j_mem => ?_)
-    first | (exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _))) 
+    exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _))
   have hw3 : ∃ f : ℕ, ((f : ℚ) ≤ (∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) + (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ))) ∧ ((∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) + (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ)) < (f : ℚ) + (1 : ℚ)) := by
-    exact fact_floor_core.holds ((∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) + (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ))) (by first | exact (add_nonneg (by exact_mod_cast hw1) (by exact_mod_cast hw2)) )
+    exact fact_floor_core.holds ((∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) + (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ))) (by (exact (add_nonneg (by exact_mod_cast hw1) (by exact_mod_cast hw2))))
   obtain ⟨f, ⟨hx, hx_2⟩⟩ := hw3
   refine ⟨(f + (1 : ℕ)), ?_⟩
   intro iota
   refine ⟨?_, ?_⟩
   · intro hi1
     have hw4 : (1 : ℚ) / (pi iota : ℚ) ≤ (∑ j : Fin k, (1 : ℚ) / (pi j : ℚ)) := by
-      refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => (1 : ℚ) / (pi j : ℚ)) (fun j _ => by first | exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _)) ) (Finset.mem_univ iota))
-      (skip)
+      refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => (1 : ℚ) / (pi j : ℚ)) (fun j _ => by (exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _)))) (Finset.mem_univ iota))
+      ((dsimp (failIfUnchanged := false) only))
       exact le_refl _
     have hw5 : (1 : ℚ) / (pi iota : ℚ) ≤ (f : ℚ) + (1 : ℚ) := by
-      first | linarith 
-    first | exact lem_count_core_unitScale (pi iota : ℚ) (f + (1 : ℕ)) (by first | exact (by exact_mod_cast hi1.le) ) (by first | exact_mod_cast hi1 ) (by first | exact_mod_cast hw5 ) 
+      linear_combination hw4 + hx_2 + hw2
+    have h_ref := lem_count_core_unitScale (pi iota : ℚ) (f + (1 : ℕ)) (by (exact (by exact_mod_cast hi1.le))) (by (exact_mod_cast hi1)) (by (exact_mod_cast hw5)); push_cast at h_ref ⊢; linear_combination h_ref
   · intro hi2
     have hw6 : (1 : ℚ) / (rho iota : ℚ) ≤ (∑ j : Fin k, (1 : ℚ) / (rho j : ℚ)) := by
-      refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => (1 : ℚ) / (rho j : ℚ)) (fun j _ => by first | exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _)) ) (Finset.mem_univ iota))
-      (skip)
+      refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => (1 : ℚ) / (rho j : ℚ)) (fun j _ => by (exact (div_nonneg (by norm_num) (NNRat.coe_nonneg _)))) (Finset.mem_univ iota))
+      ((dsimp (failIfUnchanged := false) only))
       exact le_refl _
     have hw7 : (1 : ℚ) / (rho iota : ℚ) ≤ (f : ℚ) + (1 : ℚ) := by
-      first | linarith 
-    first | exact lem_count_core_unitScale (rho iota : ℚ) (f + (1 : ℕ)) (by first | exact (by exact_mod_cast hi2.le) ) (by first | exact_mod_cast hi2 ) (by first | exact_mod_cast hw7 ) 
+      linear_combination hw6 + hx_2 + hw1
+    have h_ref := lem_count_core_unitScale (rho iota : ℚ) (f + (1 : ℕ)) (by (exact (by exact_mod_cast hi2.le))) (by (exact_mod_cast hi2)) (by (exact_mod_cast hw7)); push_cast at h_ref ⊢; linear_combination h_ref
 
 /-- The statement of lem:count(core gauge), modules/root/root.qpp:111: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_gauge.statement : Prop :=
@@ -2954,10 +3023,10 @@ theorem lem_count_core_gauge : lem_count_core_gauge.statement := by
   have h_4_alpha_iota := h_4_alpha iota
   obtain ⟨hx, hx_2⟩ := id h_5_iota
   have hw1 : (0 : ℚ) ≤ (a : ℚ) * (pi iota : ℚ) + (h alpha : ℚ) * (a : ℚ) * (rho iota : ℚ) := by
-    first | (exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _)) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (NNRat.coe_nonneg _)))) 
+    exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _)) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (NNRat.coe_nonneg _)))
   have hw2 : zeta alpha iota ≤ (∑ j : Fin k, zeta alpha j) := by
-    refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => zeta alpha j) (fun j _ => by first | exact Nat.zero_le _ ) (Finset.mem_univ iota))
-    (skip)
+    refine le_trans ?_ (Finset.single_le_sum (f := fun (j : Fin k) => zeta alpha j) (fun j _ => by (exact Nat.zero_le _)) (Finset.mem_univ iota))
+    ((dsimp (failIfUnchanged := false) only))
     exact le_refl _
   rcases em (zeta alpha iota = (0 : ℕ)) with hc1 | hc1
   · linear_combination hw1 + (by exact_mod_cast hc1 : (zeta alpha iota : ℚ) = (0 : ℚ))
@@ -2966,26 +3035,28 @@ theorem lem_count_core_gauge : lem_count_core_gauge.statement := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hn1 : (1 : ℚ) ≤ (zeta alpha iota : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (0 : ℚ) < (zeta alpha iota : ℚ))
     rcases em (h alpha = (0 : ℕ)) with hc2 | hc2
     · have hw4 : (0 : ℚ) < (pi iota : ℚ) := by
-        (have hr := h_3 alpha iota ⟨hw3, hc2⟩)
-        (have hr_2 := hx hr)
-        first | (exact hr) 
+        ((have hr := h_3 alpha iota ⟨hw3, hc2⟩))
+        ((have hr_2 := hx hr))
+        exact hr
       have hw5 : (1 : ℚ) ≤ (a : ℚ) * (pi iota : ℚ) := by
-        (have hr := h_3 alpha iota ⟨hw3, hc2⟩)
-        (have hr_2 := hx hw4)
-        first | (exact hr_2) 
+        ((have hr := h_3 alpha iota ⟨hw3, hc2⟩))
+        ((have hr_2 := hx hw4))
+        exact hr_2
       linear_combination (by exact_mod_cast (h_1 alpha) : ((∑ iota : Fin k, zeta alpha iota) : ℚ) = (1 : ℚ)) + (by exact_mod_cast hw2 : (zeta alpha iota : ℚ) ≤ ((∑ j : Fin k, zeta alpha j) : ℚ)) + hw5 + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((h alpha) : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((a : ℕ) : ℚ))) ((NNRat.coe_nonneg _) : (0 : ℚ) ≤ (rho iota : ℚ)))
     · have hn2 : (1 : ℕ) ≤ h alpha := (Nat.one_le_iff_ne_zero.mpr hc2)
       have hw6 : h alpha = (1 : ℕ) := by
-        first | linarith 
+        apply le_antisymm
+        · exact_mod_cast (by linear_combination (by exact_mod_cast h_2_alpha : (h alpha : ℚ) ≤ (1 : ℚ)) : (h alpha : ℚ) ≤ (1 : ℚ))
+        · exact_mod_cast (by linear_combination (by exact_mod_cast hn2 : (1 : ℚ) ≤ (h alpha : ℚ)) : (1 : ℚ) ≤ (h alpha : ℚ))
       have hw7 : (0 : ℚ) < (rho iota : ℚ) := by
-        (have hr := h_4 alpha iota ⟨hw3, hw6⟩)
-        (have hr_2 := hx_2 hr)
-        first | (exact hr) 
+        ((have hr := h_4 alpha iota ⟨hw3, hw6⟩))
+        ((have hr_2 := hx_2 hr))
+        exact hr
       have hw8 : (1 : ℚ) ≤ (a : ℚ) * (rho iota : ℚ) := by
-        (have hr := h_4 alpha iota ⟨hw3, hw6⟩)
-        (have hr_2 := hx_2 hw7)
-        first | (exact hr_2) 
-      first | (((skip)) <;> ((skip)) <;> (first | nlinarith [(show ((∑ iota : Fin k, zeta alpha iota) : ℚ) = (1 : ℚ) by exact_mod_cast h_1_alpha), (show (zeta alpha iota : ℚ) ≤ ((∑ j : Fin k, zeta alpha j) : ℚ) by exact_mod_cast hw2), (show (h alpha : ℚ) ≤ (1 : ℚ) by exact_mod_cast h_2_alpha), (show (1 : ℚ) ≤ (zeta alpha iota : ℚ) by exact_mod_cast hn1), (show (0 : ℚ) < (zeta alpha iota : ℚ) by exact_mod_cast hw3), (show (1 : ℚ) ≤ (h alpha : ℚ) by exact_mod_cast hn2), (show (h alpha : ℚ) = (1 : ℚ) by exact_mod_cast hw6), (show (0 : ℚ) ≤ (pi iota : ℚ) from NNRat.coe_nonneg _), (show (0 : ℚ) ≤ (rho iota : ℚ) from NNRat.coe_nonneg _), (show (0 : ℚ) ≤ (a : ℚ) from Nat.cast_nonneg _)] )) 
+        ((have hr := h_4 alpha iota ⟨hw3, hw6⟩))
+        ((have hr_2 := hx_2 hw7))
+        exact hr_2
+      linear_combination (by exact_mod_cast (h_1 alpha) : ((∑ iota : Fin k, zeta alpha iota) : ℚ) = (1 : ℚ)) + (by exact_mod_cast hw2 : (zeta alpha iota : ℚ) ≤ ((∑ j : Fin k, zeta alpha j) : ℚ)) + hw8 + (-((((a : ℕ) : ℚ)) * ((rho iota : ℚ)))) * (by exact_mod_cast hw6 : (h alpha : ℚ) = (1 : ℚ)) + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((a : ℕ) : ℚ)) ((NNRat.coe_nonneg _) : (0 : ℚ) ≤ (pi iota : ℚ)))
 
 /-- The statement of lem:count(core ceil), modules/root/root.qpp:113: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_ceil.statement : Prop :=
@@ -2995,12 +3066,12 @@ def lem_count_core_ceil.statement : Prop :=
 theorem lem_count_core_ceil : lem_count_core_ceil.statement := by
   intro x y h_1 h_2
   have hw1 : ∃ f : ℕ, ((f : ℚ) ≤ x + y + (1 : ℚ)) ∧ (x + y + (1 : ℚ) < (f : ℚ) + (1 : ℚ)) := by
-    exact fact_floor_core.holds (x + y + (1 : ℚ)) (by first | exact (add_nonneg (add_nonneg (by exact_mod_cast h_1) (by exact_mod_cast h_2)) (by norm_num)) )
+    exact fact_floor_core.holds (x + y + (1 : ℚ)) (by (exact (add_nonneg (add_nonneg (by exact_mod_cast h_1) (by exact_mod_cast h_2)) (by norm_num))))
   obtain ⟨f, ⟨hx, hx_2⟩⟩ := hw1
   refine ⟨f, ?_⟩
   refine ⟨?_, ?_⟩
-  · first | linarith 
-  · first | linarith 
+  · linear_combination hx_2 + ((by exact_mod_cast h_2) : (0 : ℚ) ≤ y)
+  · linear_combination hx_2 + ((by exact_mod_cast h_1) : (0 : ℚ) ≤ x)
 
 /-- The statement of lem:count(core capped), modules/root/root.qpp:114: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_capped.statement : Prop :=
@@ -3010,7 +3081,7 @@ def lem_count_core_capped.statement : Prop :=
 theorem lem_count_core_capped : lem_count_core_capped.statement := by
   intro h a X h_1 h_2
   have hw1 : (h : ℚ) * ((a : ℚ) * X) ≤ (1 : ℚ) * ((a : ℚ) * X) := by
-    first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_2; push_cast at h ⊢; exact h) (mul_nonneg (Nat.cast_nonneg _) (by exact_mod_cast h_1)))) 
+    exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr h_2; push_cast at h ⊢; exact h) (mul_nonneg (Nat.cast_nonneg _) (by exact_mod_cast h_1)))
   linear_combination hw1
 
 /-- The statement of lem:count(core idem), modules/root/root.qpp:115: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -3024,7 +3095,9 @@ theorem lem_count_core_idem : lem_count_core_idem.statement := by
   · exact_mod_cast (by linear_combination (((X : ℕ) : ℚ)) * (by exact_mod_cast hc1 : (h : ℚ) = (0 : ℚ)) + (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((X : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((h : ℕ) : ℚ))) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((h : ℕ) : ℚ))) : (h : ℚ) * (X : ℚ) ≤ (h : ℚ) * (X : ℚ) * (h : ℚ))
   · have hn1 : (1 : ℕ) ≤ h := (Nat.one_le_iff_ne_zero.mpr hc1)
     have hw1 : h = (1 : ℕ) := by
-      first | linarith [(show (h : ℚ) ≤ (1 : ℚ) by exact_mod_cast h_1)] 
+      apply le_antisymm
+      · exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : (h : ℚ) ≤ (1 : ℚ)) : (h : ℚ) ≤ (1 : ℚ))
+      · exact_mod_cast (by linear_combination (by exact_mod_cast hn1 : (1 : ℚ) ≤ (h : ℚ)) : (1 : ℚ) ≤ (h : ℚ))
     exact_mod_cast (by linear_combination (-((((X : ℕ) : ℚ)) * (((h : ℕ) : ℚ)))) * (by exact_mod_cast hw1 : (h : ℚ) = (1 : ℚ)) : (h : ℚ) * (X : ℚ) ≤ (h : ℚ) * (X : ℚ) * (h : ℚ))
 
 /-- The statement of lem:count(core bound), modules/root/root.qpp:116: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -3046,7 +3119,7 @@ theorem lem_count_above : lem_count_above.statement := by
   intro kappa n k L O K g Pr pi rho zeta c b A B h lambda lambda2 h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12 h_13
   have h_3_1 := h_3.h1; have h_3_2 := h_3.h2; have h_3_3 := h_3.h3
   have h_4_1 := h_4.h1; have h_4_2 := h_4.h2; have h_4_3 := h_4.h3
-  exact (lem_count_core_mixture kappa n k L O K g Pr pi rho zeta c b A B h lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact h_3 ) (by first | exact h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast h_11 ) (by first | exact_mod_cast h_12 ) (by first | exact_mod_cast h_13 ))
+  exact (lem_count_core_mixture kappa n k L O K g Pr pi rho zeta c b A B h lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)) (by (exact_mod_cast h_10)) (by (exact_mod_cast h_11)) (by (exact_mod_cast h_12)) (by (exact_mod_cast h_13)))
 
 /-- The statement of lem:count(below), modules/root/root.qpp:120: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_below.statement : Prop :=
@@ -3058,20 +3131,20 @@ theorem lem_count_below : lem_count_below.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have hw1 : ∃ mb : Exponent r, ∀ (l : Fin r), mb l = m := by
     refine ⟨(fun l => m), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro l
     have h_5_l := h_5 l
     have h_6_l := h_6 l
-    first | (norm_num; done) 
+    rfl
   obtain ⟨mb, hx⟩ := hw1
   have hw2 : ∀ (l : Fin r), m ≤ mb l := by
     intro l
     have h_5_l := h_5 l
     have h_6_l := h_6 l
     have hx_l := hx l
-    (have hr := h_6_l mb)
+    ((have hr := h_6_l mb))
     have hw3 : mb l = m := by
-      first | (exact hx_l) 
+      exact hx_l
     exact_mod_cast (by linear_combination (-(1 : ℚ)) * (by exact_mod_cast hw3 : (mb l : ℚ) = (m : ℚ)) : (m : ℚ) ≤ (mb l : ℚ))
   have hw4 : ∀ (i : Fin n), u0 i + (∑ l : Fin r, mb l * R l i) ≤ b i := by
     intro i
@@ -3083,10 +3156,10 @@ theorem lem_count_below : lem_count_below.statement := by
       have h_6_l := h_6 l
       have hw2_l := hw2 l
       have hw6 : mb l = m := by
-        first | (exact hx l) 
-      first | nlinarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_7), (show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_8), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_10), (show (D : ℚ) = (q : ℚ) ^ d * ((∏ i ∈ Finset.Icc (1 : ℕ) d, i) : ℚ) by first | (have h_nc := congrArg (fun x : ℕ => (x : ℚ)) h_12; push_cast at h_nc; first | exact h_nc ) )] 
+        exact hx l
+      simp only [hw6, hx] <;> ring1
     exact_mod_cast (by linear_combination (by exact_mod_cast (h_11 i) : (u0 i : ℚ) + ((∑ l : Fin r, m * R l i) : ℚ) ≤ (b i : ℚ)) + (by exact_mod_cast hw5 : ((∑ l : Fin r, mb l * R l i) : ℚ) = ((∑ l : Fin r, m * R l i) : ℚ)) : (u0 i : ℚ) + ((∑ l : Fin r, mb l * R l i) : ℚ) ≤ (b i : ℚ))
-  exact (lem_count_core_lower n k r L kappa d q m K0 D Pr pi u0 R psiP psiM gP gM mb c b lambda (by first | exact_mod_cast h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_10 ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast h_12 ) (by first | exact_mod_cast h_9 ))
+  exact (lem_count_core_lower n k r L kappa d q m K0 D Pr pi u0 R psiP psiM gP gM mb c b lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_10)) (by (exact_mod_cast hw2)) (by (exact_mod_cast hw4)) (by (exact_mod_cast h_12)) (by (exact_mod_cast h_9)))
 
 /-- The statement of lem:count(core diagonal), modules/root/root.qpp:122: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_diagonal.statement : Prop :=
@@ -3103,12 +3176,12 @@ theorem lem_count_core_diagonal : lem_count_core_diagonal.statement := by
     have h_1_alpha_iota := h_1_alpha iota
     have h_1_iota_alpha := h_1_iota alpha
     have hw2 : Z alpha iota = (1 : ℕ) * (if alpha = iota then (1 : ℕ) else 0) := by
-      first | (exact h_1_alpha iota) 
+      exact h_1_alpha iota
     have hw2_q1 : (Z alpha iota : ℚ) = (1 : ℚ) * (if alpha = iota then (1 : ℚ) else 0) := by exact_mod_cast hw2
     exact_mod_cast (by linear_combination ((((y iota) : ℕ) : ℚ)) * (by exact_mod_cast hw2 : (Z alpha iota : ℚ) = (1 : ℚ) * (if alpha = iota then (1 : ℚ) else 0)) : (Z alpha iota : ℚ) * (y iota : ℚ) = (if alpha = iota then (1 : ℚ) else 0) * (y iota : ℚ))
   have hw1_q1 : ((∑ iota : Fin n, Z alpha iota * y iota) : ℚ) = (∑ iota : Fin n, (if alpha = iota then (1 : ℚ) else 0) * (y iota : ℚ)) := by exact_mod_cast hw1
   have hw3 : (∑ iota : Fin n, (if alpha = iota then (1 : ℕ) else 0) * y iota) = y alpha := by
-    conv_lhs => rw [Finset.sum_eq_single alpha (fun b _ hb => by simp [hb, Ne.symm hb]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul]
+    conv_lhs => rw [Finset.sum_eq_single alpha (fun b _ hb => by simp only [hb, Ne.symm hb, ↓reduceIte, zero_mul, mul_zero, pow_zero]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul]
     all_goals rfl
   have hw3_q1 : (∑ iota : Fin n, (if alpha = iota then (1 : ℚ) else 0) * (y iota : ℚ)) = (y alpha : ℚ) := by exact_mod_cast hw3
   exact (Trans.trans hw1 hw3)
@@ -3120,7 +3193,7 @@ def lem_count_core_zeropow.statement : Prop :=
 /-- [qpp:lem:count] (core zeropow) (generated) modules/root/root.qpp:212 -/
 theorem lem_count_core_zeropow : lem_count_core_zeropow.statement := by
   intro L e h_1
-  (subst h_1)
+  ((subst h_1))
   ring1
 
 /-- The statement of lem:count(core identityChart), modules/root/root.qpp:124: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
@@ -3135,10 +3208,10 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
   have h_2_i := h_2 i
   have h_3_i := h_3 i
   intro x
-  (have hr := h_3_i x)
+  ((have hr := h_3_i x))
   have hw1 : ∃ y : Exponent n, ∀ (alpha : Fin n), y alpha = (∑ j : Fin n, Pr.P alpha j * x j) := by
     refine ⟨(fun alpha => (∑ j : Fin n, Pr.P alpha j * x j)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_1_alpha := h_1 alpha
     have h_2_alpha := h_2 alpha
@@ -3147,16 +3220,31 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_2_i_alpha := h_2_i alpha
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
-    first | (norm_num; done) 
+    rfl
   obtain ⟨y, hx⟩ := hw1
   have hw2 : ∀ (alpha : Fin n), (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) = (∑ j : Fin n, Pr.N alpha j * x j) := by
-    first
-      | (first | exact lem_count_core_diagonal n Z (fun iota => (∑ j : Fin n, Pr.N iota j * x j)) (by first | exact_mod_cast h_1 ) )
-      
+    intro alpha
+    have h_1_alpha := h_1 alpha
+    have h_2_alpha := h_2 alpha
+    have h_3_alpha := h_3 alpha
+    have h_1_i_alpha := h_1_i alpha
+    have h_2_i_alpha := h_2_i alpha
+    have h_1_alpha_i := h_1_alpha i
+    have h_2_alpha_i := h_2_alpha i
+    have hx_alpha := hx alpha
+    exact (lem_count_core_diagonal n Z (fun iota => (∑ j : Fin n, Pr.N iota j * x j)) (by (exact_mod_cast h_1))) alpha
   have hw3 : ∀ (alpha : Fin n), (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) = (∑ j : Fin n, Pr.P alpha j * x j) := by
-    first
-      | (first | exact lem_count_core_diagonal n Z (fun iota => (∑ j : Fin n, Pr.P iota j * x j)) (by first | exact_mod_cast h_1 ) )
-      
+    intro alpha
+    have h_1_alpha := h_1 alpha
+    have h_2_alpha := h_2 alpha
+    have h_3_alpha := h_3 alpha
+    have h_1_i_alpha := h_1_i alpha
+    have h_2_i_alpha := h_2_i alpha
+    have hw2_alpha := hw2 alpha
+    have h_1_alpha_i := h_1_alpha i
+    have h_2_alpha_i := h_2_alpha i
+    have hx_alpha := hx alpha
+    exact (lem_count_core_diagonal n Z (fun iota => (∑ j : Fin n, Pr.P iota j * x j)) (by (exact_mod_cast h_1))) alpha
   have hw4 : ∀ (alpha : Fin n), (∑ j : Fin n, Pr.N alpha j * x j) = (0 : ℕ) := by
     intro alpha
     have h_1_alpha := h_1 alpha
@@ -3169,9 +3257,9 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hx_alpha := hx alpha
-    (have hr_2 := h_3_i y)
-    (have hr_3 := h_3_alpha y)
-    (have hr_4 := h_3_alpha x)
+    ((have hr_2 := h_3_i y))
+    ((have hr_3 := h_3_alpha y))
+    ((have hr_4 := h_3_alpha x))
     have hw5 : (∑ j : Fin n, Pr.N alpha j * x j) = (∑ j : Fin n, (0 : ℕ) * x j) := by
       refine Finset.sum_congr rfl (fun j j_mem => ?_)
       have h_1_j := h_1 j
@@ -3188,10 +3276,10 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
       have h_2_j_alpha := h_2_j alpha
       have h_2_j_i := h_2_j i
       have hw6 : Pr.N alpha j = (0 : ℕ) := by
-        first | (exact h_2_alpha j) 
+        exact h_2_alpha j
       apply le_antisymm
-      · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2_alpha j).le) (Nat.zero_le _))) 
-      · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2_alpha j).ge) (Nat.zero_le _))) 
+      · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2_alpha j).le) (Nat.zero_le _))
+      · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (h_2_alpha j).ge) (Nat.zero_le _))
     have hw7 : (∑ j : Fin n, (0 : ℕ) * x j) = (0 : ℕ) := by
       refine Finset.sum_eq_zero (fun j j_mem => ?_)
       have h_1_j := h_1 j
@@ -3207,7 +3295,7 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
       have h_1_j_i := h_1_j i
       have h_2_j_alpha := h_2_j alpha
       have h_2_j_i := h_2_j i
-      first | (exact_mod_cast (by linear_combination : (0 : ℚ) * (x j : ℚ) = (0 : ℚ))) 
+      simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
     exact (Trans.trans hw5 hw7)
   have hw8 : ∀ (alpha : Fin n), (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) = (0 : ℕ) := by
     intro alpha
@@ -3222,13 +3310,13 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hx_alpha := hx alpha
-    (have hr_2 := h_3_i y)
-    (have hr_3 := h_3_alpha y)
-    (have hr_4 := h_3_alpha x)
+    ((have hr_2 := h_3_i y))
+    ((have hr_3 := h_3_alpha y))
+    ((have hr_4 := h_3_alpha x))
     have hw9 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) = (∑ j : Fin n, Pr.N alpha j * x j) := by
-      first | (exact hw2_alpha) 
+      exact hw2_alpha
     have hw10 : (∑ j : Fin n, Pr.N alpha j * x j) = (0 : ℕ) := by
-      first | (exact hw4_alpha) 
+      exact hw4_alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast (hw2 alpha) : ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ) = ((∑ j : Fin n, Pr.N alpha j * x j) : ℚ)) + (by exact_mod_cast (hw4 alpha) : ((∑ j : Fin n, Pr.N alpha j * x j) : ℚ) = (0 : ℚ)) : ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ) = (0 : ℚ))
   have hw11 : ∀ (alpha : Fin n), (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) = y alpha := by
     intro alpha
@@ -3244,13 +3332,13 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hx_alpha := hx alpha
-    (have hr_2 := h_3_i y)
-    (have hr_3 := h_3_alpha y)
-    (have hr_4 := h_3_alpha x)
+    ((have hr_2 := h_3_i y))
+    ((have hr_3 := h_3_alpha y))
+    ((have hr_4 := h_3_alpha x))
     have hw12 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) = (∑ j : Fin n, Pr.P alpha j * x j) := by
-      first | (exact hw3_alpha) 
+      exact hw3_alpha
     have hw13 : y alpha = (∑ j : Fin n, Pr.P alpha j * x j) := by
-      first | (exact hx_alpha) 
+      exact hx_alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast hw12 : ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ) = ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw13 : (y alpha : ℚ) = ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) : ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ) = (y alpha : ℚ))
   have hw14 : (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * (0 : ℚ) + (nuM i alpha : ℚ) * (y alpha : ℚ))) := by
     refine Finset.sum_congr rfl (fun alpha alpha_mem => ?_)
@@ -3267,14 +3355,14 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hw15 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) = (0 : ℕ) := by
-      (have hr_2 := h_3_i y)
-      first | (exact hw8 alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hw8 alpha
     have hw16 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) = y alpha := by
-      (have hr_2 := h_3_i y)
-      first | (exact hw11 alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hw11 alpha
     apply le_antisymm
-    · first | (exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))) 
-    · first | (exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))) 
+    · exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))
+    · exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))
   have hw17 : (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * (y alpha : ℚ) + (nuM i alpha : ℚ) * (0 : ℚ))) := by
     refine Finset.sum_congr rfl (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
@@ -3290,14 +3378,14 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hw18 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) = (0 : ℕ) := by
-      (have hr_2 := h_3_i y)
-      first | (exact hw8 alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hw8 alpha
     have hw19 : (∑ iota : Fin n, Z alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) = y alpha := by
-      (have hr_2 := h_3_i y)
-      first | (exact hw11 alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hw11 alpha
     apply le_antisymm
-    · first | (exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))) 
-    · first | (exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))) 
+    · exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))
+    · exact (add_le_add (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw11 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)) (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hw8 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _)))
   have hw20 : (∑ alpha : Fin n, (nuM i alpha : ℚ) * ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) = (∑ alpha : Fin n, (nuM i alpha : ℚ) * (y alpha : ℚ)) := by
     refine Finset.sum_congr rfl (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
@@ -3313,11 +3401,11 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hw21 : y alpha = (∑ j : Fin n, Pr.P alpha j * x j) := by
-      (have hr_2 := h_3_i y)
-      first | (exact hx alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hx alpha
     apply le_antisymm
-    · first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
-    · first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
+    · exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
+    · exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
   have hw22 : (∑ alpha : Fin n, (nuP i alpha : ℚ) * ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) = (∑ alpha : Fin n, (nuP i alpha : ℚ) * (y alpha : ℚ)) := by
     refine Finset.sum_congr rfl (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
@@ -3333,11 +3421,11 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_1_alpha_i := h_1_alpha i
     have h_2_alpha_i := h_2_alpha i
     have hw23 : y alpha = (∑ j : Fin n, Pr.P alpha j * x j) := by
-      (have hr_2 := h_3_i y)
-      first | (exact hx alpha) 
+      ((have hr_2 := h_3_i y))
+      exact hx alpha
     apply le_antisymm
-    · first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
-    · first | (exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
+    · exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
+    · exact (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
   have hw24 : (∑ alpha : Fin n, ((nuP i alpha : ℚ) * (0 : ℚ) + (nuM i alpha : ℚ) * (y alpha : ℚ))) = (∑ alpha : Fin n, (nuM i alpha : ℚ) * (y alpha : ℚ)) := by
     refine Finset.sum_congr rfl (fun alpha alpha_mem => ?_)
     have h_1_alpha := h_1 alpha
@@ -3369,9 +3457,9 @@ theorem lem_count_core_identityChart : lem_count_core_identityChart.statement :=
     have h_2_alpha_i := h_2_alpha i
     linear_combination
   have hw26 : (x i : ℚ) + (∑ alpha : Fin n, (nuM i alpha : ℚ) * ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) = (∑ alpha : Fin n, (nuP i alpha : ℚ) * ((∑ j : Fin n, Pr.P alpha j * x j) : ℚ)) := by
-    (have hr_2 := h_3_i y)
-    first | (exact hr) 
-  first | linarith 
+    ((have hr_2 := h_3_i y))
+    exact hr
+  linear_combination hr + hw14 + hw22 + hw24 + (-(1 : ℚ)) * hw17 + (-(1 : ℚ)) * hw20 + (-(1 : ℚ)) * hw25
 
 /-- The statement of lem:count(core vertexAbove), modules/root/root.qpp:125: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_vertexAbove.statement : Prop :=
@@ -3383,22 +3471,22 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have hw1 : ∃ A : Exponent n, ∀ (alpha : Fin n), A alpha = T := by
     refine ⟨(fun alpha => T), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_3_alpha := h_3 alpha
     have h_6_alpha := h_6 alpha
     have h_2_2_alpha := h_2_2 alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨A, hx⟩ := hw1
   have hw2 : ∃ Zr : Exponent n, ∀ (alpha : Fin n), Zr alpha = (0 : ℕ) := by
     refine ⟨(fun alpha => (0 : ℕ)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_3_alpha := h_3 alpha
     have h_6_alpha := h_6 alpha
     have h_2_2_alpha := h_2_2 alpha
     have hx_alpha := hx alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨Zr, hx_2⟩ := hw2
   have hw3 : ∀ (alpha : Fin n), ∀ (iota : Fin n), (zeta alpha iota : ℚ) ≤ (A alpha : ℚ) * (pi iota : ℚ) + (Zr alpha : ℚ) * (pi iota : ℚ) := by
     intro alpha
@@ -3416,21 +3504,21 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hx_iota := hx iota
     have hx_2_iota := hx_2 iota
     have hw4 : A alpha = T := by
-      first | (exact hx_alpha) 
+      exact hx_alpha
     have hw5 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2_alpha) 
+      exact hx_2_alpha
     have hw6 : (1 : ℚ) ≤ (T : ℚ) * (pi iota : ℚ) := by
-      first | (exact h_3_iota) 
+      exact h_3_iota
     have hw7 : zeta alpha iota ≤ (1 : ℕ) := by
-      first | (exact h_6_alpha_iota) 
+      exact h_6_alpha_iota
     have hw8 : (A alpha : ℚ) * (pi iota : ℚ) = (T : ℚ) * (pi iota : ℚ) := by
       apply le_antisymm
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
     have hw9 : (Zr alpha : ℚ) * (pi iota : ℚ) = (0 : ℚ) * (pi iota : ℚ) := by
       apply le_antisymm
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))) 
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).le; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).ge; push_cast at h ⊢; exact h) (NNRat.coe_nonneg _))
     linear_combination (h_3 iota) + (by exact_mod_cast hw7 : (zeta alpha iota : ℚ) ≤ (1 : ℚ)) + (-(1 : ℚ)) * hw8 + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((Zr alpha) : ℕ) : ℚ)) ((NNRat.coe_nonneg _) : (0 : ℚ) ≤ (pi iota : ℚ)))
   have hw10 : ∀ (alpha : Fin n), (A alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (Zr alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (A alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.om iota : ℚ)) + (Zr alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
     intro alpha
@@ -3441,17 +3529,17 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hx_alpha := hx alpha
     have hx_2_alpha := hx_2 alpha
     have hw11 : A alpha = T := by
-      first | (exact hx_alpha) 
+      exact hx_alpha
     have hw12 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2_alpha) 
+      exact hx_2_alpha
     have hw13 : (A alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) = (T : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) := by
       apply le_antisymm
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).le; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx alpha).ge; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
     have hw14 : (Zr alpha : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) = (0 : ℚ) * (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) := by
       apply le_antisymm
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).le; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
-      · first | (exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).ge; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) 
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).le; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
+      · exact (mul_le_mul_of_nonneg_right (by have h := (Nat.cast_le (α := ℚ)).mpr (hx_2 alpha).ge; push_cast at h ⊢; exact h) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))
     have hw15 : (0 : ℚ) ≤ (∑ iota : Fin n, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
       refine Finset.sum_nonneg (fun iota iota_mem => ?_)
       have h_3_iota := h_3 iota
@@ -3461,7 +3549,7 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
       have hw3_alpha_iota := hw3_alpha iota
       have h_6_iota_alpha := h_6_iota alpha
       have hw3_iota_alpha := hw3_iota alpha
-      first | (exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))) 
+      exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))
     linear_combination h_5 + hw13 + hw14 + mul_le_mul_of_nonneg_left hw15 ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((A alpha) : ℕ) : ℚ)) + mul_le_mul_of_nonneg_left hw15 ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((Zr alpha) : ℕ) : ℚ))
   have hw16 : (∏ alpha : Fin n, (A alpha + Zr alpha + O + (1 : ℕ))) = (T + O + (1 : ℕ)) ^ n := by
     refine Eq.trans ?_ (show ∏ _alpha : Fin n, (T + O + (1 : ℕ)) = _ by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
@@ -3471,13 +3559,13 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hw3_alpha := hw3 alpha
     have hw10_alpha := hw10 alpha
     have hw17 : A alpha = T := by
-      first | (exact hx alpha) 
+      exact hx alpha
     have hw18 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2 alpha) 
+      exact hx_2 alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast hw17 : (A alpha : ℚ) = (T : ℚ)) + (by exact_mod_cast hw18 : (Zr alpha : ℚ) = (0 : ℚ)) : (A alpha : ℚ) + (Zr alpha : ℚ) + (O : ℚ) + (1 : ℚ) = (T : ℚ) + (O : ℚ) + (1 : ℚ))
   have hw19 : (2 : ℕ) ^ O * (∏ alpha : Fin n, (A alpha + Zr alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) ≤ K := by
     have hw20 : (2 : ℕ) ^ O * (∏ alpha : Fin n, (A alpha + Zr alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) ≤ (2 : ℕ) ^ O * (T + O + (1 : ℕ)) ^ n * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) := by
-      first | (exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by exact_mod_cast hw16.le) (Nat.zero_le _)) (Nat.zero_le _)) (Nat.zero_le _))) 
+      exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by exact_mod_cast hw16.le) (Nat.zero_le _)) (Nat.zero_le _)) (Nat.zero_le _))
     have hw21 : (2 : ℕ) ^ O * (T + O + (1 : ℕ)) ^ n * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) ≤ K := by
       exact (by exact_mod_cast h_8)
     exact (Trans.trans hw20 hw21)
@@ -3491,8 +3579,8 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hx_alpha := hx alpha
     have hx_2_alpha := hx_2 alpha
     have hw23 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2_alpha) 
-    first | (exact_mod_cast (by linear_combination : (Zr alpha : ℚ) * (0 : ℚ) ≤ (Zr alpha : ℚ) * (0 : ℚ) * (Zr alpha : ℚ))) 
+      exact hx_2_alpha
+    exact_mod_cast (by linear_combination : (Zr alpha : ℚ) * (0 : ℚ) ≤ (Zr alpha : ℚ) * (0 : ℚ) * (Zr alpha : ℚ))
   have hw24 : ∀ (alpha : Fin n), Zr alpha ≤ Zr alpha * L := by
     intro alpha
     have h_3_alpha := h_3 alpha
@@ -3504,8 +3592,8 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hx_alpha := hx alpha
     have hx_2_alpha := hx_2 alpha
     have hw25 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2_alpha) 
-    first | nlinarith [(show (2 : ℚ) ^ O * ((T : ℚ) + (O : ℚ) + (1 : ℚ)) ^ n * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_8; push_cast at h_nc; first | exact h_nc ) )] 
+      exact hx_2_alpha
+    exact_mod_cast (by linear_combination (by exact_mod_cast hx_2_alpha : (Zr alpha : ℚ) = (0 : ℚ)) + (mul_nonneg ((Nat.cast_nonneg _) : (0 : ℚ) ≤ (((Zr alpha) : ℕ) : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((L : ℕ) : ℚ))) : (Zr alpha : ℚ) ≤ (Zr alpha : ℚ) * (L : ℚ))
   have hw26 : lambda ≤ lambda + (0 : ℚ) := by
     linear_combination
   have hw27 : (∑ iota : Fin n, (pi iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ) + (∑ iota : Fin n, (pi iota : ℚ) * (Pr.om iota : ℚ)) := by
@@ -3517,10 +3605,10 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
       have hw10_iota := hw10 iota
       have hw22_iota := hw22 iota
       have hw24_iota := hw24 iota
-      first | (exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))) 
+      exact (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))
     linear_combination h_4 + hw28
   have hw29 : (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, Zr alpha) / (2 : ℚ) ^ kappa := by
-    first | exact lem_count_above kappa n n L O K (0 : ℕ) Pr pi pi zeta c b A Zr Zr lambda lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_1 ) (by first | exact h_2 ) (by first | exact h_2 ) (by first | exact_mod_cast hw26 ) (by first | exact_mod_cast hw27 ) (by first | exact_mod_cast hw10 ) (by first | exact_mod_cast hw3 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast hw19 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast hw22 ) (by first | exact_mod_cast hw24 ) 
+    exact (lem_count_above kappa n n L O K (0 : ℕ) Pr pi pi zeta c b A Zr Zr lambda lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_2)) (by (exact_mod_cast hw26)) (by (exact_mod_cast hw27)) (by (exact_mod_cast hw10)) (by (exact_mod_cast hw3)) (by (exact_mod_cast h_7)) (by (exact_mod_cast hw19)) (by (exact_mod_cast h_9)) (by (exact_mod_cast hw22)) (by (exact_mod_cast hw24)))
   have hw30 : (∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) = (1 : ℕ) ^ n := by
     refine Eq.trans ?_ (show ∏ _alpha : Fin n, ((1 : ℕ)) = _ by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
     refine Finset.prod_congr rfl (fun alpha alpha_mem => ?_)
@@ -3530,9 +3618,9 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hw10_alpha := hw10 alpha
     have hw22_alpha := hw22 alpha
     have hw24_alpha := hw24 alpha
-    first | (exact_mod_cast (by linear_combination : (1 : ℚ) + (Zr alpha : ℚ) * (0 : ℚ) = (1 : ℚ))) 
+    simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
   have hw31 : (1 : ℕ) ^ n = (1 : ℕ) := by
-    first | ring1 
+    exact_mod_cast (by linear_combination : (1 : ℚ) ^ n = (1 : ℚ))
   have hw32 : (∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) = (1 : ℕ) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw30 : ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) = (1 : ℚ) ^ n) : ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) = (1 : ℚ))
   have hw33 : (∑ alpha : Fin n, Zr alpha) = (0 : ℕ) := by
@@ -3544,18 +3632,18 @@ theorem lem_count_core_vertexAbove : lem_count_core_vertexAbove.statement := by
     have hw22_alpha := hw22 alpha
     have hw24_alpha := hw24 alpha
     have hw34 : Zr alpha = (0 : ℕ) := by
-      first | (exact hx_2 alpha) 
+      exact hx_2 alpha
     exact_mod_cast (by linear_combination (by exact_mod_cast hw34 : (Zr alpha : ℚ) = (0 : ℚ)) : (Zr alpha : ℚ) = (0 : ℚ))
   have hw35 : L ^ (∑ alpha : Fin n, Zr alpha) = (1 : ℕ) := by
-    first | exact lem_count_core_zeropow L (∑ alpha : Fin n, Zr alpha) (by first | exact_mod_cast hw33 ) 
+    exact (lem_count_core_zeropow L (∑ alpha : Fin n, Zr alpha) (by (exact_mod_cast hw33)))
   have hw35_q1 : (L : ℚ) ^ (∑ alpha : Fin n, Zr alpha) = (1 : ℚ) := by exact_mod_cast hw35
   have hw36 : (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, Zr alpha) / (2 : ℚ) ^ kappa ≤ (K : ℚ) / (2 : ℚ) ^ kappa := by
     have hw37 : (K : ℚ) * ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) * (L : ℚ) ^ (∑ alpha : Fin n, Zr alpha) / (2 : ℚ) ^ kappa ≤ (K : ℚ) * (1 : ℚ) * (1 : ℚ) / (2 : ℚ) ^ kappa := by
-      first | (exact (div_le_div_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw32.le; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) (by have h := (Nat.cast_le (α := ℚ)).mpr hw35.le; push_cast at h ⊢; exact h) (pow_nonneg (Nat.cast_nonneg _) _) (mul_nonneg (Nat.cast_nonneg _) (by norm_num))) (pow_nonneg (by norm_num) _))) 
+      exact (div_le_div_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_left (by have h := (Nat.cast_le (α := ℚ)).mpr hw32.le; push_cast at h ⊢; exact h) (Nat.cast_nonneg _)) (by have h := (Nat.cast_le (α := ℚ)).mpr hw35.le; push_cast at h ⊢; exact h) (pow_nonneg (Nat.cast_nonneg _) _) (mul_nonneg (Nat.cast_nonneg _) (by norm_num))) (pow_nonneg (by norm_num) _))
     have hw38 : (K : ℚ) * (1 : ℚ) * (1 : ℚ) / (2 : ℚ) ^ kappa = (K : ℚ) / (2 : ℚ) ^ kappa := by
-      ring1
+      simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one, Nat.cast_one]
     exact (Trans.trans hw37 hw38)
-  first | linarith [(show (2 : ℚ) ^ O * ((T : ℚ) + (O : ℚ) + (1 : ℚ)) ^ n * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr h_8; push_cast at h_nc; first | exact h_nc ) ), (show ((∏ alpha : Fin n, (A alpha + Zr alpha + O + (1 : ℕ))) : ℚ) = ((T : ℚ) + (O : ℚ) + (1 : ℚ)) ^ n by exact_mod_cast hw16), (show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (A alpha + Zr alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr hw19; push_cast at h_nc; first | exact h_nc ) ), (show ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) = (1 : ℚ) ^ n by exact_mod_cast hw30), (show ((∏ alpha : Fin n, ((1 : ℕ) + Zr alpha * (0 : ℕ))) : ℚ) = (1 : ℚ) by exact_mod_cast hw32), (show ((∑ alpha : Fin n, Zr alpha) : ℚ) = (0 : ℚ) by exact_mod_cast hw33), (show (L : ℚ) ^ (∑ alpha : Fin n, Zr alpha) = (1 : ℚ) by exact_mod_cast hw35)] 
+  linear_combination hw29 + hw36
 
 /-- The statement of lem:count(core vertexInverse), modules/root/root.qpp:126: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_vertexInverse.statement : Prop :=
@@ -3567,7 +3655,7 @@ theorem lem_count_core_vertexInverse : lem_count_core_vertexInverse.statement :=
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have hw1 : ∃ Y : IntForms n n, ∀ (alpha : Fin n), ∀ (iota : Fin n), Y alpha iota = (1 : ℕ) * (if alpha = iota then (1 : ℕ) else 0) := by
     refine ⟨(fun alpha iota => ((1 : ℕ) * (if alpha = iota then (1 : ℕ) else 0))), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_3_alpha := h_3 alpha
     have h_4_alpha := h_4 alpha
@@ -3580,7 +3668,7 @@ theorem lem_count_core_vertexInverse : lem_count_core_vertexInverse.statement :=
     have h_3_alpha_iota := h_3_alpha iota
     have h_3_iota_alpha := h_3_iota alpha
     have h_2_2_iota := h_2_2 iota
-    first | (norm_num; done) 
+    rfl
   obtain ⟨Y, hx⟩ := hw1
   have hw2 : ∀ (alpha : Fin n), ∀ (iota : Fin n), Y alpha iota ≤ (1 : ℕ) := by
     intro alpha
@@ -3598,26 +3686,30 @@ theorem lem_count_core_vertexInverse : lem_count_core_vertexInverse.statement :=
     have h_2_2_iota := h_2_2 iota
     have hx_iota := hx iota
     have hx_alpha_iota := hx_alpha iota
-    (have hr := h_7_alpha c)
-    (have hr_2 := h_7_alpha b)
-    (have hr_3 := h_7_iota c)
-    (have hr_4 := h_7_iota b)
+    ((have hr := h_7_alpha c))
+    ((have hr_2 := h_7_alpha b))
+    ((have hr_3 := h_7_iota c))
+    ((have hr_4 := h_7_iota b))
     have hw3 : Y alpha iota = (1 : ℕ) * (if alpha = iota then (1 : ℕ) else 0) := by
-      first | (exact hx_alpha_iota) 
+      exact hx_alpha_iota
     have hw3_q1 : (Y alpha iota : ℚ) = (1 : ℚ) * (if alpha = iota then (1 : ℚ) else 0) := by exact_mod_cast hw3
     rcases em (alpha = iota) with hc1 | hc1
     · exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (Y alpha iota : ℚ) = (1 : ℚ) * (if alpha = iota then (1 : ℚ) else 0)) + (-(1 : ℚ)) * ((-(1 : ℚ)) * ((if_pos (by exact_mod_cast hc1)) : (if alpha = iota then (1 : ℚ) else 0) = (1 : ℚ))) : (Y alpha iota : ℚ) ≤ (1 : ℚ))
     · have hn1 : alpha ≠ iota := hc1
       exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (Y alpha iota : ℚ) = (1 : ℚ) * (if alpha = iota then (1 : ℚ) else 0)) + (-(1 : ℚ)) * ((-(1 : ℚ)) * ((if_neg (by exact_mod_cast hn1)) : (if alpha = iota then (1 : ℚ) else 0) = (0 : ℚ))) + (by norm_num : (0 : ℚ) < 1) : (Y alpha iota : ℚ) ≤ (1 : ℚ))
   have hw4 : ∀ (i : Fin n), ∀ x : Exponent n, (x i : ℚ) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ))) := by
-    first
-      | (first | exact lem_count_core_identityChart n Pr Y nuP nuM (by first | exact_mod_cast hx ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_7 ) )
-      
+    intro i
+    have h_3_i := h_3 i
+    have h_4_i := h_4 i
+    have h_7_i := h_7 i
+    have hw2_i := hw2 i
+    have h_2_2_i := h_2_2 i
+    have hx_i := hx i
+    intro x
+    exact (lem_count_core_identityChart n Pr Y nuP nuM (by (exact_mod_cast hx)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_7))) i x
   have hw5 : ∀ u w : Exponent n, ((∀ (i : Fin n), u i ≤ b i) ∧ (∀ (i : Fin n), w i ≤ b i) ∧ (∀ (alpha : Fin n), (∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.P iota j * u j)) + (∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.N iota j * w j)) = (∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.P iota j * w j)) + (∑ iota : Fin n, Y alpha iota * (∑ j : Fin n, Pr.N iota j * u j)))) → (∀ (i : Fin n), u i = w i) := by
-    first
-      | (first | exact lem_count_core_inject n n Pr.P Pr.N Y nuP nuM b (by first | exact_mod_cast hw4 ) )
-      
-  exact (lem_count_core_vertexAbove n L O K T kappa Pr pi Y c b lambda (by first | exact_mod_cast h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast hw2 ) (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ))
+    apply lem_count_core_inject n n Pr.P Pr.N Y nuP nuM b (by (exact_mod_cast hw4)); done
+  exact (lem_count_core_vertexAbove n L O K T kappa Pr pi Y c b lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6)) (by (exact_mod_cast hw2)) (by (exact_mod_cast hw5)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)))
 
 /-- The statement of lem:count(core vertexBelow), modules/root/root.qpp:127: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_vertexBelow.statement : Prop :=
@@ -3628,31 +3720,31 @@ theorem lem_count_core_vertexBelow : lem_count_core_vertexBelow.statement := by
   intro n k L q m kappa K0 Pr pi u0 c b R lambda h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9
   have h_2_1 := h_2.h1; have h_2_2 := h_2.h2; have h_2_3 := h_2.h3
   have hw1 : ∃ psi : Forms (1 : ℕ) n, ∀ (l : Fin (1 : ℕ)), ∀ (i : Fin n), (psi l i : ℚ) = (0 : ℚ) := by
-    refine ⟨(fun l i => ⟨(0 : ℚ), by first | exact (by norm_num) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun l i => ⟨(0 : ℚ), by (exact (by norm_num))⟩), ?_⟩
+    beta_reduce
     intro l
     have h_5_l := h_5 l
     intro i
     have h_9_i := h_9 i
     have h_2_2_i := h_2_2 i
-    first | (norm_num; done) 
+    rfl
   obtain ⟨psi, hx⟩ := hw1
   have hw2 : ∃ gP : Point (1 : ℕ), ∀ (l : Fin (1 : ℕ)), (gP l : ℚ) = (1 : ℚ) := by
-    refine ⟨(fun l => ⟨(1 : ℚ), by first | exact (by norm_num) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun l => ⟨(1 : ℚ), by (exact (by norm_num))⟩), ?_⟩
+    beta_reduce
     intro l
     have h_5_l := h_5 l
     have hx_l := hx l
-    first | (norm_num; done) 
+    rfl
   obtain ⟨gP, hx_2⟩ := hw2
   have hw3 : ∃ gM : Point (1 : ℕ), ∀ (l : Fin (1 : ℕ)), (gM l : ℚ) = (0 : ℚ) := by
-    refine ⟨(fun l => ⟨(0 : ℚ), by first | exact (by norm_num) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun l => ⟨(0 : ℚ), by (exact (by norm_num))⟩), ?_⟩
+    beta_reduce
     intro l
     have h_5_l := h_5 l
     have hx_l := hx l
     have hx_2_l := hx_2 l
-    first | (norm_num; done) 
+    rfl
   obtain ⟨gM, hx_3⟩ := hw3
   have hw4 : ∀ (kk : Fin (1 : ℕ)), ∀ z : Exponent (1 : ℕ), (∑ l : Fin (1 : ℕ), (z l : ℚ) * ((∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) + (gP kk : ℚ))) = (∑ l : Fin (1 : ℕ), (z l : ℚ) * ((∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) + (z kk : ℚ) := by
     intro kk
@@ -3668,66 +3760,64 @@ theorem lem_count_core_vertexBelow : lem_count_core_vertexBelow.statement := by
         have hw7 : (∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) = ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) := by
           refine Finset.sum_congr rfl (fun i i_mem => ?_)
           have h_9_i := h_9 i
-          (simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero])
+          ((simp (failIfUnchanged := false) only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
           have hw8 : (psi kk i : ℚ) = (0 : ℚ) := by
-            first | (exact hx_kk i) 
+            exact hx_kk i
           apply le_antisymm
-          · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).le) (Nat.cast_nonneg _))) 
-          · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).ge) (Nat.cast_nonneg _))) 
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).le) (Nat.cast_nonneg _))
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).ge) (Nat.cast_nonneg _))
         have hw9 : (∑ i : Fin n, (0 : ℕ) * R l i) = (0 : ℕ) := by
           refine Finset.sum_eq_zero (fun i i_mem => ?_)
           have h_9_i := h_9 i
-          first | (exact_mod_cast (by linear_combination : (0 : ℚ) * (R l i : ℚ) = (0 : ℚ))) 
-        first
-          | first | linarith [(show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_6), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_8), (show ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) = (0 : ℚ) by exact_mod_cast hw9)]           
+          simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
+        exact_mod_cast (Trans.trans hw7 (show ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) = (0 : ℚ) by exact_mod_cast hw9))
       have hw10 : (gP kk : ℚ) = (1 : ℚ) := by
-        first | (exact hx_2_kk) 
+        exact hx_2_kk
       linear_combination ((((z l) : ℕ) : ℚ)) * hw6 + ((((z l) : ℕ) : ℚ)) * hw10
     have hw11 : (∑ l : Fin (1 : ℕ), (z l : ℚ) * ((∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) = ((∑ l : Fin (1 : ℕ), (0 : ℕ) * z l) : ℚ) := by
       refine Finset.sum_congr rfl (fun l l_mem => ?_)
       have h_5_l := h_5 l
-      (simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero])
+      ((simp (failIfUnchanged := false) only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
       have hw12 : (∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) = (0 : ℚ) := by
         have hw13 : (∑ i : Fin n, (psi kk i : ℚ) * (R l i : ℚ)) = ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) := by
           refine Finset.sum_congr rfl (fun i i_mem => ?_)
           have h_9_i := h_9 i
-          (simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero])
+          ((simp (failIfUnchanged := false) only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]))
           have hw14 : (psi kk i : ℚ) = (0 : ℚ) := by
-            first | (exact hx_kk i) 
+            exact hx_kk i
           apply le_antisymm
-          · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).le) (Nat.cast_nonneg _))) 
-          · first | (exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).ge) (Nat.cast_nonneg _))) 
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).le) (Nat.cast_nonneg _))
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast (hx_kk i).ge) (Nat.cast_nonneg _))
         have hw15 : (∑ i : Fin n, (0 : ℕ) * R l i) = (0 : ℕ) := by
           refine Finset.sum_eq_zero (fun i i_mem => ?_)
           have h_9_i := h_9 i
-          first | (exact_mod_cast (by linear_combination : (0 : ℚ) * (R l i : ℚ) = (0 : ℚ))) 
-        first
-          | first | linarith [(show (L : ℚ) = (q : ℚ) * (m : ℚ) by exact_mod_cast h_6), (show ((∑ i : Fin n, c i * u0 i) : ℚ) ≤ (K0 : ℚ) by exact_mod_cast h_8), (show ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) = (0 : ℚ) by exact_mod_cast hw15)]           
+          simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
+        exact_mod_cast (Trans.trans hw13 (show ((∑ i : Fin n, (0 : ℕ) * R l i) : ℚ) = (0 : ℚ) by exact_mod_cast hw15))
       have hw16 : (gM kk : ℚ) = (0 : ℚ) := by
-        first | (exact hx_3_kk) 
+        exact hx_3_kk
       linear_combination ((((z l) : ℕ) : ℚ)) * hw12 + ((((z l) : ℕ) : ℚ)) * hw16
     have hw17 : (∑ l : Fin (1 : ℕ), (0 : ℕ) * z l) = (0 : ℕ) := by
       refine Finset.sum_eq_zero (fun l l_mem => ?_)
       have h_5_l := h_5 l
-      first | (exact_mod_cast (by linear_combination : (0 : ℚ) * (z l : ℚ) = (0 : ℚ))) 
+      simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
     have hw18 : (∑ l : Fin (1 : ℕ), z l) = z kk := by
       have hw19 : (∑ l : Fin (1 : ℕ), z l) = (∑ l : Fin (1 : ℕ), z l * (if l = kk then (1 : ℕ) else 0)) := by
         refine Finset.sum_congr rfl (fun l l_mem => ?_)
         have h_5_l := h_5 l
-        first | (exact_mod_cast (by rw [((if_pos (Subsingleton.elim _ _)) : (if l = kk then (1 : ℚ) else 0) = (1 : ℚ))] <;> linear_combination : (z l : ℚ) = (z l : ℚ) * (if l = kk then (1 : ℚ) else 0))) 
+        exact_mod_cast (by rw [((if_pos (Subsingleton.elim _ _)) : (if l = kk then (1 : ℚ) else 0) = (1 : ℚ))] <;> linear_combination : (z l : ℚ) = (z l : ℚ) * (if l = kk then (1 : ℚ) else 0))
       have hw19_q1 : ((∑ l : Fin (1 : ℕ), z l) : ℚ) = (∑ l : Fin (1 : ℕ), (z l : ℚ) * (if l = kk then (1 : ℚ) else 0)) := by exact_mod_cast hw19
       have hw20 : (∑ l : Fin (1 : ℕ), z l * (if l = kk then (1 : ℕ) else 0)) = z kk := by
-        conv_lhs => rw [Finset.sum_eq_single kk (fun b _ hb => by simp [hb, Ne.symm hb]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul]
+        conv_lhs => rw [Finset.sum_eq_single kk (fun b _ hb => by simp only [hb, Ne.symm hb, ↓reduceIte, zero_mul, mul_zero, pow_zero]) (fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul]
         all_goals rfl
       have hw20_q1 : (∑ l : Fin (1 : ℕ), (z l : ℚ) * (if l = kk then (1 : ℚ) else 0)) = (z kk : ℚ) := by exact_mod_cast hw20
       exact (Trans.trans hw19 hw20)
     linear_combination hw5 + (-(1 : ℚ)) * hw11 + (-(1 : ℚ)) * (by exact_mod_cast hw17 : ((∑ l : Fin (1 : ℕ), (0 : ℕ) * z l) : ℚ) = (0 : ℚ)) + (by exact_mod_cast hw18 : ((∑ l : Fin (1 : ℕ), z l) : ℚ) = (z kk : ℚ))
   have hw21 : (1 : ℕ) = q ^ 0 * (∏ i ∈ Finset.Icc (1 : ℕ) (0 : ℕ), i) := by
     simp only [Finset.Icc_eq_empty_of_lt (show (0 : ℕ) < 1 by norm_num), Finset.sum_empty, Finset.prod_empty]
-    (subst h_6)
-    ring1
+    ((subst h_6))
+    simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one]
   have hw22 : (L : ℚ) ^ 0 / (2 : ℚ) ^ (kappa + K0) ≤ (1 : ℚ) * (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
-    first | exact lem_count_below n k (1 : ℕ) (0 : ℕ) L q m kappa K0 (1 : ℕ) Pr pi u0 R psi psi gP gM c b lambda (by first | exact_mod_cast h_1 ) (by first | exact h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast hw4 ) (by first | norm_num ) (by first | exact_mod_cast h_6 ) (by first | exact_mod_cast h_7 ) (by first | exact_mod_cast h_8 ) (by first | exact_mod_cast h_9 ) (by first | exact_mod_cast hw21 ) 
+    exact (lem_count_below n k (1 : ℕ) (0 : ℕ) L q m kappa K0 (1 : ℕ) Pr pi u0 R psi psi gP gM c b lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast hw4)) (by (norm_num)) (by (exact_mod_cast h_6)) (by (exact_mod_cast h_7)) (by (exact_mod_cast h_8)) (by (exact_mod_cast h_9)) (by (exact_mod_cast hw21)))
   have hw23 : (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
     refine Finset.sum_le_sum (fun u u_mem => ?_)
     have u_rng := Finset.mem_Icc.1 u_mem
@@ -3736,24 +3826,19 @@ theorem lem_count_core_vertexBelow : lem_count_core_vertexBelow.statement := by
       have iverson_le : ∀ (p q : Prop) [Decidable p] [Decidable q], (p → q) →
           (if p then (1 : ℚ) else 0) ≤ (if q then (1 : ℚ) else 0) := by
         intro p q _ _ h
-        by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h ⊢
-      (skip)
+        by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, ↓reduceIte, Std.le_refl, imp_false, not_true_eq_false, implies_true, zero_le_one] at h ⊢
       refine iverson_le _ _ ?_
       intro hi1
-      first
-        | (exact_mod_cast (hi1).1)
-        
-    first | (exact (div_le_div_of_nonneg_right (by exact_mod_cast hw24) (pow_nonneg (by norm_num) _))) 
+      exact_mod_cast (hi1).1
+    exact (div_le_div_of_nonneg_right (by exact_mod_cast hw24) (pow_nonneg (by norm_num) _))
   have hw25 : (1 : ℚ) / (2 : ℚ) ^ (kappa + K0) = (L : ℚ) ^ 0 / (2 : ℚ) ^ (kappa + K0) := by
-    (subst h_6)
-    ring1
+    ((subst h_6))
+    simp only [zero_add, add_zero, one_mul, mul_one, zero_mul, mul_zero, pow_zero, pow_one, Nat.cast_one]
   have hw26 : (L : ℚ) ^ 0 / (2 : ℚ) ^ (kappa + K0) ≤ (1 : ℚ) * (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
-    first | (exact_mod_cast hw22) 
+    exact_mod_cast hw22
   have hw27 : (1 : ℚ) * (∑ u ∈ Finset.Icc 0 b, (if (feasible_level u Pr L) ∧ ((∑ i : Fin n, c i * u i) ≤ kappa + K0) then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) ≤ (∑ u ∈ Finset.Icc 0 b, (if feasible_level u Pr L then (1 : ℚ) else 0) / (2 : ℚ) ^ (∑ i : Fin n, c i * u i)) := by
     linear_combination hw23
-  first
-    | exact (Trans.trans (Trans.trans hw25 hw26) hw27)
-    
+  exact_mod_cast (Trans.trans (Trans.trans hw25 hw26) hw27)
 
 /-- The statement of lem:count(core face), modules/root/root.qpp:128: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_core_face.statement : Prop :=
@@ -3763,27 +3848,36 @@ def lem_count_core_face.statement : Prop :=
 theorem lem_count_core_face : lem_count_core_face.statement := by
   intro n k r d Pr pi rho R lambda lambda2 h_1 h_2 h_3 h_4 h_5 h_6
   have hw1 : ∃ zeta : IntForms n k, ∃ h : Exponent n, ∃ nuP nuM : Forms n n, (∀ (alpha : Fin n), (∑ iota : Fin k, zeta alpha iota) = (1 : ℕ)) ∧ (∀ (alpha : Fin n), h alpha ≤ (1 : ℕ)) ∧ (∀ (alpha : Fin n), ∀ (iota : Fin k), (((0 : ℕ) < zeta alpha iota) ∧ (h alpha = (0 : ℕ))) → ((0 : ℚ) < (pi iota : ℚ))) ∧ (∀ (alpha : Fin n), ∀ (iota : Fin k), (((0 : ℕ) < zeta alpha iota) ∧ (h alpha = (1 : ℕ))) → ((0 : ℚ) < (rho iota : ℚ))) ∧ ((∑ alpha : Fin n, h alpha) ≤ d) ∧ (∀ (i : Fin n), ∀ x : Exponent n, (x i : ℚ) + (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ))) = (∑ alpha : Fin n, ((nuP i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, Pr.P iota j * x j)) : ℚ) + (nuM i alpha : ℚ) * ((∑ iota : Fin k, zeta alpha iota * (∑ j : Fin n, Pr.N iota j * x j)) : ℚ)))) := by
-    exact fact_basis_core.holds n k r d Pr.P Pr.N pi rho R (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 )
+    exact fact_basis_core.holds n k r d Pr.P Pr.N pi rho R (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5))
   obtain ⟨zeta, ⟨h, ⟨nuP, nuM, ⟨hx, hx_2, hx_3, hx_4, hx_5, hx_6⟩⟩⟩⟩ := hw1
   have hw2 : ∃ psiP psiM : Forms r n, ∃ gP gM : Point r, ∀ (kk : Fin r), ∀ z : Exponent r, (∑ l : Fin r, (z l : ℚ) * ((∑ i : Fin n, (psiP kk i : ℚ) * (R l i : ℚ)) + (gP kk : ℚ))) = (∑ l : Fin r, (z l : ℚ) * ((∑ i : Fin n, (psiM kk i : ℚ) * (R l i : ℚ)) + (gM kk : ℚ))) + (z kk : ℚ) := by
-    exact fact_dual_core.holds n r R (by first | exact_mod_cast h_6 )
+    exact fact_dual_core.holds n r R (by (exact_mod_cast h_6))
   obtain ⟨psiP, psiM, ⟨gP, gM, hx_7⟩⟩ := hw2
   have hw3 : ∃ a : ℕ, ∀ (iota : Fin k), (((0 : ℚ) < (pi iota : ℚ)) → ((1 : ℚ) ≤ (a : ℚ) * (pi iota : ℚ))) ∧ (((0 : ℚ) < (rho iota : ℚ)) → ((1 : ℚ) ≤ (a : ℚ) * (rho iota : ℚ))) := by
     exact lem_count_core_units k pi rho
   obtain ⟨a, hx_8⟩ := hw3
   have hw4 : ∀ (alpha : Fin n), ∀ (iota : Fin k), (zeta alpha iota : ℚ) ≤ (a : ℚ) * (pi iota : ℚ) + (h alpha : ℚ) * (a : ℚ) * (rho iota : ℚ) := by
-    first
-      | (first | exact lem_count_core_gauge n k a pi rho zeta h (by first | exact_mod_cast hx ) (by first | exact_mod_cast hx_2 ) (by first | exact_mod_cast hx_3 ) (by first | exact_mod_cast hx_4 ) (by first | exact_mod_cast hx_8 ) )
-      
+    intro alpha
+    have h_4_alpha := h_4 alpha
+    have hx_alpha := hx alpha
+    have hx_2_alpha := hx_2 alpha
+    have hx_3_alpha := hx_3 alpha
+    have hx_4_alpha := hx_4 alpha
+    have hx_6_alpha := hx_6 alpha
+    intro iota
+    have hx_8_iota := hx_8 iota
+    have hx_3_alpha_iota := hx_3_alpha iota
+    have hx_4_alpha_iota := hx_4_alpha iota
+    exact (lem_count_core_gauge n k a pi rho zeta h (by (exact_mod_cast hx)) (by (exact_mod_cast hx_2)) (by (exact_mod_cast hx_3)) (by (exact_mod_cast hx_4)) (by (exact_mod_cast hx_8))) alpha iota
   have hw5 : ∃ g : ℕ, (lambda ≤ (g : ℚ)) ∧ (lambda ≤ (g : ℚ)) := by
-    exact lem_count_core_ceil lambda lambda (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_1 )
+    exact lem_count_core_ceil lambda lambda (by (exact_mod_cast h_1)) (by (exact_mod_cast h_1))
   obtain ⟨g, ⟨hx_9, hx_10⟩⟩ := hw5
   have hw6 : ∃ O : ℕ, ((∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ)) ∧ ((a : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (a : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) ≤ (O : ℚ)) := by
-    exact lem_count_core_ceil (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) ((a : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (a : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ))) (by first | exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))) ) (by first | exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))) (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) )
+    exact lem_count_core_ceil (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) ((a : ℚ) * (∑ iota : Fin k, (pi iota : ℚ) * (Pr.op iota : ℚ)) + (a : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ))) (by (exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) (by (exact (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))) (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _))))))))
   obtain ⟨O, ⟨hx_11, hx_12⟩⟩ := hw6
   have hw7 : ∃ B : Exponent n, ∀ (alpha : Fin n), B alpha = h alpha * a := by
     refine ⟨(fun alpha => (h alpha * a)), ?_⟩
-    (simp only [NNRat.coe_mk])
+    beta_reduce
     intro alpha
     have h_4_alpha := h_4 alpha
     have hw4_alpha := hw4 alpha
@@ -3792,16 +3886,16 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_3_alpha := hx_3 alpha
     have hx_4_alpha := hx_4 alpha
     have hx_6_alpha := hx_6 alpha
-    first | (norm_num; done) 
+    rfl
   obtain ⟨B, hx_13⟩ := hw7
   have hw8 : ∃ K : ℕ, (2 : ℕ) ^ O * (∏ alpha : Fin n, (a + B alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)) ≤ K := by
-    first | exact lem_count_core_bound ((2 : ℕ) ^ O * (∏ alpha : Fin n, (a + B alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ))) 
+    exact lem_count_core_bound ((2 : ℕ) ^ O * (∏ alpha : Fin n, (a + B alpha + O + (1 : ℕ))) * (∏ i ∈ Finset.Icc (1 : ℕ) n, i) * (2 : ℕ) ^ (n + (1 : ℕ)))
   obtain ⟨K, hx_14⟩ := hw8
   refine ⟨g, O, K, zeta, nuP, nuM, (fun alpha => a), B, h, psiP, psiM, gP, gM, ?_⟩
-  (simp only [NNRat.coe_mk])
+  ((simp (failIfUnchanged := false) only [NNRat.coe_mk]))
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · first | linarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_3), (show ((∑ alpha : Fin n, h alpha) : ℚ) ≤ (d : ℚ) by exact_mod_cast hx_5), (show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (a + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr hx_14; push_cast at h_nc; first | exact h_nc ) )] 
-  · first | (exact hx_11) 
+  · linear_combination hx_9 + ((by exact_mod_cast h_2) : (0 : ℚ) ≤ lambda2)
+  · exact hx_11
   · intro alpha
     have h_4_alpha := h_4 alpha
     have hw4_alpha := hw4 alpha
@@ -3812,17 +3906,17 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_6_alpha := hx_6 alpha
     have hx_13_alpha := hx_13 alpha
     obtain ⟨yP, yM, ⟨hx_15, hx_16⟩⟩ := id h_4_alpha
-    (have hr := hx_6_alpha B)
-    (have hr_2 := hx_6_alpha h)
-    (have hr_3 := hx_16 B)
-    (have hr_4 := hx_16 h)
+    ((have hr := hx_6_alpha B))
+    ((have hr_2 := hx_6_alpha h))
+    ((have hr_3 := hx_16 B))
+    ((have hr_4 := hx_16 h))
     have hw9 : B alpha = h alpha * a := by
-      first | (exact hx_13_alpha) 
+      exact hx_13_alpha
     have hw10 : (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) * (B alpha : ℚ) = (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) * ((h alpha : ℚ) * (a : ℚ)) := by
-      first | (exact_mod_cast lem_count_core_rationalScale (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) (B alpha) (h alpha * a) (by first | exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))) ) (by first | exact_mod_cast hx_13_alpha )) 
+      have h_ref := lem_count_core_rationalScale (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) (B alpha) (h alpha * a) (by (exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) (by (exact_mod_cast hx_13_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw11 : (h alpha : ℚ) * (a : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) ≤ (a : ℚ) * (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) := by
-      first | exact lem_count_core_capped (h alpha) a (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) (by first | exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))) ) (by first | exact_mod_cast hx_2_alpha ) 
-    first | linarith [(show (r : ℚ) = (d : ℚ) + (1 : ℚ) by exact_mod_cast h_3), (show ((∑ alpha : Fin n, h alpha) : ℚ) ≤ (d : ℚ) by exact_mod_cast hx_5), (show (2 : ℚ) ^ O * ((∏ alpha : Fin n, (a + B alpha + O + (1 : ℕ))) : ℚ) * ((∏ i ∈ Finset.Icc (1 : ℕ) n, i) : ℚ) * (2 : ℚ) ^ (n + (1 : ℕ)) ≤ (K : ℚ) by first | (have h_nc := (Nat.cast_le (α := ℚ)).mpr hx_14; push_cast at h_nc; first | exact h_nc ) ), (show ((∑ iota : Fin k, zeta alpha iota) : ℚ) = (1 : ℚ) by exact_mod_cast hx_alpha)] 
+      have h_ref := lem_count_core_capped (h alpha) a (∑ iota : Fin k, (rho iota : ℚ) * (Pr.op iota : ℚ)) (by (exact (Finset.sum_nonneg (fun iota _ => (mul_nonneg (NNRat.coe_nonneg _) (Nat.cast_nonneg _)))))) (by (exact_mod_cast hx_2_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
+    linear_combination hx_12 + hw10 + hw11
   · intro alpha
     have h_4_alpha := h_4 alpha
     have hw4_alpha := hw4 alpha
@@ -3839,17 +3933,17 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_4_alpha_iota := hx_4_alpha iota
     obtain ⟨yP, yM, ⟨hx_15, hx_16⟩⟩ := id h_4_alpha
     obtain ⟨hx_17, hx_18⟩ := id hx_8_iota
-    (have hr := hx_6_alpha B)
-    (have hr_2 := hx_6_alpha h)
-    (have hr_3 := hx_16 B)
-    (have hr_4 := hx_16 h)
-    (have hx_15_iota := hx_15 iota)
+    ((have hr := hx_6_alpha B))
+    ((have hr_2 := hx_6_alpha h))
+    ((have hr_3 := hx_16 B))
+    ((have hr_4 := hx_16 h))
+    ((have hx_15_iota := hx_15 iota))
     have hw12 : B alpha = h alpha * a := by
-      first | (exact hx_13_alpha) 
+      exact hx_13_alpha
     have hw13 : (rho iota : ℚ) * (B alpha : ℚ) = (rho iota : ℚ) * ((h alpha : ℚ) * (a : ℚ)) := by
-      first | (exact_mod_cast lem_count_core_rationalScale (rho iota : ℚ) (B alpha) (h alpha * a) (by first | exact (NNRat.coe_nonneg _) ) (by first | exact_mod_cast hx_13_alpha )) 
+      have h_ref := lem_count_core_rationalScale (rho iota : ℚ) (B alpha) (h alpha * a) (by (exact (NNRat.coe_nonneg _))) (by (exact_mod_cast hx_13_alpha)); push_cast at h_ref ⊢; linear_combination h_ref
     have hw14 : (zeta alpha iota : ℚ) ≤ (a : ℚ) * (pi iota : ℚ) + (h alpha : ℚ) * (a : ℚ) * (rho iota : ℚ) := by
-      first | (exact hw4_alpha_iota) 
+      exact hw4_alpha_iota
     linear_combination hw14 + (-(1 : ℚ)) * hw13
   · intro i
     have h_4_i := h_4 i
@@ -3862,14 +3956,14 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_13_i := hx_13 i
     intro x
     obtain ⟨yP, yM, ⟨hx_15, hx_16⟩⟩ := id h_4_i
-    (have hr := hx_6_i x)
-    (have hr_2 := hx_6_i B)
-    (have hr_3 := hx_6_i h)
-    (have hr_4 := hx_16 x)
-    (have hr_5 := hx_16 B)
-    (have hr_6 := hx_16 h)
-    first | (exact hr) 
-  · first | (exact hx_14) 
+    ((have hr := hx_6_i x))
+    ((have hr_2 := hx_6_i B))
+    ((have hr_3 := hx_6_i h))
+    ((have hr_4 := hx_16 x))
+    ((have hr_5 := hx_16 B))
+    ((have hr_6 := hx_16 h))
+    exact hr
+  · exact hx_14
   · intro alpha
     have h_4_alpha := h_4 alpha
     have hw4_alpha := hw4 alpha
@@ -3880,20 +3974,20 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_6_alpha := hx_6 alpha
     have hx_13_alpha := hx_13 alpha
     obtain ⟨yP, yM, ⟨hx_15, hx_16⟩⟩ := id h_4_alpha
-    (have hr := hx_6_alpha B)
-    (have hr_2 := hx_6_alpha h)
-    (have hr_3 := hx_16 B)
-    (have hr_4 := hx_16 h)
+    ((have hr := hx_6_alpha B))
+    ((have hr_2 := hx_6_alpha h))
+    ((have hr_3 := hx_16 B))
+    ((have hr_4 := hx_16 h))
     have hw15 : B alpha = h alpha * a := by
-      first | (exact hx_13_alpha) 
+      exact hx_13_alpha
     have hw16 : g * B alpha = g * (h alpha * a) := by
-      first | exact lem_count_core_scale g (B alpha) (h alpha * a) (by first | exact_mod_cast hx_13_alpha ) 
+      exact (lem_count_core_scale g (B alpha) (h alpha * a) (by (exact_mod_cast hx_13_alpha)))
     have hw16_q1 : (g : ℚ) * (B alpha : ℚ) = (g : ℚ) * ((h alpha : ℚ) * (a : ℚ)) := by exact_mod_cast hw16
     have hw17 : h alpha * (a * g) ≤ h alpha * (a * g) * h alpha := by
-      first | exact lem_count_core_idem (h alpha) (a * g) (by first | exact_mod_cast hx_2_alpha ) 
+      exact (lem_count_core_idem (h alpha) (a * g) (by (exact_mod_cast hx_2_alpha)))
     have hw17_q1 : (h alpha : ℚ) * ((a : ℚ) * (g : ℚ)) ≤ (h alpha : ℚ) * ((a : ℚ) * (g : ℚ)) * (h alpha : ℚ) := by exact_mod_cast hw17
     have hw18 : h alpha * (g * B alpha) = h alpha * (g * (h alpha * a)) := by
-      first | exact lem_count_core_scale (h alpha) (g * B alpha) (g * (h alpha * a)) (by first | exact_mod_cast hw16 ) 
+      exact (lem_count_core_scale (h alpha) (g * B alpha) (g * (h alpha * a)) (by (exact_mod_cast hw16)))
     have hw18_q1 : (h alpha : ℚ) * ((g : ℚ) * (B alpha : ℚ)) = (h alpha : ℚ) * ((g : ℚ) * ((h alpha : ℚ) * (a : ℚ))) := by exact_mod_cast hw18
     exact_mod_cast (by linear_combination (by exact_mod_cast hw16 : (g : ℚ) * (B alpha : ℚ) = (g : ℚ) * ((h alpha : ℚ) * (a : ℚ))) + (by exact_mod_cast hw17 : (h alpha : ℚ) * ((a : ℚ) * (g : ℚ)) ≤ (h alpha : ℚ) * ((a : ℚ) * (g : ℚ)) * (h alpha : ℚ)) + (-(1 : ℚ)) * (by exact_mod_cast hw18 : (h alpha : ℚ) * ((g : ℚ) * (B alpha : ℚ)) = (h alpha : ℚ) * ((g : ℚ) * ((h alpha : ℚ) * (a : ℚ)))) : (B alpha : ℚ) * (g : ℚ) ≤ (B alpha : ℚ) * (g : ℚ) * (h alpha : ℚ))
   · intro alpha
@@ -3906,17 +4000,17 @@ theorem lem_count_core_face : lem_count_core_face.statement := by
     have hx_6_alpha := hx_6 alpha
     have hx_13_alpha := hx_13 alpha
     obtain ⟨yP, yM, ⟨hx_15, hx_16⟩⟩ := id h_4_alpha
-    (have hr := hx_6_alpha B)
-    (have hr_2 := hx_6_alpha h)
-    (have hr_3 := hx_16 B)
-    (have hr_4 := hx_16 h)
-    first | (exact hx_2_alpha) 
-  · first | (exact hx_5) 
+    ((have hr := hx_6_alpha B))
+    ((have hr_2 := hx_6_alpha h))
+    ((have hr_3 := hx_16 B))
+    ((have hr_4 := hx_16 h))
+    exact hx_2_alpha
+  · exact hx_5
   · intro kk
     have hx_7_kk := hx_7 kk
     intro z
-    (have hr := hx_7_kk z)
-    first | (exact hr) 
+    ((have hr := hx_7_kk z))
+    exact hr
 
 /-- The statement of lem:count(face), modules/root/root.qpp:129: Weak duality as a tie of positive forms: prices that tie the forms bound the content at every feasible point (weak). The weighted count of the lattice points near the least value is bounded from above by two price vectors (above) and from below by the points of the optimal face (below); the two bounds meet at the power \(L^d\) of the dimension of that face (face). -/
 def lem_count_face.statement : Prop :=
@@ -3925,7 +4019,7 @@ def lem_count_face.statement : Prop :=
 /-- [qpp:lem:count] (face) (generated) modules/root/root.qpp:210 -/
 theorem lem_count_face : lem_count_face.statement := by
   intro n k r d Pr pi rho R lambda lambda2 h_1 h_2 h_3 h_4 h_5 h_6
-  exact lem_count_core_face n k r d Pr pi rho R lambda lambda2 (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast h_5 ) (by first | exact_mod_cast h_6 )
+  exact lem_count_core_face n k r d Pr pi rho R lambda lambda2 (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast h_5)) (by (exact_mod_cast h_6))
 
 end QppMathlib
 
@@ -3937,8 +4031,8 @@ def fact_basis_core.statement : Prop :=
 
 theorem fact_basis_core.toMath : fact_basis_core.statement ↔ QppMathlib.fact_basis_core.statement := by
   unfold fact_basis_core.statement QppMathlib.fact_basis_core.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_basis_core.holds : fact_basis_core.statement := fact_basis_core.toMath.2 QppMathlib.fact_basis_core.holds
 
@@ -3948,8 +4042,8 @@ def fact_dual_core.statement : Prop :=
 
 theorem fact_dual_core.toMath : fact_dual_core.statement ↔ QppMathlib.fact_dual_core.statement := by
   unfold fact_dual_core.statement QppMathlib.fact_dual_core.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_dual_core.holds : fact_dual_core.statement := fact_dual_core.toMath.2 QppMathlib.fact_dual_core.holds
 
@@ -3959,8 +4053,8 @@ def fact_floor_core.statement : Prop :=
 
 theorem fact_floor_core.toMath : fact_floor_core.statement ↔ QppMathlib.fact_floor_core.statement := by
   unfold fact_floor_core.statement QppMathlib.fact_floor_core.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 theorem fact_floor_core.holds : fact_floor_core.statement := fact_floor_core.toMath.2 QppMathlib.fact_floor_core.holds
 
@@ -3970,8 +4064,8 @@ def fact_mmatrix_1.statement : Prop :=
 
 theorem fact_mmatrix_1.toMath : fact_mmatrix_1.statement ↔ QppMathlib.fact_mmatrix_1.statement := by
   unfold fact_mmatrix_1.statement QppMathlib.fact_mmatrix_1.statement
-  constructor <;> intro h <;> ((simp only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢)) <;>
-    first | exact h 
+  constructor <;> intro h <;> (((simp (failIfUnchanged := false) only [qpp_bridge, Idx.map, Idx.unmap, Mass0.toRat_nonneg, Mass.toRat_pos, Count.one_le_toNat, true_implies, implies_true, ne_eq, ← imp_forall_iff, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat, ge_iff_le, gt_iff_lt, Nat.cast_sum, Nat.cast_prod, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_zero, Nat.cast_min] at h ⊢))) <;>
+    exact h
 
 /-- The statement of lem:count(weak) over the kernel, modules/root/root.qpp:37 -/
 def lem_count_weak.statement : Prop :=

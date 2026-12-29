@@ -213,10 +213,10 @@ theorem toNat_inj {a b : Count} (h : toNat a = toNat b) : a = b := by
   | h1 =>
     cases b with
     | one => rfl
-    | succ b => have := toNat_pos b; have h' : 1 = toNat b + 1 := h; omega
+    | succ b => have := toNat_pos b; have h' : 1 = toNat b + 1 := h; exact absurd (Nat.succ.inj h') (Nat.ne_of_lt this)
   | hs a ih =>
     cases b with
-    | one => have := toNat_pos a; have h' : toNat a + 1 = 1 := h; omega
+    | one => have := toNat_pos a; have h' : toNat a + 1 = 1 := h; exact absurd (Nat.succ.inj h') (Nat.ne_of_gt this)
     | succ b => rw [ih (Nat.succ.inj h)]
 
 end Count

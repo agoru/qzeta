@@ -87,33 +87,33 @@ theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
   intro i
   have h_1_i := h_1 i
   have hw1 : ∃ A : Weight k, ∀ (l : Fin k), (A l : ℚ) = ((St.nu : ℕ) : ℚ) * ((St.M l : ℕ) : ℚ) := by
-    refine ⟨(fun l => ⟨((St.nu : ℕ) : ℚ) * ((St.M l : ℕ) : ℚ), by first | exact (mul_pos (Nat.cast_pos.mpr (St.nu).2) (Nat.cast_pos.mpr (St.M l).2)) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun l => ⟨((St.nu : ℕ) : ℚ) * ((St.M l : ℕ) : ℚ), by (exact (mul_pos (Nat.cast_pos.mpr (St.nu).2) (Nat.cast_pos.mpr (St.M l).2)))⟩), ?_⟩
+    beta_reduce
     intro l
     have h_1_l := h_1 l
-    first | (norm_num; done) 
+    rfl
   obtain ⟨A, hx⟩ := hw1
   have hw2 : ∃ B : Weight k, ∀ (l : Fin k), (B l : ℚ) = ((St.N : ℕ) : ℚ) * ((St.mu l : ℕ) : ℚ) := by
-    refine ⟨(fun l => ⟨((St.N : ℕ) : ℚ) * ((St.mu l : ℕ) : ℚ), by first | exact (mul_pos (Nat.cast_pos.mpr (St.N).2) (Nat.cast_pos.mpr (St.mu l).2)) ⟩), ?_⟩
-    (simp only [NNRat.coe_mk])
+    refine ⟨(fun l => ⟨((St.N : ℕ) : ℚ) * ((St.mu l : ℕ) : ℚ), by (exact (mul_pos (Nat.cast_pos.mpr (St.N).2) (Nat.cast_pos.mpr (St.mu l).2)))⟩), ?_⟩
+    beta_reduce
     intro l
     have h_1_l := h_1 l
     have hx_l := hx l
-    first | (norm_num; done) 
+    rfl
   obtain ⟨B, hx_2⟩ := hw2
   have hw3 : ∀ (l : Fin k), (A l : ℚ) = ((St.nu : ℕ) : ℚ) * ((St.M l : ℕ) : ℚ) := by
     intro l
     have h_1_l := h_1 l
     have hx_l := hx l
     have hx_2_l := hx_2 l
-    first | (exact hx_l) 
+    exact hx_l
   have hw4 : ∀ (l : Fin k), (B l : ℚ) = ((St.N : ℕ) : ℚ) * ((St.mu l : ℕ) : ℚ) := by
     intro l
     have h_1_l := h_1 l
     have hw3_l := hw3 l
     have hx_l := hx l
     have hx_2_l := hx_2 l
-    first | (exact hx_2_l) 
+    exact hx_2_l
   have hw5 : ∀ (l : Fin k), (A l : ℚ) ≤ (B l : ℚ) := by
     intro l
     have h_1_l := h_1 l
@@ -128,14 +128,14 @@ theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
     have hw3_j := hw3 j
     have hw4_j := hw4 j
     have hw5_j := hw5 j
-    first | (exact_mod_cast hx j) 
+    exact_mod_cast hx j
   have hw7 : (∑ j : Fin k, (B j : ℚ)) = ((∑ j : Fin k, (St.N : ℕ) * (St.mu j : ℕ)) : ℚ) := by
     refine Finset.sum_congr rfl (fun j j_mem => ?_)
     have h_1_j := h_1 j
     have hw3_j := hw3 j
     have hw4_j := hw4 j
     have hw5_j := hw5 j
-    first | (exact_mod_cast hx_2 j) 
+    exact_mod_cast hx_2 j
   have hw8 : (∑ j : Fin k, (St.nu : ℕ) * (St.M j : ℕ)) = (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
     conv_rhs => rw [Finset.mul_sum]
     all_goals (push_cast; all_goals ring1)
@@ -148,15 +148,20 @@ theorem lem_node_core_spokes : lem_node_core_spokes.statement := by
     have hw3_j := hw3 j
     have hw4_j := hw4 j
     have hw5_j := hw5 j
-    first | (exact_mod_cast hw5 j) 
+    exact_mod_cast hw5 j
   have hw11 : (∑ j : Fin k, (A j : ℚ)) = (∑ j : Fin k, (B j : ℚ)) := by
     apply le_antisymm
     · linear_combination hw10
     · linear_combination hw7 + (by exact_mod_cast hw9 : ((∑ j : Fin k, (St.N : ℕ) * (St.mu j : ℕ)) : ℚ) = ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ)) + (by exact_mod_cast h_2 : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) ≤ ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ)) + (-(1 : ℚ)) * hw6 + (-(1 : ℚ)) * (by exact_mod_cast hw8 : ((∑ j : Fin k, (St.nu : ℕ) * (St.M j : ℕ)) : ℚ) = ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ))
   have hw12 : ∀ (l : Fin k), (A l : ℚ) = (B l : ℚ) := by
-    first
-      | (first | exact lem_slack_tie k A B (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw11 ) )
-      
+    intro l
+    have h_1_l := h_1 l
+    have hw3_l := hw3 l
+    have hw4_l := hw4 l
+    have hw5_l := hw5 l
+    have hx_l := hx l
+    have hx_2_l := hx_2 l
+    exact (lem_slack_tie k A B (by (exact_mod_cast hp_k)) (by (exact_mod_cast hw5)) (by (exact_mod_cast hw11))) l
   apply le_antisymm
   · exact_mod_cast (by linear_combination (hw12 i) + (hw4 i) + (-(1 : ℚ)) * (hw3 i) : ((St.nu : ℕ) : ℚ) * ((St.M i : ℕ) : ℚ) ≤ ((St.N : ℕ) : ℚ) * ((St.mu i : ℕ) : ℚ))
   · exact_mod_cast (by linear_combination (hw3 i) + (-(1 : ℚ)) * (hw4 i) + (-(1 : ℚ)) * (hw12 i) : ((St.N : ℕ) : ℚ) * ((St.mu i : ℕ) : ℚ) ≤ ((St.nu : ℕ) : ℚ) * ((St.M i : ℕ) : ℚ))
@@ -169,13 +174,13 @@ def lem_node_1.statement : Prop :=
 theorem lem_node_1 : lem_node_1.statement := by
   intro k s St hp_k hp_s h_1 h_2 h_3
   have hw1 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) + (2 : ℕ) * (St.N : ℕ) = k * (St.N : ℕ) + (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
-    exact (lem_node_core_star k s St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast hp_s ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ))
+    exact (lem_node_core_star k s St (by (exact_mod_cast hp_k)) (by (exact_mod_cast hp_s)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)))
   have hw1_q1 : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) + (2 : ℚ) * ((St.N : ℕ) : ℚ) = (k : ℚ) * ((St.N : ℕ) : ℚ) + ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ) := by exact_mod_cast hw1
   have hw2 : (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) ≤ (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) := by
-    exact (lem_node_core_below k St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast h_3 ))
+    exact (lem_node_core_below k St (by (exact_mod_cast hp_k)) (by (exact_mod_cast h_3)))
   have hw2_q1 : ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ) ≤ ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) := by exact_mod_cast hw2
   rcases em ((3 : ℕ) ≤ k) with hc1 | hc1
-  · first | (exact Or.inl hc1) 
+  · exact Or.inl hc1
   · have hn1 : k < (3 : ℕ) := (not_le.mp hc1)
     have hw3 : k ≤ (2 : ℕ) := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hn1 : (k : ℚ) + 1 ≤ (3 : ℚ)) : (k : ℚ) ≤ (2 : ℚ))
@@ -184,10 +189,10 @@ theorem lem_node_1 : lem_node_1.statement := by
     have hw5 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) ≤ (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) + (2 : ℚ) * ((St.N : ℕ) : ℚ) = (k : ℚ) * ((St.N : ℕ) : ℚ) + ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ)) + (by exact_mod_cast hw4 : (k : ℚ) * ((St.N : ℕ) : ℚ) ≤ (2 : ℚ) * ((St.N : ℕ) : ℚ)) : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) ≤ ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ))
     have hw6 : ∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) = (St.N : ℕ) * (St.mu j : ℕ) := by
-      first
-        | (first | exact lem_node_core_spokes k St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast hw5 ) )
-        
-    first | (exact Or.inr hw6) 
+      intro j
+      have h_3_j := h_3 j
+      exact (lem_node_core_spokes k St (by (exact_mod_cast hp_k)) (by (exact_mod_cast h_3)) (by (exact_mod_cast hw5))) j
+    exact Or.inr hw6
 
 /-- The statement of lem:node(2), modules/dual/dual.qpp:33: At a plane star, \(N\sum_j\mu_j+2N=kN+\nu\sum_jM_j\): at the candidate pole \(-\nu/N\) of the centre the costs \(\mu_j-\nu M_j/N\) of the neighbours add up to \(k-2\). So if \(\nu/N\le\mu_j/M_j\) for every neighbour, then \(k\ge3\) or \(\nu/N=\mu_j/M_j\) for every \(j\) (1), and if moreover \(k\le2\), then \(k=2\) and \(\nu/N=\mu_j/M_j\) for both neighbours (2): the least of \(\nu/N\) is reached at a node or along a chain on which it is constant. -/
 def lem_node_2.statement : Prop :=
@@ -197,19 +202,19 @@ def lem_node_2.statement : Prop :=
 theorem lem_node_2 : lem_node_2.statement := by
   intro k s St hp_k hp_s h_1 h_2 h_3 h_4
   have hw1 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) + (2 : ℕ) * (St.N : ℕ) = k * (St.N : ℕ) + (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
-    exact (lem_node_core_star k s St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast hp_s ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ))
+    exact (lem_node_core_star k s St (by (exact_mod_cast hp_k)) (by (exact_mod_cast hp_s)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)))
   have hw1_q1 : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) + (2 : ℚ) * ((St.N : ℕ) : ℚ) = (k : ℚ) * ((St.N : ℕ) : ℚ) + ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ) := by exact_mod_cast hw1
   have hw2 : (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) ≤ (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) := by
-    exact (lem_node_core_below k St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast h_3 ))
+    exact (lem_node_core_below k St (by (exact_mod_cast hp_k)) (by (exact_mod_cast h_3)))
   have hw2_q1 : ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ) ≤ ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) := by exact_mod_cast hw2
   have hw3 : k * (St.N : ℕ) ≤ (2 : ℕ) * (St.N : ℕ) := by
     exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast h_4 : (k : ℚ) ≤ (2 : ℚ)) ((Nat.cast_nonneg _) : (0 : ℚ) ≤ ((St.N : ℕ) : ℚ)) : (k : ℚ) * ((St.N : ℕ) : ℚ) ≤ (2 : ℚ) * ((St.N : ℕ) : ℚ))
   have hw4 : (St.N : ℕ) * (∑ j : Fin k, (St.mu j : ℕ)) ≤ (St.nu : ℕ) * (∑ j : Fin k, (St.M j : ℕ)) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) + (2 : ℚ) * ((St.N : ℕ) : ℚ) = (k : ℚ) * ((St.N : ℕ) : ℚ) + ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ)) + (by exact_mod_cast hw3 : (k : ℚ) * ((St.N : ℕ) : ℚ) ≤ (2 : ℚ) * ((St.N : ℕ) : ℚ)) : ((St.N : ℕ) : ℚ) * ((∑ j : Fin k, (St.mu j : ℕ)) : ℚ) ≤ ((St.nu : ℕ) : ℚ) * ((∑ j : Fin k, (St.M j : ℕ)) : ℚ))
   have hw5 : ∀ (j : Fin k), (St.nu : ℕ) * (St.M j : ℕ) = (St.N : ℕ) * (St.mu j : ℕ) := by
-    first
-      | (first | exact lem_node_core_spokes k St (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast hw4 ) )
-      
+    intro j
+    have h_3_j := h_3 j
+    exact (lem_node_core_spokes k St (by (exact_mod_cast hp_k)) (by (exact_mod_cast h_3)) (by (exact_mod_cast hw4))) j
   have hw6 : (0 : ℕ) < (St.N : ℕ) := by
     exact_mod_cast (by linear_combination (((Nat.cast_pos.mpr (St.N).2) : (0 : ℚ) < ((St.N : ℕ) : ℚ)) : (0 : ℚ) < ((St.N : ℕ) : ℚ)) : (0 : ℚ) < ((St.N : ℕ) : ℚ))
   have hw7 : (1 : ℕ) ≤ (St.N : ℕ) := by
@@ -221,11 +226,11 @@ theorem lem_node_2 : lem_node_2.statement := by
     · exact_mod_cast (by linear_combination (by exact_mod_cast h_4 : (k : ℚ) ≤ (2 : ℚ)) : (k : ℚ) ≤ (2 : ℚ))
     · exact_mod_cast (by linear_combination (by exact_mod_cast hw8 : (2 : ℚ) ≤ (k : ℚ)) : (2 : ℚ) ≤ (k : ℚ))
   refine ⟨?_, ?_⟩
-  · first | (exact hw9) 
+  · exact hw9
   · intro j
     have h_3_j := h_3 j
     have hw5_j := hw5 j
-    first | (exact hw5_j) 
+    exact hw5_j
 
 end QppMathlib
 

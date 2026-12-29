@@ -1,6 +1,6 @@
 """Exact polynomials over Q in a fixed number of variables: arithmetic, derivatives, substitution,
-exact division, greatest common divisors, squarefree parts, gcd-free bases and Sylvester resultants
-with their cofactors (the Bezout identity of the resultant). No floating point anywhere.
+exact division, greatest common divisors and Sylvester resultants with their cofactors (the Bezout
+identity of the resultant). No floating point anywhere.
 
 A polynomial is a Poly: `nv` variables and a dict {exponent tuple: Fraction} without zero coefficients. The
 variables of the algorithm are w_1, ..., w_n (indices 0..n-1), then t (index n, the eliminants N in t) and delta
@@ -286,15 +286,6 @@ class Poly:
         return ' + '.join(parts)
 
 
-def value_parts(p, point):
-    """(num, den) integers with p(point) = num/den, den > 0, for a dyadic point (no gcd taken)"""
-    r = _dyadic_value(p, point, None, parts=True)
-    if r is None:
-        v = p.value(point)
-        return v.numerator, v.denominator
-    return r
-
-
 def _dyadic_value(p, point, keep, parts=False):
     """the value of p at a point with dyadic coordinates by integer arithmetic (one division at the end); with keep
     a variable index, the coefficients in that variable (a list, low first). None if a coordinate is not dyadic."""
@@ -558,82 +549,6 @@ def poly_gcd(a, b):
     return (gc * g).int_primitive()
 
 
-def squarefree_part(p):
-    """the squarefree part (product of the distinct irreducible factors up to a unit), integer primitive"""
-    if p.is_const():
-        return Poly.const(1, p.nv)
-    if _is_monomial(p):
-        e = next(iter(p.t))
-        return Poly(p.nv, {tuple(1 if a else 0 for a in e): F(1)})
-    i = _main_var(p)
-    c = content(p, i)
-    pp = divexact(p, c)
-    g = poly_gcd(pp, pp.diff(i))
-    s = divexact(pp, g)
-    return (squarefree_part(c) * s).int_primitive()
-
-
-def gcd_free_basis(polys, var=None):
-    """a gcd-free basis: pairwise coprime squarefree integer-primitive polynomials, none
-    constant, such that each input is a rational times a product of their powers. With var given, polynomials of
-    degree 0 in var are dropped (the kinds, as primitive parts in var); else only constants are dropped. Computed
-    by the gcd and squarefree moves, added one polynomial at a time; no factorization."""
-    def dropped(p):
-        return p.is_const() or (var is not None and p.deg(var) <= 0)
-
-    basis = []
-    for p in polys:
-        if p.is_zero():
-            continue
-        if var is not None:
-            if p.deg(var) <= 0:
-                continue
-            p = primitive(p, var)
-        p = p.int_primitive()
-        # the squarefree move, repeated: p = s_1 s_2 ..., s_(i+1) | s_i
-        work = []
-        while not dropped(p):
-            s = squarefree_part(p)
-            work.append(s)
-            p = divexact(p, s)
-        for q in work:
-            new = []
-            for b in basis:
-                if dropped(q):
-                    new.append(b)
-                    continue
-                g = poly_gcd(q, b)
-                if dropped(g) or g.is_const():
-                    new.append(b)
-                    continue
-                # the gcd move: b -> g, b/g; q -> q/g
-                new.append(g)
-                rest = divexact(b, g).int_primitive()
-                if not rest.is_const():
-                    new.append(rest)
-                q = divexact(q, g).int_primitive()
-            if not dropped(q):
-                new.append(q)
-            basis = [b for b in new if not dropped(b)]
-    return sorted(basis, key=lambda p: (p.deg(), p.key()))
-
-
-def factor_over(p, basis):
-    """(r, [m_b]) with p = r * prod_b b^(m_b), or None if p is not of that form"""
-    m = [0] * len(basis)
-    q = p
-    for k, b in enumerate(basis):
-        while True:
-            d = divexact(q, b)
-            if d is None:
-                break
-            q = d
-            m[k] += 1
-    if not q.is_const():
-        return None
-    return q.const_value(), m
-
-
 # ---------------------------------------------------------------- determinants and resultants (U A + V B = Res)
 
 def _imul(a, b):
@@ -772,28 +687,3 @@ def resultant(a, b, i, cofactors=False):
             V = V + cof * xi ** (r - 1 - (row - m))
     return res, U, V
 
-
-def cofactor_bound(a, b, i, ranges):
-    """a bound on |U| and |V| of U A + V B = Res on the box prod [-ranges, ranges], without computing them:
-    each entry of the adjugate is a minor of the Sylvester matrix, at most the product of the l1 norms of its rows
-    (Hadamard), and U = sum_r cof_r v^(m-1-r)"""
-    S = sylvester(a, b, i)
-    n = len(S)
-    norms = [sum((abs_bound(x, ranges) for x in row), F(0)) for row in S]
-    tot = F(1)
-    for v in norms:
-        tot *= max(v, F(1))
-    R = max(F(ranges[i]), F(1))
-    return tot * n * R ** n
-
-
-def abs_bound(p, ranges):
-    """a rational M >= |p| on the box prod_i [-ranges[i], ranges[i]] (sum of the moduli of the terms)"""
-    s = F(0)
-    for e, c in p.t.items():
-        v = abs(c)
-        for i, a in enumerate(e):
-            if a:
-                v *= F(ranges[i]) ** a
-        s += v
-    return s

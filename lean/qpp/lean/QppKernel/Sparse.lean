@@ -153,12 +153,12 @@ theorem valid_add : ∀ n {k₁ k₂ d₁ d₂ : Nat}, Valid W n d₁ k₁ → V
     have hq₁ : k₁ / W < W ^ n := Nat.div_lt_of_lt_mul (by rw [Nat.pow_succ, Nat.mul_comm] at hk₁; exact hk₁)
     have hq₂ : k₂ / W < W ^ n := Nat.div_lt_of_lt_mul (by rw [Nat.pow_succ, Nat.mul_comm] at hk₂; exact hk₂)
     have ih := valid_add n (d₁ := dsum W n (k₁ / W)) (d₂ := dsum W n (k₂ / W)) ⟨hq₁, Nat.le_refl _⟩
-      ⟨hq₂, Nat.le_refl _⟩ (by omega)
-    have ha : k₁ % W + k₂ % W < W := by omega
+      ⟨hq₂, Nat.le_refl _⟩ (Nat.lt_of_le_of_lt (Nat.add_le_add (Nat.le_trans (Nat.le_add_left _ _) hd₁)
+        (Nat.le_trans (Nat.le_add_left _ _) hd₂)) hW)
+    have ha : k₁ % W + k₂ % W < W := Nat.lt_of_le_of_lt (Nat.add_le_add (Nat.le_trans (Nat.le_add_right _ _) hd₁)
+      (Nat.le_trans (Nat.le_add_right _ _) hd₂)) hW
     have e : k₁ + k₂ = (k₁ % W + k₂ % W) + W * (k₁ / W + k₂ / W) := by
-      have := Nat.mod_add_div k₁ W
-      have := Nat.mod_add_div k₂ W
-      rw [Nat.mul_add]; omega
+      rw [Nat.mul_add, Nat.add_add_add_comm, Nat.mod_add_div k₁ W, Nat.mod_add_div k₂ W]
     have emod : (k₁ + k₂) % W = k₁ % W + k₂ % W := by
       rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ha]
     have ediv : (k₁ + k₂) / W = k₁ / W + k₂ / W := by
@@ -167,10 +167,10 @@ theorem valid_add : ∀ n {k₁ k₂ d₁ d₂ : Nat}, Valid W n d₁ k₁ → V
     · have hle : W * (k₁ / W + k₂ / W + 1) ≤ W * W ^ n := Nat.mul_le_mul_left W ih.1.1
       rw [Nat.pow_succ, Nat.mul_comm (W ^ n), e]
       rw [Nat.mul_add, Nat.mul_one] at hle
-      omega
+      exact Nat.lt_of_lt_of_le (by rw [Nat.add_comm]; exact Nat.add_lt_add_left ha _) hle
     · simp only [dsum, emod, ediv]
       have := ih.1.2
-      omega
+      exact Nat.le_trans (Nat.add_le_add_left this _) (by rw [Nat.add_add_add_comm]; exact Nat.add_le_add hd₁ hd₂)
     · simp only [monK, emod, ediv, ih.2 (j + 1), Nat.pow_add]
       exact Nat.mul_mul_mul_comm _ _ _ _
 
@@ -179,21 +179,21 @@ theorem valid_add : ∀ n {k₁ k₂ d₁ d₂ : Nat}, Valid W n d₁ k₁ → V
 theorem denote_mergeAux (n : Nat) (t : Nat × Nat) (rest : SPoly → SPoly) (P : Nat)
     (hrest : ∀ r, denote W σ n (rest r) = P + denote W σ n r) :
     ∀ q, denote W σ n (mergeAux t rest q) = t.2 * monK W σ 0 n t.1 + P + denote W σ n q
-  | [] => by simp only [mergeAux, denote, hrest]; omega
+  | [] => by simp only [mergeAux, denote, hrest]; ac_rfl
   | s :: q => by
     cases h₁ : Nat.blt t.1 s.1 with
-    | true => simp only [mergeAux, h₁, Bool.cond_true, denote, hrest]; omega
+    | true => simp only [mergeAux, h₁, Bool.cond_true, denote, hrest]; ac_rfl
     | false =>
       cases h₂ : Nat.blt s.1 t.1 with
-      | true => simp only [mergeAux, h₁, h₂, Bool.cond_true, Bool.cond_false, denote, denote_mergeAux n t rest P hrest q]; omega
+      | true => simp only [mergeAux, h₁, h₂, Bool.cond_true, Bool.cond_false, denote, denote_mergeAux n t rest P hrest q]; ac_rfl
       | false =>
         have e : t.1 = s.1 := by
-          have := blt_false_iff.mp h₁
-          have := blt_false_iff.mp h₂
-          omega
+          have h₃ := blt_false_iff.mp h₁
+          have h₄ := blt_false_iff.mp h₂
+          exact Nat.le_antisymm (Nat.le_of_not_lt h₄) (Nat.le_of_not_lt h₃)
         simp only [mergeAux, h₁, h₂, Bool.cond_false, denote, hrest, Nat.add_mul]
         rw [e]
-        omega
+        ac_rfl
 where
   blt_false_iff {a b : Nat} : Nat.blt a b = false ↔ ¬ a < b := by
     constructor
@@ -278,7 +278,7 @@ theorem pairs_spec {n d : Nat} : ∀ l : List SPoly, AllValidL W n d l →
     · rcases List.mem_cons.mp hp with rfl | hp
       · exact allValid_add W _ _ (h a List.mem_cons_self) (h b (List.mem_cons_of_mem _ List.mem_cons_self))
       · exact ih.1 p hp
-    · simp only [pairs, denoteL, denote_add, ih.2]; omega
+    · simp only [pairs, denoteL, denote_add, ih.2]; ac_rfl
 
 theorem sumSeq_spec {n d : Nat} : ∀ l : List SPoly, AllValidL W n d l →
     AllValid W n d (sumSeq l) ∧ denote W σ n (sumSeq l) = denoteL W σ n l
@@ -326,13 +326,13 @@ theorem pow_spec {n d : Nat} (p : SPoly) (hp : AllValid W n d p) :
     ∀ k, k * d < W → AllValid W n (k * d) (pow p k) ∧ denote W σ n (pow p k) = denote W σ n p ^ k
   | 0, hW => by
     refine ⟨fun u hu => ?_, ?_⟩
-    · rw [List.mem_singleton.mp hu]; exact valid_zero W (by omega) n _
+    · rw [List.mem_singleton.mp hu]; exact valid_zero W (Nat.zero_lt_of_lt hW) n _
     · simp only [pow, denote, monK_zero, Nat.mul_one, Nat.add_zero, Nat.pow_zero]
   | k + 1, hW => by
     rw [Nat.succ_mul] at hW ⊢
-    have ih := pow_spec p hp k (by omega)
-    have hm := mul_spec W σ (n := n) (d₁ := d) (d₂ := k * d) (by omega) p (pow p k) hp ih.1
-    refine ⟨allValid_mono W hm.1 (by omega), ?_⟩
+    have ih := pow_spec p hp k (Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hW)
+    have hm := mul_spec W σ (n := n) (d₁ := d) (d₂ := k * d) (by rw [Nat.add_comm]; exact hW) p (pow p k) hp ih.1
+    refine ⟨allValid_mono W hm.1 (Nat.le_of_eq (Nat.add_comm _ _)), ?_⟩
     rw [pow, hm.2, ih.2, Nat.pow_succ, Nat.mul_comm]
 
 end SPoly
@@ -382,24 +382,24 @@ theorem nfs_spec (W n : Nat) (σ : Nat → Nat) : ∀ (e : CExpr) (acc : List SP
   | one, acc, d, _, _, hW, hacc => by
     refine ⟨fun p hp => ?_, ?_⟩
     · rcases List.mem_cons.mp hp with rfl | hp
-      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (by omega) n _
+      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (Nat.zero_lt_of_lt hW) n _
       · exact hacc p hp
     · simp only [nfs, denoteL, denote, monK_zero, Nat.one_mul, Nat.add_zero, evalNat]
   | num m, acc, d, _, _, hW, hacc => by
     refine ⟨fun p hp => ?_, ?_⟩
     · rcases List.mem_cons.mp hp with rfl | hp
-      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (by omega) n _
+      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (Nat.zero_lt_of_lt hW) n _
       · exact hacc p hp
     · simp only [nfs, denoteL, denote, monK_zero, Nat.mul_one, Nat.add_zero, evalNat]
   | succ a, acc, d, hv, hd, hW, hacc => by
     have h1 : AllValidL W n d ([(0, 1)] :: acc) := fun p hp => by
       rcases List.mem_cons.mp hp with rfl | hp
-      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (by omega) n _
+      · intro u hu; rw [List.mem_singleton.mp hu]; exact valid_zero W (Nat.zero_lt_of_lt hW) n _
       · exact hacc p hp
     have ih := nfs_spec W n σ a _ d hv hd hW h1
     refine ⟨ih.1, ?_⟩
     simp only [nfs, ih.2, denoteL, denote, monK_zero, Nat.one_mul, Nat.add_zero, evalNat]
-    omega
+    ac_rfl
   | add a b, acc, d, hv, hd, hW, hacc => by
     simp only [varsLt, Bool.and_eq_true] at hv
     have hd' : deg a ≤ d ∧ deg b ≤ d := Nat.max_le.mp hd
@@ -407,16 +407,16 @@ theorem nfs_spec (W n : Nat) (σ : Nat → Nat) : ∀ (e : CExpr) (acc : List SP
     have iha := nfs_spec W n σ a _ d hv.1 hd'.1 hW ihb.1
     refine ⟨iha.1, ?_⟩
     simp only [nfs, iha.2, ihb.2, evalNat]
-    omega
+    ac_rfl
   | mul a b, acc, d, hv, hd, hW, hacc => by
     simp only [varsLt, Bool.and_eq_true] at hv
     simp only [deg] at hd
     have nil : ∀ d', AllValidL W n d' [] := fun _ _ h => nomatch h
-    have iha := nfs_spec W n σ a [] (deg a) hv.1 (Nat.le_refl _) (by omega) (nil _)
-    have ihb := nfs_spec W n σ b [] (deg b) hv.2 (Nat.le_refl _) (by omega) (nil _)
+    have iha := nfs_spec W n σ a [] (deg a) hv.1 (Nat.le_refl _) (Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_right _ _) hd) hW) (nil _)
+    have ihb := nfs_spec W n σ b [] (deg b) hv.2 (Nat.le_refl _) (Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_left _ _) hd) hW) (nil _)
     have sa := sumAll_spec W σ _ iha.1
     have sb := sumAll_spec W σ _ ihb.1
-    have hm := mul_spec W σ (by omega) _ _ sa.1 sb.1
+    have hm := mul_spec W σ (Nat.lt_of_le_of_lt hd hW) _ _ sa.1 sb.1
     refine ⟨fun p hp => ?_, ?_⟩
     · rcases List.mem_cons.mp hp with rfl | hp
       · exact allValid_mono W hm.1 hd
@@ -429,15 +429,15 @@ theorem nfs_spec (W n : Nat) (σ : Nat → Nat) : ∀ (e : CExpr) (acc : List SP
       · rcases List.mem_cons.mp hp with rfl | hp
         · intro u hu
           simp only [SPoly.pow] at hu
-          rw [List.mem_singleton.mp hu]; exact valid_zero W (by omega) n _
+          rw [List.mem_singleton.mp hu]; exact valid_zero W (Nat.zero_lt_of_lt hW) n _
         · exact hacc p hp
       · simp only [nfs, SPoly.pow, denoteL, denote, monK_zero, Nat.pow_zero, Nat.mul_one, Nat.add_zero, evalNat]
     | succ k =>
       simp only [deg] at hd
-      have hda : deg a ≤ (k + 1) * deg a := by rw [Nat.succ_mul]; omega
-      have iha := nfs_spec W n σ a [] (deg a) hv (Nat.le_refl _) (by omega) (fun _ h => nomatch h)
+      have hda : deg a ≤ (k + 1) * deg a := by rw [Nat.succ_mul]; exact Nat.le_add_left _ _
+      have iha := nfs_spec W n σ a [] (deg a) hv (Nat.le_refl _) (Nat.lt_of_le_of_lt (Nat.le_trans hda hd) hW) (fun _ h => nomatch h)
       have sa := sumAll_spec W σ _ iha.1
-      have hp := pow_spec W σ _ sa.1 (k + 1) (by omega)
+      have hp := pow_spec W σ _ sa.1 (k + 1) (Nat.lt_of_le_of_lt hd hW)
       refine ⟨fun p hp' => ?_, ?_⟩
       · rcases List.mem_cons.mp hp' with rfl | hp'
         · exact allValid_mono W hp.1 hd

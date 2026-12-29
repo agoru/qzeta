@@ -57,7 +57,7 @@ open Finset Polynomial
 theorem sum_range_two_mul (g : ℕ → ℚ) (n : ℕ) :
     ∑ k ∈ range (2 * n), g k = ∑ j ∈ range n, (g (2 * j) + g (2 * j + 1)) := by
   induction n with
-  | zero => simp
+  | zero => simp only [mul_zero, range_zero, sum_empty]
   | succ n ih =>
     rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, sum_range_succ, sum_range_succ, ih, sum_range_succ]
     ring
@@ -67,10 +67,10 @@ theorem alt_sum_split (f : ℕ → ℚ) (l : ℕ) (hf : ∀ k, l < k → f k = 0
       = ∑ j ∈ Icc 0 l, f (2 * j) - ∑ j ∈ Icc 0 l, f (2 * j + 1) := by
   have h1 : ∑ k ∈ range (l + 1), (-1 : ℚ) ^ k * f k = ∑ k ∈ range (2 * (l + 1)), (-1 : ℚ) ^ k * f k := by
     apply sum_subset
-    · intro k hk; simp only [mem_range] at hk ⊢; omega
-    · intro k hk hk'; simp only [mem_range, not_lt] at hk hk'; rw [hf k (by omega), mul_zero]
+    · intro k hk; simp only [mem_range] at hk ⊢; (exact_mod_cast (show (↑k : ℚ) < (2 : ℚ) * ((↑l : ℚ) + (1 : ℚ)) by linear_combination 2 * (by exact_mod_cast hk : (↑k : ℚ) + (1 : ℚ) ≤ (↑l : ℚ) + (1 : ℚ)) + (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑k : ℚ))))
+    · intro k hk hk'; simp only [mem_range, not_lt] at hk hk'; rw [hf k (by (exact_mod_cast (show (↑l : ℚ) < (↑k : ℚ) by linear_combination (by exact_mod_cast hk' : (↑l : ℚ) + (1 : ℚ) ≤ (↑k : ℚ))))), mul_zero]
   rw [h1, sum_range_two_mul]
-  rw [show Icc 0 l = range (l + 1) by ext; simp]
+  rw [show Icc 0 l = range (l + 1) by ext; simp only [mem_Icc, zero_le, true_and, mem_range, Order.lt_add_one_iff]]
   rw [← sum_sub_distrib]
   refine sum_congr rfl (fun j _ => ?_)
   rw [pow_succ, pow_mul]; norm_num; ring
@@ -79,7 +79,7 @@ theorem alt_sum_split (f : ℕ → ℚ) (l : ℕ) (hf : ∀ k, l < k → f k = 0
 theorem fact_fwddiff_core : ∀ (l i : ℕ) (y : ℚ), (0 ≤ y) → (i < l) → (∑ j ∈ Finset.Icc (0 : ℕ) l, (Nat.choose l ((2 : ℕ) * j) : ℚ) * (y + (2 : ℚ) * (j : ℚ)) ^ i) = (∑ j ∈ Finset.Icc (0 : ℕ) l, (Nat.choose l ((2 : ℕ) * j + (1 : ℕ)) : ℚ) * (y + (2 : ℚ) * (j : ℚ) + (1 : ℚ)) ^ i) := by
   intro l i y _ hil
   set f : ℕ → ℚ := fun k => (l.choose k : ℚ) * (y + (k : ℚ)) ^ i with hf
-  have hz : ∀ k, l < k → f k = 0 := fun k hk => by simp [hf, Nat.choose_eq_zero_of_lt hk]
+  have hz : ∀ k, l < k → f k = 0 := fun k hk => by simp only [hf, Nat.choose_eq_zero_of_lt hk, CharP.cast_eq_zero, zero_mul]
   have hsplit := alt_sum_split f l hz
   have h0 := congrFun (fwdDiff_iter_pow_eq_zero_of_lt (R := ℚ) hil) y
   rw [fwdDiff_iter_eq_sum_shift] at h0
@@ -88,7 +88,7 @@ theorem fact_fwddiff_core : ∀ (l i : ℕ) (y : ℚ), (0 ≤ y) → (i < l) →
         ((-1 : ℤ) ^ (l - k) * (l.choose k : ℤ)) • (y + k • (1 : ℚ)) ^ i := by
       rw [mul_sum]
       refine sum_congr rfl (fun k hk => ?_)
-      have hk' : k ≤ l := by simp only [mem_range] at hk; omega
+      have hk' : k ≤ l := by simp only [mem_range] at hk; (exact_mod_cast (show (↑k : ℚ) ≤ (↑l : ℚ) by linear_combination (by exact_mod_cast hk : (↑k : ℚ) + (1 : ℚ) ≤ (↑l : ℚ) + (1 : ℚ))))
       have e : (-1 : ℚ) ^ l = (-1) ^ (l - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk']
       have hsq : ((-1 : ℚ) ^ (l - k)) * ((-1) ^ (l - k)) = 1 := by
         rw [← pow_add, ← two_mul, pow_mul]; norm_num
@@ -116,7 +116,7 @@ theorem signVariations_add_le_of_runs (N : ℕ) (ρ : ℕ → ℕ)
   | _ n ih =>
     intro hN hside
     by_cases hP : P = 0
-    · subst hP; simp at h; subst h; simp
+    · subst hP; simp only [natDegree_zero] at h; subst h; simp only [signVariations_zero, zero_add, Std.le_refl]
     rw [signVariations_eq_eraseLead_add_ite hP]
     have hlead : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP
     by_cases hQ0 : P.eraseLead = 0
@@ -125,10 +125,10 @@ theorem signVariations_add_le_of_runs (N : ℕ) (ρ : ℕ → ℕ)
         exact hlead
       rw [ite_eq_right_iff.2 (fun h' => absurd h' hne), hQ0, signVariations_zero]
       have := hmono 0 n (Nat.zero_le _) (h ▸ hN) (Nat.zero_le _)
-      omega
+      (exact_mod_cast (show (0 : ℚ) + (0 : ℚ) + (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ n) : ℚ) by linear_combination (by exact_mod_cast this : (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ n) : ℚ))))
     have hlt : P.eraseLead.natDegree < n := by
       rcases eraseLead_natDegree_lt_or_eraseLead_eq_zero P with h1 | h1
-      · omega
+      · (exact_mod_cast (show (↑P.eraseLead.natDegree : ℚ) < (↑n : ℚ) by linear_combination (by exact_mod_cast h : (↑P.natDegree : ℚ) = (↑n : ℚ)) + (by exact_mod_cast h1 : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑P.natDegree : ℚ))))
       · exact absurd h1 hQ0
     have hcoeff : ∀ m, P.eraseLead.coeff m = if m = P.natDegree then 0 else P.coeff m := by
       intro m
@@ -139,13 +139,17 @@ theorem signVariations_add_le_of_runs (N : ℕ) (ρ : ℕ → ℕ)
         ¬ (0 < P.eraseLead.coeff m ∧ P.eraseLead.coeff n < 0) := by
       intro m n' hm hn hρ ⟨h1, h2⟩
       rw [hcoeff] at h1 h2
-      split_ifs at h1 h2 <;> first | exact lt_irrefl _ h1 | exact lt_irrefl _ h2 | exact hside m n' hm hn hρ ⟨h1, h2⟩
-    have ihQ := ih _ hlt P.eraseLead rfl (by omega) hsideQ
-    have hmQ := hmono _ _ (by omega) (h ▸ hN) hlt.le
+      split_ifs at h1 h2
+      · exact lt_irrefl _ h1
+      · exact lt_irrefl _ h1
+      · exact lt_irrefl _ h2
+      · exact hside m n' hm hn hρ ⟨h1, h2⟩
+    have ihQ := ih _ hlt P.eraseLead rfl (by (exact_mod_cast (show (↑P.eraseLead.natDegree : ℚ) ≤ (↑N : ℚ) by linear_combination (by exact_mod_cast hN : (↑n : ℚ) ≤ (↑N : ℚ)) + (by exact_mod_cast hlt : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑n : ℚ))))) hsideQ
+    have hmQ := hmono _ _ (by (exact_mod_cast (show (↑P.eraseLead.natDegree : ℚ) ≤ (↑N : ℚ) by linear_combination (by exact_mod_cast hN : (↑n : ℚ) ≤ (↑N : ℚ)) + (by exact_mod_cast hlt : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑n : ℚ))))) (h ▸ hN) hlt.le
     split_ifs with hs
     · -- opposite signs at the two leading exponents: two labels
       have hQlead : P.eraseLead.leadingCoeff = P.coeff P.eraseLead.natDegree := by
-        rw [leadingCoeff, hcoeff, ite_eq_right_iff.mpr (fun h' => absurd h' (by omega))]
+        rw [leadingCoeff, hcoeff, ite_eq_right_iff.mpr (fun h' => absurd h' (by (intro hg; exact absurd (show (0 : ℚ) < 0 by linear_combination -(by exact_mod_cast h : (↑P.natDegree : ℚ) = (↑n : ℚ)) + (by exact_mod_cast hlt : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑n : ℚ)) - (by exact_mod_cast h' : (↑P.eraseLead.natDegree : ℚ) = (↑P.natDegree : ℚ))) (lt_irrefl 0))))]
       have hQne : P.eraseLead.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ0
       have hρ : ρ P.eraseLead.natDegree ≠ ρ n := by
         intro hρ
@@ -153,13 +157,13 @@ theorem signVariations_add_le_of_runs (N : ℕ) (ρ : ℕ → ℕ)
         have hPl : P.leadingCoeff = P.coeff n := by rw [leadingCoeff, h]
         rw [hPl] at hs hlead
         rcases lt_or_gt_of_ne hlead with hp | hp <;> rcases lt_or_gt_of_ne hQne with hq | hq
-        · rw [sign_neg hp, sign_neg hq] at hs; simp at hs
-        · exact hside _ _ (by omega) (h ▸ hN) hρ ⟨hq, hp⟩
-        · exact hside _ _ (h ▸ hN) (by omega) hρ.symm ⟨hp, hq⟩
-        · rw [sign_pos hp, sign_pos hq] at hs; simp at hs
+        · rw [sign_neg hp, sign_neg hq] at hs; simp only [neg_neg, SignType.neg_eq_self_iff, one_ne_zero] at hs
+        · exact hside _ _ (by (exact_mod_cast (show (↑P.eraseLead.natDegree : ℚ) ≤ (↑N : ℚ) by linear_combination (by exact_mod_cast hN : (↑n : ℚ) ≤ (↑N : ℚ)) + (by exact_mod_cast hlt : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑n : ℚ))))) (h ▸ hN) hρ ⟨hq, hp⟩
+        · exact hside _ _ (h ▸ hN) (by (exact_mod_cast (show (↑P.eraseLead.natDegree : ℚ) ≤ (↑N : ℚ) by linear_combination (by exact_mod_cast hN : (↑n : ℚ) ≤ (↑N : ℚ)) + (by exact_mod_cast hlt : (↑P.eraseLead.natDegree : ℚ) + (1 : ℚ) ≤ (↑n : ℚ))))) hρ.symm ⟨hp, hq⟩
+        · rw [sign_pos hp, sign_pos hq] at hs; simp only [SignType.self_eq_neg_iff, one_ne_zero] at hs
       have : ρ P.eraseLead.natDegree < ρ n := lt_of_le_of_ne hmQ hρ
-      omega
-    · omega
+      (exact_mod_cast (show (↑P.eraseLead.signVariations : ℚ) + (1 : ℚ) + (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ n) : ℚ) by linear_combination (by exact_mod_cast ihQ : (↑P.eraseLead.signVariations : ℚ) + (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ P.eraseLead.natDegree) : ℚ)) + (by exact_mod_cast this : (↑(ρ P.eraseLead.natDegree) : ℚ) + (1 : ℚ) ≤ (↑(ρ n) : ℚ))))
+    · (exact_mod_cast (show (↑P.eraseLead.signVariations : ℚ) + (0 : ℚ) + (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ n) : ℚ) by linear_combination (by exact_mod_cast ihQ : (↑P.eraseLead.signVariations : ℚ) + (↑(ρ (0 : ℕ)) : ℚ) ≤ (↑(ρ P.eraseLead.natDegree) : ℚ)) + (by exact_mod_cast hmQ : (↑(ρ P.eraseLead.natDegree) : ℚ) ≤ (↑(ρ n) : ℚ))))
 
 
 /-- The polynomial of a family of coefficients on the exponents `0..D`. -/
@@ -169,14 +173,14 @@ theorem ofFamily_coeff (D : ℕ) (f : ℕ → ℚ) (k : ℕ) :
     (ofFamily D f).coeff k = if k ≤ D then f k else 0 := by
   simp only [ofFamily, finsetSum_coeff, coeff_C_mul_X_pow]
   rw [sum_ite_eq (Icc 0 D) k (fun m => f m)]
-  simp
+  simp only [mem_Icc, zero_le, true_and]
 
 theorem ofFamily_natDegree_le (D : ℕ) (f : ℕ → ℚ) : (ofFamily D f).natDegree ≤ D := by
   rw [natDegree_le_iff_coeff_eq_zero]
   intro k hk
   rw [ofFamily_coeff, ite_eq_right_iff.2 (fun h' => absurd h' (by
     have : D < k := by exact_mod_cast hk
-    omega))]
+    (apply not_le.mpr; exact_mod_cast (show (↑D : ℚ) < (↑k : ℚ) by exact absurd (show (0 : ℚ) < 0 by linear_combination (by exact_mod_cast hk : (↑D : ℚ) + (1 : ℚ) ≤ (↑k : ℚ)) + (by exact_mod_cast h' : (↑k : ℚ) ≤ (↑D : ℚ))) (lt_irrefl 0)))))]
 
 /-- `l` is at most the changes of side of the coefficients of a nonzero polynomial with a zero of order `l` at `1`:
 Descartes' rule of signs. -/
@@ -187,7 +191,7 @@ theorem le_signVariations_of_dvd (R : ℚ[X]) (hR : R ≠ 0) (l : ℕ) (h : (X -
   refine le_trans (le_of_eq ?_) h1
   rw [roots_pow, roots_X_sub_C, Multiset.countP_nsmul]
   have h2 : Multiset.countP (fun x : ℚ => 0 < x) {1} = 1 :=
-    (Multiset.countP_cons_of_pos (s := 0) (by norm_num : (0 : ℚ) < 1)).trans (by simp)
+    (Multiset.countP_cons_of_pos (s := 0) (by norm_num : (0 : ℚ) < 1)).trans (by simp only [Multiset.countP_zero, zero_add])
   rw [h2, mul_one]
 
 
@@ -202,7 +206,7 @@ theorem ofFamily_comp_coeff (D : ℕ) (A : ℕ → ℚ) (i : ℕ) :
 theorem dvd_of_forms (D l : ℕ) (A : ℕ → ℚ) (hA : ∀ i ≤ l, ∑ m ∈ Icc 0 D, A m * (m.choose i : ℚ) = 0) :
     (X - C 1) ^ (l + 1) ∣ ofFamily D A := by
   have h1 : X ^ (l + 1) ∣ (ofFamily D A).comp (X + 1) := by
-    rw [X_pow_dvd_iff]; intro d hd; rw [ofFamily_comp_coeff]; exact hA d (by omega)
+    rw [X_pow_dvd_iff]; intro d hd; rw [ofFamily_comp_coeff]; exact hA d (by (exact_mod_cast (show (↑d : ℚ) ≤ (↑l : ℚ) by linear_combination (by exact_mod_cast hd : (↑d : ℚ) + (1 : ℚ) ≤ (↑l : ℚ) + (1 : ℚ)))))
   have h2 := map_dvd (compRingHom (X - C 1)) h1
   simp only [coe_compRingHom_apply, pow_comp, X_comp, comp_assoc, add_comp, one_comp, map_one,
     sub_add_cancel, comp_X] at h2
@@ -216,7 +220,9 @@ theorem fact_descartes_1 : ∀ (D l s : ℕ) (AP AN : ℕ → ℚ) (rho : ℕ �
     have := congrArg (fun P => P.coeff m0) h0
     simp only [ofFamily_coeff, hm0, ↓reduceIte, coeff_zero, hAdef] at this
     have h00 := hside m0 hm0 m0 hm0 rfl
-    rcases mul_eq_zero.1 h00 with h | h <;> linarith [hAP m0, hAN m0]
+    rcases mul_eq_zero.1 h00 with h | h
+    · exact absurd (show (0 : ℚ) < 0 by linear_combination hpos + 2 * h - this) (lt_irrefl 0)
+    · exact absurd (show (0 : ℚ) < 0 by linear_combination hpos + 2 * h + this) (lt_irrefl 0)
   have hA : ∀ i ≤ l, ∑ m ∈ Icc 0 D, A m * (m.choose i : ℚ) = 0 := by
     intro i hi
     simp only [hAdef, sub_mul, sum_sub_distrib, hforms i hi, sub_self]
@@ -226,11 +232,11 @@ theorem fact_descartes_1 : ∀ (D l s : ℕ) (AP AN : ℕ → ℚ) (rho : ℕ �
       intro m n hm hn hr ⟨hp, hq⟩
       simp only [ofFamily_coeff, hm, ↓reduceIte] at hp
       simp only [ofFamily_coeff, hn, ↓reduceIte] at hq
-      have hpm : 0 < AP m := by simp only [hAdef] at hp; linarith [hAN m]
-      have hpn : 0 < AN n := by simp only [hAdef] at hq; linarith [hAP n]
+      have hpm : 0 < AP m := by simp only [hAdef] at hp; (linear_combination hp + (hAN m))
+      have hpn : 0 < AN n := by simp only [hAdef] at hq; (linear_combination hq + (hAP n))
       exact (mul_pos hpm hpn).ne' (hside m hm n hn hr))
   have h4 := hle _ (ofFamily_natDegree_le D A)
-  omega
+  (exact_mod_cast (show (↑l : ℚ) + (1 : ℚ) ≤ (↑s : ℚ) by linear_combination (by exact_mod_cast h2 : (↑l : ℚ) + (1 : ℚ) ≤ (↑(ofFamily D A).signVariations : ℚ)) + (by exact_mod_cast h3 : (↑(ofFamily D A).signVariations : ℚ) + (↑(rho (0 : ℕ)) : ℚ) ≤ (↑(rho (ofFamily D A).natDegree) : ℚ)) + (by exact_mod_cast h4 : (↑(rho (ofFamily D A).natDegree) : ℚ) ≤ (↑s : ℚ)) + (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑(rho (0 : ℕ)) : ℚ))))
 
 
 /-- The hockey stick: the range `0..D` cut at `j` by a bracket is the range `0..j`, whose terms below `i` vanish. -/
@@ -243,17 +249,17 @@ theorem fact_hockey_1 : ∀ (D j i : ℕ), (j ≤ D) → (∑ m ∈ Finset.Icc (
     congr 1
     ext m
     simp only [mem_filter, mem_Icc]
-    omega
+    exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.trans hj⟩, h.2⟩⟩
   have hlow : ∑ m ∈ Icc (0 : ℕ) j, (Nat.choose m i : ℚ) = ∑ m ∈ Icc i j, (Nat.choose m i : ℚ) := by
     symm
     apply Finset.sum_subset
-    · intro m hm; simp only [mem_Icc] at hm ⊢; omega
+    · intro m hm; simp only [mem_Icc] at hm ⊢; (refine ⟨?_, ?_⟩; (exact_mod_cast (show (0 : ℚ) ≤ (↑m : ℚ) by linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑m : ℚ)))); (exact_mod_cast (show (↑m : ℚ) ≤ (↑j : ℚ) by linear_combination (by exact_mod_cast hm.2 : (↑m : ℚ) ≤ (↑j : ℚ)))))
     · intro m hm hm'
       simp only [mem_Icc, not_and, not_le] at hm hm'
       have : m < i := by
         by_contra h
-        exact absurd (hm' (by omega)) (by omega)
-      simp [Nat.choose_eq_zero_of_lt this]
+        exact absurd (hm' (by (exact_mod_cast (show (↑i : ℚ) ≤ (↑m : ℚ) by linear_combination (by exact_mod_cast (not_lt.mp h) : (↑i : ℚ) ≤ (↑m : ℚ)))))) (by (apply not_lt.mpr; exact_mod_cast (show (↑m : ℚ) ≤ (↑j : ℚ) by linear_combination (by exact_mod_cast hm.2 : (↑m : ℚ) ≤ (↑j : ℚ)))))
+      simp only [Nat.choose_eq_zero_of_lt this, CharP.cast_eq_zero]
   rw [hcut, hlow]
   exact_mod_cast Nat.sum_Icc_choose j i
 
@@ -261,13 +267,13 @@ theorem fact_hockey_1 : ∀ (D j i : ℕ), (j ≤ D) → (∑ m ∈ Finset.Icc (
 theorem fact_jensen_1 : ∀ (N m : ℕ) (e : ℕ → ℚ), (∀ i, 0 < (e i)) → (∑ j ∈ Finset.Icc (1 : ℕ) N, e j) ^ (m + (1 : ℕ)) ≤ (N : ℚ) ^ m * (∑ j ∈ Finset.Icc (1 : ℕ) N, e j ^ (m + (1 : ℕ))) := by
   intro N m e he
   have h := pow_sum_le_card_mul_sum_pow (s := Finset.Icc 1 N) (fun i _ => (he i).le) m
-  simpa using h
+  rw [Nat.card_Icc, Nat.add_sub_cancel] at h; exact h
 
 /-- Jensen's inequality for two powers, at the power `m + 1`, whose factor `2 ^ (m + 1 - 1)` is `2 ^ m`. -/
 theorem fact_jensentwo_1 : ∀ (m : ℕ) (x y : ℚ), (0 ≤ x) → (0 ≤ y) → (x + y) ^ (m + (1 : ℕ)) ≤ (2 : ℚ) ^ m * (x ^ (m + (1 : ℕ)) + y ^ (m + (1 : ℕ))) := by
   intro m x y hx hy
   have h := add_pow_le hx hy (m + 1)
-  rwa [Nat.add_sub_cancel] at h
+  rw [Nat.add_sub_cancel] at h; exact h
 
 /-- No rational has the square `2`: `2` is a square in the rationals only if it is one in the naturals. -/
 theorem fact_sqrttwo_1 : ∀ (c : ℚ), (0 ≤ c) → c ^ 2 ≠ (2 : ℚ) := by
@@ -283,7 +289,7 @@ theorem fact_vandermonde_1 : ∀ (p : ℕ), (∑ i ∈ Finset.Icc (0 : ℕ) p, N
   apply Finset.sum_congr _ (fun _ _ => rfl)
   ext i
   simp only [Finset.mem_Icc, Finset.mem_range]
-  omega
+  exact ⟨fun h => Nat.lt_succ_of_le h.2, fun h => ⟨Nat.zero_le _, Nat.le_of_lt_succ h⟩⟩
 
 /-- The count of the digits of `x` in the base `b` puts `b * x` between two consecutive powers of `b`: it is the
 readout `Nat.log b (b * x)`, at least `1` since `b <= b * x`. -/

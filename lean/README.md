@@ -44,21 +44,20 @@ $k\ge3$ (Rodrigues and Veys), and decide its candidate $-3/(mk)$.
 | `modules/M/M.qpp` | the module `M` in Q++, with the modules it uses (`uses`); its fixtures are `../tests/fixtures/M` |
 | `modules/igusa/` | the Q++ sources of the formed corner: its statement `statement/igusa.qpp` (`thm:igusa`), its proofs `proof/*.qpp`, and `palomar/solution.qpp`, which proves each item of the statement |
 | `modules/macros.tex`, `modules/references.bib`, `modules/both_signs.toml`, `modules/enumerations.toml` | the macros and the bibliography that the modules read, and the two lists that the generator reads |
-| `qpp/` | the Q++ language: the generator (`kernel.py`, `modlean.py` for the modules, `modfix.py` for their fixtures, `modules.py` for the check of the sources), its reference `qpp/README.md`, its tests `qpp/tests`, the examples `qpp/examples` and the closer tables `qpp/closers` (for each declaration, the tactic that closes each step of its generated proof) |
+| `qpp/` | the Q++ language: the generator (`kernel.py`, `modlean.py` for the modules, `modfix.py` for their fixtures, `modules.py` for the check of the sources), its reference `qpp/README.md`, its tests `qpp/tests`, and the examples `qpp/examples` |
 | `qpp/lean/` | the kernel of Q++, a Lake package on Lean core alone, required by this project as a path package: the counts as an inductive type, the masses (the positive rationals) as pairs of counts, finite sums and the tactics that replay certificates; `QppTests` holds its checks |
 | `QppModules/` | generated, one file per module (`Corner.lean` for `modules/corner/corner.qpp`); `QppModules.lean` imports them all |
 | `QppIgusa/` | generated, one file per file of `modules/igusa` (`Walls.lean` for `modules/igusa/proof/walls.qpp`), in parts under 10,000 lines (`Above/Part1.lean`, ...) |
 | `QppBridge/` | the bridge: the words of the kernel of Q++ read over Mathlib, as equivalences, with one transport lemma per word; `QppBridge/Igusa/` is the bridge of the Palomar entry, which reads the classes, the counts and the series of `QppIgusa` over Mathlib (the Haar measure of the classes of `ℤ_p ^ n`, Denef's relation, the series, the meromorphic orders, the walls) and holds the definitions of the Challenge verbatim (`Defs.lean`); `QppBridge/Pencil/` proves the theorems of the entry on the pencil over Mathlib (the angular component, the Haar measure of `ℤ_p` under units and affine maps, the integrals in one, two and three variables, the closed forms, the meromorphic orders) and holds the definitions of its part of the Challenge verbatim (`Defs.lean`) |
-| `QppExamples/` | the Lean of the examples of the language (`qpp/examples`), over Mathlib and over the kernel |
 | `palomar/` | the Palomar entry: `Challenge.lean` (Mathlib alone; the statements, with `sorry`), `Solution.lean` (their proofs: on the formed corner from `QppIgusa` through `QppBridge.Igusa`, on the pencil from `QppBridge.Pencil`) and `comparator.json` |
 | `formalization.yaml` | the metadata of the entry: its scope, the clauses of the article it states and those it does not, its sources, its fidelity |
-| `Axioms.lean`, `QppBridge/Axioms.lean`, `QppExamples/*Axioms.lean` | the axiom audits; `audit.py` runs them, with one more written for `QppIgusa`, the bridges of the entry and the entry |
+| `Axioms.lean`, `QppBridge/Axioms.lean` | the axiom audits; `audit.py` runs them, with one more written for `QppIgusa`, the bridges of the entry and the entry |
 | `check.sh` | the whole check: the kernel of Q++ and its checks, Mathlib from its cache, every library built, no `sorry` outside the Challenge, the axiom audits, and the kernel's checks replayed in Lean's kernel, NanoDa and con-ron; it ends with `ALL GOOD` |
 | `generate.py` | the generated Lean written again from the Q++ sources |
 
-The libraries of `lakefile.toml`: `QppModules`, `QppExamples` and `QppBridge` (the default targets), `QppIgusa`,
-`QppBridgeIgusa` and `QppBridgePencil` (the Lean of `modules/igusa` and the bridges of the entry, which the entry builds), and
-`Palomar` (`palomar/`, built by `lake build Palomar` and judged by `lake comparator --config palomar/comparator.json`).
+The libraries of `lakefile.toml`: `QppModules` and `QppBridge` (the default targets), `QppIgusa`, `QppBridgeIgusa` and
+`QppBridgePencil` (the Lean of `modules/igusa` and the bridges of the entry, which the entry builds), and `Palomar`
+(`palomar/`, built by `lake build Palomar` and judged by `lake comparator --config palomar/comparator.json`).
 
 Each row of a module is stated twice in its file of `QppModules`: in the namespace `QppMathlib`, over the rationals and
 the naturals of Mathlib, where it is proved; and in the namespace `Qpp.Modules`, over the words of the kernel of Q++,
@@ -69,7 +68,7 @@ Commands, from this folder:
 
 ```
 lake exe cache get                          # the build of Mathlib, from its cache
-lake build                                  # the kernel, the bridge, the modules and the examples
+lake build                                  # the kernel, the bridge and the modules
 lake build Palomar                          # QppIgusa, the bridges of the entry and the entry
 lake comparator --config palomar/comparator.json
 python3 -m qpp.modlean corner               # writes QppModules/Corner.lean from modules/corner/corner.qpp

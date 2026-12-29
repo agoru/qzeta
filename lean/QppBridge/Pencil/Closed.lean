@@ -35,7 +35,7 @@ theorem cpow_neg_one_add (N : ℕ) (s : ℂ) :
   rw [neg_add, Complex.cpow_add _ _ p_ne_zero_complex, Complex.cpow_neg_one, cpow_neg_nat_mul, inv_mul_eq_div]
 
 theorem intNorm_zero : intNorm p 0 = 1 := by
-  simp [intNorm]
+  simp only [intNorm, Complex.cpow_zero, integral_const, probReal_univ, one_smul]
 
 theorem one_sub_inv_p_ne_zero : 1 - 1 / (p : ℂ) ≠ 0 := by
   have h1 : (p : ℂ) ≠ 1 := by exact_mod_cast (Fact.out : p.Prime).one_lt.ne'
@@ -44,7 +44,7 @@ theorem one_sub_inv_p_ne_zero : 1 - 1 / (p : ℂ) ≠ 0 := by
 
 theorem norm_T_le_one {s : ℂ} (hs : 0 ≤ s.re) : ‖(p : ℂ) ^ (-s)‖ ≤ 1 := by
   rw [Complex.norm_natCast_cpow_of_pos (Fact.out : p.Prime).pos, Complex.neg_re]
-  exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (by linarith)
+  exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (neg_nonpos.mpr hs)
 
 theorem one_sub_pow_div_ne_zero {s : ℂ} (hs : 0 ≤ s.re) (N : ℕ) : 1 - ((p : ℂ) ^ (-s)) ^ N / p ≠ 0 := by
   apply one_sub_ne_zero_of_norm_lt
@@ -57,8 +57,9 @@ theorem one_sub_pow_div_ne_zero {s : ℂ} (hs : 0 ≤ s.re) (N : ℕ) : 1 - ((p 
 theorem plane_eq_bigM (n k : ℕ) {s : ℂ} (hs : 0 ≤ s.re) :
     plane p (n + 1) 0 (1 + (((n + 1) * k : ℕ) : ℂ) * s) = bigM p (n + 1) k ((p : ℂ) ^ (-s)) := by
   have hβ : 0 ≤ (1 + (((n + 1) * k : ℕ) : ℂ) * s).re := by
-    rw [show (1 + (((n + 1) * k : ℕ) : ℂ) * s).re = 1 + ((n + 1) * k : ℕ) * s.re by simp]; positivity
-  rw [plane_eq n (by simp) hβ, intNorm_zero, cpow_neg_zero, cpow_neg_one_add, bigM]
+    rw [show (1 + (((n + 1) * k : ℕ) : ℂ) * s).re = 1 + ((n + 1) * k : ℕ) * s.re by simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.natCast_re, Complex.add_im, Complex.natCast_im, Complex.one_im, add_zero, mul_zero, sub_zero, Complex.mul_im, zero_mul]]
+    exact add_nonneg zero_le_one (mul_nonneg (Nat.cast_nonneg _) hs)
+  rw [plane_eq n (by simp only [Complex.zero_re, Std.le_refl]) hβ, intNorm_zero, cpow_neg_zero, cpow_neg_one_add, bigM]
   have hp := p_ne_zero_complex (p := p)
   set T := (p : ℂ) ^ (-s)
   have hr : 1 * (T ^ ((n + 1) * k) / p) / (p : ℂ) ^ 2 = T ^ ((n + 1) * k) / (p : ℂ) ^ 3 := by
@@ -73,8 +74,9 @@ theorem plane_zero_nat (n : ℕ) {s : ℂ} (hs : 0 ≤ s.re) :
     plane p (n + 1) 0 ((n : ℂ) * s) = (1 - 1 / (p : ℂ)) *
       ((∑ b ∈ Finset.range (n + 1), (((p : ℂ) ^ (-s)) ^ n / (p : ℂ) ^ 2) ^ b) /
         (1 - p * (((p : ℂ) ^ (-s)) ^ n / (p : ℂ) ^ 2) ^ (n + 1))) := by
-  have hβ : 0 ≤ ((n : ℂ) * s).re := by rw [show ((n : ℂ) * s).re = n * s.re by simp]; positivity
-  rw [plane_eq n (by simp) hβ, intNorm_zero, cpow_neg_zero, cpow_neg_nat_mul]
+  have hβ : 0 ≤ ((n : ℂ) * s).re := by
+    rw [show ((n : ℂ) * s).re = n * s.re by simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg n) hs
+  rw [plane_eq n (by simp only [Complex.zero_re, Std.le_refl]) hβ, intNorm_zero, cpow_neg_zero, cpow_neg_nat_mul]
   have hp := p_ne_zero_complex (p := p)
   set U := (p : ℂ) ^ (-s)
   have hr : 1 * U ^ n / (p : ℂ) ^ 2 = U ^ n / (p : ℂ) ^ 2 := by ring
@@ -88,8 +90,8 @@ theorem plane_nat_zero (n : ℕ) {s : ℂ} (hs : 0 ≤ s.re) :
       ((∑ b ∈ Finset.range (n + 1), (((p : ℂ) ^ (-s)) ^ n / (p : ℂ) ^ 2 * (p : ℂ) ^ (-s)) ^ b) /
         (1 - p * (((p : ℂ) ^ (-s)) ^ n / (p : ℂ) ^ 2) ^ (n + 1))) := by
   have hα : 0 ≤ ((((n + 1 : ℕ)) : ℂ) * s).re := by
-    rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp]; positivity
-  rw [plane_eq n hα (by simp), cpow_neg_zero, cpow_neg_nat_mul]
+    rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp only [Nat.cast_add, Nat.cast_one, Complex.mul_re, Complex.add_re, Complex.natCast_re, Complex.one_re, Complex.add_im, Complex.natCast_im, Complex.one_im, add_zero, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg _) hs
+  rw [plane_eq n hα (by simp only [Complex.zero_re, Std.le_refl]), cpow_neg_zero, cpow_neg_nat_mul]
   have hp := p_ne_zero_complex (p := p)
   set U := (p : ℂ) ^ (-s)
   have hr : U ^ (n + 1) * 1 / (p : ℂ) ^ 2 = U ^ n / (p : ℂ) ^ 2 * U := by ring
@@ -107,9 +109,11 @@ theorem norm_U_pow_div_lt {s : ℂ} (hs : 0 ≤ s.re) (n : ℕ) :
   have h1 : ‖(p : ℂ) ^ (-s)‖ ^ n ≤ 1 := pow_le_one₀ (norm_nonneg _) (norm_T_le_one hs)
   have h2 := norm_T_le_one (p := p) hs
   have hp := one_lt_p_real (p := p)
-  have hp0 : (0 : ℝ) < p := by linarith
+  have hp0 : (0 : ℝ) < p := zero_lt_one.trans hp
   calc (p : ℝ) * (‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2 * ‖(p : ℂ) ^ (-s)‖)
-      ≤ (p : ℝ) * (1 / (p : ℝ) ^ 2 * 1) := by gcongr
+      ≤ (p : ℝ) * (1 / (p : ℝ) ^ 2 * 1) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul (div_le_div_of_nonneg_right h1 (sq_nonneg _)) h2 (norm_nonneg _)
+          (div_nonneg zero_le_one (sq_nonneg _))) hp0.le
     _ = 1 / (p : ℝ) := by field_simp
     _ < 1 := by rw [div_lt_one hp0]; exact hp
 
@@ -119,14 +123,15 @@ theorem den_ne_zero {s : ℂ} (hs : 0 ≤ s.re) (n : ℕ) :
   rw [norm_mul, norm_pow, norm_div, norm_pow, norm_pow, Complex.norm_natCast]
   have h1 : ‖(p : ℂ) ^ (-s)‖ ^ n ≤ 1 := pow_le_one₀ (norm_nonneg _) (norm_T_le_one hs)
   have hp := one_lt_p_real (p := p)
-  have hp0 : (0 : ℝ) < p := by linarith
-  have ht0 : 0 ≤ ‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2 := by positivity
-  have ht1 : ‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2 ≤ 1 / (p : ℝ) ^ 2 := by gcongr
-  have hq : 1 / (p : ℝ) ^ 2 ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
+  have hp0 : (0 : ℝ) < p := zero_lt_one.trans hp
+  have ht0 : 0 ≤ ‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2 := div_nonneg (pow_nonneg (norm_nonneg _) _) (sq_nonneg _)
+  have ht1 : ‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2 ≤ 1 / (p : ℝ) ^ 2 :=
+    div_le_div_of_nonneg_right h1 (sq_nonneg _)
+  have hq : 1 / (p : ℝ) ^ 2 ≤ 1 := by rw [div_le_one (pow_pos hp0 2)]; exact one_le_pow₀ hp.le
   calc (p : ℝ) * (‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2) ^ (n + 1)
-      ≤ (p : ℝ) * (‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2) := by
-        gcongr; exact pow_le_of_le_one ht0 (ht1.trans hq) (by omega)
-    _ ≤ (p : ℝ) * (1 / (p : ℝ) ^ 2) := by gcongr
+      ≤ (p : ℝ) * (‖(p : ℂ) ^ (-s)‖ ^ n / (p : ℝ) ^ 2) :=
+        mul_le_mul_of_nonneg_left (pow_le_of_le_one ht0 (ht1.trans hq) (Nat.succ_ne_zero n)) hp0.le
+    _ ≤ (p : ℝ) * (1 / (p : ℝ) ^ 2) := mul_le_mul_of_nonneg_left ht1 hp0.le
     _ = 1 / (p : ℝ) := by field_simp
     _ < 1 := by rw [div_lt_one hp0]; exact hp
 
@@ -161,7 +166,7 @@ theorem zeta_member_char (n : ℕ) (χ : MulChar (ZMod p) ℂ) (hχ1 : χ ≠ 1)
   intro U Y
   simp only [U, Y]
   rw [zeta_member_eq n χ hχ hs, intQc_eq χ hs.le, ite_eq_right hχ1, zero_mul, zero_add, plane_nat_zero n hs.le,
-    intNorm_eq (by rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp]; positivity),
+    intNorm_eq (by rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp only [Nat.cast_add, Nat.cast_one, Complex.mul_re, Complex.add_re, Complex.natCast_re, Complex.one_re, Complex.add_im, Complex.natCast_im, Complex.one_im, add_zero, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg _) hs.le),
     cpow_neg_nat_mul]
   have hp := p_ne_zero_complex (p := p)
   have hD0 := den_ne_zero (p := p) hs.le n
@@ -194,12 +199,14 @@ theorem zeta_member_one (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
     zeta p 3 (member p (n + 1)) 1 s = gOne p n ((p : ℂ) ^ (-s)) := by
   rw [zeta_member_eq n 1 (one_pow _) hs, intQc_eq 1 hs.le, ite_eq_left rfl, plane_zero_nat n hs.le,
     one_mulChar_neg_one, plane_nat_zero n hs.le,
-    intNorm_eq (by rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp]; positivity),
+    intNorm_eq (by rw [show ((((n + 1 : ℕ)) : ℂ) * s).re = (n + 1 : ℕ) * s.re by simp only [Nat.cast_add, Nat.cast_one, Complex.mul_re, Complex.add_re, Complex.natCast_re, Complex.one_re, Complex.add_im, Complex.natCast_im, Complex.one_im, add_zero, zero_mul, sub_zero]]; exact mul_nonneg (Nat.cast_nonneg _) hs.le),
     cpow_neg_nat_mul, gOne]
   have hp := p_ne_zero_complex (p := p)
   have hc := one_sub_inv_p_ne_zero (p := p)
   have hD0 := den_ne_zero (p := p) hs.le n
-  have h1 : 1 - (p : ℂ) ^ (-s) / p ≠ 0 := by simpa using one_sub_pow_div_ne_zero (p := p) hs.le 1
+  have h1 : 1 - (p : ℂ) ^ (-s) / p ≠ 0 := by
+    have h := one_sub_pow_div_ne_zero (p := p) hs.le 1
+    rw [pow_one] at h; exact h
   have h2 := one_sub_pow_div_ne_zero (p := p) hs.le (n + 1)
   generalize (p : ℂ) ^ (-s) = T at *
   generalize ∑ b ∈ Finset.range (n + 1), (T ^ n / (p : ℂ) ^ 2 * T) ^ b = S1

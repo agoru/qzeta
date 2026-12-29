@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Order.Monoid.Prod
 public import Mathlib.Algebra.Order.Monoid.WithTop
 public import Mathlib.Data.NNRat.Defs
 public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The bridge of balances and of the pair
@@ -34,12 +35,12 @@ abbrev Pair : Type := WithTop (Lex (Prod NNRat (OrderDual Nat)))
 def Pair.mk (l : NNRat) (o : ℕ) : Pair := ((toLex (l, OrderDual.toDual o) : Lex (Prod NNRat (OrderDual ℕ))) : Pair)
 
 theorem Pair.mk_le {l l' : NNRat} {o o' : ℕ} : Pair.mk l o ≤ Pair.mk l' o' ↔ l < l' ∨ (l = l' ∧ o' ≤ o) := by
-  simp [Pair.mk, Prod.Lex.le_iff]
+  simp only [mk, WithTop.coe_le_coe, Prod.Lex.le_iff, ofLex_toLex, OrderDual.toDual_le_toDual]
 
 theorem Pair.mk_add (l l' : NNRat) (o o' : ℕ) : Pair.mk l o + Pair.mk l' o' = Pair.mk (l + l') (o + o') := rfl
 
 theorem Pair.mk_eq {l l' : NNRat} {o o' : ℕ} : Pair.mk l o = Pair.mk l' o' ↔ l = l' ∧ o = o' := by
-  simp [Pair.mk]
+  simp only [mk, WithTop.coe_inj, EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
 
 end QppMathlib
 
@@ -72,14 +73,14 @@ theorem toRat_of (a : Mass) : (Bal.of a).toRat = a.toRat := by
 theorem tie_iff {a b : Bal Mass} : Tie a b ↔ a.toRat = b.toRat := by
   show a.l + b.r = b.l + a.r ↔ _
   rw [Mass.toRat_eq, Mass.toRat_add, Mass.toRat_add]; unfold toRat
-  constructor <;> intro h <;> linarith
+  constructor <;> intro h <;> (linear_combination h)
 
 /-- The balance of a rational `q`: `q + (|q| + 1)` less `|q| + 1`. -/
 noncomputable def ofRat (q : ℚ) : Bal Mass := ⟨Mass.ofRat (q + (|q| + 1)), Mass.ofRat (|q| + 1)⟩
 
 theorem toRat_ofRat (q : ℚ) : (ofRat q).toRat = q := by
-  have h1 : 0 < |q| + 1 := by positivity
-  have h2 : 0 < q + (|q| + 1) := by have := neg_abs_le q; linarith
+  have h1 : 0 < |q| + 1 := by (linear_combination 1 / 2 * (le_abs_self (q)) + 1 / 2 * (neg_abs_le (q)))
+  have h2 : 0 < q + (|q| + 1) := by have := neg_abs_le q; (linear_combination (by exact_mod_cast this : -|q| ≤ q))
   show (Mass.ofRat _).toRat - (Mass.ofRat _).toRat = q
   rw [Mass.toRat_ofRat h1, Mass.toRat_ofRat h2]; ring
 
@@ -108,19 +109,18 @@ theorem nnrat_eq {x y : Mass0} : x = y ↔ x.toNNRat = y.toNNRat := by
   rw [Mass0.toRat_eq, ← NNRat.coe_inj, Mass0.coe_toNNRat, Mass0.coe_toNNRat]
 
 theorem pred_le {m m' : Count} : m' ≤ m ↔ m'.toNat - 1 ≤ m.toNat - 1 := by
-  have := Count.toNat_pos m; have := Count.toNat_pos m'
-  rw [Count.toNat_le]; omega
+  rw [Count.toNat_le]; exact (Nat.sub_le_sub_iff_right (Count.toNat_pos m)).symm
 
 @[qpp_bridge] theorem toMath_le {p q : PairLM} : p ≤ q ↔ p.toMath ≤ q.toMath := by
   rw [le_def]
   cases p with
   | top =>
     cases q with
-    | top => exact iff_of_true trivial le_rfl
+    | top => exact iff_of_true True.intro le_rfl
     | mk l' m' => exact iff_of_false id (WithTop.not_top_le_coe _)
   | mk l m =>
     cases q with
-    | top => exact iff_of_true trivial le_top
+    | top => exact iff_of_true True.intro le_top
     | mk l' m' =>
       show (l < l' ∨ (l = l' ∧ m' ≤ m)) ↔ QppMathlib.Pair.mk _ _ ≤ QppMathlib.Pair.mk _ _
       rw [QppMathlib.Pair.mk_le, nnrat_lt, nnrat_eq, pred_le]
@@ -137,8 +137,7 @@ theorem toMath_injective : Function.Injective toMath := by
     | top => exact absurd h (WithTop.coe_ne_top)
     | mk l' m' =>
       obtain ⟨h1, h2⟩ := QppMathlib.Pair.mk_eq.1 h
-      have := Count.toNat_pos m; have := Count.toNat_pos m'
-      rw [nnrat_eq.2 h1, Count.toNat_eq.2 (by omega : m.toNat = m'.toNat)]
+      rw [nnrat_eq.2 h1, Count.toNat_eq.2 (Nat.sub_one_cancel (Count.toNat_pos m) (Count.toNat_pos m') h2)]
 
 @[qpp_bridge] theorem toMath_eq {p q : PairLM} : p = q ↔ p.toMath = q.toMath :=
   toMath_injective.eq_iff.symm
@@ -153,10 +152,10 @@ theorem toMath_injective : Function.Injective toMath := by
 
 theorem toNat_addMult (m m' : Count) : (addMult m m').toNat - 1 = (m.toNat - 1) + (m'.toNat - 1) := by
   cases m' with
-  | one => show m.toNat - 1 = _ + (1 - 1); omega
+  | one => show m.toNat - 1 = _ + (1 - 1); (exact_mod_cast (show (↑(m.toNat - (1 : ℕ)) : ℚ) = (↑(m.toNat - (1 : ℕ)) : ℚ) + (↑((1 : ℕ) - (1 : ℕ)) : ℚ) by refine le_antisymm ?_ ?_; (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑((1 : ℕ) - (1 : ℕ)) : ℚ))); (rcases le_total ((1 : ℕ)) ((1 : ℕ)) with hk2 | hk2; (linear_combination (by simp only [Nat.cast_sub hk2, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((1 : ℕ) - (1 : ℕ)) : ℚ) = (1 : ℚ) - (1 : ℚ))); (linear_combination (by simp only [Nat.sub_eq_zero_of_le hk2, Nat.cast_zero] : (↑((1 : ℕ) - (1 : ℕ)) : ℚ) = (0 : ℚ))))))
   | succ m' =>
     show (m + m').toNat - 1 = _ + (m'.toNat + 1 - 1)
-    rw [Count.toNat_add]; have := Count.toNat_pos m; omega
+    rw [Count.toNat_add, Nat.add_sub_cancel]; exact Nat.sub_add_comm (Count.toNat_pos m)
 
 @[qpp_bridge] theorem toMath_add (p q : PairLM) : (p + q).toMath = p.toMath + q.toMath := by
   cases p with
@@ -208,7 +207,7 @@ theorem toMath_infTo0 (g : Count0 → PairLM) (c : Count) :
     rw [Count.toNat_one', Finset.Icc_self, Finset.inf_singleton]; rfl
   | hs c ih =>
     show (min (infFrom1 g c) (g (Count0.of (.succ c)))).toMath = _
-    rw [toMath_min, ih, Count.toNat_succ', ← Finset.insert_Icc_right_eq_Icc_add_one (by omega), Finset.inf_insert,
+    rw [toMath_min, ih, Count.toNat_succ', ← Finset.insert_Icc_right_eq_Icc_add_one (by (exact_mod_cast (show (1 : ℚ) ≤ (↑c.toNat : ℚ) + (1 : ℚ) by linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑c.toNat : ℚ))))), Finset.inf_insert,
       inf_comm]
     rw [show Count0.ofNat (c.toNat + 1) = Count0.of c.succ from congrArg Count0.of (ofNatSucc_toNat c)]
 

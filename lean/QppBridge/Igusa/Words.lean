@@ -34,18 +34,18 @@ def wordOfList (a : Fin n) : List (Fin n) → Word n
 theorem prod_wordOfList {M : Type*} [CommMonoid M] (a : Fin n) (x : Fin n → M) :
     ∀ L : List (Fin n), L ≠ [] → Word.prod (wordOfList a L) x = (L.map x).prod
   | [], h => absurd rfl h
-  | [b], _ => by simp [wordOfList, Word.prod]
+  | [b], _ => by simp only [wordOfList, Word.prod, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   | b :: c :: l, _ => by
     rw [wordOfList, Word.prod, prod_wordOfList a x (c :: l) (List.cons_ne_nil _ _)]
-    simp
+    simp only [List.map_cons, List.prod_cons]
 
 theorem sum_one_wordOfList (a : Fin n) :
     ∀ L : List (Fin n), L ≠ [] → Word.sum (wordOfList a L) (fun _ => (1 : ℕ)) = L.length
   | [], h => absurd rfl h
-  | [b], _ => by simp [wordOfList, Word.sum]
+  | [b], _ => by simp only [wordOfList, Word.sum, List.length_cons, List.length_nil, zero_add]
   | b :: c :: l, _ => by
     rw [wordOfList, Word.sum, sum_one_wordOfList a (c :: l) (List.cons_ne_nil _ _)]
-    simp; omega
+    exact Nat.add_comm 1 _
 
 /-- The word of a monomial. -/
 noncomputable def wordOf (a : Fin n) (m : Fin n →₀ ℕ) : Word n :=
@@ -55,7 +55,7 @@ theorem toList_ne_nil {m : Fin n →₀ ℕ} (hm : m ≠ 0) : Multiset.toList (F
   rw [Ne, Multiset.toList_eq_nil]
   intro h; apply hm
   have := congrArg Multiset.toFinsupp h
-  simpa using this
+  rw [Finsupp.toMultiset_toFinsupp, map_zero] at this; exact this
 
 theorem prod_wordOf {R : Type*} [CommSemiring R] (a : Fin n) {m : Fin n →₀ ℕ} (hm : m ≠ 0)
     (x : Fin n → R) : Word.prod (wordOf a m) x = m.prod fun i k => x i ^ k := by
@@ -79,8 +79,8 @@ noncomputable def coefAt (f : MvPolynomial (Fin n) ℤ) (r : ℕ) (pad : Fin n �
 /-- The `ZPoly` of `f`: at each index the sides `c⁺ + 1` and `c⁻ + 1` of the coefficient `c`, over the word of the
 monomial. -/
 noncomputable def zpolyOf (a : Fin n) (f : MvPolynomial (Fin n) ℤ) (r : ℕ) (pad : Fin n →₀ ℕ) : ZPoly r n where
-  cp l := ⟨(coefAt f r pad l).toNat + 1, by omega⟩
-  cm l := ⟨(-coefAt f r pad l).toNat + 1, by omega⟩
+  cp l := ⟨(coefAt f r pad l).toNat + 1, Nat.succ_pos _⟩
+  cm l := ⟨(-coefAt f r pad l).toNat + 1, Nat.succ_pos _⟩
   W l := wordOf a (monoAt f r pad l)
 
 theorem monoAt_ne_zero (f : MvPolynomial (Fin n) ℤ) (hf : constantCoeff f = 0) (r : ℕ) {pad : Fin n →₀ ℕ}
@@ -107,7 +107,8 @@ theorem sides_sub_eq_aeval {R : Type*} [CommRing R] (a : Fin n) (f : MvPolynomia
     rw [← sub_mul, prod_wordOf a (monoAt_ne_zero f hf r hpad l)]
     congr 1
     have h1 : (((coefAt f r pad l).toNat + 1 : ℕ) : ℤ) - (((-coefAt f r pad l).toNat + 1 : ℕ) : ℤ)
-        = coefAt f r pad l := by push_cast; omega
+        = coefAt f r pad l := by
+      rw [Nat.cast_add, Nat.cast_add, add_sub_add_right_eq_sub]; exact Int.toNat_sub_toNat_neg _
     have := congrArg (Int.cast : ℤ → R) h1
     push_cast at this ⊢
     linear_combination this
@@ -119,12 +120,12 @@ theorem sides_sub_eq_aeval {R : Type*} [CommRing R] (a : Fin n) (f : MvPolynomia
     unfold coefAt monoAt
     split_ifs with h
     · rfl
-    · simp
+    · simp only [Int.cast_zero, Finsupp.prod_pow, zero_mul]
   simp_rw [hF]
   rw [Fin.sum_univ_eq_sum_range (fun l => if h : l < f.support.card then G (f.support.equivFin.symm ⟨l, h⟩)
       else 0) r]
   rw [← Finset.sum_range_add_sum_Ico _ hr, Finset.sum_eq_zero (s := Finset.Ico _ _) (fun l hl => by
-      rw [Finset.mem_Ico] at hl; simp [show ¬ l < f.support.card by omega]), add_zero]
+      rw [Finset.mem_Ico] at hl; simp only [show ¬l < f.support.card from Nat.not_lt_of_le hl.1, ↓reduceDIte]), add_zero]
   rw [← Fin.sum_univ_eq_sum_range (fun l => if h : l < f.support.card then G (f.support.equivFin.symm ⟨l, h⟩)
       else 0)]
   simp only [Fin.is_lt, ↓reduceDIte, Fin.eta]

@@ -67,11 +67,10 @@ theorem on_mod_zpoly_iff (a : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : consta
     exact ⟨hr1, hn, hm, (tie_mod_iff_cast (one_le_side hr1 _ _ _ hx) (one_le_side hr1 _ _ _ hx) hm).mpr h⟩
 
 /-- The representative in counts of a point of `ZMod m ^ n`: each coordinate read in `m, ..., 2m - 1`. -/
-def rep {m : ℕ} [NeZero m] (x : Fin n → ZMod m) : Class n := fun i => ⟨(x i).val + m, by
-  have := NeZero.pos m; omega⟩
+def rep {m : ℕ} [NeZero m] (x : Fin n → ZMod m) : Class n := fun i => ⟨(x i).val + m, Nat.add_pos_right _ (NeZero.pos m)⟩
 
 theorem cast_rep {m : ℕ} [NeZero m] (x : Fin n → ZMod m) : (fun i => (((rep x i : ℕ)) : ZMod m)) = x := by
-  funext i; simp [rep]
+  funext i; simp only [rep, Nat.cast_add, ZMod.natCast_val, ZMod.cast_id', id_eq, CharP.cast_eq_zero, add_zero]
 
 /-- The points of a finite set of `ZMod m ^ n`, numbered, are native classes: their representatives satisfy the
 relation, no two are congruent, and every point of counts that satisfies it is congruent to one of them. -/
@@ -97,7 +96,7 @@ theorem classes_mod_S1 {p : ℕ} [Fact p.Prime] (a : Fin n) (h : MvPolynomial (F
   have hp : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   have hS : S1 p n h = Fintype.card {x : Fin n → ZMod p // aeval x h = 0} := Nat.card_eq_fintype_card
   have h1 : 1 ≤ S1 p n h := by
-    rw [hS]; exact Fintype.card_pos_iff.mpr ⟨⟨0, by simp [aeval_zero, hh]⟩⟩
+    rw [hS]; exact Fintype.card_pos_iff.mpr ⟨⟨0, by simp only [aeval_zero, algebraMap_int_eq, hh, eq_intCast, Int.cast_zero]⟩⟩
   refine ⟨hr1, hn, h1, hp, ?_⟩
   rw [hS]
   exact classes_of_fintype (m := p) hn (fun x => on_mod x (zpolyOf a h r pad) p) (fun x => aeval x h = 0)
@@ -112,7 +111,7 @@ theorem classes_with_mod_C1 {p : ℕ} [Fact p.Prime] (a : Fin n) (h g : MvPolyno
   have hC : C1 p n h g = Fintype.card {x : Fin n → ZMod p // aeval x h = 0 ∧ aeval x g = 0} :=
     Nat.card_eq_fintype_card
   have h1 : 1 ≤ C1 p n h g := by
-    rw [hC]; exact Fintype.card_pos_iff.mpr ⟨⟨0, by simp [aeval_zero, hh, hg]⟩⟩
+    rw [hC]; exact Fintype.card_pos_iff.mpr ⟨⟨0, by simp only [aeval_zero, algebraMap_int_eq, hh, eq_intCast, Int.cast_zero, hg, and_self]⟩⟩
   refine ⟨hr1, hn, h1, hp, ?_⟩
   rw [hC]
   exact classes_of_fintype (m := p) hn
@@ -126,8 +125,8 @@ theorem coprime_prime_iff {p v : ℕ} (hp : p.Prime) (hv : 1 ≤ v) : coprime v 
   rw [Ne, ZMod.natCast_eq_zero_iff]
   constructor
   · rintro ⟨-, -, h⟩ ⟨c, hc⟩
-    have hc1 : 1 ≤ c := by rcases Nat.eq_zero_or_pos c with rfl | h; · omega
-                           · exact h
+    have hc1 : 1 ≤ c := Nat.pos_of_ne_zero fun h0 =>
+      Nat.ne_zero_of_lt hv (by rw [hc, h0, Nat.mul_zero])
     exact hp.one_lt.ne' (h p c 1 ⟨hp.one_lt.le, hc1, le_rfl⟩ ⟨hc.symm, mul_one p⟩)
   · intro hnd
     refine ⟨hv, hp.one_lt.le, fun c x y _ h => ?_⟩
@@ -146,9 +145,9 @@ theorem on_plus_mod_zpoly_iff (a : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : c
   rw [← sides_sub_eq_aeval a f hf r hr hpad, ← cast_sides, ← add_sub_assoc, sub_eq_zero, ← Nat.cast_add]
   constructor
   · rintro ⟨-, -, -, -, h⟩
-    exact (tie_mod_iff_cast (by omega) (one_le_side hr1 _ _ _ hx) hm).mp h
+    exact (tie_mod_iff_cast (Nat.le_add_right_of_le hz) (one_le_side hr1 _ _ _ hx) hm).mp h
   · intro h
-    exact ⟨hr1, hn, hz, hm, (tie_mod_iff_cast (by omega) (one_le_side hr1 _ _ _ hx) hm).mpr h⟩
+    exact ⟨hr1, hn, hz, hm, (tie_mod_iff_cast (Nat.le_add_right_of_le hz) (one_le_side hr1 _ _ _ hx) hm).mpr h⟩
 
 theorem val_unit_pos {p : ℕ} [Fact p.Prime] (u : (ZMod p)ˣ) : 0 < ((u : ZMod p)).val := by
   rw [Nat.pos_iff_ne_zero, Ne, ZMod.val_eq_zero]; exact u.ne_zero
@@ -163,13 +162,13 @@ theorem units_with_power_mod_U1 {p : ℕ} [hpf : Fact p.Prime] (a : Fin n) (k0 d
   have hp := hpf.out
   have hp1 : 1 ≤ p := hp.one_lt.le
   set γ := Nat.gcd k0 d
-  have hγ : 1 ≤ γ := Nat.gcd_pos_of_pos_right _ (by omega)
+  have hγ : 1 ≤ γ := Nat.gcd_pos_of_pos_right _ hd
   set α := {y : (Fin n → ZMod p) × (ZMod p)ˣ × (ZMod p)ˣ //
     aeval y.1 h = 0 ∧ aeval y.1 g + (y.2.1 : ZMod p) ^ γ + (y.2.2 : ZMod p) = 0}
   have hU : U1 p n k0 d h g = Fintype.card α := Nat.card_eq_fintype_card
   have h1 : 1 ≤ U1 p n k0 d h g := by
     rw [hU]
-    refine Fintype.card_pos_iff.mpr ⟨⟨(0, 1, -1), ?_, ?_⟩⟩ <;> simp [aeval_zero, hh, hg]
+    refine Fintype.card_pos_iff.mpr ⟨⟨(0, 1, -1), ?_, ?_⟩⟩ <;> simp only [aeval_zero, algebraMap_int_eq, hh, eq_intCast, Int.cast_zero, hg, Units.val_one, one_pow, zero_add, Units.val_neg, add_neg_cancel]
   refine ⟨hr1, hn, h1, hγ, hp1, ?_⟩
   rw [hU]
   set e := Fintype.equivFin α
@@ -205,7 +204,7 @@ theorem aeval_add_eps {R : Type*} [CommRing R] {ε : R} (hε : ε ^ 2 = 0) (x y 
     (f : MvPolynomial (Fin n) ℤ) :
     aeval (x + ε • y) f = aeval x f + ε * ∑ i, y i * aeval x (pderiv i f) := by
   induction f using MvPolynomial.induction_on with
-  | C a => simp
+  | C a => simp only [eq_intCast, map_intCast, Derivation.map_intCast, map_zero, mul_zero, Finset.sum_const_zero, add_zero]
   | add p q hp hq =>
     simp only [map_add, hp, hq, Finset.sum_add_distrib, mul_add]; ring
   | mul_X p j hp =>
@@ -214,8 +213,8 @@ theorem aeval_add_eps {R : Type*} [CommRing R] {ε : R} (hε : ε ^ 2 = 0) (x y 
       intro i
       rw [Derivation.leibniz, pderiv_X]
       by_cases hij : i = j
-      · subst hij; simp; ring
-      · simp [Ne.symm hij, hij]; ring
+      · subst hij; simp only [Pi.single_eq_same, smul_eq_mul, mul_one, map_add, map_mul, aeval_X, ↓reduceIte]; ring
+      · simp only [ne_eq, Ne.symm hij, not_false_eq_true, Pi.single_eq_of_ne, smul_eq_mul, mul_zero, zero_add, map_mul, aeval_X, hij, ↓reduceIte, add_zero]; ring
     set S := ∑ i, y i * aeval x (pderiv i p)
     have hs : ∑ i, y i * aeval x (pderiv i (p * X j)) = S * x j + y j * aeval x p := by
       simp only [hd, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero, Finset.sum_ite_eq',
@@ -250,7 +249,7 @@ theorem rises_mod_zpoly_iff (a0 : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : co
   rw [Qpp.Igusa.from_step_along_rises_mod_iff]
   have hx : ∀ i, 0 < (fun i => ((x i : ℕ))) i := fun i => (x i).2
   have hxy : ∀ i, 0 < (fun i => (x i : ℕ) + a * (y i : ℕ)) i := fun i => by
-    have := (x i).2; simp only; omega
+    exact Nat.add_pos_left (x i).2 _
   set P := zpolyOf a0 f r pad
   have h1 := one_le_side hr1 P.cp P.W _ hxy
   have h2 := one_le_side hr1 P.cm P.W _ hxy
@@ -262,11 +261,11 @@ theorem rises_mod_zpoly_iff (a0 : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : co
   rw [← e1, ← e2]
   constructor
   · rintro ⟨-, -, -, -, -, h⟩
-    have h' := (tie_mod_iff_cast (by omega) (by omega) hm).mp h
+    have h' := (tie_mod_iff_cast (Nat.le_add_right_of_le h1) (Nat.le_add_right_of_le (Nat.le_add_right_of_le h2)) hm).mp h
     push_cast at h' ⊢
     linear_combination h'
   · intro h
-    refine ⟨hr1, hn, ha, hc, hm, (tie_mod_iff_cast (by omega) (by omega) hm).mpr ?_⟩
+    refine ⟨hr1, hn, ha, hc, hm, (tie_mod_iff_cast (Nat.le_add_right_of_le h1) (Nat.le_add_right_of_le (Nat.le_add_right_of_le h2)) hm).mpr ?_⟩
     push_cast at h ⊢
     linear_combination h
 
@@ -280,7 +279,7 @@ theorem stays_mod_zpoly_iff (a0 : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : co
   rw [Qpp.Igusa.from_step_along_stays_mod_iff]
   have hx : ∀ i, 0 < (fun i => ((x i : ℕ))) i := fun i => (x i).2
   have hxy : ∀ i, 0 < (fun i => (x i : ℕ) + a * (y i : ℕ)) i := fun i => by
-    have := (x i).2; simp only; omega
+    exact Nat.add_pos_left (x i).2 _
   set P := zpolyOf a0 f r pad
   have h1 := one_le_side hr1 P.cp P.W _ hxy
   have h2 := one_le_side hr1 P.cm P.W _ hxy
@@ -292,11 +291,11 @@ theorem stays_mod_zpoly_iff (a0 : Fin n) (f : MvPolynomial (Fin n) ℤ) (hf : co
   rw [← e1, ← e2]
   constructor
   · rintro ⟨-, -, -, -, h⟩
-    have h' := (tie_mod_iff_cast (by omega) (by omega) hm).mp h
+    have h' := (tie_mod_iff_cast (Nat.le_add_right_of_le h1) (Nat.le_add_right_of_le h2) hm).mp h
     push_cast at h' ⊢
     linear_combination h'
   · intro h
-    refine ⟨hr1, hn, ha, hm, (tie_mod_iff_cast (by omega) (by omega) hm).mpr ?_⟩
+    refine ⟨hr1, hn, ha, hm, (tie_mod_iff_cast (Nat.le_add_right_of_le h1) (Nat.le_add_right_of_le h2) hm).mpr ?_⟩
     push_cast at h ⊢
     linear_combination h
 
@@ -376,7 +375,7 @@ theorem lifts_mod_of_smooth {p : ℕ} [hpf : Fact p.Prime] (a0 : Fin n) (f : MvP
     rw [rises_mod_zpoly_iff a0 f hf hr1 hr hpad hn hp2 x _ hp hp]
     have h := (step_rep_iff f x (fun k => (if k = i then A⁻¹ else 0) + (if k = i then 0 else 0)) 1).mpr
       (by rw [sum_two]; simp only [zero_mul, add_zero, Nat.cast_one]; exact inv_mul_cancel₀ hi)
-    simpa only [Nat.cast_one, mul_one] using h
+    rw [Nat.cast_one, mul_one] at h; exact h
 
 /-- At a prime `p`, a common zero of `f` and `g` modulo `p` meets natively where they are transversal: either it
 is the self copy, or one step `p y` moves `f` by `p` and keeps `g`, and another step `p w` keeps `f` and moves `g` by
@@ -401,7 +400,8 @@ theorem meets_and_mod_of_transversal {p : ℕ} [hpf : Fact p.Prime] (a0 : Fin n)
     set B := aeval X (pderiv j f)
     set C := aeval X (pderiv i g)
     set E := aeval X (pderiv j g)
-    have hD : A * E - B * C ≠ 0 := by simpa only [map_sub, map_mul] using hij
+    have hD : A * E - B * C ≠ 0 := by
+      rw [map_sub, map_mul, map_mul] at hij; exact hij
     set D := A * E - B * C
     let Y : Fin n → ZMod p := fun k => (if k = i then E / D else 0) + (if k = j then -C / D else 0)
     let W : Fin n → ZMod p := fun k => (if k = i then -B / D else 0) + (if k = j then A / D else 0)
@@ -409,18 +409,18 @@ theorem meets_and_mod_of_transversal {p : ℕ} [hpf : Fact p.Prime] (a0 : Fin n)
     · rw [rises_mod_zpoly_iff a0 f hf hr1 hrf hpadf hn hp2 x _ hp hp]
       have h := (step_rep_iff f x Y 1).mpr (by
         simp only [Y]; rw [sum_two]; simp only [Nat.cast_one]; field_simp; ring)
-      simpa only [Nat.cast_one, mul_one] using h
+      rw [Nat.cast_one, mul_one] at h; exact h
     · rw [stays_mod_zpoly_iff a0 g hg hr1 hrg hpadg hn hp2 x _ hp]
       have h := (step_rep_iff g x Y 0).mpr (by
         simp only [Y]; rw [sum_two]; simp only [Nat.cast_zero]; field_simp; ring)
-      simpa only [Nat.cast_zero, mul_zero, add_zero] using h
+      rw [Nat.cast_zero, mul_zero, add_zero] at h; exact h
     · rw [stays_mod_zpoly_iff a0 f hf hr1 hrf hpadf hn hp2 x _ hp]
       have h := (step_rep_iff f x W 0).mpr (by
         simp only [W]; rw [sum_two]; simp only [Nat.cast_zero]; field_simp; ring)
-      simpa only [Nat.cast_zero, mul_zero, add_zero] using h
+      rw [Nat.cast_zero, mul_zero, add_zero] at h; exact h
     · rw [rises_mod_zpoly_iff a0 g hg hr1 hrg hpadg hn hp2 x _ hp hp]
       have h := (step_rep_iff g x W 1).mpr (by
         simp only [W]; rw [sum_two]; simp only [Nat.cast_one]; field_simp; ring)
-      simpa only [Nat.cast_one, mul_one] using h
+      rw [Nat.cast_one, mul_one] at h; exact h
 
 end IgusaCorner

@@ -25,7 +25,7 @@ value of the first row `cost >= value`; its proof is generated (`V` per row, `I`
 same certificates in exact arithmetic.
 
 `--check` writes the file and compiles it in the Lake project lean/ (OUT must lie in a library of lean/, e.g.
-QppExamples/): Lake builds its imports, `lake env lean` compiles it, and each Lean error is printed at its Q++ line.
+QppModules/): Lake builds its imports, `lake env lean` compiles it, and each Lean error is printed at its Q++ line.
 
 With an `advertise` line and the kernel target, the source also gives a Challenge over the kernel (kernel_entry, as
 for qpp/examples/means.qpp): the advertised statements over the kernel words and the cited facts
@@ -90,7 +90,7 @@ MATHLIB_OPS = {"max": "max", "min": "min"}
 # (qpp/lean/QppKernel/Words.lean: Count0 and Mass0 with zero absent, Count and Mass, Idx n, sums over indices,
 # ranges and boxes, iverson), the Mathlib reading behind them in the namespace QppMathlib, and each kernel theorem
 # proved from its reading through the bridge (lean/QppBridge, simp set qpp_bridge). KW is set while the kernel
-# statement of a row is printed: the Mathlib reading is printed as before
+# statement of a row is printed, and unset while its Mathlib reading is
 KERNEL_TARGET = [False]
 KW = [False]
 # a positive row over the kernel: every name of the row in QQ>0 or NN>=1 (a tuple of them), every term
@@ -691,10 +691,11 @@ PNAT_LAWS_LEAN = [
     "      insert \u27e8K + 1, Nat.le_add_left 1 K\u27e9 ((Finset.Icc 1 K).subtype (fun n => 1 \u2264 n)) := by",
     "    ext \u27e8n, hn\u27e9",
     "    simp only [Finset.mem_insert, Finset.mem_subtype, Finset.mem_Icc, Subtype.mk.injEq]",
-    "    omega",
+    "    exact \u27e8fun h => (Nat.eq_or_lt_of_le h.2).imp_right fun h1 => \u27e8h.1, Nat.le_of_lt_succ h1\u27e9, "
+    "fun h => \u27e8hn, h.elim Nat.le_of_eq fun h1 => Nat.le_succ_of_le h1.2\u27e9\u27e9",
     "  rw [hS, Finset.sum_insert, add_comm]",
     "  simp only [Finset.mem_subtype, Finset.mem_Icc]",
-    "  omega",
+    "  exact fun h => Nat.not_succ_le_self K h.2",
     "",
     "/-- The first term of a sum over the positive counts of a range split off, the rest shifted by one. -/",
     "private theorem pnatRange_shift {\u03b2 : Type*} [AddCommMonoid \u03b2] (K : \u2115) (f : {n : \u2115 // 1 \u2264 n} \u2192 \u03b2) :",
@@ -706,7 +707,7 @@ PNAT_LAWS_LEAN = [
     "    have h0 : (Finset.Icc 1 0).subtype (fun n => 1 \u2264 n) = \u2205 := by",
     "      ext \u27e8n, hn\u27e9",
     "      simp only [Finset.mem_subtype, Finset.mem_Icc, Finset.notMem_empty, iff_false]",
-    "      omega",
+    "      exact fun h => Nat.not_succ_le_zero 0 (h.1.trans h.2)",
     "    rw [h0, Finset.sum_empty, Finset.sum_empty, zero_add, add_zero]",
     "  | succ K ih =>",
     "    rw [pnatRange_succ_top (K + 1), ih, pnatRange_succ_top K, add_assoc]",
@@ -716,6 +717,12 @@ PNAT_LAWS_LEAN = [
 # casts: a relation of a sum over the positive counts and a sum over the range of the same counts compares the two
 # over one Finset, written once in a file whose proofs use it (pnat_lift_lines)
 PNAT_LIFT = [False]
+# whether the Lean written now is that of a module of the library: each step by the rules of the generator alone, the
+# first alternative of its chain (qpp/closers.py, by_rules), and a step that no rule gives is refused
+RULES = [False]
+SIDE = [False]  # whether the goal is a side goal of a word, closed by linear arithmetic too (side_tactic)
+STEP_NOW = [None]  # the step whose word is written now
+OPEN = []  # [(step, data or None)]: the steps of such a module that no rule closes, whose proof line has to name its facts
 PNAT_LIFT_LEAN = [
     "/-- A sum over a range from one is the sum over the positive counts of the range, its term read at their casts. -/",
     "private theorem pnatRange_lift {\u03b2 : Type*} [AddCommMonoid \u03b2] (K : \u2115) (g : \u2115 \u2192 \u03b2) :",
@@ -733,7 +740,7 @@ PNAT_ONE_LEAN = [
     "  have hS : (Finset.Icc 1 1).subtype (fun n => 1 \u2264 n) = {\u27e81, le_refl 1\u27e9} := by",
     "    ext \u27e8n, hn\u27e9",
     "    simp only [Finset.mem_singleton, Finset.mem_subtype, Finset.mem_Icc, Subtype.mk.injEq]",
-    "    omega",
+    "    exact \u27e8fun h => Nat.le_antisymm h.2 h.1, fun h => \u27e8hn, Nat.le_of_eq h\u27e9\u27e9",
     "  rw [hS, Finset.sum_singleton]",
     "",
 ]
@@ -2030,7 +2037,7 @@ def size_term(a, sc):
 
 def kstatement(it, row):
     """the statement of a row over the kernel (KW set): printed over Mass and Count where the row is positive (KPOS,
-    tm_pos), else over the zero layer as before"""
+    tm_pos), else over the zero layer"""
     KPOS[0] = True
     try:
         return statement(it, row)
@@ -4699,6 +4706,33 @@ def turned_data(data):
     return ", ".join(written + turned)
 
 
+def part_names(gv):
+    """{datum: (Lean term, relation)} of the facts of the step that a datum names by the name they have in Lean: a
+    premise that the goal introduced (hx), the range of the index of a sum and the clauses of its cell (A_rng, A_cell),
+    a comparison of trichotomy (h_tri_b), and the K-th relation of a fact with several, a chain or a conjunction, as
+    its name and _K (A_rng_2 for b <= B in a <= b <= B, hw5_1, hx_3)"""
+    out = {}
+    for h, c in word_facts(gv):
+        rels = leaf_rels(h, c) if re.fullmatch(r"[A-Za-z][\w']*", h) else []
+        for k, (t, r) in enumerate(rels, 1):
+            out.setdefault(h if t == h else f"{h}_{k}", (t, r))
+    return out
+
+
+def m_part_facts(data, gv, kinds):
+    """the facts of the data that part_names names, read only where a datum names them"""
+    named = {f[1] for d in split_top(data, ",") for f in factors(T.parse_qpp(d)) if f[0] == "var"}
+    out = []
+    for name, (t, (op, a, b)) in part_names(gv).items() if named else ():
+        if name in named:
+            for f in rel_facts(t, ("rel", (op,), (a, b)), gv.scope, kinds):
+                f.hyp = name
+                if getattr(f, "round", None) is not None:
+                    f.round.hyp = name
+                out.append(f)
+    return out
+
+
 def hyp_ref(x, st):
     """the Lean hypothesis that a data term names: h_1, h_c, h_(c), or hwK, the fact of the K-th step `with[` of the
     proof line (its chain links counted too), in the order of the text; hcK and hnK, the clause of the K-th `cases`
@@ -4720,7 +4754,11 @@ def hyp_ref(x, st):
         n = x[1]
     elif x[0] == "app" and x[1] == ("var", "h") and len(x[2]) == 1 and x[2][0][0] in ("var", "num"):
         n = "h_" + x[2][0][1]
-    elif (x[0] == "app" and x[1][0] == "var" and re.fullmatch(r"h_[A-Za-z0-9_']+|hw\d+|hi\d+", x[1][1])
+    elif x[0] == "var" and getattr(st, "scope", None) is not None and x[1] in part_names(st):
+        return x[1]
+    elif (x[0] == "app" and x[1][0] == "var" and (
+            re.fullmatch(r"h_[A-Za-z0-9_']+|hw\d+|hi\d+", x[1][1])
+            or re.fullmatch(r"h\w*", x[1][1]) and x[1][1] in dict(getattr(st, "qfacts", None) or ()))
           and len(x[2]) >= 1 and all(y[0] == "var" for y in x[2])):
         # a universal fact at an index, or at several over nested universals (h_7(l, i)): the fact applied to them
         # (m_inst_facts), whether or not the proof has it
@@ -4730,7 +4768,7 @@ def hyp_ref(x, st):
     else:
         return None
     if n not in [h for h, _ in st.hyps] and not any(n == pn for sc in scope_chain(st.scope) for pn, _, _ in
-                                                   sc.projs):
+                                                   sc.projs) and n not in part_names(st):
         raise Skip(f"{n} is no hypothesis of the statement")
     return n
 
@@ -4987,7 +5025,8 @@ def nat_casts(name, c, sc):
             if index_body(a) or index_body(b):
                 # a sum or a product of its index (sum j, j): norm_cast does not fold the casts of a bare index;
                 # the relation cast whole and its casts pushed in
-                by = (f"first | {by} | (have h_nc := {NAT_CAST_REL[op]} {proj}; push_cast at h_nc; "
+                by = (f"have h_nc := {NAT_CAST_REL[op]} {proj}; push_cast at h_nc; exact h_nc" if RULES[0] else
+                      f"first | {by} | (have h_nc := {NAT_CAST_REL[op]} {proj}; push_cast at h_nc; "
                       "first | exact h_nc | linarith)")
             out.append(f"(show {wrap(*la, 51)} {REL[op]} {wrap(*lb, 51)} by {by})")
     return out
@@ -5184,6 +5223,18 @@ def m_gather(gv, kinds):
     for name, c in getattr(gv, "qfacts", ()):
         if name in visible and re.fullmatch(r"hw\d+", name) and c is not None and strip_paren(c)[0] in ("rel", "and"):
             facts += rel_facts(name, strip_paren(c), gv.scope, kinds)
+        elif RULES[0] and name in visible and re.fullmatch(r"hw\d+", name) and c is not None:
+            # a denied order of a step, not (a < b) or not (a <= b), read as the order b <= a or b < a
+            d = strip_paren(c)
+            e = strip_paren(d[1]) if d[0] == "not" else None
+            if e is not None and e[0] == "rel" and len(e[1]) == 1 and e[1][0] in ("<", "<="):
+                law, op = ("not_lt", "<=") if e[1][0] == "<" else ("not_le", "<")
+                for f in rel_facts(f"({law}.mp {name})", ("rel", (op,), (e[2][1], e[2][0])), gv.scope, kinds):
+                    # named by its step, so that a datum hwK reads it
+                    f.hyp = name
+                    if getattr(f, "round", None) is not None:
+                        f.round.hyp = name
+                    facts.append(f)
     for a, k in list(kinds.items()):
         if k == "nat":
             # the cast of a count at least 0; a sum or a product over a range, cast at its terms, by its casts
@@ -5235,6 +5286,13 @@ def m_pushed_facts(data, gv, kinds):
         for name, c in s.facts:
             if name in named and name in visible and c is not None and not rel_facts(name, c, s, kinds):
                 out += rel_facts(name, c, s, kinds, pushed=True)
+    if RULES[0]:
+        # the facts of the proof line too (hwK)
+        read = {name for s in scope_chain(gv.scope) for name, _ in s.facts}
+        for name, c in word_facts(gv):
+            if name in named and name in visible and name not in read and c is not None and \
+                    not rel_facts(name, strip_paren(c), gv.scope, kinds):
+                out += rel_facts(name, strip_paren(c), gv.scope, kinds, pushed=True)
     return out
 
 
@@ -5281,8 +5339,12 @@ def m_inst_facts(data, gv, kinds):
                 if not (body[0] == "forall" and len(body[1]) == 1 and body[1][0][0] == "var"):
                     body = None
                     break
-                ps = []
-                if body[2] is not None:
+                ps, at = [], lean_name(arg)
+                if body[2] == ("set", "NN>=1") and RULES[0] and not KW[0] and \
+                        body[1][0][1] in pnat_names(body[3], gv.scope):
+                    # a binder in the positive counts: the index as the positive count it is, with no bound
+                    at = tm_pnat(("var", arg), gv.scope)
+                elif body[2] is not None:
                     kb = re.fullmatch(r"NN>=(\d+)", body[2][1]) if body[2][0] == "set" and not KW[0] else None
                     if kb:
                         ps.append(("rel", ("<=",), (("num", kb.group(1)), ("var", arg))))
@@ -5307,7 +5369,7 @@ def m_inst_facts(data, gv, kinds):
                 if len(proofs) != len(ps):
                     body = None
                     break
-                parts.append(" ".join([lean_name(arg)] + proofs))
+                parts.append(" ".join([at] + proofs))
             if body is not None:
                 body = strip_paren(read(body))
             if body is None or body[0] != "rel" or len(body[1]) != 1:
@@ -5375,12 +5437,13 @@ def m_hint_facts(data, gv, kinds, facts):
     return out
 
 
-def m_given_facts(data, gv, kinds, facts):
+def m_given_facts(data, gv, kinds, facts, parts=()):
     """the data of `V[...]` with their own coefficients, over Mathlib: each datum a fact, its coefficient (the
     factors that are no fact) times the product of its facts; a datum that is one hypothesis keeps its relation
     (an equation, a strict inequality)"""
     from .cert import Fact, Poly
-    by_name = {getattr(f, "hyp", f.lean): f for f in facts}
+    by_name = {f.hyp: f for f in parts}
+    by_name.update({getattr(f, "hyp", f.lean): f for f in facts})
     out = []
     for d in split_top(data, ","):
         fs = factors(T.parse_qpp(d))
@@ -5402,6 +5465,10 @@ def m_given_facts(data, gv, kinds, facts):
             out.append(fact)
             continue
         proofs = [(f, m_nonneg(f, gv)) for f in fs]
+        if RULES[0] and sum(1 for h in refs if h) == 1:
+            # one hypothesis: a power beside it that is one monomial is a part of its multiplier, not a second fact
+            proofs = [(f, None if h is None and t is not None and len(poly_of(f, gv.scope, kinds).t) == 1 else t)
+                      for (f, t), h in zip(proofs, refs)]
         cs = [f for f, t in proofs if t is None]
         coef, ctext = Poly.const(1), None
         for f in cs:
@@ -5647,7 +5714,47 @@ def bracket_le_one(gv):
     return None
 
 
-def m_cert(gv, data, rewrite=True):
+def false_numerals(g):
+    """whether g is a relation of two numerals that is false (1 <= 0)"""
+    g = strip_paren(g) if isinstance(g, tuple) else None
+    if not g or g[0] != "rel" or len(g[1]) != 1 or len(g[2]) != 2:
+        return False
+    ca, cb = const_value(g[2][0]), const_value(g[2][1])
+    if ca is None or cb is None:
+        return False
+    return not {"<=": ca <= cb, "<": ca < cb, "=": ca == cb, ">=": ca >= cb, ">": ca > cb}.get(g[1][0], True)
+
+
+def m_cert_false(gv, data):
+    """`V[data]` of a step whose facts contradict one another, 0 < 0 by the data (an empty cell, an excluded case):
+    the goal by `absurd`, whatever it states; the data are exact here too, read as those of 0 < 0. None where they
+    give no 0 < 0"""
+    zero = ("rel", ("<",), (("num", "0"), ("num", "0")))
+    if data.strip() in ("", "0") or strip_paren(gv.goal) == zero:
+        return None
+    view = View(gv, zero)
+    view.goal_ty = "Nat"
+    try:
+        out = m_cert(view, data, exact_only=True)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    if len(out) != 1 or "(norm := skip)" in out[0]:
+        return None
+    return [f"exact absurd (show (0 : \u2115) < 0 by {out[0]}) (Nat.lt_irrefl 0)"]
+
+
+def m_cert(gv, data, rewrite=True, exact_only=False):
+    """m_cert_lines; by rule, a false relation of two numerals (1 <= 0) that the data proves is used through its
+    absurdity: Lean reads the goal 1 <= 0 as False under its casts, the certificate keeps its type"""
+    lines = m_cert_lines(gv, data, rewrite, exact_only)
+    if RULES[0] and isinstance(lines, list) and lines and false_numerals(getattr(gv, "goal", None)):
+        m = re.fullmatch(r"exact_mod_cast (\(by linear_combination .*\))", lines[-1].strip())
+        if m:
+            lines = lines[:-1] + [f"exact absurd {m.group(1)} (by norm_num)"]
+    return lines
+
+
+def m_cert_lines(gv, data, rewrite=True, exact_only=False):
     """`V[data]` over Mathlib, its certificate checked or found here (Lean checks it again), in three stages:
     (1) the data with their own coefficients, checked by polynomial arithmetic, no search; if a datum carries a
     coefficient, the data are exact and this is all (m_linear then leaves the rest to Lean); else (2) the
@@ -5661,6 +5768,12 @@ def m_cert(gv, data, rewrite=True):
     data = turned_data(data)
     if data.strip() in ("", "0") and bracket_le_one(gv):
         return bracket_le_one(gv)
+    if RULES[0] and not exact_only and data.strip() not in ("", "0") and false_numerals(gv.goal):
+        # by rule: a false relation of two numerals from one fact that no count satisfies, by its form (the fact
+        # as Lean holds it after its casts are pushed, its common numerals cancelled, fits the same form)
+        t = absurd_fact(gv)
+        if t:
+            return [t]
     kinds = Atoms()
     kinds.gv = gv  # the step: the sign of a denominator by a gap of its facts (poly_of)
     op, (a, b) = gv.goal[1][0], gv.goal[2]
@@ -5678,7 +5791,7 @@ def m_cert(gv, data, rewrite=True):
     none = data.strip() == "0"
     given = [] if none else m_given_facts(data, gv, kinds, facts + m_named_facts(gv, kinds)
                                           + m_inst_facts(data, gv, kinds) + m_bound_facts(data, gv, kinds)
-                                          + m_pushed_facts(data, gv, kinds))
+                                          + m_pushed_facts(data, gv, kinds), m_part_facts(data, gv, kinds))
     # the ties after the data, so that a conditional that only a datum reads (max(c - a, 0) <= s) is decided too
     ties = def_ties(gv, kinds) + deficit_ties(gv, kinds)
     conds = cond_ties(gv, kinds)
@@ -5686,6 +5799,9 @@ def m_cert(gv, data, rewrite=True):
     tie_names = {h for h, _, _ in ties}
     facts = [f for f in facts if f.lean not in tie_names]
     if op == "=" and any(f.kind != "eq" for f in given):
+        no = None if exact_only else m_cert_false(gv, data)
+        if no:
+            return no
         raise Skip("an equation from data that are not all equations")
     names, fams = m_pos_names(gv)
     nonneg = [x for x, k in kinds.items() if k != "mass" and atom_sign(x, False, names, fams, gv, kinds) is not None]
@@ -5704,11 +5820,15 @@ def m_cert(gv, data, rewrite=True):
         given = [getattr(f, "round", None) or f for f in given]
         found = find_by_defs(target, given, signed, strict, False, ties, tie_term, finder=given_check,
                              rewrite=rw is not None)
+    if found is None and not none and not exact_only:
+        no = m_cert_false(gv, data)
+        if no:
+            return no
     if op == "=" and found is None:
         raise Skip(f"the data of {qtext(gv.goal)} are no exact combination of its equations")
     if none and found is None:
         raise Skip(f"V[0]: {qtext(gv.goal)} is not a sum of positive monomials")
-    if found is None and not m_has_coefs(data, gv):
+    if found is None and not exact_only and not RULES[0] and not m_has_coefs(data, gv):
         hints = m_hint_facts(data, gv, kinds, facts)
         atoms = [x for x, k in kinds.items() if k in ("pair", "nat")]
         squares = [Fact(Poly.atom(x) * Poly.atom(x), "ge", f"(mul_self_nonneg {m_atom(x)})", ineq_form=False)
@@ -5746,7 +5866,13 @@ def m_cert(gv, data, rewrite=True):
     if exact is not None and nat:
         # a relation between natural numbers: the combination over Q, where its facts are (their casts, rel_facts),
         # and the goal from it by its casts
-        if index_body(a) or index_body(b) or bare_minus(a) or bare_minus(b):
+        if RULES[0] and op in ("<", "<=", "=") and (index_body(a) or index_body(b)) and not bare_minus(a) and \
+                not bare_minus(b):
+            # a sum or a product of its bare index, which norm_cast does not fold: the goal cast, its casts pushed in
+            by = {"<": "(Nat.cast_lt (\u03b1 := \u211a)).mp", "<=": "(Nat.cast_le (\u03b1 := \u211a)).mp",
+                  "=": "Nat.cast_injective (R := \u211a)"}[op]
+            exact, pre = f"exact {by} (by push_cast; {pre}{exact})", ""
+        elif index_body(a) or index_body(b) or bare_minus(a) or bare_minus(b):
             exact = None
         else:
             la, lb = (nat_q(y, gv.scope) for y in (a, b))
@@ -5765,18 +5891,19 @@ def m_cert(gv, data, rewrite=True):
                          "<=": f"exact Fin.le_def.mpr (Nat.le_of_add_le_add_right {shown})",
                          ">=": f"exact Fin.le_def.mpr (Nat.le_of_add_le_add_right {shown})",
                          "=": f"exact Fin.ext (Nat.add_right_cancel {shown})"}[op]
-    if exact is not None and "mul_inv_cancel\u2080" in exact and not (nat and op == "="):
-        # with the ties of its denominators: the closer of the remainder kept after it, as before, which the
-        # table of the closers cuts to the alternative that Lean took
+    if exact is not None and "mul_inv_cancel\u2080" in exact and not (nat and op == "=") and not RULES[0]:
+        # with the ties of its denominators: the closer of the remainder kept after it
         return [f"first | ({pre}{exact}) | (linear_combination (norm := skip) {' + '.join(terms)}; all_goals first | "
                 f"ring1 | {POS_CLOSE} | (field_simp <;> ring_nf <;> nlinarith) | linarith | nlinarith)"]
     if exact is not None:
         return [pre + exact]
     if rw:
-        # no exact certificate: the cofactors written as before, the rest left to the closer chain
+        # no exact certificate: the cofactors as they are written, the rest left to the closer chain
         return m_cert(gv, data, rewrite=False)
     if nat and op == "=":
         raise Skip("an equation between natural numbers with no exact combination over Q")
+    if RULES[0] and op != "=":
+        OPEN.append((gv, data))
     return [f"linear_combination (norm := skip) {' + '.join(terms)}",
             f"all_goals first | ring1 | {POS_CLOSE} | (field_simp <;> ring_nf <;> nlinarith) | linarith | nlinarith"]
 
@@ -5976,14 +6103,16 @@ def m_exact(found, target, gv, kinds=None, sides=None):
     neg = any(e < 0 for m in target.t for _, e in m)
     # a quotient in the text of a side of the goal: an identity of the Laurent ring has an exact rest 0, but ring1
     # needs the ties d * d^-1 = 1 of its denominators; where they are not read (soft), the
-    # combination is written as before, without them
+    # combination is written without them
     soft = text_quotient(sides)
     weak = set()  # the strict facts used in their weak form
     for c, f, flipped in found:
         c = c if isinstance(c, C.Mult) else C.Mult(c)
         if c.c <= 0:
             return None
-        if any(e < 0 for _, e in c.mono) or any(e < 0 for m in f.poly.t for _, e in m):
+        held = getattr(f, "coef", None) if RULES[0] else None
+        if any(e < 0 for _, e in c.mono) or any(e < 0 for m in f.poly.t for _, e in m) or \
+                held is not None and any(e < 0 for m in held.t for _, e in m):
             # a quotient in the multiplier or in the fact: the ties of its denominators by name
             neg = True
             if sides is None or getattr(f, "sides", None) is None:
@@ -5991,7 +6120,7 @@ def m_exact(found, target, gv, kinds=None, sides=None):
         elif text_quotient(getattr(f, "sides", None)):
             # a quotient in the text of a side of the fact that its multiplier cancels (D * h with h : a = k / D):
             # its ties where they are read (soft: where the text is not read, as a power of a quotient, the
-            # combination is written as before, and an identity of the atoms needs none)
+            # combination is written without them, and an identity of the atoms needs none)
             soft = True
         total = total + (c.poly() * f.poly).scale(-1 if flipped else 1)
         mult, base = c.poly(), f.lean
@@ -6123,7 +6252,25 @@ def m_den_ties(sides, lin, gv, kinds, names, fams):
         if pf is not None:
             nonzero.append((d, f"(ne_of_gt {pf})"))
     hyps = [(k, s) for k, s in lin]
-    return FC.tie_terms(sides[0], sides[1], nonzero, hyps)
+    out = FC.tie_terms(sides[0], sides[1], nonzero, hyps)
+    if out is not None or not RULES[0]:
+        return out
+    # ring1 reads b ^ (n + m + 1) as b ^ n * b ^ m * b: where the powers alone do not close it, the ties of the base b
+    # and of its powers b ^ n and b ^ m too
+    more, parts = [], set()
+    for y in (y for t in texts for y in fc_nodes(FC.parse(t)) if y[0] == "powv"):
+        b = FC.lean_of(y[1])
+        parts.add(b)
+        try:
+            ms = FC.exp_poly(FC.parse(y[2]))
+        except FC.Unread:
+            continue
+        parts |= {f"{FC.wrap(b)} ^ {FC.wrap(' * '.join(FC.wrap(x) for x in m))}" for m in ms if m} if len(ms) > 1 else set()
+    for d in sorted(parts - dens):
+        pf = m_den_sign(d, gv, kinds, names, fams)
+        if pf is not None:
+            more.append((d, f"(ne_of_gt {pf})"))
+    return FC.tie_terms(sides[0], sides[1], nonzero + more, hyps) if more else None
 
 
 def fc_nodes(x):
@@ -6354,16 +6501,131 @@ def ring_first(lines, gv):
     the two sides (ring1) first, which is the certificate of an identity, ahead of the closers of arithmetic, so that
     no linear arithmetic over the context closes what the normal form closes; any other goal as it is"""
     g = unparen(getattr(gv, "goal", None)) if getattr(gv, "goal", None) is not None else None
+    gone = getattr(gv, "subst_gone", None) or ()
+    if g is not None and g[0] == "rel" and g[1] == ("=",) and \
+            (len(lines) == 1 and lines[0].startswith("first | ") or
+             any(re.search(rf"(?<![\w.']){re.escape(x)}(?![\w'])", "\n".join(lines)) for x in gone)):
+        read = ring_reading(gv)
+        if read not in (None, "other"):
+            # by rule: the two sides are one polynomial as ring1 reads them, so ring1 closes, alone (after a
+            # substitution too, where a closer by the facts would name what it removed)
+            return [read]
+    if g is not None and g[0] == "rel" and g[1] == ("=",) and RULES[0] and lines == ["ring1"]:
+        nf = args_ring(gv)
+        if nf:
+            return [nf]
+    if g is not None and g[0] == "rel" and g[1] == ("=",) and RULES[0]:
+        cr = coord_rewrite(gv)
+        if cr is not None:
+            # by rule: the two sides are one term once a tuple is read at its coordinates by a fact of the step
+            return [cr]
+    if g is not None and g[0] == "rel" and g[1] == ("=",) and RULES[0] and len(lines) == 1 and \
+            lines[0].startswith("first | "):
+        nf = field_identity(gv)
+        if nf:
+            # by rule: an identity of quotients, its denominators cleared (field_simp), or of the values of a
+            # function at arguments that are one term once normalized; the rest one polynomial (ring_nf)
+            return [nf]
     if g is not None and g[0] == "rel" and g[1] == ("=",) and len(lines) == 1 and lines[0].startswith("first | "):
-        if ring_reading(gv) == "ring1":
-            # by rule: the two sides are one polynomial as ring1 reads them, so ring1 closes, alone
-            return ["ring1"]
         br = bracket_ring(gv)
         if br is not None:
             # by rule too: the brackets decided by name, then the normal form
             return [br]
         return [f"first | ring1 | {lines[0][len('first | '):]}"]
     return lines
+
+
+def field_identity(gv):
+    """the step of an equation goal, after the substitution, that is an identity which ring1 does not read as one
+    polynomial: `field_simp <;> ring_nf` where a side has a quotient or an inverse and the two sides are one rational
+    function (fieldcert holds), the arguments of the values normalized where they differ; `ring_nf` where only the
+    arguments differ; None otherwise"""
+    try:
+        sides = FC.split_rel(rel_m(strip_paren(gv.goal), gv.scope), " = ")
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    if sides is None or not rational(getattr(gv, "goal_ty", None) or ""):
+        return None
+    la, lb = (gone_text(x, gv) for x in sides)
+    quot = bool(re.search("[/\u207b]", la + lb))
+    args = app_args_differ(la, lb)
+    if args:
+        la, lb = args_normal(la), args_normal(lb)
+    if not (quot or args) or FC.holds(la, lb) is not True:
+        return None
+    return "field_simp <;> ring_nf" if quot else "ring_nf"
+
+
+def count_formula(t):
+    """whether t is a count written by a formula: a sum, a product or an iverson bracket, or a sum or product of terms
+    one of which is such (not a numeral or a name alone)"""
+    x = strip_paren(t)
+    if x[0] in ("sum", "prod", "iverson"):
+        return True
+    return x[:2] in (("bin", "*"), ("bin", "+")) and (count_formula(x[2]) or count_formula(x[3]))
+
+
+def pow_monomial(t):
+    """whether t is a power with an exponent that is no numeral, or a product of factors each such a power or a
+    name"""
+    x = strip_paren(t)
+    if x[0] == "pow":
+        return const_value(x[2]) is None
+    if x[:2] == ("bin", "*"):
+        fs = [strip_paren(x[2]), strip_paren(x[3])]
+        return any(f[0] == "pow" and const_value(f[2]) is None for f in fs) and \
+            all(f[0] == "var" or f[0] == "pow" or pow_monomial(f) for f in fs)
+    return False
+
+
+def no_parens(x):
+    """a tree with its brackets removed"""
+    if isinstance(x, tuple):
+        if x[:1] == ("paren",) and len(x) == 2:
+            return no_parens(x[1])
+        return tuple(no_parens(y) for y in x)
+    return x
+
+
+def coord_rewrite(gv):
+    """the step of an equation whose sides are one term once the coordinates V_(x) of a tuple V on one side are
+    read by a fact of the step, forall i : V_(i) = T(i): `simp only [h]` (under the binders of sums, products and
+    functions too); None otherwise"""
+    g = strip_paren(getattr(gv, "goal", None) or ("none",))
+    if g[0] != "rel" or g[1] != ("=",) or getattr(gv, "scope", None) is None:
+        return None
+    try:
+        facts = named_facts(gv)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    for h, c in facts:
+        c = strip_paren(c) if c is not None else None
+        if not c or c[0] != "forall" or len(c[1]) != 1 or c[1][0][0] != "var":
+            continue
+        i, body = c[1][0][1], strip_paren(c[3])
+        if body[0] != "rel" or body[1] != ("=",):
+            continue
+        lhs, rhs = strip_paren(body[2][0]), body[2][1]
+        if lhs[0] != "app" or lhs[-1] != "idx" or len(lhs[2]) != 1 or strip_paren(lhs[2][0]) != ("var", i) \
+                or lhs[1][0] != "var":
+            continue
+        hit = [False]
+
+        def at(x, lhs=lhs, rhs=rhs, i=i):
+            if isinstance(x, tuple) and x[:2] == ("app", lhs[1]) and x[-1] == "idx" and len(x[2]) == 1:
+                hit[0] = True
+                return ("paren", subst_all(rhs, {i: x[2][0]}))
+            return None
+        a, b = g[2]
+        for u, v in ((a, b), (b, a)):
+            hit[0] = False
+            try:
+                w = map_nodes(u, at)
+            except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+                continue
+            if hit[0] and no_parens(w) == no_parens(v):
+                return f"simp only [{h}]"
+    return None
 
 
 def bracket_ring(gv):
@@ -6412,7 +6674,7 @@ def bracket_ring(gv):
 def ring_reading(gv):
     """the reading of the equation goal by fieldcert, as ring1 reads it: "ring1" when its two sides,
     after the substitution, are one polynomial in the atoms and the inverse atoms (then ring1 closes it, alone),
-    "other" when they are not, None where a text is not read or the goal is in counts with a difference or a quotient
+    the same after the powers of its products are split (mul_pow, div_pow) where they are one only then, "other" when they are not, None where a text is not read or the goal is in counts with a difference or a quotient
     (truncated in N, which the reading over Q does not see)"""
     g = getattr(gv, "goal", None)
     if g is None or getattr(gv, "scope", None) is None:
@@ -6432,17 +6694,868 @@ def ring_reading(gv):
         # a goal of objects (a point, a tuple) is not a ring; a goal in counts is read only with no difference and
         # no quotient
         return None
-    model = FC.Model()
+    for expand in (False, True) if RULES[0] else (False,):
+        # where the rules alone write the step, the exponents read as polynomials too, as ring1 reads them
+        model = FC.Model(expand)
+        try:
+            diff = model.of_text(la) - model.of_text(lb)
+        except (FC.Unread, ZeroDivisionError, RecursionError):
+            if expand or not RULES[0]:
+                return None
+            continue  # a term that only the second reading reads
+        if not diff.t:
+            if RULES[0] and app_args_differ(la, lb):
+                # a function at arguments that are one term only once they are normalized: ring_nf normalizes
+                # inside the arguments, ring1 reads each application as an atom
+                return "field_simp <;> ring_nf" if re.search("[/\u207b]", la + lb) else "ring_nf"
+            return f"simp only [{', '.join(sorted(model.split))}] <;> ring1" if model.split else "ring1"
+    return "other"
+
+
+def args_ring(gv):
+    """ring_nf (field_simp first where a side has a quotient) for an equation whose two sides apply a function at
+    arguments that are one term only once normalized, after the substitution; None otherwise"""
     try:
-        diff = model.of_text(la) - model.of_text(lb)
-    except (FC.Unread, ZeroDivisionError, RecursionError):
+        sides = FC.split_rel(rel_m(strip_paren(gv.goal), gv.scope), " = ")
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
         return None
-    return "other" if diff.t else "ring1"
+    if sides is None:
+        return None
+    la, lb = (gone_text(x, gv) for x in sides)
+    if not app_args_differ(la, lb):
+        return None
+    return "field_simp <;> ring_nf" if re.search("[/\u207b]", la + lb) else "ring_nf"
+
+
+APP_TEXT = re.compile(r"(?<![\w.'\u2191])([A-Za-z_][\w']*) (\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))")
+
+
+def app_args_differ(la, lb):
+    """whether the applications of a function to a written argument, f (a + b), are not the same on the two sides
+    of an equation (Lean texts)"""
+    def apps(s):
+        return {(m.group(1), re.sub(r"\s+", " ", m.group(2))) for m in APP_TEXT.finditer(s)}
+    return apps(la) != apps(lb)
 
 
 def names_gone(x, gv):
     """whether the Lean text x names a local that subst_vars removed"""
     return any(re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])", x) for n in getattr(gv, "subst_gone", None) or ())
+
+
+def goal_equations(gv):
+    """[(Lean term, a, b)] of the equations a = b of the step whose left side, a name or a value, the goal reads (or
+    the right side of another of them): the definitions that the goal stands on, each by its name, an equation over
+    every index too"""
+    out, pool, every = [], [], []
+    for h, c in word_facts(gv):
+        if h in getattr(gv, "dropped", ()) or names_gone(h, gv):
+            continue
+        for t, (op, a, b) in leaf_rels(h, c):
+            if op == "=" and strip_paren(a)[0] in ("var", "app") and strip_paren(a) not in walk_nodes(b):
+                pool.append((t, strip_paren(a), b))
+        cc = strip_paren(c) if c else c
+        if cc and cc[0] == "forall" and cc[2] is None and len(cc[1]) == 1 and strip_paren(cc[3])[0] == "rel" and \
+                strip_paren(cc[3])[1] == ("=",):
+            i, (a, b) = cc[1][0], (strip_paren(y) for y in strip_paren(cc[3])[2])
+            for x, y, t in ((a, b, h), (b, a, f"fun i => ({h} i).symm")):
+                if x[0] == "app" and x[3] == "idx" and x[2] == (i,) and x[1] not in walk_nodes(y):
+                    every.append((t, x[1], i[1], y))
+                    break
+    seen, todo = set(), [gv.goal]
+    while todo:
+        nodes = {unparen(y) for y in walk_nodes(todo.pop()) if isinstance(y, tuple) and y and isinstance(y[0], str)}
+        for t, a, b in pool:
+            if t not in seen and unparen(a) in nodes:
+                seen.add(t)
+                out.append((t, a, b))
+                todo.append(b)
+        for t, name, i, b in every:
+            # an equation over every index, read at the indices of the goal
+            for x in sorted((x for x in nodes if x[0] == "app" and len(x) == 4 and x[3] == "idx" and x[1] == name
+                             and len(x[2]) == 1), key=repr):
+                if (t, x) not in seen:
+                    seen.add((t, x))
+                    out.append((t, x, subst_all(b, {i: x[2][0]})))
+                    todo.append(out[-1][2])
+    return out
+
+
+def args_normal(t):
+    """a Lean text with each argument `(e)` of a value or a relation, e an expression of ring1, written in a normal
+    form, as ring_nf writes it: f (a * N + a * d) and f ((N + d) * a) are one text"""
+    out, pos = [], 0
+    for m in re.finditer(r"(?<=[\w')] )\(", t):
+        end = close_at(t, m.start())
+        if m.start() < pos or end is None or re.search(r"(?:\bif|\bthen|\belse|\bfun)\Z", t[:m.start()].rstrip()):
+            continue
+        try:
+            e = FC.Model(True).of_text(t[m.start():end])
+        except (FC.Unread, ZeroDivisionError, RecursionError):
+            continue
+        out += [t[pos:m.start()], "(" + " + ".join(
+            " * ".join(([str(c)] if c != 1 or not x else []) + [f"({a})" if k == 1 else f"({a}) ^ {k}" for a, k in x])
+            for x, c in sorted(e.t.items(), key=repr)) + ")"]
+        pos = end
+    return "".join(out) + t[pos:]
+
+
+def const_body(t, what):
+    """the Lean text t with each product (what: its sign) or sum over the coordinates i : Fin n of a term without i
+    written as its power to n, or n times it"""
+    pos = 0
+    while True:
+        m = re.compile(rf"\({what} ([\w']+) : Fin ([\w']+), ").search(t, pos)
+        end = close_at(t, m.start()) if m else None
+        if end is None:
+            return t
+        body, pos = t[m.end():end - 1], m.end()
+        if not re.search(rf"(?<![\w.']){re.escape(m[1])}(?![\w'])", body):
+            t = t[:m.start()] + (f"(({body}) ^ {m[2]})" if what == "\u220f" else f"({m[2]} * ({body}))") + t[end:]
+            pos = m.start()
+
+
+def close_at(t, i):
+    """the end of the bracket that opens at t[i], or None"""
+    d = 0
+    for j in range(i, len(t)):
+        d += (t[j] in "([{\u27e8") - (t[j] in ")]}\u27e9")
+        if d == 0:
+            return j + 1
+    return None
+
+
+def gone_goal(gv):
+    """the goal with the names that a substitution removed (subst_gone) read as the terms that stand for them, by the
+    equations of the step, or None where it removed none of the goal"""
+    gone = getattr(gv, "subst_gone", None) or ()
+    sub = {}
+    for h, c in word_facts(gv) if gone else ():
+        if h not in gone or c is None:
+            continue
+        for _, (op, a, b) in leaf_rels(h, c):
+            for x, y in ((a, b), (b, a)):
+                x = unparen(x)
+                if op == "=" and x[0] == "var" and lean_name(x[1]) in gone and x not in walk_nodes(y):
+                    sub.setdefault(x, ("paren", y))
+                    break
+    if not sub:
+        return None
+    g = gv.goal
+    for _ in sub:
+        g = map_nodes(g, lambda y: sub.get(y) if isinstance(y, tuple) else None)
+    return g if g != gv.goal else None
+
+
+def identity_close(gv):
+    """the closer of an equation goal that is an identity: ring1 where its two sides are one polynomial, with the
+    quotients cleared (field_simp) where it is an identity of fields, and at the equations that define its names
+    (goal_equations, by simp only) where it is one only there; None where it is none of these"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",):
+        return None
+    read = ring_reading(gv)
+    if read not in (None, "other"):
+        return read
+    at = gone_goal(gv)
+    if at is not None:
+        # at the terms substituted for names, their casts read at the atoms
+        view = View(gv, at)
+        view.subst_gone = None
+        read = identity_close(view)
+        return read and f"push_cast <;> {read}"
+    try:
+        sides = FC.split_rel(rel_m(g, gv.scope), " = ")
+    except Skip:
+        return None
+    if sides is None:
+        return None
+    la, lb = (gone_text(t, gv).replace(": Nat)", ": \u2115)") for t in sides)
+    ty = getattr(gv, "goal_ty", None) or ""
+    if not rational(ty) and (ty not in ("Count", "Nat") or re.search("[-/\u207b]", la + lb)):
+        return None
+    if FC.holds(la, lb):
+        return "field_simp <;> ring1"
+    eqs = []
+    for what, laws in (("\u220f", "Finset.prod_const"), ("\u2211", "Finset.sum_const")):
+        # a product or a sum over the coordinates of a term without the index: a power, a multiple
+        ca, cb = const_body(la, what), const_body(lb, what)
+        if (ca, cb) != (la, lb):
+            la, lb = ca, cb
+            mul = [] if what == "\u220f" else ["nsmul_eq_mul" if rational(ty) else "smul_eq_mul"]
+            eqs += [laws, "Finset.card_univ", "Fintype.card_fin"] + mul
+    if eqs and not (FC.Model(True).of_text(la) - FC.Model(True).of_text(lb)).t:
+        return f"simp only [{', '.join(dict.fromkeys(eqs))}] <;> ring1"
+    casts = []
+    for h, a, b in goal_equations(gv) * 2:
+        for want in ("Bal", "Nat"):
+            # the name as it is read over Q, then as it stands in an exponent or an index
+            try:
+                x, y = (gone_text(tm_m(t, gv.scope, want)[0], gv).replace(": Nat)", ": \u2115)") for t in (a, b))
+            except Skip:
+                continue
+            if want == "Bal" and not re.fullmatch(r"\(?[\w']+( : \u211a\))?", y) and x.endswith(": \u211a)") and x in la + lb:
+                casts += ["Nat.cast_add", "Nat.cast_mul", "Nat.cast_one", "Nat.cast_zero"]
+                casts += [law for mark, law in (("^", "Nat.cast_pow"), ("\u220f", "Nat.cast_prod"),
+                                                ("\u2211", "Nat.cast_sum")) if mark in y]
+            y = y if re.fullmatch(r"[\w']+", y) or y.startswith("(") and close_at(y, 0) == len(y) else f"({y})"
+            la, lb = (re.sub(rf"(?<![\w.']){re.escape(x)}(?![\w'])", lambda _m: y, t) for t in (la, lb))
+        eqs.append(h)
+    first = f"simp only [{', '.join(dict.fromkeys(eqs + casts))}] <;> " if eqs else ""
+    if eqs and FC.holds(la, lb):
+        model = FC.Model(True)
+        ring = not (model.of_text(la) - model.of_text(lb)).t
+        return f"{first}{'' if ring else 'field_simp <;> '}ring1"
+    na, nb = args_normal(la), args_normal(lb)
+    if (na, nb) != (la, lb) and FC.holds(na, nb):
+        # the arguments of a value brought to their normal form
+        return f"{first}field_simp <;> ring_nf"
+    return None
+
+
+def rule_close(gv):
+    """the one step that closes the goal of a `V` with no data, by the form of the goal: the fact that states it, an
+    equation of one term with itself, a bound between counts by its terms (size_lines), a sign by its term, the
+    identity or the positive rest that V[0] certifies, a quotient by the ties of its denominators (field_close), an
+    identity, at the equations that define its names too (identity_close), or a fact that no count satisfies
+    (absurd_fact); None where the goal has none of these forms: the proof line then names the facts of the step"""
+    g = getattr(gv, "goal", None)
+    if g is None or getattr(gv, "scope", None) is None:
+        return None
+    t = fact_named(g, gv) or tie_named(gv)
+    if t:
+        return t
+    u = unparen(g)
+    eq = u[0] == "rel" and u[1] == ("=",)
+    if eq and same_clause(u[2][0], u[2][1]):
+        return "rfl"
+    if eq and same_clause(arith_norm(u[2][0]), arith_norm(u[2][1])):
+        # over Q a numeral 1 of a sum of counts is read through its cast
+        return f"simp only [{ARITH_NORM}{', Nat.cast_one' if rational(getattr(gv, 'goal_ty', None) or '') else ''}]"
+    for rule in (coord_bound, size_lines, sign_goal_term, indicator_order, v_exact0, field_close, identity_close,
+                 indicator_table, lambda v: rule_named(g, v), chain_close, tie_order, two_orders, absurd_fact,
+                 power_step, at_word, at_branches, at_equations, sum_zero, at_word_eqs, sum_true):
+        try:
+            t = rule(gv)
+        except Skip:
+            t = None  # a term that the rule does not read
+        if t:
+            return t
+    return None
+
+
+def power_step(gv):
+    """`exact (pow_succ _ _).symm` of a ^ n * a = a ^ (n + 1), `exact pow_succ _ _` of the equation turned, or None"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",):
+        return None
+    for l, r, by, by2 in ((*g[2], "exact (pow_succ _ _).symm", "exact (pow_succ' _ _).symm"),
+                          (*g[2][::-1], "exact pow_succ _ _", "exact pow_succ' _ _")):
+        l, r = unparen(l), unparen(r)
+        if l[0] == "bin" and l[1] == "*" and r[0] == "pow":
+            e = unparen(r[2])
+            if e[:2] != ("bin", "+") or const_value(e[3]) != 1:
+                continue
+            # a ^ n * a, or a * a ^ n
+            for pw, a, tac in ((unparen(l[2]), l[3], by), (unparen(l[3]), l[2], by2)):
+                if pw[0] == "pow" and same_clause(pw[1], a) and same_clause(r[1], a) and same_clause(e[2], pw[2]):
+                    return tac
+    return None
+
+
+def sum_zero(gv):
+    """`exact Finset.sum_const_zero` of a sum of the numeral 0 equal to 0, or None"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",):
+        return None
+    for l, r in (g[2], g[2][::-1]):
+        l = unparen(l)
+        if l[0] == "sum" and len(l) == 4 and const_value(l[3]) == 0 and const_value(r) == 0:
+            return "exact Finset.sum_const_zero" if l is unparen(g[2][0]) else "exact Finset.sum_const_zero.symm"
+    return None
+
+
+def true_by_form(c):
+    """whether a clause holds by its form alone: a = a, a conjunction of such, or such under a universal over
+    coordinates"""
+    c = unparen(c)
+    if c[0] == "rel" and c[1] == ("=",) and len(c[2]) == 2:
+        return same_clause(c[2][0], c[2][1])
+    if c[0] == "and":
+        return all(true_by_form(x) for x in c[1])
+    if c[0] == "forall" and c[2] is None:
+        return true_by_form(c[3])
+    return False
+
+
+def sum_true(gv):
+    """the sum over the points of a tuple of an indicator whose clause holds by its form, equal to the number of the
+    points: each term 1, the sum the cardinal of Fin N (Finset.sum_const, Fintype.card_fin); None otherwise"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",) or len(g[2]) != 2:
+        return None
+    s, n = unparen(g[2][0]), unparen(g[2][1])
+    if s[0] != "sum" or len(s) != 4 or s[2] is not None or n[0] != "var":
+        return None
+    body = unparen(s[3])
+    if body[0] != "iverson" or len(body) != 2 or not true_by_form(body[1]):
+        return None
+    bare = unparen(body[1])[0] == "rel"
+    return ("simp only [" + ("eq_self_iff_true, " if bare else "") + "implies_true, \u2193reduceIte, "
+            "Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]")
+
+
+_EQS = [0]
+
+
+def at_word_eqs(gv):
+    """the relation gv.goal with a term t that a fact h : t = u of the step equates with another, t no numeral and
+    no sum of counts, read as u: rw [h], then closed by its form or by a fact (an identity left closes at the rewrite);
+    None where no such fact rewrites it or the rest is not closed"""
+    if _EQS[0]:
+        return None
+    g = strip_paren(gv.goal)
+    for n, f in named_facts(gv):
+        if f[0] != "rel" or f[1] != ("=",) or len(f[2]) != 2:
+            continue
+        a, b = (unparen(x) for x in f[2])
+        if a[0] not in ("app", "call") and not (a[0] == "var" and str(infer(a, gv.scope)).startswith("Obj")):
+            continue
+        hit = []
+        g2 = map_nodes(g, lambda y: (hit.append(1), ("paren", b))[1] if isinstance(y, tuple) and y[:1] == a[:1]
+                       and same_clause(unparen(y), a) else None)
+        if not hit:
+            continue
+        u = strip_paren(g2)
+        if u[0] == "rel" and u[1] == ("=",) and same_clause(u[2][0], u[2][1]):
+            return f"rw [{n}]"
+        _EQS[0] = 1
+        try:
+            t = rule_close(View(gv, g2))
+        except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+            t = None
+        finally:
+            _EQS[0] = 0
+        if t and t != "rfl":
+            return f"rw [{n}]; {t}"
+    return None
+
+
+def at_word(gv):
+    """the relation gv.goal at the definition of the words it applies at a coordinate, move(n, m, O)(s)_(i): each
+    rewritten by its equation (NAME_def), then closed by its form or by linear arithmetic over the facts of the step;
+    None where it applies none or the rest is not closed"""
+    apps = [x for x in word_point_apps(gv.goal, []) if x[3] == "idx"]
+    if not apps:
+        return None
+    g, rws = gv.goal, []
+    for _ in range(6 if RULES[0] else 1):
+        # where the rules alone write the step, the words that an unfolding exposes are unfolded too, all at once
+        # (simp only), so that no closer is read on a goal with a word left inside
+        apps = [x for x in word_point_apps(g, []) if x[3] == "idx"]
+        if not apps:
+            break
+        for x in apps:
+            body = word_at(x)
+            if body is None:
+                return None
+            g = map_nodes(g, lambda y, x=x, b=body: ("paren", b) if y == x else None)
+            rws.append(f"{VOC['words'][x[1][1][1][1]].lean}_def")
+    at = View(gv, g)
+    t = rule_close(at) or linear(at)
+    if t and RULES[0] and not t.startswith("simp only ["):
+        return f"simp only [{', '.join(dict.fromkeys(rws))}]; {t}"
+    if t and t.startswith("simp only ["):
+        # the definitions with the equations of the step, at every place at once: a rewrite in order would take the
+        # first match of a definition, which may be a word inside another
+        return f"simp only [{', '.join(dict.fromkeys(rws))}, {t[len('simp only ['):]}"
+    return f"rw [{', '.join(rws)}]; {t}" if t else None
+
+
+def at_branches(gv):
+    """the relation gv.goal at the values of the indicators whose clause a fact of the step states or denies: each
+    rewritten by its branch (if_pos, if_neg), then closed by its form or by linear arithmetic over the facts of the
+    step; None where no indicator has its value by name or the rest is not closed"""
+    nodes = []
+    for y in walk_nodes(gv.goal):
+        if isinstance(y, tuple) and y[:1] == ("iverson",) and len(y) == 2 and y not in nodes:
+            nodes.append(y)
+    if not nodes or not rational(getattr(gv, "goal_ty", None) or ""):
+        return None
+    sub, laws = {}, []
+    for y in nodes:
+        try:
+            br, clause = cond_branch(y, gv), prop(y[1], gv.scope)
+        except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+            br = None
+        if br is not None and br[1] in (("num", "0"), ("num", "1")):
+            sub[y] = br[1]
+            laws.append(f"({br[0]} : (if {clause} then (1 : \u211a) else 0) = ({br[1][1]} : \u211a))")
+    if not sub:
+        return None
+    at = View(gv, map_nodes(gv.goal, lambda y: sub.get(y) if isinstance(y, tuple) and y[:1] == ("iverson",) else None))
+    t = rule_close(at) or linear(at)
+    return f"rw [{', '.join(laws)}]; {t}" if t else None
+
+
+def at_equations(gv):
+    """an equation that is an identity once each sum of it that a fact of the step equates with another term is read
+    as that term, by simp only at these facts and ring1; None where it is none"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",):
+        return None
+    said = {}
+    for h, c in word_facts(gv):
+        if c is None or names_gone(h, gv):
+            continue
+        for t, (op, a, b) in leaf_rels(h, c):
+            if op == "=" and unparen(a)[0] == "sum":
+                said.setdefault(clause_key(unparen(a)), (t, b))
+    used = []
+
+    def at(y):
+        if isinstance(y, tuple) and y[:1] == ("sum",):
+            hit = said.get(clause_key(y))
+            if hit:
+                used.append(hit[0])
+                return ("paren", hit[1])
+        return None
+    g2 = map_nodes(g, at) if said else g
+    if not used:
+        return None
+    read = ring_reading(View(gv, g2))
+    return f"simp only [{', '.join(dict.fromkeys(used))}] <;> {read}" if read not in (None, "other") else None
+
+
+def chain_close(gv):
+    """the relation gv.goal by the facts of the step that lead from its left side to its right side, each side of one
+    being a side of the next (a <= b, b = c, c <= d), written as their sum, or None"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or len(g[1]) != 1 or g[1][0] not in ("<", "<=", ">", ">=", "="):
+        return None
+    op, (a, b) = g[1][0], g[2]
+    if op in (">", ">="):
+        op, a, b = op[0].replace(">", "<") + op[1:], b, a
+    names = data_names(gv)
+
+    def key(t):
+        try:
+            return clause_key(arith_norm(strip_paren(t)))
+        except TypeError:  # a tree that holds a list has no hash
+            return qtext(arith_norm(strip_paren(t)))
+
+    edges = {}
+    for h, c in word_facts(gv):
+        for t, r in leaf_rels(h, c):
+            d = names.get(re.sub(r"^\((\w+)\)", r"\1", t))
+            if d is None or r[0] not in ("<", "<=", ">", ">=", "="):
+                continue
+            o, x, y = r[0], key(r[1]), key(r[2])
+            if o in ("<=", "<", "="):
+                edges.setdefault(x, []).append((y, d, o, False))
+            if o in (">=", ">", "="):
+                edges.setdefault(y, []).append((x, d, o, o == "="))
+    start, end = key(a), key(b)
+    ways, seen = [(start, ())], {start}
+    while ways:
+        at, path = ways.pop(0)
+        for y, d, o, turned in edges.get(at, ()):
+            if op == "=" and o != "=" or y in seen or len(path) > 60:
+                continue
+            way = path + ((d, turned),)
+            if y == end:
+                return chain_sum(gv, way)
+            seen.add(y)
+            ways.append((y, way))
+    return None
+
+
+def chain_sum(gv, way):
+    """the sum of the facts [(datum, turned)] that close gv.goal, those that are identities of terms left out, or
+    None"""
+    way = list(way)
+    while way:
+        out, back = (", ".join(d for d, t in way if t == turned) for turned in (False, True))
+        old, RULES[0], n = RULES[0], True, len(OPEN)
+        try:
+            m_cert(gv, data := out + (" | " + back if back else ""))
+        except Skip as e:
+            m = re.match(r"the datum (.*?): .* is no relation of the certificate", str(e))
+            if m is None or all(d != m[1] for d, _ in way):
+                return None
+            way = [x for x in way if x[0] != m[1]]
+            continue
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            return None
+        finally:
+            RULES[0] = old
+            del OPEN[n:]
+        return exact_data(gv, data)
+    return None
+
+
+def tie_order(gv):
+    """the order a <= b whose two sides are one count or mass at the equations that define its names
+    (identity_close), or None"""
+    g = unparen(gv.goal)
+    if g[0] != "rel" or g[1] not in (("<=",), (">=",)):
+        return None
+    t = identity_close(View(gv, ("rel", ("=",), g[2] if g[1] == ("<=",) else g[2][::-1])))
+    return f"exact le_of_eq (by {t})" if t else None
+
+
+def two_orders(gv):
+    """an equation of two counts by its two orders, each by its form or a fact of the step, or None"""
+    g = unparen(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",) or getattr(gv, "goal_ty", None) not in ("Nat", "Count"):
+        return None
+    a, b = g[2]
+    out = []
+    for x, y in ((a, b), (b, a)):
+        v = View(gv, ("rel", ("<=",), (x, y)))
+        t = size_lines(v) or linear(v)
+        if t is None:
+            return None
+        out.append(f"(by {t})")
+    return f"exact Nat.le_antisymm {out[0]} {out[1]}"
+
+
+def indicator_order(gv):
+    """the orders iverson(A) * iverson(B) <= iverson(A) and iverson(A) <= 1, by the values 0 and 1 of an indicator,
+    or None"""
+    g = unparen(gv.goal)
+    if g[0] != "rel" or g[1] not in (("<=",), (">=",)):
+        return None
+    a, b = g[2] if g[1] == ("<=",) else g[2][::-1]
+    if a[0] == "iverson" and unparen(b) == ("num", "1"):
+        return "exact ite_le_one le_rfl zero_le_one"
+    if a[:2] != ("bin", "*") or a[2][0] != "iverson" or a[3][0] != "iverson" or not same_clause(a[2], b):
+        return None
+    return "exact mul_le_of_le_one_right (ite_nonneg zero_le_one le_rfl) (ite_le_one le_rfl zero_le_one)"
+
+
+def indicator_table(gv):
+    """an equation between terms in indicators, by the values 0 and 1 of each: the cases of their clauses, at each of
+    which it is an identity, or None"""
+    from itertools import product
+    g = unparen(gv.goal)
+    if g[0] != "rel" or g[1] != ("=",) or not rational(getattr(gv, "goal_ty", None) or ""):
+        return None
+    atoms = []
+
+    def clauses(x):
+        x = unparen(x)
+        if x[0] in ("and", "or"):
+            for y in x[1] if x[0] == "and" else x[1:]:
+                clauses(y)
+        elif x[0] == "not":
+            clauses(x[1])
+        elif not any(same_clause(x, y) for y in atoms):
+            atoms.append(x)
+
+    for x in walk_nodes(g):
+        if isinstance(x, tuple) and x[:1] == ("iverson",):
+            clauses(x[1])
+    if not 1 <= len(atoms) <= 4 or any(free_vars(a) - set(gv.scope.names()) - set(VOC["words"]) for a in atoms):
+        return None
+
+    def holds(x, at):
+        x = unparen(x)
+        if x[0] == "and":
+            return all(holds(y, at) for y in x[1])
+        if x[0] == "or":
+            return any(holds(y, at) for y in x[1:])
+        return not holds(x[1], at) if x[0] == "not" else next(v for y, v in zip(atoms, at) if same_clause(x, y))
+
+    def read(x, at):
+        if not isinstance(x, tuple):
+            return x
+        if x[:1] == ("iverson",):
+            return ("num", "1" if holds(x[1], at) else "0")
+        return tuple(read(y, at) for y in x)
+
+    for at in product((True, False), repeat=len(atoms)):
+        if ring_reading(View(gv, read(g, at))) != "ring1":
+            return None
+    names = [f"hb{i + 1}" for i in range(len(atoms))]
+    cases = " <;> ".join(f"by_cases {h} : {prop(a, gv.scope)}" for h, a in zip(names, atoms))
+    laws = "and_true, true_and, and_false, false_and, and_self, or_true, true_or, or_false, false_or, not_true_eq_false, " \
+           "not_false_eq_true, if_true, if_false"
+    return f"{cases} <;> simp only [{', '.join(names)}, {laws}] <;> ring1"
+
+
+def coord_bound(gv):
+    """the bound that the type of a name gives, or None: 1 <= x of a name of the positive counts, 1 <= x_(i) of a
+    coordinate of a tuple of positive counts, 0 < x_(i) of positive masses"""
+    g = unparen(gv.goal)
+    if g[0] != "rel" or len(g[1]) != 1 or g[1][0] not in ("<=", "<"):
+        return None
+    k, x = unparen(g[2][0]), unparen(g[2][1])
+    if x[0] == "var" and (g[1][0], k) == ("<=", ("num", "1")):
+        # a name bound in the positive counts
+        n = gv.scope.pnat_name(x[1])
+        return f"exact PNat.pos {n}" if n else None
+    if x[0] != "app" or unparen(x[1])[0] != "var" or len(x[2]) != 1:
+        return None
+    v = gv.scope.get(unparen(x[1])[1])
+    t = tuple_type(v[1]) if v is not None and isinstance(v[1], str) else None
+    want = {("<=", ("num", "1")): "Count", ("<", ("num", "0")): "Mass"}.get((g[1][0], k))
+    return "exact Subtype.prop _" if t is not None and want == t[1] else None
+
+
+STEP_DATA = 40  # the most facts of a step that linear_data reads
+
+
+def linear_data(gv, hs, ways=2):
+    """the data of `V[...]` that close the relation gv.goal from the facts named in hs, their multipliers and sides
+    read off one exact linear program over the monomials of the goal (qpp/cert.py, find), or None: the facts as they
+    are, else each times one name, else (ways = 4) times monomials of the names; where they contradict each other, the
+    data of 0 < 0. The data found are read again by m_cert, which writes them as one linear_combination"""
+    from . import cert as C
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or len(g[1]) != 1 or g[1][0] not in ("<", "<=", ">", ">=", "="):
+        return None
+    op, (a, b) = g[1][0], g[2]
+    kinds = Atoms()
+    kinds.gv = gv
+    unread = (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError, ZeroDivisionError)
+    try:
+        nat = join(infer(a, gv.scope), infer(b, gv.scope)) in ("Nat", "Count") or incidence_nat(op, a, b, gv.scope)
+        kinds.qdef = not nat
+        pa, pb = poly_of(a, gv.scope, kinds), poly_of(b, gv.scope, kinds)
+        base = m_gather(gv, kinds) + m_named_facts(gv, kinds)
+    except unread:
+        return None
+    facts, said = [], {}
+    for h in hs:
+        try:
+            f = m_given_facts(h, gv, kinds, base + m_inst_facts(h, gv, kinds) + m_bound_facts(h, gv, kinds)
+                              + m_pushed_facts(h, gv, kinds), m_part_facts(h, gv, kinds))[0]
+        except unread:
+            continue
+        for x in {id(y): y for y in (f, getattr(f, "round", None) or f)}.values():
+            x.ineq_form = x.kind != "eq"
+            facts.append(x)
+            said[id(x)] = h
+    names, fams = m_pos_names(gv)
+    signed = set(kinds_positive(kinds)) | {
+        x for x, k in kinds.items() if k != "mass" and atom_sign(x, False, names, fams, gv, kinds) is not None}
+    target = pb - pa if op in ("<", "<=", "=") else pa - pb
+    # the definitions and the deficits read out of the goal and the facts, as m_cert reads them
+    ties = def_ties(gv, kinds) + deficit_ties(gv, kinds)
+    if ties:
+        target = C.eliminate(target, ties)[0]
+        for x in facts:
+            x.poly = C.eliminate(x.poly, ties)[0]
+    keep = C.scales
+    for way in ((lambda *_: [()]),
+                (lambda *x: [m for m in keep(*x) if sum(e for _, e in m) == len(m) <= 1]),
+                (lambda *x: [m for m in keep(*x) if all(e > 0 for _, e in m)]), keep)[:ways]:
+        for goal, strict in ((target, op in ("<", ">")), (C.Poly(), True)):
+            try:
+                C.scales, C.CAP[0] = way, 60000
+                found = C.find(goal, facts, signed, strict, op == "=" and goal is target)
+            except (ValueError, ZeroDivisionError, OverflowError, TimeoutError):
+                continue
+            finally:
+                C.scales, C.CAP[0] = keep, None
+            w = data_word(found, said, kinds) if found else ""
+            for x in (w, w.removeprefix(" | ")):
+                if x and exact_data(gv, x.strip()):
+                    return x.strip()
+    return None
+
+
+def exact_data(gv, data):
+    """the one line that `V[data]` writes where the data are exact (one linear_combination, nothing left), or None"""
+    old, RULES[0] = RULES[0], True
+    n = len(OPEN)
+    try:
+        out = m_cert(gv, data)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    finally:
+        RULES[0] = old
+        del OPEN[n:]
+    return out[0] if len(out) == 1 and EXACT_LINE.fullmatch(out[0]) and "(norm := skip)" not in out[0] else None
+
+
+def data_word(found, said, kinds):
+    """the data of a certificate found, in Q++: each fact by its name with its multiplier, the turned equations after
+    the bar"""
+    from fractions import Fraction as Fr
+    out, turned = [], []
+    for c, f, flipped in found:
+        cc = Fr(c.c)
+        up = [] if cc.numerator == 1 else [str(cc.numerator)]
+        down = [] if cc.denominator == 1 else [str(cc.denominator)]
+        for a, e in c.mono:
+            q = kinds.qpp.get(a, a)
+            q = q if re.fullmatch(r"\w+(\(\w+\))?", q) else f"({q})"
+            (up if e > 0 else down).extend([q] * abs(e))
+        d = " * ".join(down)
+        d = f" / {d if len(down) == 1 else '(' + d + ')'}" if down else ""
+        coef = " * ".join(up) + d if up and not d else f"({' * '.join(up) or '1'}{d})" if d else ""
+        (turned if flipped else out).append(f"{coef} * {said[id(f)]}" if coef else said[id(f)])
+    return ", ".join(out) + (" | " + ", ".join(turned) if turned else "")
+
+
+def data_names(gv):
+    """{Lean term: datum} of the facts that a V may name at this step (hyp_ref, part_names)"""
+    out = {}
+    for name, (t, _) in part_names(gv).items():
+        out[re.sub(r"^\((\w+)\)", r"\1", t)] = name
+    hyps = {h for h, _ in getattr(gv, "hyps", ())}
+    for s in scope_chain(gv.scope):
+        for q, v in s.vars.items():
+            if f"hp_{v[0]}" in hyps:
+                out.setdefault(f"hp_{v[0]}", f"hp({q})")
+    base = dict(word_facts(gv))
+    for h in hyps:
+        if h in out:
+            continue
+        if re.fullmatch(r"(h_[A-Za-z0-9']+|hw\d+)(_[A-Za-z0-9_']+)?|hc\d+|hn\d+|hi\d+", h):
+            out[h] = h
+        for b in base:
+            if h.startswith(b + "_") and re.fullmatch(r"[A-Za-z]\w*", h[len(b) + 1:]) and \
+                    unparen(base[b])[0] == "forall":
+                out[h] = f"{b}({h[len(b) + 1:]})"
+    return {h: d for h, d in out.items() if not names_gone(h, gv)}
+
+
+def linear(gv):
+    """the relation gv.goal by linear arithmetic over the facts of the step, written as the certificate it is: the
+    facts that share a name with the goal, then those that share one with these, and so on; None where they do not
+    give it"""
+    names = data_names(gv)
+    said = {d: h for h, d in names.items()}
+    trees = {}
+    for h, c in word_facts(gv):
+        for k, (t, r) in enumerate(leaf_rels(h, c), 1):
+            trees.setdefault(names.get(re.sub(r"^\((\w+)\)", r"\1", t)), r)
+    atoms = {x[1] for x in walk_nodes(strip_paren(gv.goal)) if isinstance(x, tuple) and x[:1] == ("var",)}
+    done, todo = [], dict(trees)
+    todo.pop(None, None)
+    for _ in range(4):
+        near = [d for d, r in todo.items() if atoms & {
+            x[1] for y in r[1:] for x in walk_nodes(y) if isinstance(x, tuple) and x[:1] == ("var",)}]
+        near += [d for d in said if d.startswith("hp(") and d[3:-1] in atoms and d not in done]
+        if not near:
+            break
+        done = (done + near)[:STEP_DATA]
+        d = linear_data(gv, done, 2 if len(done) <= 12 else 1)
+        if d:
+            return exact_data(gv, d)
+        for x in near:
+            r = todo.pop(x, None)
+            if r:
+                atoms |= {x[1] for y in r[1:] for x in walk_nodes(y) if isinstance(x, tuple) and x[:1] == ("var",)}
+    return order_below(gv, linear)
+
+
+def order_below(gv, close):
+    """the order a <= b of two counts from the strict bound a < b + 1, which close(step) proves over Q, or None"""
+    g = strip_paren(gv.goal)
+    if g[0] != "rel" or g[1] not in (("<=",), (">=",)) or getattr(gv, "goal_ty", None) not in ("Nat", "Count"):
+        return None
+    a, b = g[2] if g[1] == ("<=",) else g[2][::-1]
+    t = close(View(gv, ("rel", ("<",), (a, ("bin", "+", b, ("num", "1"))))))
+    return f"exact Nat.le_of_lt_add_one (by {t})" if t else None
+
+
+def side_tactic(clause, gv, pre=""):
+    """the tactic, on one line, that closes a side goal of a word (the bound of a witness, a premise of a reference, a
+    clause of a cell): a conjunction by its parts, an equivalence by its two implications, a universal or an
+    implication by its body, a relation by its form (rule_close) or by linear arithmetic over the facts of the step
+    (linear); None where it has none of these. pre: what stands before the goal of a relation is closed
+    (`beta_reduce` where a family of the data is a formula)"""
+    c = unparen(clause)
+    if c[0] == "and":
+        parts = [side_tactic(x, gv, pre) for x in c[1]]
+        return None if None in parts else "exact \u27e8" + ", ".join(f"(by {x})" for x in parts) + "\u27e9"
+    if c[0] == "iff":
+        out = []
+        for a, b in ((c[1], c[2]), (c[2], c[1])):
+            h = fresh_name(gv, "hs")
+            out.append(side_tactic(b, View(gv, b, hyps_add=[(h, prop(a, gv.scope))], qfacts=[(h, a)]), pre))
+            if out[-1] is None:
+                return None
+            out[-1] = f"(fun {h} => by {out[-1]})"
+        return "exact \u27e8" + ", ".join(out) + "\u27e9"
+    n = len(OPEN)
+    if c[0] in ("forall", "imp"):
+        named = fact_named(clause, gv)
+        if named:
+            return pre + named
+        # its binders introduced as the word V introduces them, then its body
+        body = c
+        while body[0] in ("forall", "imp"):
+            body = unparen(body[-1])
+        word = "(" + ", ".join(["V"] * len(body[1])) + ")" if body[0] == "and" else "V"
+        old, SIDE[0] = SIDE[0], True
+        try:
+            lines = goal_lines(word, View(gv, clause), gv.st, {}, {})
+        except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+            return None
+        finally:
+            SIDE[0], opened = old, len(OPEN) > n
+            del OPEN[n:]
+        k = next((i for i, ln in enumerate(lines) if not ln.startswith("intro ")), len(lines))
+        if opened or any(ln[:1] in (" ", "\u00b7") for ln in lines):
+            return None
+        return "; ".join(lines[:k] + ([pre.removesuffix("; ")] if pre else []) + lines[k:])
+    try:
+        view = View(gv, clause)
+        t = rule_close(view) if c[0] == "rel" else fact_named(clause, gv) or rule_named(clause, gv)
+        t = t or (linear(view) if c[0] == "rel" else None)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    finally:
+        del OPEN[n:]
+    if t and RULES[0] and re.fullmatch(r"exact \(Nat\.lt_of_lt_of_le Nat\.zero_lt_one [\w'.]+\)", t):
+        # a count above 0 by its bound 1 <= t: read where the side is a witness of a rational binder too (its cast)
+        t = "exact_mod_cast " + t[len("exact "):]
+    return pre + t if t else None
+
+
+def count_side(rel, gv):
+    """the tactic of a bound or an equation between counts that a word needs beside its goal: by its form or by the
+    facts of the step where the rules alone write the step (side_tactic), else omega"""
+    if not RULES[0]:
+        return "omega"
+    t = side_tactic(rel, gv)
+    if t is None:
+        OPEN.append((View(gv, rel), "a bound between counts"))
+    return t or "omega"
+
+
+def guards_side(guards, gv, sc=None):
+    """side_tactic of the bounds [(the text of the bound at {x}, the term x)] of witnesses, `1 <= x`, `0 < x`"""
+    out = []
+    for g, t in guards:
+        m = re.fullmatch(r"(\d+) (\u2264|<) \{x\}", g)
+        if not m:
+            return None
+        out.append(("rel", ("<" if m[2] == "<" else "<=",), (("num", m[1]), t)))
+        if g == "0 < {x}" and len(guards) == 1:
+            # a mass: its sign in Q
+            try:
+                return f"exact {m_sign0(t, True, 'Bal', sc or gv.scope, MonoCtx(gv))}"
+            except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+                pass
+    c = out[0] if len(out) == 1 else ("and", tuple(out))
+    try:
+        return side_tactic(c, View(gv, c, scope=sc))
+    except Skip:
+        return None  # a term that the bound does not read
+
+
+def fresh_name(gv, base):
+    """a name for a hypothesis that no hypothesis of the step has"""
+    used, k = {h for h, _ in getattr(gv, "hyps", ())}, 1
+    while f"{base}{k}" in used:
+        k += 1
+    return f"{base}{k}"
 
 
 def m_close(gv, extra=(), cases=False, bare=False):
@@ -6455,6 +7568,15 @@ def m_close(gv, extra=(), cases=False, bare=False):
     g = getattr(gv, "goal", None)
     if g is not None and g[0] == "rel" and g[1] == ("!=",):
         return ne_close(gv)
+    if RULES[0]:
+        t = rule_close(gv) or (linear(gv) if SIDE[0] else None)
+        if t is None and g is not None and unparen(g)[0] == "exists":
+            t = exists_named(g, gv)
+        if t is None and g is not None and unparen(g)[0] == "forall":
+            t = equal_points(g, gv)
+        if t:
+            return [t]
+        OPEN.append((gv, None))
     hints = [x for x in list(extra) + [x for x in m_facts(gv) if x not in extra] if not names_gone(x, gv)]
     # the bounds of the atoms that carry their sign as a subtype are facts of the first linear
     # arithmetic, as the bound of a binder is a hypothesis of the context (neither linarith nor positivity reads one)
@@ -6537,18 +7659,26 @@ def tie_named(gv):
 
 
 def gone_text(t, gv):
-    """the Lean text t after subst_vars: each local it removes (subst_gone) replaced by the side of its equation"""
+    """the Lean text t after subst_vars: each local it removes (subst_gone) replaced by the side of its equation, in
+    turn where that side reads another of them"""
     gone = getattr(gv, "subst_gone", None) or ()
     if not gone:
         return t
+    said = {}
     for _, txt in getattr(gv, "hyps", []):
         if not txt or txt.count(" = ") != 1 or re.search("[\u2200\u2203\u2227\u2228\u2192\u2194]", txt):
             continue
         a, b = (y.strip() for y in txt.split(" = "))
         for x, y in ((b, a), (a, b)):
             if x in gone and re.fullmatch(r"[A-Za-z_][\w']*", x):
-                t = re.sub(rf"(?<![\w.']){re.escape(x)}(?![\w'])", lambda _m: f"({y})", t)
+                said.setdefault(x, y)
                 break
+    for _ in range(len(said) if RULES[0] else 1):
+        for x, y in said.items():
+            if RULES[0]:
+                # a count cast to Q: the cast of the side that replaces it
+                t = t.replace(f"({x} : \u211a)", f"(({y} : \u2115) : \u211a)")
+            t = re.sub(rf"(?<![\w.']){re.escape(x)}(?![\w'])", lambda _m: f"({y})", t)
     return t
 
 
@@ -6638,10 +7768,14 @@ def v_exact0(gv):
     g = getattr(gv, "goal", None)
     if g is None or g[0] != "rel" or len(g[1]) != 1 or g[1][0] not in ("<", "<=", ">", ">=", "="):
         return None
+    if RULES[0] and gone_goal(gv) is not None:
+        return None  # a name of the goal is gone: read at the term that stands for it (identity_close)
     try:
         out = m_cert(gv, "0")
     except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
         return None
+    if RULES[0] and out == ["linear_combination"] and ring_reading(gv) != "ring1":
+        return None  # an identity once its quotients are cleared (identity_close)
     if len(out) == 1 and "(norm := skip)" not in out[0] and \
             EXACT_LINE.fullmatch(out[0]):
         return out[0]
@@ -6655,6 +7789,8 @@ def side_named(c, gv):
         named = fact_named(c, gv) or sign_goal_term(View(gv, c))
     except Skip:
         named = None
+    if RULES[0]:
+        named = named or side_tactic(c, gv)
     return f"first | ({named}) | {WORD_SIDE[len('first | '):]}" if named else WORD_SIDE
 
 
@@ -7230,6 +8366,29 @@ def is_inf(x):
     return x[0] in ("oplus", "min") and len(x) == 4 and x[2] is not None and x[2][0] == "range"
 
 
+def obj_eq_term(a, b, gv, depth=2):
+    """a proof term of an equation a = b between two objects (points, exponents, regions): one term, a fact of the
+    step by name, a fact at each coordinate (funext), or a fact a = m and the same for m = b; None otherwise"""
+    a, b = unparen(a), unparen(b)
+    if same_clause(a, b):
+        return "rfl"
+    facts = [(t, x, y) for h, c in word_facts(gv) if c is not None and not names_gone(h, gv)
+             for t, (op, x, y) in leaf_rels(h, c) if op == "="]
+    for t, x, y in facts:
+        if same_clause(x, a) and same_clause(y, b):
+            return t
+        if same_clause(x, b) and same_clause(y, a):
+            return f"{t}.symm"
+    for h in coord_eq_facts(gv, a, b):
+        return f"(funext fun j_ext => by exact_mod_cast {h} j_ext)"
+    for t, x, y in facts if depth else ():
+        for u, m, step in ((x, y, t), (y, x, f"{t}.symm")):
+            rest = obj_eq_term(m, b, gv, depth - 1) if same_clause(u, a) else None
+            if rest and rest != "rfl":
+                return f"({step}.trans {rest})"
+    return None
+
+
 def obj_close(gv):
     """the closer of a goal between objects, chosen by its shape: a tropical sum over 1..J against a member or a lower
     bound (Finset.inf_le, Finset.le_inf; both for an equation), set algebra (tauto_set), else the order and lattice
@@ -7237,6 +8396,11 @@ def obj_close(gv):
     g = gv.goal
     if g[0] == "rel" and g[1] == ("=",) and bare(g[2][0]) == bare(g[2][1]):
         return ["rfl"]  # a term equal to itself: the equation of a witness taken as that term
+    if RULES[0] and g[0] == "rel" and g[1] == ("=",):
+        t = obj_eq_term(g[2][0], g[2][1], gv)
+        if t:
+            return [f"exact {t}"]
+        OPEN.append((gv, "an equation of objects"))
     if len(g[1]) == 1:
         op, (a, b) = g[1][0], g[2]
         if op in (">=", ">"):
@@ -7312,178 +8476,6 @@ def index_body(x):
 CASES_SIMP = "max_def, min_def, abs_eq_max_neg"
 
 
-CASES_TIME = 12  # seconds for the certificate of one cases V (cases_cert)
-CASE_NAME = re.compile(r"(h_[A-Za-z0-9_']+|hw\d+|hi\d+|hc\d+|hn\d+)")
-
-
-def cases_name(lean):
-    """the Q++ name of a hypothesis that a datum names (h_1, hw2, hi3, hc1, hn1, or an instance h_1(i)), from its
-    Lean name; None for any other term"""
-    m = re.fullmatch(r"\(?(h_[A-Za-z0-9_']+|hw\d+|hi\d+|hc\d+|hn\d+)((?: [A-Za-z][\w']*)*)\)?", lean)
-    if m is None:
-        return None
-    return m.group(1) + (f"({', '.join(m.group(2).split())})" if m.group(2) else "")
-
-
-def cases_word(found, kinds, base=()):
-    """the data V[...] of a certificate found for a cases V, in Q++: each hypothesis by its name (or an instance of
-    one, h(i)) with its multiplier; the ties left out (the check puts them back); None where a fact has no name"""
-    from fractions import Fraction as Fr
-    out, turned = [], []
-    amap = {m_atom(a): a for a in kinds}
-
-    def q(a):
-        x = kinds.qpp.get(a)
-        if x is None:
-            raise KeyError(a)
-        return x if re.fullmatch(r"[\w^.]+(?:_\([\w ]*\))*", x) else f"({x})"
-    for c, f, flipped in found:
-        lean = f.lean
-        pre = []
-        # an equation times one or two atoms (m_products): the atoms join its multiplier
-        mp = re.fullmatch(r"\((.*) \* (h_[A-Za-z0-9_']+|hw\d+|hi\d+|hc\d+|hn\d+)\)", lean)
-        if mp is None and f.kind == "eq" and getattr(f, "hyp", None) is None:
-            # an equation read through its cast, times atoms: the name of the base fact
-            for b in base:
-                if getattr(b, "hyp", None) and lean.startswith("(") and lean.endswith(f" * {b.lean})"):
-                    mp = re.fullmatch(r"\((.*) \* (.*)\)", lean[:-(len(b.lean) + 1)] + "HYP)")
-                    mp = (mp.group(1), b.hyp) if mp else None
-                    break
-        elif mp is not None:
-            mp = (mp.group(1), mp.group(2))
-        if mp and f.kind == "eq":
-            head = mp[0]
-            if head in amap:
-                pre, lean = [amap[head]], mp[1]
-            else:
-                for a in amap:
-                    if head.startswith(a + " * ") and head[len(a) + 3:] in amap:
-                        pre, lean = [amap[a], amap[head[len(a) + 3:]]], mp[1]
-                        break
-        hyp = getattr(f, "hyp", None) if not pre else None
-        if getattr(f, "parts", None):
-            # a product of two inequalities (m_products): the datum names both, h_1 * hw2 (m_given_facts)
-            ts = [cases_name(getattr(g, "hyp", None) or g.lean) for g in f.parts]
-            if None in ts:
-                return None
-            t = " * ".join(ts)
-        else:
-            t = cases_name(hyp or lean)
-        if t is None:
-            if f.kind == "eq":
-                continue  # a tie of a definition or a conditional times its multiplier: the check puts it back
-            return None
-        cc = Fr(c.c) if hasattr(c, "c") else Fr(c)
-        turn = (flipped != (cc < 0)) and f.kind == "eq"
-        if cc < 0 and f.kind != "eq":
-            return None
-        cc = abs(cc)
-        try:
-            parts = ([] if cc == 1 else [str(cc)]) + [q(a) for a in pre]
-        except KeyError:
-            return None
-        dens = []
-        for a, e in getattr(c, "mono", ()):
-            if a not in kinds.qpp:
-                return None
-            (parts if e > 0 else dens).extend([q(a)] * abs(e))
-        coef = " * ".join(parts) + "".join(f" / {d}" for d in dens) if parts else (
-            "1" + "".join(f" / {d}" for d in dens) if dens else "")
-        # an equation is written from the side the target takes: after `|` where it is turned (no negative numeral)
-        (turned if turn else out).append(f"{coef} * {t}" if coef else t)
-    return ", ".join(out) + (" | " + ", ".join(turned) if turned else "") if out or turned else "0"
-
-
-CELLS_MAX = 6  # the most cells of a stated split
-
-
-def chambers(gv):
-    """the stated split of the chambers of the conditionals of the goal that no fact decides by name,
-    as a Q++ word with V[#] for each cell, or None. A conditional is a bracket of a comparison of
-    two terms free in the goal (iverson(A = B), iverson(A < B), iverson(A <= B)), or max or min of two terms, or a
-    deficit max(a - b, 0); the conditionals of one pair {A, B} have the chambers A = B, A < B, B < A, or two of them
-    where one comparison decides each: cases[A = B; V[#]; V[#]] for brackets A = B only, cases[A <= B; V[#]; V[#]]
-    for A <= B, B < A, max and min of A, B and the deficit of A, B; at most two pairs, each split inside each cell of
-    the first, and at most CELLS_MAX cells; the case hypotheses decide every conditional by name (cond_branch)"""
-    g = getattr(gv, "goal", None)
-    if g is None:
-        return None
-    one = int(os.environ.get("QPP_CERTX_PAIR") or 0)
-    pairs = {}
-    under = {}  # id of a node: the names that the sums and products around it bind
-
-    def walk(x, bound):
-        if isinstance(x, tuple):
-            under[id(x)] = under.get(id(x), frozenset()) | bound  # a node met twice: bound if bound anywhere
-            if len(x) == 4 and x[0] in ("sum", "prod") and isinstance(x[1], str):
-                bound = bound | {x[1]}
-            for y in x:
-                walk(y, bound)
-    walk(g, frozenset())
-
-    def add(a, b, op, at):
-        if any(gv.scope.get(v) is None or v in under.get(id(at), ()) for y in (a, b) for v in free_vars(y)):
-            return False  # a name bound inside the goal (a sum or a product over it, also one that shadows a name)
-        ta, tb = T.to_qpp(a), T.to_qpp(b)
-        if ta == tb or not (free_vars(a) | free_vars(b)):
-            return False  # no chamber of a term with itself, or of numerals
-        if op == "<":  # A < B is not B <= A
-            ta, tb, op = tb, ta, "!<="
-        key = tuple(sorted((ta, tb)))
-        pairs.setdefault(key, set()).add(("=",) if op == "=" else ("<=", ta, tb))
-        return True
-
-    for x in walk_nodes(g):
-        if not isinstance(x, tuple):
-            continue
-        if x[:1] == ("iverson",) and len(x) == 2:
-            if cond_branch(x, gv) is not None:
-                continue
-            p = unparen(x[1])
-            if p[0] != "rel" or len(p[1]) != 1 or p[1][0] not in ("=", "<", "<=", ">", ">=") or len(p[2]) != 2:
-                if one:
-                    continue
-                return None
-            a, b = p[2]
-            op = p[1][0]
-            if op in (">", ">="):
-                a, b, op = b, a, {">": "<", ">=": "<="}[op]
-            if not add(a, b, op, x) and not one:
-                return None
-        elif x[:1] == ("app",) and len(x) == 4 and x[1] in (("var", "max"), ("var", "min")) and x[3] == "call":
-            if cond_branch(x, gv) is not None:
-                continue
-            if len(x[2]) != 2:
-                return None
-            d = deficit_parts(x)
-            if not add(*(d if d is not None else x[2]), "<=", x) and not one:
-                return None
-    if one:
-        # one pair only, the one-th in order: the other conditionals
-        # stay atoms of the certificates of the cells
-        keys = sorted(pairs)
-        if one > len(keys):
-            return None
-        pairs = {keys[one - 1]: pairs[keys[one - 1]]}
-    if not pairs or len(pairs) > 2:
-        return None
-    forms = []
-    for (ta, tb), ops in pairs.items():
-        if ops == {("=",)}:
-            forms.append((f"cases[{ta} = {tb}; V[#]; V[#]]", 2))
-        elif len(ops) == 1:
-            _, x, y = next(iter(ops))
-            forms.append((f"cases[{x} <= {y}; V[#]; V[#]]", 2))
-        else:
-            forms.append((f"cases[{ta} = {tb}; V[#]; cases[{ta} < {tb}; V[#]; V[#]]]", 3))
-    word, n = forms[0]
-    if len(forms) == 2:
-        word, n = word.replace("V[#]", forms[1][0]), n * forms[1][1]
-    if n > CELLS_MAX or "-/" in word:
-        return None
-    return word
-
-
 def component(target, facts, ties):
     """the facts connected to the target by shared atoms (a tie joins its atom and the atoms of its branch)"""
     seen = set(target.atoms())
@@ -7499,125 +8491,10 @@ def component(target, facts, ties):
     return [f for k, (_, f) in enumerate(links) if k in taken and f is not None]
 
 
-# the atoms of a certificate that are at least 0 by name: a bracket iverson(P), a deficit max(a - b, 0)
-NONNEG_ATOM = re.compile(r"iverson\(.*\)|max\(.*, 0\)")
-
-
-def cases_cert(gv):
-    """(DATA, lines) of a cases V whose goal one certificate closes on every cell:
-    the hypotheses of the step with multipliers (an exact LP over them, their products with the atoms where they are
-    few, qpp.cert.find), the conditionals that a fact decides and the twin brackets by their ties (cond_ties); the
-    data checked again as V[DATA] checks them (m_cert, one linear_combination); None if there is none. A one-off
-    search, whose data are written in the source as V[DATA] in place of cases V (the next run only checks it)"""
-    import signal
-    g = getattr(gv, "goal", None)
-    if g is None or g[0] != "rel" or len(g[1]) != 1 or g[1][0] not in ("<", "<=", ">", ">=", "="):
-        return None
-
-    def alarm(*_):
-        raise TimeoutError()
-    old = signal.signal(signal.SIGALRM, alarm)
-    # again every second after the deadline: a step that catches the first one does not outlast it
-    signal.setitimer(signal.ITIMER_REAL, CASES_TIME, 1.0)
-    try:
-        kinds = Atoms()
-        op, (a, b) = g[1][0], g[2]
-        pa, pb = poly_of(a, gv.scope, kinds), poly_of(b, gv.scope, kinds)
-        # with the facts that a datum names: the case hypotheses of a stated split (hcK, hnK), the instances of a
-        # universal fact at an index in scope
-        facts = m_gather(gv, kinds) + m_named_facts(gv, kinds)
-        ties = def_ties(gv, kinds) + deficit_ties(gv, kinds) + cond_ties(gv, kinds)
-        tie_names = {h for h, _, _ in ties}
-        facts = [f for f in facts if f.lean not in tie_names and (op != "=" or f.kind == "eq")]
-        # the strict orders of counts also as their rounding a + 1 <= b: the datum names the fact, and
-        # m_cert reads it so where the strict reading leaves no certificate
-        facts += [f.round for f in facts if getattr(f, "round", None) is not None]
-        target = pb - pa if op in ("<", "<=", "=") else pa - pb
-        strict = op in ("<", ">")
-        atoms = [x for x, k in kinds.items() if k in ("pair", "nat")]
-        tie_term = lambda h, m: f"({m_poly(m)} * {h})"  # noqa: E731
-        # the masses positive; then also the brackets, the deficits and the casts of counts, at least 0 by name
-        # (m_sign: ite_nonneg, le_max_right, Nat.cast_nonneg), so that a monomial of them is no product of facts to
-        # find. m_cert checks the data again with the signs by name: a step that needs one of these strictly, or a
-        # sign with no name, fails there, and the next configuration is tried
-        masses = set(kinds_positive(kinds))
-        signed = masses | {x for x, k in kinds.items() if k == "nat" or NONNEG_ATOM.fullmatch(kinds.qpp.get(x, ""))}
-        # the facts that share an atom with the target, through the ties and the facts already taken, first: a small
-        # LP where the step reads few of the hypotheses in scope; then every fact
-        near = component(target, facts, ties)
-        pools = [near, facts] if len(near) < len(facts) else [facts]
-        tried = set()
-
-        def attempt(pool, positive):
-            found = find_by_defs(target, pool, positive, strict, op == "=", ties, tie_term)
-            if found is None:
-                # the equations times one or two atoms first (few; masses too, an equation has no side), then every
-                # product where the facts are few
-                eq_atoms = atoms + [x for x, k in kinds.items() if k == "mass"]
-                prods = [f for f in m_products([f for f in pool if f.kind == "eq"], eq_atoms) if f.kind == "eq"]
-                found = find_by_defs(target, pool + prods, positive, strict, op == "=", ties, tie_term) \
-                    if prods else None
-            if found is None and len(pool) <= SEARCH_POOL:
-                found = find_by_defs(target, pool + m_products(pool, atoms), positive, strict, op == "=", ties,
-                                     tie_term)
-            if found is None:
-                return None
-            word = cases_word(found, kinds, facts) if found else "0"
-            if word is None or word in tried:
-                return None
-            tried.add(word)
-            out = m_cert(gv, word)
-            if len(out) == 1 and "(norm := skip)" not in out[0] and \
-                    EXACT_LINE.fullmatch(out[0]):
-                return word, out
-            return None
-        for positive in ([signed, masses] if signed != masses else [masses]):
-            for pool in pools:
-                r = attempt(pool, positive)
-                if r is not None:
-                    return r
-        return None
-    except (TimeoutError, Skip, ValueError, KeyError, TypeError, IndexError, AttributeError, ZeroDivisionError):
-        return None
-    finally:
-        while True:  # the timer off, even if it fires once more on the way out
-            try:
-                signal.setitimer(signal.ITIMER_REAL, 0)
-                break
-            except TimeoutError:
-                continue
-        signal.signal(signal.SIGALRM, old)
-
-
 def m_cases(gv, data=None):
     """`cases V`: the certificate of V first (v_exact0), where it is exact with the conditionals that the facts of the
     step decide by name read at their branches (cond_ties), so that no case is split; the split after it
     (m_cases_split)"""
-    mark = re.fullmatch(r"\?(\?)?(\d+)", data.strip()) if data else None
-    bare = bool(mark and mark.group(1))
-    mark = re.fullmatch(r"\?+(\d+)", data.strip()) if mark else None
-    if mark:
-        # a cases V marked in a copy of a source, never in a module: the certificate of one
-        # case for every cell (cases_cert), its data in the mark, a line of its own; else cases V as it stands
-        # with QPP_CERTX_CELLS only the chambers are read here: the certificate of one case is its own pass
-        g = getattr(gv, "goal", None)
-        # a bare V with no conditional: passed over, unless QPP_CERTX_PLAIN asks for the certificate of every bare V
-        # whose step is a search
-        if bare and g is None or bare and not os.environ.get("QPP_CERTX_PLAIN") and not any(
-                isinstance(x, tuple) and (x[:1] == ("iverson",) or x[:2] in (
-                    ("app", ("var", "max")), ("app", ("var", "min")))) for x in walk_nodes(g)):
-            return [f"/- qpp:cV {mark.group(1)} none -/"] + m_close(gv)
-        try:
-            r = cases_cert(gv) if goal_is_rel(gv) and not os.environ.get("QPP_CERTX_CELLS") else None
-        except TimeoutError:  # the timer fired on the way out of its handler
-            r = None
-        if r is not None:
-            return [f"/- qpp:cV {mark.group(1)} ok {r[0]} -/"] + r[1]
-        word = chambers(gv)
-        if word is not None:
-            return [f"/- qpp:cK {mark.group(1)} {word} -/"] + m_cases(gv)
-        goal = T.to_qpp(g).replace("-/", "- /")[:400] if g is not None else ""
-        return [f"/- qpp:cV {mark.group(1)} no: {goal} -/"] + m_cases(gv)
     out = m_cases_split(gv, data)
     v = v_exact0(gv) if data is None and goal_is_rel(gv) else None
     if v is None:
@@ -7630,6 +8507,21 @@ def m_cases_split(gv, data=None):
     """`cases V`: max, min and |x| written as conditionals, every conditional of the goal and the hypotheses split
     (split_ifs), each case closed as by V; `cases V[d, ...]`: the facts of the data (products of hypotheses and
     squares, as for V) given to every case"""
+    if not data and goal_is_rel(gv):
+        # an equation of brackets that is an identity at every value of their clauses: the cases of the clauses
+        # alone (indicator_table), with no split of the brackets of the context
+        it = indicator_table(gv)
+        if it:
+            return [it]
+    if not data and goal_is_rel(gv) and RULES[0]:
+        # by rule: every bracket of the goal that a fact of the step decides, at its branch, and the rest closed by
+        # its form; no split of the context
+        try:
+            ab = at_branches(gv)
+        except Skip:
+            ab = None
+        if ab:
+            return [ab]
     extra = m_combo(data, gv)[1] if data else []
     used = define_apps(getattr(gv, "goal", None), [])
     for sc in scope_chain(gv.scope):
@@ -7659,9 +8551,9 @@ def m_cases_split(gv, data=None):
         # no tie, and a goal that compares indices (a term at an offset, iverson(i = Z + iota), outside its case):
         # the conditionals of the goal alone split first, its comparisons of indices decided by the facts of the
         # case (omega), so that the conditionals of the other hypotheses (formulas at every index) are not split;
-        # the split of every conditional after it, as before
+        # the split of every conditional after it
         # the steps (with) that are relations of terms with brackets split with it, at the same conditions
-        # with no hypothesis that reads a bracket, the split of every conditional is the split of the goal: as before
+        # with no hypothesis that reads a bracket, the split of every conditional is the split of the goal
         def bracket(c):
             return any(isinstance(y, tuple) and len(y) == 2 and y[0] == "iverson" for y in walk_nodes(c))
         aux = [name for name, c in getattr(gv, "qfacts", []) if isinstance(strip_paren(c), tuple)
@@ -7673,7 +8565,7 @@ def m_cases_split(gv, data=None):
                 f"({'; '.join(f'({x})' for x in out)})"]
     # the ties of the steps (with) whose left side is a coordinate the goal reads, substituted in the goal first and
     # only the conditionals of the goal split: the conditionals of the other hypotheses (the formulas of a program at
-    # every index) are not split, else their cases multiply; the split of every conditional after it, as before
+    # every index) are not split, else their cases multiply; the split of every conditional after it
     # the steps (with) that are relations of terms with brackets and no tie: split with the goal, at the same
     # conditions (a tie R_(i) + iverson(i <= m) * e = iverson(i <= m) * a read in the case)
     aux = [name for name, c in getattr(gv, "qfacts", []) if isinstance(strip_paren(c), tuple)
@@ -7682,7 +8574,7 @@ def m_cases_split(gv, data=None):
     loc = f" at {' '.join(aux)} \u22a2" if aux else ""
     first_ = (f"((try simp only [{', '.join(ties)}]); (try push_cast); split_ifs{loc} <;> (try push_cast) <;> first | "
               f"(exfalso; omega) | {close}; done)")
-    # the split of every bracket after it, as before, closed with no hint of a bracket (m_close, bare); each line in
+    # the split of every bracket after it, closed with no hint of a bracket (m_close, bare); each line in
     # parentheses: `try` reads the rest of a sequence as its own
     out[-1] = "all_goals " + m_close(gv, extra, cases=True, bare=True)[0]
     tb = None if data else ties_bracket_ring(gv, ties)
@@ -7986,16 +8878,6 @@ def pick_count(j, x, sc, term):
     return ("at", j)
 
 
-def fin_within(a, b):
-    """whether the range Fin m (a) is within the range b, read on their Lean text: b is Fin (m + t)"""
-    a, b = strip_parens(a), strip_parens(b)
-    if not (a.startswith("Fin ") and b.startswith("Fin ")):
-        return False
-    m, k = a[4:].strip(), b[4:].strip()
-    m = m[1:-1] if m.startswith("(") and m.endswith(")") else m
-    return k.startswith(f"({m} + ") and k.endswith(")")
-
-
 def tuple_at(fs, n, name):
     """whether a factor of fs other than the n-th indexes a tuple by name (a coordinate x_(name))"""
     return any(isinstance(y, tuple) and len(y) == 4 and y[0] == "app" and y[3] == "idx" and ("var", name) in y[2]
@@ -8237,6 +9119,204 @@ def nat_le_named(x, y, gv, depth=3):
     return None
 
 
+def one_le_named(t, gv):
+    """a proof term of 1 <= t for a count t by its form: its sign 0 < t in N (m_sign0: a product, a sum with a part
+    above 0, a power, a count by its guard, a value of a function to the positive counts), which is 1 <= t; else the
+    term that a fact of the step equates with t, by its own form; None where a part has no sign"""
+    try:
+        ctx = MonoCtx(gv)
+        p = m_sign0(t, True, "Nat", gv.scope, ctx)
+        if p:
+            # 0 < t stated as 1 <= t (Nat.succ_le_of_lt), so that a tactic block inside it reads its own goal
+            return f"(Nat.succ_le_of_lt {p})" if "(by " in p else p
+        for n, f in named_facts(gv):
+            for h, x in fact_parts(n, f):
+                x = unparen(x)
+                if x[0] == "rel" and x[1] == ("=",):
+                    for u, v, turned in ((x[2][0], x[2][1], True), (x[2][1], x[2][0], False)):
+                        if same_clause(u, t) and nat_side(v, gv.scope):
+                            p = m_sign0(v, True, "Nat", gv.scope, ctx)
+                            if p:
+                                # 0 < v and v = t: a fact t = v is turned
+                                # the turned fact as a term, so that its sides fix the sum that p reads
+                                return f"(Nat.lt_of_lt_of_eq {p} ({h}).symm)" if turned \
+                                    else f"(Nat.lt_of_lt_of_eq {p} (by exact_mod_cast {h}))"
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    return None
+
+
+def factor_pos(y, gv, depth):
+    """1 <= y for a count y that is a factor of a product a * b which a fact of the step equates with a count z of
+    which 1 <= z holds by size_named (left_ne_zero_of_mul, right_ne_zero_of_mul); None otherwise"""
+    if depth <= 0:
+        return None
+    for n, f in named_facts(gv):
+        if f[0] != "rel" or f[1] != ("=",) or len(f[2]) != 2:
+            continue
+        for k, (z, prod_) in enumerate((f[2], f[2][::-1])):
+            prod_ = unparen(prod_)
+            if prod_[:2] != ("bin", "*"):
+                continue
+            for side, lemma in ((2, "left_ne_zero_of_mul"), (3, "right_ne_zero_of_mul")):
+                if not same_clause(unparen(prod_[side]), y):
+                    continue
+                if any(infer(w, gv.scope) not in ("Nat", "Count") for w in (z, prod_[2], prod_[3])):
+                    continue
+                t = size_named(("num", "1"), z, gv, depth)
+                if t is None:
+                    # 1 <= z by linear arithmetic over the facts of the step
+                    at = View(gv, ("rel", ("<=",), (("num", "1"), z)))
+                    at.goal_ty = "Nat"
+                    try:
+                        t = linear(at)
+                    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+                        t = None
+                    t = f"(by {t})" if t else None
+                if t:
+                    turn = "\u2190 " if k == 0 else ""
+                    return (f"(Nat.pos_of_ne_zero ({lemma} (by rw [{turn}{n}]; "
+                            f"exact Nat.one_le_iff_ne_zero.mp {t})))")
+    return None
+
+
+def size_named(x, y, gv, depth=6):
+    """a proof term of x <= y between counts by the form of the two terms, with no search: a bound by name
+    (nat_le_named), an equation of the step, 1 <= y by the signs of its parts (one_le_named), x a part of the sum y or
+    a factor of the product y whose other factor is at least 1, and two sums, two products or two powers part by part
+    (Nat.add_le_add, Nat.mul_le_mul, Nat.pow_le_pow_right); None otherwise"""
+    x, y = unparen(x), unparen(y)
+    t = nat_le_named(x, y, gv)
+    if t or depth == 0:
+        return t
+    if const_value(x) == 1:
+        t = one_le_named(y, gv)
+        if t is None and RULES[0] and y[0] == "bin" and y[1] == "*":
+            # 1 <= a * b from 1 <= a and 1 <= b
+            t = [size_named(x, z, gv, depth - 1) for z in y[2:]]
+            t = None if None in t else f"(Nat.mul_pos {t[0]} {t[1]})"
+        if t is None and RULES[0]:
+            t = factor_pos(y, gv, depth - 1)
+        if t is None and RULES[0] and y[0] == "var":
+            # 1 <= y for a name y that a fact equates with a term at least 1
+            for n, f in named_facts(gv):
+                if f[0] != "rel" or f[1] != ("=",) or len(f[2]) != 2:
+                    continue
+                for k, (u, w) in enumerate((f[2], f[2][::-1])):
+                    if unparen(u) == y and y[1] not in free_vars(w):
+                        t2 = size_named(x, unparen(w), gv, depth - 1)
+                        if t2:
+                            return f"(by rw [{'' if k == 0 else chr(8592) + ' '}{n}]; exact {t2})"
+        return t
+    for a, b, side in ((x, y, ""), (y, x, ".symm")):
+        named = fact_named(("rel", ("=",), (a, b)), gv)
+        if named and named.startswith("exact_mod_cast "):
+            return f"(Nat.le_of_eq (by exact_mod_cast ({named[len('exact_mod_cast '):]}){side}))"
+    rec = lambda a, b: size_named(a, b, gv, depth - 1)  # noqa: E731
+    two = lambda z, op: z[0] == "bin" and z[1] == op  # noqa: E731
+    if two(y, "+"):
+        t = rec(x, y[2])
+        if t:
+            return f"(Nat.le_add_right_of_le {t})"
+        t = rec(x, y[3])
+        if t:
+            return f"(Nat.le_add_left_of_le {t})"
+    if two(y, "*"):
+        if same_clause(x, y[2]):
+            t = one_le_named(y[3], gv)
+            return f"(Nat.le_mul_of_pos_right _ {t})" if t else None
+        if same_clause(x, y[3]):
+            t = one_le_named(y[2], gv)
+            return f"(Nat.le_mul_of_pos_left _ {t})" if t else None
+    for op, lemma in (("+", "Nat.add_le_add"), ("*", "Nat.mul_le_mul")):
+        if two(x, op) and two(y, op):
+            t = rec(x[2], y[2])
+            u = rec(x[3], y[3]) if t else None
+            if t and u:
+                return f"({lemma} {t} {u})"
+    if x[0] == "pow" and y[0] == "pow" and same_clause(x[1], y[1]):
+        p, t = one_le_named(x[1], gv), rec(x[2], y[2])
+        if p and t:
+            return f"(Nat.pow_le_pow_right {p} {t})"
+    return None
+
+
+def count_order(gv):
+    """(x, y, strict) of a goal x <= y or x < y (y >= x, y > x) between counts, None for another goal"""
+    g = strip_paren(gv.goal) if getattr(gv, "goal", None) is not None else None
+    if g is None or not (g[0] == "rel" and len(g[1]) == 1 and g[1][0] in ("<=", ">=", "<", ">") and len(g[2]) == 2) \
+            or rational(getattr(gv, "empty_ty", "Count")):
+        return None
+    x, y = g[2] if g[1][0] in ("<=", "<") else g[2][::-1]
+    try:
+        if infer(x, gv.scope) not in ("Nat", "Count") or infer(y, gv.scope) not in ("Nat", "Count"):
+            return None
+    except Skip:
+        return None
+    return x, y, g[1][0] in ("<", ">")
+
+
+def size_lines(gv):
+    """`exact TERM` of a goal x <= y or x < y between counts by the form of its terms (size_named, x < y as
+    x + 1 <= y); None otherwise"""
+    o = count_order(gv)
+    if o is None:
+        return None
+    x, y, strict = o
+    try:
+        if strict and unparen(x) == ("num", "0"):
+            t = one_le_named(y, gv)
+        else:
+            t = size_named(("bin", "+", x, ("num", "1")) if strict else x, y, gv)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    return f"exact {t}" if t else None
+
+
+def absurd_fact(gv):
+    """`exact absurd h (...)` of any goal from one fact of the step that no count satisfies: t <= 0 or t < 1 with t at
+    least 1 by its form (one_le_named), a relation of two numerals that is false, x < x or x != x; or from two facts
+    that contradict each other (contra_named); None otherwise"""
+    try:
+        facts = [(h, ge_flip(unparen(x))) for n, f in named_facts(gv) for h, x in fact_parts(n, f)]
+        for h, x in facts:
+            if x[0] != "rel" or len(x[1]) != 1 or len(x[2]) != 2:
+                continue
+            op, (a, b) = x[1][0], x[2]
+            ca, cb = const_value(a), const_value(b)
+            if ca is not None and cb is not None:
+                if not {"<=": ca <= cb, "<": ca < cb, "=": ca == cb, "!=": ca != cb}.get(op, True):
+                    return f"exact absurd {h} (by norm_num)"
+                continue
+            if op in ("<", "!=") and same_clause(a, b):
+                return f"exact absurd {h} (lt_irrefl _)" if op == "<" else f"exact absurd rfl {h}"
+            if not (nat_side(a, gv.scope) and nat_side(b, gv.scope)):
+                continue
+            if RULES[0] and op == "<=" and a[0] == "bin" and a[1] == "+" and const_value(a[3]) == 1 and \
+                    same_clause(a[2], b):
+                return f"exact absurd {h} (Nat.not_succ_le_self _)"
+            if op == "<=" and cb == 0 or op == "<" and cb == 1:
+                p = one_le_named(a, gv)
+                if p:
+                    return f"exact absurd {h} (Nat.not_le_of_lt {p})" if op == "<=" else \
+                        f"exact absurd {h} (Nat.not_lt_of_le {p})"
+        for h, x in facts if RULES[0] else ():
+            # a clause and its negation
+            k = next((n for n, y in facts if x[0] == "not" and same_clause(x[1], y)), None)
+            if k:
+                return f"exact absurd {k} {h}"
+            # a != b, or the negation of a = b, and b = a or a = b
+            e = unparen(x[1]) if x[0] == "not" else ("rel", ("=",), x[2]) if x[0] == "rel" and x[1] == ("!=",) else None
+            if e is not None and e[0] == "rel" and e[1] == ("=",) and len(e[2]) == 2:
+                for eq, by in ((e, "{}"), (("rel", ("=",), (e[2][1], e[2][0])), "(Eq.symm {})")):
+                    k = next((n for n, y in facts if same_clause(eq, y)), None)
+                    if k:
+                        return f"exact absurd {by.format(k)} {h}"
+        return contra_named(facts)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+
+
 def nat_bound_lines(gv):
     """`exact t` for a goal x <= y (y >= x) between counts whose term t nat_le_named gives by name; None otherwise"""
     g = strip_paren(gv.goal)
@@ -8312,6 +9392,9 @@ def range_law_lines(gv, op, a, b):
                     f"(Finset.map_add_{emb.lower()}_Icc {nat(lo)} {nat(hi)} {nat(o)}).symm, Finset.{big}_map]", close]
         # a term free of the index: the sum is the count r of the range times it, r + lo = hi + 1
         # (Finset.sum_const, Nat.card_Icc, Nat.sub_eq_of_eq_add by ring1), then the casts (push_cast, ring1)
+        if kind == "sum" and strip_paren(s[4]) == one and not (r[0] == "bin" and r[1] == "*"):
+            # the term 1: the sum is the count of the range, the same law read with the factor 1
+            r = ("bin", "*", r, one)
         if kind == "sum" and r[0] == "bin" and r[1] == "*" and j not in free_vars(s[4]):
             for c, t in ((r[2], r[3]), (r[3], r[2])):
                 if not same_sum(t, s[4]) or j in free_vars(c):
@@ -8876,6 +9959,28 @@ def cell_bound_lines(gv, x, y):
     return lines + [f"simp only [{', '.join(hs)}, {CELL_LOGIC}]"]
 
 
+def cell_and(C):
+    """the conjunction of the clauses of a cell"""
+    return C[0] if len(C) == 1 else ("and", tuple(C))
+
+
+def cell_side(gv, j, R, clause):
+    """a clause at a point j of the range R of a cell, closed by its form where the module has no table (side_tactic),
+    ahead of the closers of arithmetic: the bounds of the range are the facts hj_lo and hj_hi"""
+    if not RULES[0]:
+        return ""
+    n = lean_name(j)
+    lo, hi = strip_paren(R)[1] if strip_paren(R)[0] == "range" else (None, None)
+    inner = clause_scope(j, R, (), gv.scope)
+    facts = [(f"h{n}_lo", ("rel", ("<=",), (lo, ("var", j)))), (f"h{n}_hi", ("rel", ("<=",), (("var", j), hi)))] \
+        if lo is not None else []
+    view = View(gv, clause, scope=inner, hyps_add=[(h, prop(c, inner)) for h, c in facts], qfacts=facts)
+    t = side_tactic(clause, view)
+    if t is None:
+        OPEN.append((view, None))
+    return f"({t}) | " if t else ""
+
+
 def cell_same_lines(gv, x, y):
     """the equivalence law of cell_law_lines: two cells over one range with one term whose clauses are equivalent at
     every point of the range, `(sum j in a..b : C, t) = (sum j in a..b : D, t)`, C and D one or more clauses, their
@@ -8894,7 +9999,7 @@ def cell_same_lines(gv, x, y):
             f"refine Finset.sum_congr rfl (fun {n} h{n}_mem => ?_)",
             f"obtain \u27e8h{n}_lo, h{n}_hi\u27e9 := Finset.mem_Icc.1 h{n}_mem",
             "refine if_congr ?_ rfl rfl",
-            f"first | omega | (constructor <;> intro hsame_{n} <;> (try casesm* _ \u2227 _) <;> "
+            f"first | {cell_side(gv, j, R, ('iff', cell_and(Cx), cell_and(Cy)))}omega | (constructor <;> intro hsame_{n} <;> (try casesm* _ \u2227 _) <;> "
             f"(try constructorm* _ \u2227 _) <;> first | omega | linarith | nlinarith [h{n}_lo, h{n}_hi])"]
 
 
@@ -9103,6 +10208,11 @@ def fin_terms(x, sc):
     return out, [f"Fin.{k}_univ_{FIN_TERMS[r - 1]}" for k, r in sorted(laws)] + list(FIN_VALUES)
 
 
+def indicator_nonneg():
+    """the sign 0 <= iverson(C), by the signs of its two values in a paper written by rules"""
+    return "ite_nonneg zero_le_one le_rfl" if RULES[0] else "by positivity"
+
+
 def indicator_lines(gv, op, a, b, word, st, results, cits):
     """`sum[W]` on a sum of indicators over the coordinates of a tuple, `sum k, iverson(C)`, against 1: at least 1
     where W proves `exists k : C` (the term at the witness, Finset.single_le_sum), at most 1 where W proves
@@ -9130,7 +10240,8 @@ def indicator_lines(gv, op, a, b, word, st, results, cits):
         goal = ("exists", (("var", k),), None, cond)
         j = lean_name(k)
         tail = [f"obtain \u27e8{j}_w, {h}_w\u27e9 := {h}",
-                f"exact le_trans (by simp [{h}_w]) (Finset.single_le_sum (fun _ _ => by positivity) "
+                f"exact le_trans (by simp only [{h}_w, implies_true, and_self, \u2193reduceIte, Std.le_refl]) "
+                f"(Finset.single_le_sum (fun _ _ => {indicator_nonneg()}) "
                 f"(Finset.mem_univ {j}_w))"]
     else:
         k2 = k + "2"
@@ -9168,7 +10279,8 @@ def box_indicator_lines(gv, at_least, x, k, cond, h, word, st, results, cits):
         goal = ("exists", (("var", k),), qt, ("and", tuple([inbox(k)] + parts)))
         j = lean_name(k)
         tail = [f"obtain \u27e8{j}_w, {h}_w\u27e9 := {h}",
-                f"exact le_trans (by simp [{h}_w.2]) (Finset.single_le_sum (fun _ _ => by positivity) "
+                f"exact le_trans (by simp only [{h}_w.2, implies_true, and_self, \u2193reduceIte, Std.le_refl]) "
+                f"(Finset.single_le_sum (fun _ _ => {indicator_nonneg()}) "
                 f"(Finset.mem_Icc.2 \u27e8fun _ => Nat.zero_le _, {h}_w.1\u27e9))"]
     else:
         k2 = k + "2"
@@ -9325,7 +10437,8 @@ def m_sum_lines(gv, word, st, results, cits):
                 full.append(False)
                 j = gv.scope.get(y[1])[0]
                 big = "prod" if strip_paren(x_)[0] == "prod" else "sum"
-                pre.append(f"conv_{side} => rw [Finset.{big}_eq_single {j} (fun b _ hb => by simp [hb, Ne.symm hb]) "
+                pre.append(f"conv_{side} => rw [Finset.{big}_eq_single {j} (fun b _ hb => by simp only [hb, Ne.symm hb, "
+                           f"\u2193reduceIte, zero_mul, mul_zero, pow_zero]) "
                            f"(fun h => absurd (Finset.mem_univ _) h)]; simp only [ite_true, mul_one, one_mul"
                            + (", pow_one]" if big == "prod" else "]"))
         a, b = (x if y is None else y[0] for x, y in ((a, pa_), (b, pb_)))
@@ -9667,6 +10780,13 @@ def coord_prod(x):
     return (x[1], x[3]) if x[0] == "prod" and len(x) == 4 and x[2] is None and isinstance(x[1], str) else None
 
 
+def ge_as_le(gv):
+    """the line that reads the goal b >= a as a <= b, where the goal is stated so"""
+    if not RULES[0]:
+        return ["try rw [ge_iff_le]"]
+    return ["rw [ge_iff_le]"] if strip_paren(gv.goal)[1] == (">=",) else []
+
+
 def m_sum_const(gv, op, a, b, word, st, results, cits):
     """`sum[W]` on `(sum j, F) op r * t` (either side, `t * r` too), r the length of the tuples that j indexes and t
     free of j: the side r * t is the sum of r terms t (Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -9733,7 +10853,7 @@ def m_sum_const(gv, op, a, b, word, st, results, cits):
         lines += [f"refine le_trans ?_ (le_of_eq (show {const} = _ by {simp}))",
                   f"refine Finset.sum_le_sum (fun {j} {j}_mem => ?_)"]
     elif op == ">=":
-        lines += ["try rw [ge_iff_le]", f"refine le_trans (le_of_eq (show _ = {const} by {simp})) ?_",
+        lines += ge_as_le(gv) + [f"refine le_trans (le_of_eq (show _ = {const} by {simp})) ?_",
                   f"refine Finset.sum_le_sum (fun {j} {j}_mem => ?_)"]
     else:
         lines += [f"refine Eq.trans ?_ (show {const} = _ by {simp})",
@@ -9804,7 +10924,8 @@ def m_term_lines(gv, data, st, results, cits):
     lo, hi = (tm_m(y, gv.scope, "Nat")[0] for y in b[2][1])
     jt = wrap(*tm_m(J, gv.scope, "Nat"), 1024)
     # the bounds of the index by terms where they have one (nat_le_term), else omega
-    blo, bhi = (nat_le_term(x, y, gv) or "by omega" for x, y in ((b[2][1][0], J), (J, b[2][1][1])))
+    blo, bhi = (nat_le_term(x, y, gv) or f"by {count_side(('rel', ('<=',), (x, y)), gv)}"
+                for x, y in ((b[2][1][0], J), (J, b[2][1][1])))
     lines = [f"refine le_trans ?_ (Finset.single_le_sum (f := fun ({j} : \u2115) => {body}) (fun {j} _ => by first | {sign}"
              f"{WORD_SIDE}) (show {jt} \u2208 Finset.Icc ({lo}) ({hi}) from Finset.mem_Icc.2 \u27e8{blo}, {bhi}\u27e9))",
              "try dsimp only"]
@@ -9872,7 +10993,7 @@ def m_ind_lines(gv):
         "first | linear_combination ih | linarith [ih] | nlinarith [ih]"
         + (f" | linarith [{hint}] | nlinarith [{hint}]" if hints else "") + s_close,)
     # the first case: its sums are empty or of one term, which simp reads; the chain after it only where they are not
-    base = tuple(b_inst) + ("first | (simp; done) | ((try simp); all_goals first | ring1 | (push_cast; ring1) | linarith"
+    base = tuple(b_inst) + ("first | (simp only [Finset.Icc_self, Finset.sum_singleton]; done) | ((try simp); all_goals first | ring1 | (push_cast; ring1) | linarith"
                             " | nlinarith" + b_close + ")",)
     if hp in {h for h, _ in gv.hyps}:
         lines = [f"induction {kl}, {hp} using Nat.le_induction with", "| base =>"]
@@ -10034,8 +11155,10 @@ def single_terms(gv, R, u_name, inner, j):
         sc = inner.child()
         coord_bind(sc, sm[1], sm[3])
         t = tm_m(sm[3], sc)[0]
+        sign = m_sign0(sm[3], False, "Bal", sc, MonoCtx(gv)) if RULES[0] else None
+        sign = f"fun {lean_name(sm[1])} _ => {sign}" if sign else "fun _ _ => by positivity"
         out.append(f"have hs_{k} := Finset.single_le_sum (f := fun {lean_name(sm[1])} => {t}) "
-                   f"(fun _ _ => by positivity) (Finset.mem_univ {j})")
+                   f"({sign}) (Finset.mem_univ {j})")
         out.append(f"try simp only at hs_{k}")
     return out
 
@@ -10139,9 +11262,11 @@ def m_box_lines(gv, word, st, results, cits):
         hcard = class_card_lines(dom, cl, gt)
     else:
         hcard = [f"have hcard : (((Finset.Icc (0 : {dom} \u2192 \u2115) {cl}).card : \u2115) : {gt}) = "
-                 f"\u220f i : {dom}, (({cl} i : {gt}) + 1) := by simp [Pi.card_Icc]"]
+                 f"\u220f i : {dom}, (({cl} i : {gt}) + 1) := by simp only [Pi.card_Icc, Finset.univ_unique, "
+                 f"Fin.default_eq_zero, Fin.isValue, Pi.zero_apply, Nat.card_Icc, tsub_zero, Finset.prod_singleton, "
+                 f"Nat.cast_prod, Nat.cast_add, Nat.cast_one]"]
     lines = (["simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]"] + hcard +
-             ["push_cast", "rw [\u2190 hcard]", "try norm_cast0"])
+             ["push_cast", "rw [\u2190 hcard]", "all_goals norm_cast0"])
     if op == "=":
         if R is not None or c != bnd:
             raise Skip("box: an equation is the product formula, sum u <= b, 1 = prod i, (b_(i) + 1)")
@@ -10165,13 +11290,16 @@ def m_box_lines(gv, word, st, results, cits):
         return lines + coord_instances(gv, j, dom) + goal_at + [BOX_CLOSE]
     # from below: a point under c is under b, and meets the row
     under = ([f"have h{ul}_{j}{typed(f'{ul} {j}', f'{cl} {j}')} := h{ul}.2 {j}"] + coord_instances(gv, j, dom) +
-             ([f"show {nat(f'{ul} {j}')} \u2264 {nat(f'{bl} {j}')}"] if cls else []) + [BOX_CLOSE])
+             ([f"show {nat(f'{ul} {j}')} \u2264 {nat(f'{bl} {j}')}"] if cls else []) +
+             [f"exact h{ul}_{j}" if RULES[0] and bl == cl else BOX_CLOSE])
     if R is None:
         lines.append(f"refine \u27e8h{ul}.1, fun {j} => ?_\u27e9")
         return lines + under
     lines.append(f"refine \u27e8\u27e8h{ul}.1, fun {j} => ?_\u27e9, ?_\u27e9")
     bullets(lines, under)
     row = View(gv, R, scope=inner)
+    if RULES[0]:
+        row = View(gv, R, scope=inner, hyps_add=[(f"h{ul}.2", None)], qfacts=[(f"h{ul}.2", point_clause(u, c, None))])
     hints = mono_terms(R, u, c, inner, f"h{ul}")
     bullets(lines, hints + (proof_word(word, st, results, cits, row) if word else [BOX_CLOSE]))
     return lines
@@ -10378,7 +11506,34 @@ def m_inj_lines(gv):
     h_inj, names, (p1, p2) = inj
     roles = {p1: "u_inj", p2: "w_inj"}
     args = " ".join(roles.get(n, "v_inj") for n in names)
-    take = f"{h_tot} u_inj (by tauto)" if prem is not None else f"{h_tot} u_inj"
+    ca, cb = box_parts(a), box_parts(b)
+    at_u, at_v = (point_clause(x[0], x[1], x[2]) for x in (ca, cb))
+    tu, tv = "Obj:" + lu, "Obj:" + lv
+    to_u = [("hu_inj", subst_all(at_u, {ca[0]: ("var", u)}))]
+    take = f"{h_tot} u_inj (by {point_side(prem, to_u, {u: ('u_inj', tu)}, gv)})" if prem is not None \
+        else f"{h_tot} u_inj"
+    last = point_side(subst_all(at_v, {cb[0]: ("var", v)}), to_u + [("hv_inj", ex[3])],
+                      {u: ("u_inj", tu), v: ("v_inj", tv)}, gv)
+    v3 = next(n for n in names if n not in (p1, p2))
+    pair = [(h, ("and", (subst_all(at_u, {ca[0]: ("var", q)}), subst_all(ex[3], {u: ("var", q), v: ("var", v3)}))))
+            for h, q in (("hu_inj", p1), ("hw_inj", p2))]
+    both = point_side(forall_chain(dict(word_facts(gv))[h_inj])[1][1], pair,
+                      {p1: ("u_inj", tu), p2: ("w_inj", tu), v3: ("v_inj", tv)}, gv)
+    if RULES[0]:
+        return ["simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]",
+                "try norm_cast0",
+                f"refine Finset.card_le_card_of_forall_subsingleton (fun ({lean_name(u)} : {lu}) "
+                f"({lean_name(v)} : {lv}) => {rel_l}) ?_ ?_",
+                "\u00b7 intro u_inj hu_inj",
+                f"  simp only [{INJ_MEM}] at hu_inj",
+                f"  obtain \u27e8v_inj, hv_inj\u27e9 := {take}",
+                "  refine \u27e8v_inj, ?_, hv_inj\u27e9",
+                f"  simp only [{INJ_MEM}]",
+                f"  {last}",
+                "\u00b7 intro v_inj _ u_inj hu_inj w_inj hw_inj",
+                f"  simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, {INJ_MEM}] at hu_inj hw_inj",
+                "  funext i_inj",
+                f"  exact {h_inj} {args} (by {both}) i_inj"]
     return ["simp only [Finset.sum_boole, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_one]",
             "try norm_cast0",
             f"refine Finset.card_le_card_of_forall_subsingleton (fun ({lean_name(u)} : {lu}) ({lean_name(v)} : {lv}) "
@@ -10397,6 +11552,32 @@ def m_inj_lines(gv):
             f"  simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, {INJ_MEM}] at hu_inj hw_inj",
             "  funext i_inj",
             f"  exact {h_inj} {args} (by tauto) i_inj"]
+
+
+def point_clause(u, bnd, R):
+    """the clause that a point u of a count over the box [0, bnd] with the row R satisfies: u_(i) <= bnd_(i), and R"""
+    i = "i"
+    while i in free_vars(bnd) | {u}:
+        i += "2"
+    c = ("forall", (("var", i),), None, ("rel", ("<=",), (("app", ("var", u), (("var", i),), "idx"),
+                                                          ("app", bnd, (("var", i),), "idx"))))
+    return c if R is None else ("and", (c, strip_paren(R)))
+
+
+def point_side(clause, facts, names, gv):
+    """the tactic that closes the clause on the points names {q: (Lean name, type)} from the facts [(Lean name,
+    clause)] that the word has read there, each part by the fact that states it (side_tactic); `tauto`, open, where
+    a part has none, or in a paper not written by rules"""
+    if RULES[0]:
+        sc = gv.scope.child()
+        for q, v in names.items():
+            sc.vars[q] = v
+        view = View(gv, clause, scope=sc, hyps_add=[(h, None) for h, _ in facts], qfacts=facts)
+        t = side_tactic(clause, view)
+        if t:
+            return t
+        OPEN.append((view, "point"))
+    return "tauto"
 
 
 FIB_MEM = ("Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, Pi.le_def, "
@@ -10463,6 +11644,33 @@ def m_fibres_lines(gv):
         raise Skip("fibres: the hypothesis forall u in T : P => forall s in T' : S(u) = s => forall X : s_(X) <= B_(X)")
     tries = " | ".join(f"exact {h} {ul} (by tauto) _ rfl" for h in hyps) + \
         " | " + " | ".join(f"exact {h} {ul} _ rfl" for h in hyps)
+    if RULES[0]:
+        # the hypothesis whose premise the point satisfies, its premise by the clauses of the point
+        n = len(OPEN)
+        for h in hyps:
+            bs, body = forall_chain(dict(word_facts(gv))[h])
+            if len(bs) != 1:
+                continue
+            uh = bs[0][0]
+            try:
+                # the hypothesis on the map of the fibres, S(u), at its own point
+                if qtext(subst_all(fp[1], {u: ("var", uh)})) not in qtext(body):
+                    continue
+            except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+                pass
+            if unparen(body[2] if body[0] == "imp" else body)[0] != "forall":
+                # the hypothesis takes the value of the map and its equation after the point: forall s : S(u) = s => ...
+                continue
+            if body[0] == "imp":
+                t = point_side(body[1], [(f"h{ul}_fib", subst_all(point_clause(u, bnd, R), {u: ("var", uh)}))],
+                               {uh: inner.vars[u]}, gv)
+                if t == "tauto":
+                    continue
+                tries = f"exact {h} {ul} (by {t}) _ rfl"
+            else:
+                tries = f"exact {h} {ul} _ rfl"
+            del OPEN[n:]
+            break
     lines = []
     if op != "=":
         lines.append("apply le_of_eq")
@@ -10472,7 +11680,7 @@ def m_fibres_lines(gv):
               f"rw [Finset.card_eq_sum_card_fiberwise (f := fun {ul} => {ml}) (t := Finset.Icc 0 {Bl})]",
               "\u00b7 push_cast",
               "  refine Finset.sum_congr rfl (fun s_fib _ => ?_)",
-              "  first | rfl | (rw [Finset.filter_filter]) | (simp only [Finset.filter_filter, and_assoc])",
+              "  first | (rw [Finset.filter_filter]) | rfl | (simp only [Finset.filter_filter, and_assoc])",
               f"\u00b7 intro {ul} h{ul}_fib",
               f"  simp only [{FIB_MEM}] at h{ul}_fib \u22a2",
               f"  first | {tries}"]
@@ -10493,18 +11701,20 @@ def bare(x):
 PASCAL_GEO = [
     "have geo : \u2200 k n : \u2115, (\u2211 j \u2208 Finset.range n, (Nat.choose (j + k) k : \u211a) / (2 : \u211a) ^ j) "
     "\u2264 (2 : \u211a) ^ (k + 1) := by",
-    "  have mono : \u2200 k n : \u2115, (\u2211 j \u2208 Finset.range n, (Nat.choose (j + k) k : \u211a) / (2 : \u211a) ^ j) "
+    "  have rise : \u2200 k n : \u2115, (\u2211 j \u2208 Finset.range n, (Nat.choose (j + k) k : \u211a) / (2 : \u211a) ^ j) "
     "\u2264 \u2211 j \u2208 Finset.range (n + 1), (Nat.choose (j + k) k : \u211a) / (2 : \u211a) ^ j := by",
     "    intro k n",
     "    rw [Finset.sum_range_succ]",
-    "    have : (0 : \u211a) \u2264 (Nat.choose (n + k) k : \u211a) / (2 : \u211a) ^ n := by positivity",
+    "    have : (0 : \u211a) \u2264 (Nat.choose (n + k) k : \u211a) / (2 : \u211a) ^ n :=",
+    "      div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)",
     "    linear_combination this",
     "  have shift : \u2200 k n : \u2115, (\u2211 j \u2208 Finset.range (n + 1), (Nat.choose (j + (k + 1)) (k + 1) : \u211a) / "
     "(2 : \u211a) ^ j) = (\u2211 j \u2208 Finset.range (n + 1), (Nat.choose (j + k) k : \u211a) / (2 : \u211a) ^ j) + "
     "(\u2211 j \u2208 Finset.range n, (Nat.choose (j + (k + 1)) (k + 1) : \u211a) / (2 : \u211a) ^ j) / 2 := by",
     "    intro k n",
     "    induction n with",
-    "    | zero => simp",
+    "    | zero => simp only [zero_add, Finset.range_one, Finset.sum_singleton, Nat.choose_self, Nat.cast_one, "
+    "pow_zero, ne_eq, one_ne_zero, not_false_eq_true, div_self, Finset.range_zero, Finset.sum_empty, zero_div, add_zero]",
     "    | succ n ih =>",
     "      have hc : (Nat.choose (n + 1 + (k + 1)) (k + 1) : \u211a) / (2 : \u211a) ^ (n + 1) = "
     "(Nat.choose (n + 1 + k) k : \u211a) / (2 : \u211a) ^ (n + 1) + (Nat.choose (n + (k + 1)) (k + 1) : \u211a) / "
@@ -10534,17 +11744,17 @@ PASCAL_GEO = [
     "        have e2 : (2 : \u211a) / 2 ^ n = 2 * (1 / 2 ^ n) := by ring",
     "        linear_combination ih + e - e2",
     "    have h1 := h0 n",
-    "    have h2 : (0 : \u211a) \u2264 2 / (2 : \u211a) ^ n := by positivity",
+    "    have h2 : (0 : \u211a) \u2264 2 / (2 : \u211a) ^ n := div_nonneg (by norm_num) (pow_nonneg (by norm_num) _)",
     "    have h3 : (2 : \u211a) ^ (0 + 1) = 2 := by norm_num",
     "    rw [h3]",
     "    linear_combination h2 + h1",
     "  | succ k ih =>",
     "    intro n",
     "    cases n with",
-    "    | zero => simp only [Finset.range_zero, Finset.sum_empty]; positivity",
+    "    | zero => simp only [Finset.range_zero, Finset.sum_empty]; exact pow_nonneg (by norm_num) _",
     "    | succ n =>",
     "      have h1 := shift k n",
-    "      have h2 := mono (k + 1) n",
+    "      have h2 := rise (k + 1) n",
     "      have h3 := ih (n + 1)",
     "      rw [pow_succ]",
     "      linear_combination 2 * h3 + h2 + 2 * h1"]
@@ -10606,11 +11816,11 @@ def m_pascal_lines(gv):
         "      apply Finset.sum_le_sum",
         "      intro j _",
         "      rw [\u2190 mul_div_assoc]",
-        "      exact div_le_div_of_nonneg_right (hterm j) (by positivity)",
+        "      exact div_le_div_of_nonneg_right (hterm j) (pow_nonneg (by norm_num) _)",
         f"    _ = (({kl}).factorial : \u211a) * \u2211 j \u2208 Finset.Icc (0 : \u2115) {jl}, (Nat.choose (j + {kl}) {kl} : \u211a) / "
         "(2 : \u211a) ^ j := by",
         "      rw [Finset.mul_sum]",
-        f"    _ \u2264 (({kl}).factorial : \u211a) * (2 : \u211a) ^ ({kl} + 1) := by gcongr"]
+        f"    _ \u2264 (({kl}).factorial : \u211a) * (2 : \u211a) ^ ({kl} + 1) := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)"]
 
 def word_facts(gv):
     """(Lean name, Q++ tree) of the hypotheses a word may read by their shape: those of the given, in scope, and those
@@ -10756,6 +11966,7 @@ def m_choose_lines(gv):
         raise Skip(CHOOSE_FORMS)
     M, D = lo[1][2], lo[2]
     f1, f2 = (hi[2], hi[3]) if hi[3][0] == "prod" else (hi[3], hi[2])
+    law = "div_le_iff\u2080" + ("" if hi[3][0] == "prod" else "'")
     if not (f1[0] == "app" and f1[1] == ("var", "binom") and f1[3] == "call" and len(f1[2]) == 2
             and f1[2][0] == ("bin", "+", M, D) and f1[2][1] == D and f2[0] == "prod" and f2[2] is not None
             and f2[2][0] == "range" and f2[2][1] == (("num", "1"), D) and f2[3] == ("var", f2[1])):
@@ -10765,9 +11976,9 @@ def m_choose_lines(gv):
     return [f"have choose_lb := Nat.pow_le_choose (\u03b1 := \u211a) {dl} ({ml} + {dl})",
             # m + d + 1 - d = m + 1 by a term: Nat.sub_eq_of_eq_add of m + d + 1 = m + 1 + d
             f"rw [show {ml} + {dl} + 1 - {dl} = {ml} + 1 from Nat.sub_eq_of_eq_add (Nat.add_right_comm ({ml}) ({dl}) 1), "
-            "div_le_iff\u2080 (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb",
+            f"{law} (Nat.cast_pos.2 (Nat.factorial_pos _))] at choose_lb",
             "rw [\u2190 Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_id_eq_factorial]",
-            "first | exact_mod_cast choose_lb | (rw [mul_comm]; exact_mod_cast choose_lb)"]
+            "exact_mod_cast choose_lb"]
 
 
 # the number of weak compositions of m into r parts in a box [0, c] with every c_k >= m: binom(r + m - 1, m), from
@@ -10782,14 +11993,15 @@ SIMPLEX_CARD = [
     "    apply Finset.card_nbij' (fun t => Finsupp.equivFunOnFinite.symm t) (fun f => \u21d1f)",
     "    \u00b7 intro t ht",
     "      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc] at ht",
-    "      simp [Finset.mem_finsuppAntidiag, ht.2]",
+    "      simp only [SetLike.mem_coe, Finset.mem_finsuppAntidiag, Finsupp.equivFunOnFinite_symm_apply_apply, ht.2, "
+    "Finsupp.equivFunOnFinite_symm_apply_support, Finset.subset_univ, and_self]",
     "    \u00b7 intro f hf",
     "      simp only [Finset.mem_coe, Finset.mem_finsuppAntidiag] at hf",
     "      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc]",
     "      refine \u27e8\u27e8fun k => Nat.zero_le _, fun k => ?_\u27e9, hf.1\u27e9",
     "      exact le_trans (hf.1 \u25b8 Finset.single_le_sum (fun i _ => Nat.zero_le (f i)) (Finset.mem_univ k)) (hc k)",
-    "    \u00b7 intro t _; simp",
-    "    \u00b7 intro f _; simp",
+    "    \u00b7 intro t _; simp only [Finsupp.coe_equivFunOnFinite_symm]",
+    "    \u00b7 intro f _; simp only [Finsupp.equivFunOnFinite_symm_coe]",
     "  rw [h1, Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin]"]
 # the positive points of a wall: t in (NN>=1)^r with sum k, t_(k) = m + r are s + 1 for the weak compositions s of
 # m, a bijection (Finset.card_bij) whose inverse is read by Nat.exists_eq_add_of_le' (t_(k) = s_(k) + 1), with no
@@ -11209,11 +12421,18 @@ def m_simplex_lines(gv):
     ml, cl = wrap(*tm_m(M, sc, "Nat"), 1024), wrap(*tm_m(c, sc), 1024)
     xl = wrap(*tm_m(bn[2][0], sc, "Nat"), 1024)
     SIMPLEX_USED[0] = True
+    size, last = "by omega", "all_goals first | rfl | exact Nat.choose_symm_of_eq_add (by omega)"
+    if RULES[0]:
+        # r + m - 1 = X from r + m = X + 1; then X = m + Y or X = Y + m, or the two readings are one
+        X, Y = bare(bn[2][0]), bare(bn[2][1])
+        up = ("rel", ("=",), (("bin", "+", T.parse_qpp(rl), M), ("bin", "+", X, ("num", "1"))))
+        size = f"from Nat.sub_eq_of_eq_add (by {count_side(up, gv)})"
+        last = ("rfl" if same_clause(Y, M) else
+                f"exact Nat.choose_symm_of_eq_add (by {count_side(('rel', ('=',), (X, ('bin', '+', M, Y))), gv)})")
     return SIMPLEX_CARD + (["symm"] if flip else []) + [
         f"rw [Finset.sum_boole, simplex_card _ {ml} {cl} (fun k => {hc} k)]",
         "norm_cast0",
-        f"rw [show {rl} + {ml} - 1 = {xl} by omega]",
-        "all_goals first | rfl | exact Nat.choose_symm_of_eq_add (by omega)"]
+        f"rw [show {rl} + {ml} - 1 = {xl} {size}]", last]
 
 
 # the parity of a point u of a box, read by its halves q: |u| = 2q (even) or |u| = 2q + 1 (odd), q in 0..n; the
@@ -11331,7 +12550,7 @@ ENUM_BOX = [
     "  \u00b7 have hm : u \u2208 (Finset.Icc 0 b).filter P := by",
     "      simp only [Finset.mem_filter, Finset.mem_Icc]",
     "      exact \u27e8\u27e8fun i => Nat.zero_le _, fun i => hu.1 i\u27e9, hu.2\u27e9",
-    "    exact \u27e8((Finset.Icc 0 b).filter P).equivFin \u27e8u, hm\u27e9, fun i => by simp\u27e9",
+    "    exact \u27e8((Finset.Icc 0 b).filter P).equivFin \u27e8u, hm\u27e9, fun i => by simp only [Equiv.symm_apply_apply]\u27e9",
     "  \u00b7 rw [Finset.sum_boole]",
     "    have hc : (Finset.univ.filter fun k =>",
     "        \u2200 i, ((((Finset.Icc 0 b).filter P).equivFin.symm k : Fin n \u2192 \u2115)) i = u i).card \u2264 1 := by",
@@ -11363,12 +12582,12 @@ REINDEX_BOX = [
     "      intro k hk",
     "      simp only [Finset.mem_insert, Finset.mem_singleton] at hk",
     "      rcases hk with rfl | rfl",
-    "      \u00b7 simp",
-    "      \u00b7 simp [h]",
+    "      \u00b7 simp only [Finset.mem_filter, Finset.mem_univ, implies_true, and_self]",
+    "      \u00b7 simp only [h, Finset.mem_filter, Finset.mem_univ, implies_true, and_self]",
     "    have hcard := Finset.card_le_card hsub",
     "    rw [Finset.card_pair hne] at hcard",
     "    have : (2 : \u211a) \u2264 ((Finset.univ.filter (fun k => \u2200 i, e k i = e k1 i)).card : \u211a) := by exact_mod_cast hcard",
-    "    linarith",
+    "    exact absurd (le_trans this h3') (by norm_num)",
     "  \u00b7 simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc] at hu",
     "    obtain \u27e8k, hk\u27e9 := h2 u \u27e8fun i => hu.1.2 i, hu.2\u27e9",
     "    exact \u27e8k, Finset.mem_coe.2 (Finset.mem_univ _), funext hk\u27e9"]
@@ -11657,6 +12876,18 @@ def choice_line(gv, g):
         hl = h if re.fullmatch(r"[\w.']+", h) else f"({h})"
         ul = lean_name(u)
         # the fact over the counts bound in PNat, or in Nat with the premise 1 <= u
+        if RULES[0]:
+            try:
+                txt = dict(getattr(gv, "hyps", ())).get(h) or prop(c, gv.scope)
+            except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+                txt = ""
+            if re.match(r"\u2200 \(?[\w']+ : \u2115\+", txt or ""):
+                return [f"exact \u27e8fun {ul} => \u27e8({hl} {ul}).choose, ({hl} {ul}).choose_spec.1\u27e9, "
+                        f"fun {ul} => ({hl} {ul}).choose_spec.2\u27e9"]
+            if re.match(r"\u2200 \(?[\w']+ : \u2115\)?, \(?1 \u2264", txt or ""):
+                return [f"exact \u27e8fun {ul} => \u27e8({hl} ({ul} : \u2115) {ul}.pos).choose, "
+                        f"({hl} ({ul} : \u2115) {ul}.pos).choose_spec.1\u27e9, "
+                        f"fun {ul} => ({hl} ({ul} : \u2115) {ul}.pos).choose_spec.2\u27e9"]
         return [f"first",
                 f"  | exact \u27e8fun {ul} => \u27e8({hl} {ul}).choose, ({hl} {ul}).choose_spec.1\u27e9, "
                 f"fun {ul} => ({hl} {ul}).choose_spec.2\u27e9",
@@ -11809,7 +13040,7 @@ def m_dyadic_lines(gv, st, results, cits):
     zl = lean_name(z)
     lines += [f"obtain \u27e8{zl}, hdy{n}_1, hdy{n}_2\u27e9 := exists_nat_pow_near_of_lt_one hdy{n}_pos hdy{n}_le "
               f"(show (0 : \u211a) < 1 / {b1} by norm_num) (show (1 : \u211a) / {b1} < 1 by norm_num)",
-              f"exact \u27e8{zl}, by simpa only [one_div_pow] using hdy{n}_1, by simpa only [one_div_pow] using hdy{n}_2\u27e9"]
+              f"exact \u27e8{zl}, (one_div_pow _ _).symm.trans_lt hdy{n}_1, hdy{n}_2.trans_eq (one_div_pow _ _)\u27e9"]
     return lines
 
 
@@ -11947,11 +13178,17 @@ def m_dual_lines(gv):
     cv = sm(i, mul(ci, V))
     li, liota = lean_name(i), lean_name(iota)
     DUAL_USED[0] = True
+    side = WORD_SIDE
+    if RULES[0]:
+        inner = gv.scope.child()
+        coord_bind(inner, iota, yb)
+        pos = m_sign0(yb, False, "Bal", inner, MonoCtx(gv))
+        side = f"exact {pos}" if pos else side
     swap = ("by simp only [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]; "
             "exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring")
     return [f"have dual_le : {rel('<=', t_e, t_pa)} :=",
             f"  Finset.sum_le_sum fun {liota} _ => mul_le_mul_of_nonneg_left "
-            f"(by first | exact {cons} {liota} | exact_mod_cast {cons} {liota}) (by {WORD_SIDE})",
+            f"(by first | exact {cons} {liota} | exact_mod_cast {cons} {liota}) (by {side})",
             f"have dual_e : {rel('=', t_e, ('bin', '+', t_n, ye))} := by",
             "  rw [\u2190 Finset.sum_add_distrib]",
             "  exact Finset.sum_congr rfl fun _ _ => by ring",
@@ -12506,12 +13743,25 @@ def ind_closure_lines(parts, gv, st, results, cits):
     chain = side
     for e in reversed(each):
         chain = f"first | assumption | (apply {e}; all_goals ({chain}))"
-    base = ["simp only [Fin.prod_univ_zero, Fin.sum_univ_zero]", f"apply {one}", f"all_goals ({side})"]
+    base = ["simp only [Fin.prod_univ_zero, Fin.sum_univ_zero]", f"apply {one}"]
+    if one not in results or getattr(results[one], "hyps", None):
+        # the premises of ONE, where it has any
+        base.append(f"all_goals ({side})")
     step = [f"have ih' := ih {' '.join(args)}" if args else "have ih' := ih"] + lasts + [
         "simp only [Fin.prod_univ_castSucc, Fin.sum_univ_castSucc]",
         "simp only [Fin.init] at ih'",
         f"apply {law}",
         f"all_goals first | exact ih' | {side} | ({chain})"]
+    if RULES[0]:
+        # by rule: the law leaves the relation at the first n coordinates, which is the hypothesis of the induction,
+        # then the relation at the last factor, which EACH_1 proves, EACH_2 what it leaves, and so on
+        last = f"apply {each[0]}" + "".join(f"; all_goals apply {e}" for e in each[1:]) if each else side
+        outer = {h for h, _ in getattr(gv, "hyps", ())}
+        prem = [h for h, _ in (getattr(results.get(each[0]), "hyps", None) or [])] if len(each) == 1 else []
+        if prem and all(h in outer for h in prem):
+            # the premises of EACH, each the hypothesis of the same name of this row (its bound, hp_b at b)
+            last = f"apply {each[0]}" + "".join(f"; exact {h}" for h in prem)
+        step = step[:-1] + ["\u00b7 exact ih'", f"\u00b7 {last}"]
     lines = [f"induction {nl} with", "| zero =>"] + [f"  {ln}" for ln in base]
     return lines + ["| succ n_ind ih =>"] + [f"  {ln}" for ln in step]
 
@@ -13067,7 +14317,8 @@ IVERSON_LE = [
     "have iverson_le : \u2200 (p q : Prop) [Decidable p] [Decidable q], (p \u2192 q) \u2192",
     "    (if p then (1 : \u211a) else 0) \u2264 (if q then (1 : \u211a) else 0) := by",
     "  intro p q _ _ h",
-    "  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq] at h \u22a2"]
+    "  by_cases hp : p <;> by_cases hq : q <;> simp only [hp, hq, imp_self, \u2193reduceIte, Std.le_refl, imp_false, "
+    "not_true_eq_false, implies_true, zero_le_one] at h \u22a2"]
 
 
 def iverson_le_lines(word, gv, st, results, cits):
@@ -13084,7 +14335,7 @@ def iverson_le_lines(word, gv, st, results, cits):
     if strip_paren(b)[0] == "and" and not grouped(word.strip()):
         # a conjunction on the right: the word on each of its parts
         word = "(" + ", ".join([word.strip()] * len(strip_paren(b)[1])) + ")"
-    return IVERSON_LE + ["try rw [ge_iff_le]", "refine iverson_le _ _ ?_"] + goal_lines(
+    return IVERSON_LE + ge_as_le(gv) + ["refine iverson_le _ _ ?_"] + goal_lines(
         word, View(gv, ("imp", a, b)), st, results, cits)
 
 
@@ -13148,11 +14399,6 @@ def count_succ(sw, goal, gv):
 
 
 def proof_word_m(word, st, results, cits, gv):
-    mk = re.fullmatch(r"\s*V\[\?(\d+)\]\s*", word)
-    if mk:
-        # a bare V marked V[?k], only in a copy of a source: V exactly as it stands, after a line
-        # of its own, so that the declaration keeps its text without comments (the closer tables) and its chains
-        return [f"/- qpp:V {mk.group(1)} -/"] + proof_word_m("V", st, results, cits, gv)
     g = getattr(gv, "goal", None)
     iv = iverson_le_lines(word, gv, st, results, cits)
     if iv is not None:
@@ -13168,9 +14414,9 @@ def proof_word_m(word, st, results, cits, gv):
             raise Skip(f"the word {word.strip()} on prog(...) = P: the word is prog[PRICES; POINTS]")
         return prog_lines(word, gv, st)
     if pair_goal(gv) and (split_word(word) or ("",))[0] in ("V", "eq", "I"):
-        return pair_lines(unmark(word), gv, st, results, cits)  # literal pairs: the order read in \u211a
-    if ctx_goal(gv) and unmark(word).strip() == "V":
-        return ctx_lines(unmark(word), gv, st, results, cits)  # a context, from a hypothesis (its pair by arithmetic)
+        return pair_lines(word, gv, st, results, cits)  # literal pairs: the order read in \u211a
+    if ctx_goal(gv) and word.strip() == "V":
+        return ctx_lines(word, gv, st, results, cits)  # a context, from a hypothesis (its pair by arithmetic)
     if word.strip() == "cases V":
         return m_cases(gv)
     mc = re.fullmatch(r"cases\s+V\[(.*)\]", word.strip(), re.S)
@@ -13179,10 +14425,15 @@ def proof_word_m(word, st, results, cits, gv):
     sw = split_word(word)
     if sw and sw[0] == "mono" and not sw[1] and goal_is_rel(gv):
         # a monotone comparison (gcongr: sums, products, powers, quotients term by term), the side goals by V
-        side = f"first | positivity | {FACT_LE} | " + m_close(gv)[0][len("first | "):] + f" | {NAT_ROUND}"
+        side = f"first | positivity | {FACT_LE} | " + ("" if RULES[0] else m_close(gv)[0][len("first | "):] + " | ") + \
+            NAT_ROUND
         # the monotone lemmas written, with the facts and the signs by name; gcongr only where a place
         # has no fact by name or a sign no name
         term = m_mono_term(gv)
+        if RULES[0] and term:
+            return [term]
+        if RULES[0]:
+            OPEN.append((gv, "mono"))
         first = f"({term}) | " if term else ""
         if same_base_pow(gv.goal):
             # a power of one base on both sides: gcongr reads a base at least 1 (pow_le_pow_right0); a base at
@@ -13288,7 +14539,7 @@ def proof_word_m(word, st, results, cits, gv):
             strip_paren(goal)[0] == "rel" and strip_paren(goal)[1] == ("=",):
         # an equation of terms with sums: the laws of sums at the places where the sides differ, each
         # place a law, a fact or an identity of rings that ring_poly has checked; where each sum of the goal is named
-        # by a fact and some place has none of these, linear arithmetic over the sums as before
+        # by a fact and some place has none of these, linear arithmetic over the sums
         # a sum over Finset.Icc 1 K beside a sum over the positive counts of 1..K: read over the positive counts first
         lift = pnat_lift_lines(goal, gv.scope)
         if not sums_named(gv):
@@ -13332,9 +14583,19 @@ def proof_word_m(word, st, results, cits, gv):
                 gv.subst_gone = old
         old, gv.subst_gone = getattr(gv, "subst_gone", None), gone | used
         try:
-            return sub + ring_first(m_close(gv), gv)
+            out = ring_first(m_close(gv), gv)
+            txt = "\n".join(out)
+            if RULES[0] and len(out) == 1 and out[0].startswith("first | "):
+                # the rules write the first alternative of a chain
+                txt = split_top(out[0][len("first | "):], "|")[0]
+            named = sub and names_gone(txt, gv)
         finally:
             gv.subst_gone = old
+        if named:
+            # a closer that writes a name the substitution removed (a cast of it): the closer of the goal as it
+            # stands, with no substitution
+            return ring_first(m_close(gv), gv)
+        return sub + out
     if head == "LP":
         rows = lp_rows(gv)
         parts = split_top(data or "", ";")
@@ -13350,31 +14611,6 @@ def proof_word_m(word, st, results, cits, gv):
         finally:
             gv.subst_gone = old
     if head == "V":
-        cell = re.fullmatch(r"#(\d+)", data.strip()) if data else None
-        if cell:
-            # a cell V[#k] of a stated split, only in a copy of a source: the
-            # certificate of the cell (cases_cert), its data in the mark, a line of its own; else V as it stands
-            try:
-                r = cases_cert(gv) if goal_is_rel(gv) else None
-            except TimeoutError:
-                r = None
-            if r is not None:
-                return [f"/- qpp:cV {cell.group(1)} ok {r[0]} -/"] + r[1]
-            return [f"/- qpp:cV {cell.group(1)} no -/"] + m_close(gv)
-        mark = re.fullmatch(r"\?(\d+)(?:;(.*))?", data.strip(), re.S) if data else None
-        if mark:
-            # a marked step, only in a copy of a source: `V[?k]` is V, its first line
-            # marked; `V[?k; DATA]` is V[DATA], marked ok where the certificate is exact (one linear_combination)
-            # the mark is a line of its own, so that no column moves (the `|` of a chain, the closer tables)
-            k, d = mark.group(1), mark.group(2)
-            if d is None:
-                return [f"/- qpp:V {k} -/"] + m_close(gv)
-            try:
-                out = m_cert(gv, d.strip())
-            except Skip as e:
-                return [f"/- qpp:V {k} no: {str(e)[:80].replace('-/', '')} -/"] + m_close(gv)
-            ok = len(out) == 1 and EXACT_LINE.fullmatch(out[0]) and "(norm := skip)" not in out[0]
-            return [f"/- qpp:V {k} {'ok' if ok else 'no: not exact'} -/"] + out
         if data:
             try:
                 return m_cert(gv, data)
@@ -13383,6 +14619,11 @@ def proof_word_m(word, st, results, cits, gv):
                 t = nat_goal_term(gv)
                 if t:
                     return [f"exact {t}"]
+                t = order_below(gv, lambda v: exact_data(v, data)) if RULES[0] else None
+                if t:
+                    return [t]
+                if RULES[0]:
+                    OPEN.append((gv, data))
                 return m_linear(data, gv)
         qc = quot_cancel_lines(gv)
         if qc is not None:
@@ -13444,11 +14685,6 @@ def quot_cancel_lines(gv):
                     continue
                 return [f"exact (eq_div_of_mul_eq (ne_of_gt {sgn}) {h}){rev}"]
     return None
-
-
-def unmark(word):
-    """a marked word V (V[?k], in a copy of a source) read as V where another word reads it"""
-    return "V" if re.fullmatch(r"\s*V\[\?\d+\]\s*", word) else word
 
 
 FACT_INST = re.compile(r"^(h_[A-Za-z0-9_']+|hw\d+|hi\d+|ih_[A-Za-z][\w']*)(?:\(([A-Za-z][\w']*(?:\s*,\s*[A-Za-z][\w']*)*)\))?$")
@@ -13963,7 +15199,34 @@ def point_tie_lines(l, r, gv):
     a, b = line_point(l, gv.scope), line_point(r, gv.scope)
     if a is None or b is None or a[0] != b[0] or strip_paren(a[1]) == strip_paren(b[1]):
         return None
-    return ["congr 2", "apply PNat.eq", "try push_cast", "try simp only [PNat.mk_coe, id]", "first | omega | linarith"]
+    lead = ""
+    if RULES[0]:
+        view = View(gv, ("rel", ("=",), (a[1], b[1])))
+        view.goal_ty = "Nat"
+        comb = lin_comb_of(linear(view))
+        if comb is not None:
+            # the tie of the two counts over Q, by its certificate: the casts pushed leave the counts tied with their
+            # common numerals cancelled, which the same combination closes
+            return ["congr 2", "apply PNat.eq", "try push_cast", "try simp only [PNat.mk_coe, id]",
+                    "rw [\u2190 Nat.cast_inj (R := \u211a)]", "push_cast", f"linear_combination {comb}"]
+        t = rule_close(view) or linear(view)
+        if t is None:
+            OPEN.append((view, None))
+        lead = f"({t}) | " if t else ""
+    return ["congr 2", "apply PNat.eq", "try push_cast", "try simp only [PNat.mk_coe, id]",
+            f"first | {lead}omega | linarith"]
+
+
+def lin_comb_of(t):
+    """the combination E of a line `exact_mod_cast (by linear_combination E : S)`, or None"""
+    pre = "exact_mod_cast (by linear_combination "
+    inj = "exact Nat.cast_injective (R := \u211a) (by push_cast; linear_combination "
+    if t and t.startswith(inj) and t.endswith(")") and len(split_top(t[len(inj):-1], ":")) == 1:
+        return t[len(inj):-1]
+    if not t or not t.startswith(pre) or not t.endswith(")"):
+        return None
+    parts = split_top(t[len(pre):-1], ":")
+    return parts[0] if len(parts) == 2 and parts[0] else None
 
 
 def line_points(x, sc):
@@ -14044,6 +15307,10 @@ def proof_word(word, st, results, cits, gv=None):
         # a compound natural term given to a natural binder: the instance carries its cast whole, ((a + b : N) : Q),
         # where the goal and the facts have the casts at the atoms (closed by norm_cast)
         nat_arg = False
+        nat_bind = []  # the binders given a compound natural term (not a family)
+        nat_pow = False  # one of them a power of counts, or a product of such powers
+        lam_nat = False  # a function to the counts given by a formula
+        pos_coord = False
         # the data and the binders read in the scope of the goal: the names of the row and those the proof bound
         # (a region named by take, a witness destructed by logic)
         rsc = getattr(gv, "scope", None) or st.scope
@@ -14118,6 +15385,8 @@ def proof_word(word, st, results, cits, gv=None):
                         if ar[1] == "NNRat" and getattr(gv, "goal", None) is not None else None
                     arg = f"(fun {il} => (\u27e8{t_}, {sgn or f'by {NONNEG}'}\u27e9 : NNRat))" if ar[1] == "NNRat" \
                         else f"(fun {il} => {t_})"
+                    # a sum or a product of counts, whose cast Lean pushes to its terms
+                    lam_nat = lam_nat or ar[1] == "\u2115" and count_formula(body)
                 else:
                     inner.vars[i] = (il, "Nat")
                     # the index of a family is a coordinate of its range, a positive count
@@ -14140,8 +15409,18 @@ def proof_word(word, st, results, cits, gv=None):
                     want = infer(t, rsc)  # an object (a loss, a region, a pair): its own type
                 if want is None:
                     raise Skip(f"the family {n} given in data")
-                nat_arg = nat_arg or (want in ("Nat", "Count")
-                                      and strip_paren(t)[0] not in ("var", "num"))
+                if want in ("Nat", "Count") and strip_paren(t)[0] not in ("var", "num"):
+                    nat_arg = True
+                    nat_bind.append(n)
+                    # a power of counts, or a product of powers (p ^ L * p ^ b): Lean casts it whole, the goal at
+                    # its atoms
+                    nat_pow = nat_pow or pow_monomial(t)
+                st_ = strip_paren(t)
+                if st_[0] == "app" and st_[-1] == "idx" and st_[1][0] == "var":
+                    # a coordinate of a tuple of positive counts: its bound is the property of its subtype
+                    tv_ = rsc.get(st_[1][1])
+                    tt_ = tuple_type(tv_[1]) if tv_ is not None and isinstance(tv_[1], str) else None
+                    pos_coord = pos_coord or (tt_ is not None and tt_[1] == "Count")
                 args.append(tuple_arg(wrap(*tm(t, rsc, want), 1024), ty, want))
             else:
                 v = rsc.get(n)
@@ -14151,6 +15430,7 @@ def proof_word(word, st, results, cits, gv=None):
             bound.append((n, args[-1]))
         if sub:
             raise Skip(f"{', '.join(sub)}: no binder of {head}")
+        CONCLUSION[0] = {strip_paren(c.goal)[0] for c in getattr(target, "clauses", []) if c.goal is not None}
         hyp_arg = "(by first | assumption | exact subset_rfl | exact le_rfl | positivity)"
         if any(has_member(v[-1] if v[0] in ("lam", "lam2") else v) for v in given.values()):
             # data with a member of a family: a guard of the reference at it is an instance of the family's guard
@@ -14177,14 +15457,31 @@ def proof_word(word, st, results, cits, gv=None):
             # a hypothesis of the reference at the data: by name first where it has one (premise_term), the
             # default discharge after it
             pt = None if h in sides else (premise_term(h, target, given, gv)
-                                          or lean_premise(h, target, bound, gv))
+                                          or lean_premise(h, target, bound, gv)
+                                          or RULES[0] and premise_side(h, target, given, gv, lam) or None)
+            if pt == "(intros; rfl)" and RULES[0]:
+                c_ = dict(target.scope.facts).get(h)
+                if c_ is not None and any(n in free_vars(c_) and "Nat.toPNat'" in a_ for n, a_ in bound
+                                          if isinstance(a_, str)):
+                    # the defining hypothesis of a function on the positive counts given at the coordinates of a
+                    # formula: at a positive count its coordinate is that count (PNat.coe_toPNat'), then one term
+                    pt = "(intros; simp only [PNat.coe_toPNat'])"
+            if pt and RULES[0] and lam and re.match(r"exact(_mod_cast)? h", pt):
+                # a fact of the step that states the hypothesis at a family given by a formula: the hypothesis read
+                # at the formula first
+                c_ = dict(target.scope.facts).get(h)
+                if c_ is not None and any(v[0] in ("lam", "lam2") and n in free_vars(c_) for n, v in given.items()):
+                    # the fact read by the same rewrite, which also reads a clause 1 = 1 of the formula as True
+                    hn = re.match(r"exact(?:_mod_cast)? (h[\w.']*)", pt).group(1)
+                    at = f" at {hn} \u22a2" if "." not in hn else ""
+                    pt = f"simp (failIfUnchanged := false) only [NNRat.coe_mk]{at}; " + pt
             args.append(sides[h] if h in sides else
                         f"(by first | {pt} | {hyp_arg[len('(by first | '):]}" if pt else hyp_arg)
         call = f"{fn} {' '.join(args)}".rstrip()
         if at_parts:
             return side_lines + prog_read_lines(at_parts, target, given, call, head, st, gv, rsc)
         # the instance, then the goal from it (it may differ by arithmetic: linarith)
-        tail, early = "", ""
+        tail, early, rt = "", "", None
         if any(getattr(s_, "members", None) for s_ in scope_chain(getattr(gv, "scope", None) or st.scope)):
             # a point of a region introduced by the goal: the instance of a universal over the region at it
             tail = f" | (apply {call} <;> assumption)"
@@ -14228,10 +15525,15 @@ def proof_word(word, st, results, cits, gv=None):
                 # of s0 + 1 in the reference, s0 + 1 cast at its atoms in the goal)
                 tail += (f" | (have h_cast := {call}; push_cast at h_cast \u22a2; apply h_cast; done)"
                          f" | (have h_cast := {call}; push_cast at h_cast \u22a2; apply h_cast <;> assumption)")
+        lam_iv = None
+        tops = [strip_paren(v[-1])[0] for v in given.values() if v[0] == "lam"]
         if lam and any(isinstance(y, tuple) and y[:1] == ("iverson",) for v in given.values() if v[0] == "lam"
                        for y in walk_nodes(v[-1])):
             # a function on points given by a formula of indicators, R(z) := iverson(C(z)): the row R(z) = 1 of the
             # instance read as the clause C(z) (beta, then (if C then 1 else 0) = 1 iff C)
+            if tops and all(k == "iverson" for k in tops):
+                lam_iv = (f"(have h_lam := {call}; simp only [ite_eq_left_iff, zero_ne_one, one_ne_zero, imp_false, "
+                          f"not_not] at h_lam; exact h_lam)")
             tail += (f" | (have h_lam := {call}; simp only [ite_eq_left_iff, zero_ne_one, one_ne_zero, imp_false, "
                      f"not_not] at h_lam; exact h_lam) | (have h_lam := {call}; simpa using h_lam)")
         read = None if tail or lam or nat_arg else ref_reading(call, target, given, gv, rsc)
@@ -14243,8 +15545,7 @@ def proof_word(word, st, results, cits, gv=None):
         if num_data or read is None:
             # the part of the instance that is the goal by rule (a conjunct, by its projection), ahead of the
             # arithmetic, where the rule cannot stand alone (numerals or families by a formula in the data, which Lean
-            # may print otherwise than the rule reads them): a choice of the chain, which the closer table keeps
-            # where Lean takes it
+            # may print otherwise than the rule reads them): a choice of the chain
             part = read or ref_reading(call, target, given, gv, rsc, lams=True)
             if part and part != f"exact {call}":
                 early = f" | ({part}){early}"
@@ -14264,9 +15565,69 @@ def proof_word(word, st, results, cits, gv=None):
                 cast = f" | (exact_mod_cast {call})"
         except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
             cast = ""
+        if RULES[0]:
+            # by rule: the part of the instance that is the goal, else its cast, else the call itself
+            at_atoms = ref_cast(call, gv) if nat_arg and rt in (None, f"exact ({call})") else None
+            plain = False
+            if at_atoms and nat_bind and not lam:
+                # a compound count given to binders that the conclusion reads only as arguments of functions (a
+                # family at a point): no cast of it to move, the instance is the goal as Lean reads it
+                cls_c = [c.goal for c in getattr(target, "clauses", []) if c.goal is not None]
+
+                def outside(x, nm):
+                    if x == ("var", nm):
+                        return True
+                    if isinstance(x, tuple) and x[:1] == ("app",):
+                        return False
+                    if isinstance(x, tuple) and x[:1] in (("sum",), ("prod",)) and len(x) == 4:
+                        # the range of a sum and its condition are read over N: its body only
+                        return outside(x[3], nm)
+                    return isinstance(x, tuple) and any(outside(y, nm) for y in x)
+                if len(cls_c) == 1 and not any(outside(cls_c[0], nm) for nm in nat_bind):
+                    at_atoms, plain = None, True
+            lead = at_atoms or early[3:] if early else cast[3:] if cast else ref_cast(call, gv) or f"exact {call}"
+            if plain and not early and not cast:
+                lead = f"exact {call}"
+            elif nat_bind and nat_pow and not lam and not plain and \
+                    re.fullmatch(r"\(?exact \(?" + re.escape(call) + r"\)?((?: [\w'.]+)*)\)?",
+                                 split_top(lead, "|")[0].strip()):
+                # a compound count in the data of a goal that is no relation of Q (a universal): the instance with its
+                # casts at the atoms, as the goal has them, at the names the goal binds where it has them
+                at_names = re.fullmatch(r"\(?exact \(?" + re.escape(call) + r"\)?((?: [\w'.]+)*)\)?",
+                                        split_top(lead, "|")[0].strip()).group(1)
+                lead = f"(exact_mod_cast ({call}){at_names})"
+            if lam_iv and not early:
+                # the rows of the family by their clauses, ahead of the casts
+                lead = lam_iv
+            elif lam_nat and not cast and rational(getattr(gv, "goal_ty", None) or "") and \
+                    (not early or split_top(lead, "|")[0].strip() in (f"(exact ({call}))", f"exact ({call})")):
+                # a family of counts given by a formula (a count of points), read in Q by the goal: the instance with
+                # its casts pushed to the atoms, as the goal has them
+                lead = f"(have h_lam := {call}; push_cast at h_lam; exact h_lam)"
+            g_v = unparen(getattr(gv, "goal", None) or ("none",))
+            if g_v[0] == "forall" and not early and not cast:
+                body_v, bound_v = g_v, set()
+                while body_v[0] == "forall":
+                    bound_v |= {v[1] for v in body_v[1] if v[0] == "var"}
+                    body_v = unparen(body_v[3])
+                if not bound_v & free_vars(body_v):
+                    # a universal over names that its body does not read: the instance after the names
+                    lead = f"(intros; exact {call})"
+            rest = (f" | exact {call}" if early or cast else "") + (cast if early else "")
+            return side_lines + [f"first | {lead}{rest} | linarith [{call}] | nlinarith [{call}]{tail}"]
         # after `exact`, so that a call that `exact` closes keeps its certificate
         return side_lines + [f"first | exact {call}{cast}{early} | linarith [{call}] | nlinarith [{call}]{tail}"]
     raise Skip(f"the word {head}")
+
+
+def ref_cast(call, gv):
+    """the step of a relation that a reference states at its data up to the casts of its counts and the normal form of
+    its sides (a sum of counts given for a count: its cast at the atoms); None for a goal that is no relation of Q"""
+    g = unparen(getattr(gv, "goal", None) or ("none",))
+    if g[0] != "rel" or not rational(getattr(gv, "goal_ty", None) or "") or \
+            len(g[1]) != 1 or g[1][0] not in ("=", "<", "<=", ">", ">="):
+        return None
+    return f"(have h_ref := {call}; push_cast at h_ref \u22a2; linear_combination h_ref)"
 
 
 def same_field(a, b):
@@ -14390,8 +15751,16 @@ def bound_key(x, fresh, env=None):
 
 def same_clause(x, y):
     """whether two clauses are the same tree up to their parentheses and the names they bind"""
-    return bound_key(renamed(unparen(x), counter("__b")), counter("__w")) == \
-        bound_key(renamed(unparen(y), counter("__b")), counter("__w"))
+    try:
+        return clause_key(x) == clause_key(y)
+    except TypeError:  # a tree that holds a list has no hash
+        return clause_key.__wrapped__(x) == clause_key.__wrapped__(y)
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def clause_key(x):
+    """the tree of a clause without its parentheses, the names it binds in a normal form (same_clause)"""
+    return bound_key(renamed(unparen(x), counter("__b")), counter("__w"))
 
 
 def fact_parts(name, c):
@@ -14470,6 +15839,9 @@ def named_facts(gv):
     projs = {n for s_ in scope_chain(gv.scope) for n, _, _ in getattr(s_, "projs", ())}
     out = [(n, unparen(f)) for n, f in word_facts(gv) + guard_facts(gv)
            if f and (n in visible or (n in projs and n.rsplit("_", 1)[0] in visible))]
+    # a relation row of the given, whole, by its hypothesis h_k (its rows are the facts h_k_1, h_k_2, ...)
+    if RULES[0]:
+        out += [(h, c) for s_ in scope_chain(gv.scope) for h, c in getattr(s_, "rels", ()) if h in visible]
     # the bounds of each index in scope, 1 <= i <= n, by their own terms (no hypothesis to be visible)
     out += coord_bounds(gv) + coord_low_bounds(gv)
     for n, f in list(out):
@@ -14582,6 +15954,23 @@ def rule_args(slots, sub, vs, pool, members, probe, gv, depth):
                 same = deparen(subst_all(s[1], trial)) == deparen(t)
                 sub, given[j] = trial, f if same else norm_arg(f, t, s[1])
                 break
+    # a number that sizes the set of another binder (rb in B in Poly(rb)) and that neither the conclusion nor a
+    # premise binds: the size of the type of the point bound to that binder (B : Poly rb), by its name
+    for s in slots:
+        if s[0] != "x" or not isinstance(s[2], tuple):
+            continue
+        S, w = strip_paren(s[2]), sub.get(s[1])
+        if S[0] != "app" or S[1][0] != "var" or S[-1] != "call" or w is None or w[0] != "var":
+            continue
+        ty = (sc.get(w[1]) or (None, ""))[1]
+        toks = ty[4:].split() if isinstance(ty, str) and ty.startswith("Obj:") else []
+        if not toks or toks[0] != S[1][1] or len(toks) != len(S[2]) + 1:
+            continue
+        for a_, tok in zip(S[2], toks[1:]):
+            a_ = strip_paren(a_)
+            if a_[0] == "var" and a_[1] in vs and a_[1] not in sub and sc.get(tok) is not None and \
+                    sc.get(tok)[0] == tok:
+                sub[a_[1]] = ("var", tok)
     args = []
     for j, s in enumerate(slots):
         if s[0] == "x":
@@ -14609,6 +15998,9 @@ def rule_args(slots, sub, vs, pool, members, probe, gv, depth):
             if free_vars(inst) & vs:
                 return None
             t = fact_named(inst, gv) or (rule_named(inst, gv, depth - 1) if depth > 0 else None)
+            if t is None and RULES[0] and unparen(inst)[0] == "rel":
+                # an order between counts from the orders of the step (h : a < b, b <= k + 1 give a <= k)
+                t = side_tactic(inst, gv)
             if t is None:
                 return None
             args.append(f"(by {t})")
@@ -14680,6 +16072,11 @@ def disj_named(c, gv):
     if sc is None or c is None:
         return None
     goal = unparen(c)
+    if RULES[0] and goal[0] == "or":
+        for side, x in (("inl", goal[1]), ("inr", goal[2])):
+            x = unparen(x)
+            if x[0] == "rel" and x[1] == ("=",) and same_clause(*x[2]):
+                return f"exact Or.{side} rfl"
     facts = named_facts(gv)
     pool = [(t, unparen(x)) for n, f in facts for t, x in fact_parts(n, f)]
     count = [0]
@@ -14688,9 +16085,25 @@ def disj_named(c, gv):
         for t, p in fact_parts(hx, x):
             if same_clause(p, goal):
                 return t
+            if RULES[0] and goal[0] == "or":
+                for side, y in (("inl", goal[1]), ("inr", goal[2])):
+                    if same_clause(p, unparen(y)):
+                        return f"Or.{side} {t}"
         r = clash(x, hx, pool, sc)
         if r:
             return f"({r}).elim"
+        if RULES[0] and x[0] in ("forall", "imp"):
+            # the branch read as a rule, at the point of the goal
+            t = rule_named(goal, gv, rules=[(hx, x)])
+            if t:
+                return t.removeprefix("exact ")
+            for h, y in pool:
+                # its conclusion at a point where a fact denies it
+                back = {"!=": "=", "<": ">=", ">": "<="}.get(y[1][0]) if y[0] == "rel" and len(y[1]) == 1 else None
+                t = back and rule_named(("rel", (back,), y[2]), gv, rules=[(hx, x)])
+                if t:
+                    no = {"!=": h, "<": f"not_le_of_gt {h}", ">": f"not_le_of_gt {h}"}[y[1][0]]
+                    return f"({no} ({t.removeprefix('exact ')})).elim"
         return elim(x, hx, depth - 1) if depth > 0 and x[0] == "or" else None
 
     def elim(d, hd, depth):
@@ -14874,6 +16287,21 @@ def rel_premise(c, given, gv):
     return None
 
 
+def premise_side(h, target, given, gv, lam):
+    """the tactic of the hypothesis h of a reference at its data that no fact states: its binders introduced, then
+    its body by its form or by linear arithmetic over the facts of the step (side_tactic); lam: a family of the data
+    is a formula, read at the binders (beta_reduce)"""
+    tsc = getattr(target, "scope", None)
+    c = dict(tsc.facts).get(h) if tsc is not None else None
+    if c is None or getattr(gv, "scope", None) is None:
+        return None
+    try:
+        inst = unparen(instance_of(renamed(c, counter("__q")), given))
+        return side_tactic(inst, gv, "beta_reduce; " if lam else "")
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+
+
 def lean_premise(h, target, bound, gv):
     """`exact h'` for the hypothesis h of a reference whose Lean text at the data (each binder of the row replaced by
     its argument) is the Lean text of a hypothesis h' of the step: a relation of a bundle
@@ -14900,6 +16328,20 @@ def lean_premise(h, target, bound, gv):
     for name, t in reversed(getattr(gv, "hyps", [])):
         if t and norm(t) == key:
             return f"exact {name}"
+    said = getattr(gv, "nat_read", None)
+    if RULES[0] and said:
+        # a fact on a count that a substitution removed, read at the term in its place (nat_subst)
+        def bare(x):
+            for n, y in said.items():
+                x = re.sub(rf"(?<![\w.']){re.escape(n)}(?![\w'])", lambda _m: y, x)
+            x, y = norm(x), None
+            while x != y:
+                x, y = re.sub(r"\((\(\d+ : \u2115\)|\w+)\)", r"\1", x), x
+            return x
+        key = bare(inst)
+        for name, t in reversed(getattr(gv, "hyps", [])):
+            if t and name not in getattr(gv, "dropped", ()) and bare(t) == key:
+                return f"exact {name}"
     if not re.search(r"[A-Za-z_\u0370-\u03ff]", re.sub(r"\((\d+) : [\u2115\u211a]\)", r"\1", inst)):
         # numerals alone, with the casts of numerals: a decision procedure (norm_num) closes it
         return "norm_num"
@@ -15084,6 +16526,12 @@ def nat_le_term(a, b, gv):
                 if len(links) == 2:
                     return f"(le_trans {links[0]} {links[1]})"
             s = s.parent
+        if RULES[0] and b[0] == "bin" and b[1] == "+":
+            # a <= b + c from a <= b, or from a <= c
+            for part, law in ((b[2], "Nat.le_add_right_of_le"), (b[3], "Nat.le_add_left_of_le")):
+                h = nat_le_term(a, part, gv)
+                if h is not None:
+                    return f"({law} {h})"
     except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
         return None
     return None
@@ -15141,6 +16589,16 @@ def guard_premise(h, target, given, gv):
             except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
                 sg = None
             return f"exact (fun {il} => {sg})" if sg else None
+        if RULES[0] and q is not None and given.get(q, ("",))[0] == "lam":
+            # the same for a bound k <= F_(i) of a family of counts given by a formula
+            _, ix, body = given[q]
+            inner = gv.scope.child()
+            fresh = next(f"{ix}{k}" for k in range(1, 99) if gv.scope.get(f"{ix}{k}") is None)
+            il = lean_name(fresh)
+            inner.vars[fresh] = (il, "Nat")
+            inner.nat_coords = {fresh}
+            t = guards_side([(f"{fm.group(1)} {fm.group(2)} {{x}}", instance_of(body, {ix: ("var", fresh)}))], gv, inner)
+            return f"intro {il}; beta_reduce; {t}" if t else None
         term = None if q is None else fam_guard_term(given.get(q, ("var", q)), fm.group(2), fm.group(1), gv)
         return f"exact {term}" if term else None
     m = re.fullmatch(r"0 (<|\u2264) ([\w']+)", txt) or re.fullmatch(r"(\d+) \u2264 ([\w']+)", txt)
@@ -15164,6 +16622,8 @@ def guard_premise(h, target, given, gv):
             hp = re.fullmatch(r"(\d+) \u2264 " + re.escape(ln), str(dict(gv.hyps).get(f"hp_{ln}", "")))
             if hp and int(hp.group(1)) >= int(k):
                 return f"exact hp_{ln}" if hp.group(1) == k else f"exact le_trans (by norm_num) hp_{ln}"
+        if RULES[0]:
+            return guards_side([(f"{k} \u2264 {{x}}", t)], gv)
     except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
         return None
     return None
@@ -15300,6 +16760,8 @@ class View:
         # coordinates), (Lean name, tree), read by the words that read hypotheses by their shape
         self.qfacts = list(getattr(base, "qfacts", [])) + list(qfacts)
         self.subst_close = getattr(base, "subst_close", False)
+        self.subst_gone = getattr(base, "subst_gone", None)
+        self.nat_read = getattr(base, "nat_read", None)  # a count substituted (nat_subst) -> the term in its place
         # a goal over the rows of a join is typed as its halves read it (seam_tree)
         self.goal_ty = goal_type(seam_tree(goal), self.scope)
 
@@ -15537,6 +16999,10 @@ def take_witness(name, idx, t, S, sc, lt=None):
             sign = f"exact {sign_term(t, inner, kind in ('Mass', 'Count'), kind == 'Count')} | "
         except Skip:
             sign = ""
+        if RULES[0] and not sign and STEP_NOW[0] is not None:
+            t_ = guards_side([("1 \u2264 {x}" if kind == "Count" else "0 < {x}" if kind == "Mass" else "0 \u2264 {x}",
+                               t)], STEP_NOW[0], inner)
+            sign = f"({t_}) | " if t_ else ""
         # a coordinate in QQ>0 is a rational with its sign, in NN>=1 a natural number with its sign
         f = f"\u27e8{tm_m(t, inner, 'Nat' if kind == 'Count' else 'Bal')[0]}, by first | {sign}{WORD_SIDE}\u27e9"
     return f"(fun {' '.join(lean_name(k) for k in idx)} => {f})", ("tuplefn", tuple(idx), t, doms), True, None
@@ -15705,6 +17171,45 @@ def seam_lines(g2):
 MATCH_FRESH = itertools.count()
 
 
+def call_key(x):
+    """a key with each application read as a call: F_(x) and F(x) are one application in Lean (F x)"""
+    if isinstance(x, tuple):
+        if len(x) == 4 and x[0] == "app" and x[3] in ("idx", "call"):
+            return ("app", call_key(x[1]), call_key(x[2]), "call")
+        return tuple(call_key(y) for y in x)
+    return x
+
+
+def choice_spec_named(g, gv):
+    """`exact h _ .. _ rfl` of an equation L = R that a fact h : forall x, .., s : L'(x) = s => s = R'(x) of the step
+    states at an instance (the specification of a choice, s its value at x, the premise by rfl), its binders types
+    with no premise; None otherwise"""
+    g = strip_paren(g) if isinstance(g, tuple) else None
+    if not g or g[0] != "rel" or g[1] != ("=",) or len(g[2]) != 2:
+        return None
+    for h, c in named_facts(gv):
+        x, binders = strip_paren(c), []
+        while x[0] == "forall" and all(isinstance(v, tuple) and v[0] == "var" for v in x[1]):
+            s_ = bare(x[2]) if x[2] is not None else None
+            if s_ is not None and s_[0] == "set" and s_[1] not in ("NN",):
+                break
+            binders += [v[1] for v in x[1]]
+            x = strip_paren(x[3])
+        if x[0] != "imp" or not binders:
+            continue
+        prem, concl = strip_paren(x[1]), strip_paren(x[2])
+        if not (prem[0] == concl[0] == "rel" and prem[1] == concl[1] == ("=",)):
+            continue
+        s = strip_paren(prem[2][1])
+        if s[0] != "var" or s[1] not in binders or strip_paren(concl[2][0]) != s:
+            continue
+        vs, sub = set(binders) - {s[1]}, {}
+        if match_tree(unparen(prem[2][0]), unparen(g[2][0]), vs, sub) and \
+                match_tree(unparen(concl[2][1]), unparen(g[2][1]), vs, sub) and set(sub) == vs:
+            return f"exact {h}{' _' * len(binders)} rfl"
+    return None
+
+
 def match_tree(p, t, vs, sub):
     """first-order matching of the pattern p, whose variables are the names vs, against the tree t: extends sub and
     says whether they agree (other names, bound names included, compared as written)"""
@@ -15718,7 +17223,10 @@ def match_tree(p, t, vs, sub):
     if (p and p[0] in ("sum", "prod") and t[0] == p[0] and len(p) == 4 and isinstance(p[1], str)
             and isinstance(t[1], str) and p[1] != t[1] and p[1] not in vs and p[1] not in free_vars(t[3])):
         # a sum over a bound name of its own: the tree's index renamed to the pattern's (alpha-equivalence)
-        t = (t[0], p[1], t[2], subst_var(t[3], t[1], ("var", p[1])))
+        dom = t[2]
+        if RULES[0] and isinstance(dom, tuple) and dom[:1] == ("cell",):
+            dom = (dom[0], dom[1], subst_var(dom[2], t[1], ("var", p[1])))  # the clauses of its cell read the index
+        t = (t[0], p[1], dom, subst_var(t[3], t[1], ("var", p[1])))
     if (p and p[0] in ("forall", "exists") and t[0] == p[0] and len(p) == 4 and isinstance(p[1], tuple)
             and isinstance(t[1], tuple) and len(p[1]) == len(t[1]) and p[1] != t[1]
             and all(isinstance(v, tuple) and len(v) == 2 and v[0] == "var" for v in p[1] + t[1])):
@@ -15756,16 +17264,43 @@ def norm_arg(f, *trees):
         return f
     # the fact by name, normalized at itself and at the premise (simp only at the copy and the goal), then given
     # as it is: no hypothesis read but the one named
-    return f"(by have hna := {f}; simp only [{ARITH_NORM}] at hna \u22a2; exact hna)"
+    return f"(by have hna := {f}; simp (failIfUnchanged := false) only [{ARITH_NORM}] at hna \u22a2; exact hna)"
+
+
+def count_norm(t):
+    """arith_norm of a tree with the numerals added to a term one after another added up, n + 1 + 1 as n + 2, as the
+    sums of natural numbers are the same in Lean"""
+    def up(x):
+        if not isinstance(x, tuple) or not x:
+            return x
+        x = tuple(up(y) for y in x)
+        if x[:2] == ("bin", "+") and len(x) == 4 and x[3][:1] == ("num",) and x[2][:2] == ("bin", "+") and \
+                x[2][3][:1] == ("num",) and x[3][1].isdigit() and x[2][3][1].isdigit():
+            return ("bin", "+", x[2][2], ("num", str(int(x[2][3][1]) + int(x[3][1]))))
+        return x
+    return up(arith_norm(t))
 
 
 def arith_norm(t):
+    """arith_tree of a tree, kept: a premise is matched with the same facts at every step"""
+    try:
+        return arith_kept(t)
+    except TypeError:  # a tree that holds a list has no hash
+        return arith_tree(t)
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def arith_kept(t):
+    return arith_tree(t)
+
+
+def arith_tree(t):
     """a Q++ tree with its arithmetic of numerals done as push_cast does it on the goal: numerals added and
     multiplied, 0 + x and x + 0 as x, 1 * x and x * 1 as x, 0 * x and x * 0 as 0, x^0 as 1, x^1 as x (the base case of
     an induction reads 2^((0 + 1) * a) as 2^a); for matching a premise of a rule with a fact"""
     if not isinstance(t, tuple) or not t:
         return t
-    t = tuple(arith_norm(y) for y in t)
+    t = tuple(arith_tree(y) for y in t)
     if t[0] == "paren" and len(t) == 2:
         return t[1]
     if t[0] == "bin" and len(t) == 4 and t[1] in ("+", "*"):
@@ -15862,7 +17397,9 @@ def logic_spine(c, sc, stages=None):
                     try:
                         tsc.vars[v[1]] = (lean_name(v[1]), set_type(S)[0])
                     except Skip:
-                        pass  # a name the generator binds (a quantifier read as a rule): no set reads it
+                        # a name the generator binds (a reference read as a rule, its binders renamed): known to
+                        # the sets after it by that name, which no Lean text prints (the match binds it)
+                        tsc.vars[v[1]] = (v[1], set_type(S)[0])
             c = strip_paren(c[3])
         elif c[0] == "imp":
             a = strip_paren(c[1])
@@ -16397,6 +17934,9 @@ def logic_lines(gv, word, st, results, cits):
                         # name first: a fact that states it, the bound hp_y of a count, the sign of a mass
                         xs = [x for x in slots[:j] if x[0] == "x" and x[3:] != ("pnat",)][-s[1]:]
                         tacs = [guard_term(x, sub, ls, gv) for x in xs]
+                        if RULES[0] and any(x.startswith("(by first | assumption") for x in tacs):
+                            ok = False  # no bound by name: the rule does not apply at this number
+                            break
                         args.append(tacs[0] if s[1] == 1 else "\u27e8" + ", ".join(tacs) + "\u27e9")
                     else:
                         args.append(given[j])
@@ -16507,6 +18047,12 @@ def logic_lines(gv, word, st, results, cits):
         # tauto, which splits every disjunction of the context (the ties up to sides of each cell)
         # by name first: the fact that states the goal, a part of it, or its instance at an index in scope
         named = fact_named(getattr(gv, "goal", None), view)
+        if RULES[0] and not named:
+            spent = {m.group(1) for ln in ls.lines for m in re.finditer(r"\bobtain .*:= (?:id )?(hr\w*)\b", ln)}
+            t = logic_rule(view, [m.group(1) for ln in ls.lines for m in re.finditer(r"\bhave (hr\w*) :=", ln)
+                                  if m.group(1) not in spent])
+            if t:
+                return ls.lines + [t]
         # the fact as it is first (exact: a clause that reads it up to the arithmetic of counts that Lean's
         # definitions do, S(g + (t + 1)) for S(g + t + 1)), then up to casts
         named = (f"(exact {named[len('exact_mod_cast '):]}) | ({named}) | " if named and named.startswith("exact_mod_cast ")
@@ -16515,14 +18061,21 @@ def logic_lines(gv, word, st, results, cits):
             # else the goal as an instance of a rule of the step, its premises by name (rule_named), or from a
             # disjunction whose other branches contradict a fact (disj_named); an equation of one term with itself
             # by rfl (True once a witness given by its formula is read, simp only [NNRat.coe_mk]); then each fact that
-            # the lines above introduced (an application of a rule, its casts pushed), the last first, as it is: the
-            # closer table keeps the one that closed the goal, which names it
+            # the lines above introduced (an application of a rule, its casts pushed), the last first, as it is
             g = getattr(gv, "goal", None)
             named = "".join(f"({t}) | " for t in (rule_named(g, view), disj_named(g, view)) if t)
+            if RULES[0] and not named:
+                # by rule: the specification of a choice at its instance (forall u, s : F(u) = s => s = t(u))
+                cs = choice_spec_named(g, view)
+                named = f"({cs}) | " if cs else ""
             gg = unparen(g) if g is not None else None
             if gg is not None and gg[0] == "rel" and gg[1] == ("=",) and same_clause(gg[2][0], gg[2][1]):
-                named += "(exact rfl) | (exact True.intro) | "
+                # by rule one step for a = a and for True
+                named += "(simp only) | " if RULES[0] else "(exact rfl) | (exact True.intro) | "
             got = [m.group(1) for ln in ls.lines for m in re.finditer(r"\bhave (hr\w*) :=", ln)]
+            # a fact that obtain destructed is no longer in the context
+            gone = {m.group(1) for ln in ls.lines for m in re.finditer(r"\bobtain .*:= (?:id )?(hr\w*)\b", ln)}
+            got = [h for h in got if h not in gone]
             named += "".join(f"(exact {h}) | " for h in reversed(list(dict.fromkeys(got))))
         return ls.lines + ([f"first | {named}assumption | (exfalso; linarith) | tauto"]
                            if getattr(gv, "split_branch", False)
@@ -16531,6 +18084,156 @@ def logic_lines(gv, word, st, results, cits):
     # an equation L = t of natural numbers (a premise, a destructed fact): L substituted
     view = nat_subst(view, list(getattr(gv, "qfacts", [])) + ls.facts, ls.lines)
     return ls.lines + goal_lines(word, view, st, results, cits)
+
+
+def equal_points(g, gv):
+    """a term at two equal points, forall a, b : a = b => t(a) = t(b): the one point rewritten to the other; None for
+    any other goal"""
+    g = unparen(g)
+    if g[0] != "forall" or len(g[1]) != 2 or any(v[0] != "var" for v in g[1]):
+        return None
+    a, b = g[1]
+    body = unparen(g[3])
+    if body[0] != "imp" or unparen(body[1]) != ("rel", ("=",), (a, b)):
+        return None
+    c = unparen(body[2])
+    if c[0] != "rel" or c[1] != ("=",) or not same_clause(subst_var(c[2][0], a[1], b), c[2][1]):
+        return None
+    x, y = (lean_name(v[1]) for v in (a, b))
+    h = fresh_name(gv, "hs")
+    # over the positive counts the premise is stated on their values
+    tie = f"PNat.eq {h}" if f"({x} : \u2115+)" in prop(g, gv.scope) else h
+    return f"intro {x} {y} {h}; rw [{tie}]"
+
+
+def exists_named(g, gv):
+    """an existence at the names of the step: its binders are names in scope, each its own witness, and its body is
+    given by the facts, each part by its rule (side_tactic); None otherwise"""
+    names, body = [], unparen(g)
+    if (RULES[0] and body[0] == "exists" and body[2] in (None, ("set", "NN")) and len(body[1]) == 1
+            and body[1][0][0] == "var"):
+        # one binder: a fact that is the body at a name in scope, the witness that name
+        b0 = body[1][0][1]
+        for h, c in reversed(word_facts(gv)):
+            if c is None or names_gone(h, gv):
+                continue
+            for w in sorted(free_vars(c)):
+                v = gv.scope.get(w)
+                if v is not None and same_clause(subst_var(body[3], b0, ("var", w)), c):
+                    return f"exact \u27e8{v[0]}, {h}\u27e9"
+    while body[0] == "exists":
+        for v in body[1]:
+            got = gv.scope.get(v[1]) if v[0] == "var" else None
+            if got is None:
+                return None
+            names.append(got[0])
+        body = ("and", (body[2], body[3])) if body[2] is not None and body[2][0] == "rel" else body[3]
+        body = unparen(body)
+    if not names:
+        return None
+    parts = body[1] if body[0] == "and" else (body,)
+    out = [side_tactic(x, View(gv, x)) for x in parts]
+    if None in out:
+        return None
+    return f"exact \u27e8{', '.join(names + [f'(by {t})' for t in out])}\u27e9"
+
+
+def neq_named(g, gv):
+    """`exact h` of a goal not (a = b) from the fact h : a != b, or `exact Ne.symm h` from b != a; of a goal
+    not (a < b) or not (a <= b) from the fact b <= a or b < a (not_lt, not_le); of a goal not (forall i : P) from a
+    fact that denies P at one i, a name in scope; None otherwise"""
+    g = unparen(g)
+    e = unparen(g[1]) if g[0] == "not" else None
+    if e is not None and e[0] == "rel" and len(e[1]) == 1 and e[1][0] in ("<", "<=") and len(e[2]) == 2:
+        op, law = ("<=", "not_lt") if e[1][0] == "<" else ("<", "not_le")
+        t = fact_named(("rel", (op,), (e[2][1], e[2][0])), gv)
+        return f"exact {law}.mpr (by {t})" if t else None
+    if e is not None and e[0] == "forall" and e[2] is None and len(e[1]) == 1 and e[1][0][0] == "var":
+        body = unparen(e[3])
+        for h, c in word_facts(gv):
+            c = unparen(c) if c is not None else ("",)
+            d = unparen(c[1]) if c[0] == "not" else ("rel", ("=",), c[2]) if c[0] == "rel" and c[1] == ("!=",) else None
+            if d is None or names_gone(h, gv):
+                continue
+            for w in sorted(free_vars(d)):
+                v = gv.scope.get(w)
+                if v is not None and same_clause(subst_var(body, e[1][0][1], ("var", w)), d):
+                    return f"exact fun h_all => {h} (h_all {v[0]})"
+        return None
+    if e is None or e[0] != "rel" or e[1] != ("=",) or len(e[2]) != 2:
+        return None
+    for h, c in word_facts(gv):
+        x = unparen(c) if c is not None else ("",)
+        if x[0] == "rel" and x[1] == ("!=",) and len(x[2]) == 2 and not names_gone(h, gv):
+            if same_clause(x[2][0], e[2][0]) and same_clause(x[2][1], e[2][1]):
+                return f"exact {h}"
+            if same_clause(x[2][0], e[2][1]) and same_clause(x[2][1], e[2][0]):
+                return f"exact Ne.symm {h}"
+    return None
+
+
+def object_instance(g, gv):
+    """the goal as the instance, at an object x in scope, of a fact over every object of its kind: exact h x"""
+    for h, c in reversed(word_facts(gv)):
+        c = unparen(c) if c else None
+        if not c or c[0] != "forall" or c[2] is None or len(c[1]) != 1 or c[1][0][0] != "var" or names_gone(h, gv):
+            continue
+        for w in sorted(free_vars(g)):
+            v = gv.scope.get(w)
+            if v and str(v[1]).startswith("Obj:") and same_clause(subst_var(c[3], c[1][0][1], ("var", w)), g):
+                return f"exact {h} {v[0]}"
+    return None
+
+
+def logic_rule(gv, got):
+    """the one step of logic with no word where no fact states the goal: an instance of a rule of the step
+    (rule_named), the open branch of a disjunction (disj_named), a relation by its form or by linear arithmetic over
+    the facts (side_tactic), a fact that no count satisfies, or two facts that contradict by linear arithmetic; None
+    where it has none of these. got: the facts that the lines before it introduced"""
+    g = getattr(gv, "goal", None)
+    if g is None:
+        return None
+    gg = unparen(g)
+    if gg[0] == "rel" and gg[1] == ("=",) and same_clause(gg[2][0], gg[2][1]):
+        return None
+    if RULES[0]:
+        # by rule: a fact that the lines before it introduced and that states the goal, up to the sums of numerals
+        # in its indices, which Lean adds up
+        key = call_key(clause_key(count_norm(gg)))
+        for h, c in reversed(word_facts(gv)):
+            if h in got and c is not None and not names_gone(h, gv) and \
+                    call_key(clause_key(count_norm(unparen(c)))) == key:
+                if call_key(clause_key(unparen(c))) == call_key(clause_key(gg)):
+                    return f"exact {h}"
+                # one clause once the numerals of each are added up and its units dropped (x^1, x^0): the same
+                # arithmetic on the fact and on the goal
+                return (f"(have hna := {h}; simp (failIfUnchanged := false) only [{ARITH_NORM}] at hna \u22a2 "
+                        f"<;> exact hna)")
+    for rule in (neq_named, object_instance, rule_named, disj_named, side_tactic, exists_named):
+        try:
+            t = rule(g, gv)
+        except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+            t = None
+        if t:
+            return t
+    try:
+        t = absurd_fact(gv)
+        if t:
+            return t
+        zero = View(gv, ("rel", ("<",), (("num", "0"), ("num", "0"))))
+        zero.goal_ty = "Nat"
+        t = linear(zero)
+    except (Skip, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+    if t:
+        return f"exact absurd (show (0 : \u2115) < 0 by {t}) (Nat.lt_irrefl 0)"
+    key = clause_key(count_norm(gg))
+    for h, c in reversed(word_facts(gv)):
+        if c is not None and not names_gone(h, gv) and clause_key(count_norm(unparen(c))) == key:
+            # the goal up to the sums of numerals in its indices, which Lean adds up
+            return f"exact {h}"
+    OPEN.append((gv, "logic"))
+    return None
 
 
 def subset_intro(gv, g, word, st, results, cits):
@@ -16632,6 +18335,13 @@ def take_lines_(data, gv, st, results, cits):
         if not all(v[0] == "var" and (v[1] in wits or any(k.startswith(v[1] + ".") for k in wits)) for v in g[1]):
             break
         S, names, body = g[2], [v[1] for v in g[1]], g[3]
+        for k, n in enumerate(names):
+            # a binder whose name another witness reads (q := s, s := q, the names of a fact): bound by a name of its
+            # own, so that the witnesses are read in at once
+            if n in wits and any(n in free_vars(wits[m][1]) for m in names if m in wits and m != n):
+                names[k] = n + "__0"
+                body = subst_var(body, n, ("var", names[k]))
+                wits[names[k]] = wits.pop(n)
         node_guards = []
         pn = set()
         if S is not None and not KW[0] and any(n in wits and not wits[n][0] for n in names):
@@ -16687,7 +18397,8 @@ def take_lines_(data, gv, st, results, cits):
                     raise Skip("several guards")
                 guard_terms.append(sign_term(node_guards[0][1], sc, node_guards[0][0] == "0 < {x}"))
             except Skip:
-                guard_terms.append(None)
+                t = guards_side(node_guards, gv) if RULES[0] else None
+                guard_terms.append(("tac", t) if t else None)
         g = bare(body)
     if wits:
         raise Skip(f"take: {', '.join(sorted(wits))}: not a binder of the existentials that lead the goal; "
@@ -16709,9 +18420,20 @@ def take_lines_(data, gv, st, results, cits):
     if bundles:
         # the projections of the constructor read as its parts
         lines.append("try dsimp only")
+    rest = goal_lines(word, View(gv, g, scope=ls.sc, hyps_add=ls.hyps, qfacts=ls.facts), st, results, cits)
     if formula:
-        lines.append("try simp only [NNRat.coe_mk]")
-    return lines + goal_lines(word, View(gv, g, scope=ls.sc, hyps_add=ls.hyps, qfacts=ls.facts), st, results, cits)
+        lines.append(formula_read(rest))
+    return lines + rest
+
+
+ONE_TERM = ("rfl", "first | rfl | exact True.intro")  # the closers of an equation of one term with itself
+
+
+def formula_read(rest):
+    """the line that reads the coordinates of a tuple given by a formula, before the lines rest: by beta alone where
+    these close an equation of one term with itself, which simp only would close first"""
+    return "beta_reduce" if RULES[0] and rest and rest[-1].strip() in ONE_TERM else \
+        "try simp only [NNRat.coe_mk]"
 
 
 def region_def(name, t, ls):
@@ -16877,6 +18599,7 @@ def nat_subst(view, new, lines):
         nv = View(view, rw(view.goal), scope=sc, dropped=gone)
         nv.qfacts = qf
         nv.hyps = [x for x in nv.hyps if x[0] != h]
+        nv.nat_read = {**(getattr(view, "nat_read", None) or {}), lean_name(L): tl}
         new = [(h_, rw(c_)) for h_, c_ in new if h_ != h]
         view = nv
 
@@ -17233,6 +18956,9 @@ def rel_field_haves(gv):
     return out
 
 
+CONCLUSION = [set()]  # the forms of the conclusions of the last reference read
+
+
 def whole_ref_lines(word, gv, st, results, cits):
     """the instance of a reference that proves a universal or an implication whole: `exact` of its call (or
     `exact_mod_cast`), after the lines of its side goals; None where the word gives no call. The counters of the names of steps are restored, so
@@ -17313,9 +19039,20 @@ def trans_composes(hs, gv):
     return goal is not None and goal == (op, links[0][1], links[-1][2])
 
 
+def chain_ends(hs, gv):
+    """whether the first link of the chain of the facts hs starts at the left side of the goal and the last one ends
+    at its right side"""
+    facts, g = dict(getattr(gv, "qfacts", [])), unparen(gv.goal)
+    ends = [unparen(facts[h]) if facts.get(h) else None for h in (hs[0], hs[-1])]
+    if g[0] != "rel" or any(x is None or x[0] != "rel" for x in ends):
+        return False
+    return same_clause(ends[0][2][0], g[2][0]) and same_clause(ends[1][2][-1], g[2][-1])
+
+
 def goal_lines(word, gv, st, results, cits):
     """the lines of one goal: a conjunction one word per conjunct (`,`), an implication its hypothesis introduced,
     a chain one word per link (`,`)"""
+    STEP_NOW[0] = gv
     g = gv.goal
     if g[0] == "exists":
         # the membership of a point as the rows write it (exists v in B : forall i : v_(i) = w_(i)) when the
@@ -17374,6 +19111,18 @@ def goal_lines(word, gv, st, results, cits):
         if trans_composes(hs, gv):
             # by rule: the links compose by their texts and the composite states the goal
             return [f"exact {comp}"]
+        if RULES[0] and not chain_ends(hs, gv):
+            # the links are not the goal alone: with the other facts of the step
+            return v
+        if RULES[0]:
+            # by rule: the links composed, each read in Q
+            facts = dict(getattr(gv, "qfacts", []))
+            read = [nat_casts(h, facts.get(h), gv.scope) for h in hs]
+            read = [x[0] if len(x) == 1 else h for h, x in zip(hs, read)]
+            comp = read[0]
+            for h in read[1:]:
+                comp = f"(Trans.trans {comp} {h})"
+            return [f"exact_mod_cast {comp}"]
         return ["first", f"  | exact {comp}", "  | " + v[0]] + ["    " + ln for ln in v[1:]]
     if sw and sw[0] == "unfold" and sw[1]:
         # unfold[W]: the relations of the goal read by their fields (R_iff), then W on that goal; the fields
@@ -17396,7 +19145,7 @@ def goal_lines(word, gv, st, results, cits):
             simp = (f"refine ({r.lean}_iff {' '.join('_' for _ in r.args)}).mpr ?_; try dsimp only; "
                     f"try simp only [NNRat.coe_mk]" + (f"; try simp only [{', '.join(rest)}]" if rest else ""))
         if g2[0] == "rel" and g2[1] == ("=",) and unparen(g2[2][0]) == unparen(g2[2][1]) and \
-                unmark(sw[1]).strip() in ("V", "eq"):
+                sw[1].strip() in ("V", "eq"):
             return haves + [simp]  # the two sides read the same once unfolded: simp closes the goal
         # (simp closes a goal whose two sides read the same once unfolded: the word then runs on no goal)
         return haves + [simp, "all_goals"] + [
@@ -17412,7 +19161,11 @@ def goal_lines(word, gv, st, results, cits):
             pre = seam_lines(g2)
             if g2[0] == "rel" and g2[1] == ("=",) and unparen(g2[2][0]) == unparen(g2[2][1]):
                 return pre  # the two sides read the same at the seam, which closes the goal
-            return pre + goal_lines(word, View(gv, g2), st, results, cits)
+            rest = goal_lines(word, View(gv, g2), st, results, cits)
+            if RULES[0] and rest[-1].strip() in ONE_TERM:
+                # the simp of the seam has read an equation of one term with itself, under its binders, as True
+                rest = rest[:-1] + ["exact True.intro"]
+            return pre + rest
     if g[0] == "seam":
         lines = ["refine \u27e8?_, ?_\u27e9"]
         for part in g[1:]:
@@ -17450,9 +19203,12 @@ def goal_lines(word, gv, st, results, cits):
             rest = goal_lines(word, gv, st, results, cits)
         finally:
             st._whole_ref = False
+        if whole and RULES[0]:
+            # by rule: whole where the reference concludes a goal of this form, else at the binders and premises
+            return whole if g[0] in CONCLUSION[0] else rest
         if whole:
-            # each alternative one block in parentheses, so that the table of closers reads it as one alternative
-            # (an alternative of `first` ends with its line unless a bracket is open) and cuts the chain to it
+            # each alternative one block in parentheses, so that it is read as one alternative (an alternative of
+            # `first` ends with its line unless a bracket is open)
             def block(ls):
                 if len(ls) == 1:
                     return ["  | (" + ls[0] + ")"]
@@ -17502,7 +19258,7 @@ def goal_lines(word, gv, st, results, cits):
         fields = [beta_tuple(r.instance(f, g[2], gv.scope)) for f in r.fields]
         rows = [k for k in range(len(fields)) if k not in r.bounds]
         parts = split_top(word, ",") if word.strip() else []
-        if len(parts) == 1 and len(rows) > 1 and unmark(parts[0]).strip() in ("V", "logic"):
+        if len(parts) == 1 and len(rows) > 1 and parts[0].strip() in ("V", "logic"):
             # logic also applies a rule of the context at the point (solve_by_elim: a relation that a hypothesis
             # gives at every point of the box, read at one of them)
             sbe = "solve_by_elim | " if parts[0].strip() == "logic" else ""
@@ -17539,8 +19295,7 @@ def goal_lines(word, gv, st, results, cits):
             named = fact_named(g, gv) or rule_named(g, gv)
             direct = [named] if named else None
 
-            # each alternative one block in parentheses, so that the table of closers reads it as one
-            # alternative and cuts the chain to the one that closed it (the other is then not written)
+            # each alternative one block in parentheses, so that it is read as one alternative
             def block(ls):
                 if len(ls) == 1:
                     return ["  | (" + ls[0] + ")"]
@@ -17738,7 +19493,7 @@ def goal_lines(word, gv, st, results, cits):
             bullets(lines, goal_lines(w, View(gv, ("rel", ("<=",), (x, y))), st, results, cits))
         return lines
     links = split_top(word, ",") if g[0] == "rel" and len(g[1]) > 1 else [word]
-    if g[0] == "rel" and len(g[1]) > 1 and len(links) == 1 and unmark(links[0]).strip() == "V":
+    if g[0] == "rel" and len(g[1]) > 1 and len(links) == 1 and links[0].strip() == "V":
         links = ["V"] * len(g[1])  # one word V on a chain: V on each link
     if g[0] == "rel" and len(g[1]) > 1 and len(links) == len(g[1]):
         lines = ["refine \u27e8" + ", ".join("?_" for _ in links) + "\u27e9"]
@@ -18039,6 +19794,13 @@ def poly_of(x, sc, kinds):
                 if hasattr(kinds, "recips"):
                     kinds.recips.setdefault(a, pd)
                 return num * Poly.atom(a)
+            if RULES[0] and getattr(kinds, "gv", None) is not None and sign_named(x[3], False, kinds.gv) is not None:
+                # a quotient by a term at least 0 by the signs of its names (1 / x_(i), 0 at x_(i) = 0): the inverse
+                # is one atom at least 0, with no tie
+                a = f"(1 / {wrap(*tm(x[3], sc, 'Bal'), 71)})"
+                kinds[a] = "pair"
+                kinds.qpp.setdefault(a, f"1 / ({T.to_qpp(x[3])})")
+                return num * Poly.atom(a)
             raise Skip(f"{T.to_qpp(x)}: a quotient by a pair in a certificate over Mathlib")
     if k == "pow" and num_exp(x[2]) is not None:
         return poly_of(x[1], sc, kinds).pow(num_exp(x[2]))
@@ -18109,8 +19871,8 @@ def mass_poly(x, sc, kinds):
     if k == "pow" and num_exp(x[2]) is not None:
         return mass_poly(x[1], sc, kinds).pow(num_exp(x[2]))
     if k == "pow" and (x[1][0] == "var" or const_value(x[1]) is not None and const_value(x[1]).denominator == 1):
-        parts, num = exp_parts(x[2])
-        if parts:
+        parts, num = exp_monos(x[2], kinds) if RULES[0] else exp_parts(x[2])
+        if parts or RULES[0]:
             base = mass_poly(x[1], sc, kinds).pow(num)
             for e in parts:
                 a = term(("pow", x[1], e), sc, "Mass")
@@ -18141,6 +19903,34 @@ def exp_parts(e):
     return [e], 0
 
 
+def exp_monos(e, kinds):
+    """the parts of an exponent read as a polynomial in its names, as ring1 reads it: its products taken apart over
+    its sums, a factor 1 dropped, two orders of the factors of one product one part (the first spelling): `n * (k + 1)`
+    is ([n * k, n], 0); a product with a numeral c is c times its part"""
+    def monos(x):
+        x = strip_paren(x)
+        v = const_value(x)
+        if v is not None and v.denominator == 1 and v >= 0:
+            return [(int(v), ())]
+        if x[0] == "bin" and x[1] == "+":
+            return monos(x[2]) + monos(x[3])
+        if x[0] == "bin" and x[1] == "*":
+            return [(c * d, f + g) for c, f in monos(x[2]) for d, g in monos(x[3])]
+        return [(1, (x,))]
+
+    said = kinds.__dict__.setdefault("expo", {})
+    parts, num = [], 0
+    for c, fs in monos(e):
+        if not fs:
+            num += c
+            continue
+        x = fs[0]
+        for f in fs[1:]:
+            x = ("bin", "*", x, f)
+        parts += [said.setdefault(tuple(sorted(repr(f) for f in fs)), x)] * c
+    return parts, num
+
+
 def mass_inverse(x, sc, kinds):
     """the polynomial of 1 / x for a mass x: the inverse of a monomial (negative exponents), else an atom"""
     from .cert import Poly
@@ -18154,9 +19944,6 @@ def mass_inverse(x, sc, kinds):
     if hasattr(kinds, "recips"):
         kinds.recips.setdefault(a, d)  # its tie a * d = 1
     return Poly.atom(a)
-
-
-NORMAL = "try simp only [Mass.pow_add] at *"  # the variable powers of masses as mass_poly reads them
 
 
 def rel_facts(name, c, sc, kinds, pushed=False):
@@ -18322,13 +20109,17 @@ def deficit_ties(gv, kinds):
             if d is None or infer(d[0], gv.scope) not in ("Nat", "Count") or infer(d[1], gv.scope) not in ("Nat", "Count"):
                 continue
             named = fact_named(("rel", ("<=",), d[::-1]), gv)
+            low = None if named else fact_named(("rel", ("<=",), d), gv)
+            if RULES[0] and named is None and low is None:
+                # the bound by the facts of the step
+                t = side_tactic(("rel", ("<=",), d[::-1]), gv)
+                named = t and f"exact_mod_cast (show {prop(('rel', ('<=',), d[::-1]), gv.scope)} by {t})"
             an, bn = (wrap(*tm(y, gv.scope, "Nat"), 1024) for y in d)
             dn = wrap(*tm(x, gv.scope, "Nat"), 1024)
             if f"(({dn} : \u2115) : \u211a)" != atom:
                 continue
             if named is None or not named.startswith("exact_mod_cast "):
                 # the deficit absent, d = 0, from a fact a <= b by name (Nat.sub_eq_zero_of_le)
-                low = fact_named(("rel", ("<=",), d), gv)
                 if low is None or not low.startswith("exact_mod_cast "):
                     continue
                 hl = low[len("exact_mod_cast "):]
@@ -18414,7 +20205,20 @@ def cond_branch(x, gv):
             # a relation row is not unfolded (neg_tree), nor a quantified clause: the bracket by its negation as a
             # fact of the step
             h = named(("not", p))
-            return (f"(if_neg {h})", ("num", "0")) if h else None
+            if h:
+                return f"(if_neg {h})", ("num", "0")
+            if RULES[0] and p[0] == "forall" and p[2] is None and len(p[1]) == 1 and p[1][0][0] == "var":
+                # a clause at every index that fails at an index of the step
+                for w, v in gv.scope.names().items():
+                    if v[1] != COORD:
+                        continue
+                    try:
+                        r = cond_branch(("iverson", subst_var(p[3], p[1][0][1], ("var", w))), gv)
+                    except (Skip, ValueError, KeyError, TypeError, IndexError):
+                        continue
+                    if r and r[1] == ("num", "0") and r[0].startswith("(if_neg ") and r[0].endswith(")"):
+                        return f"(if_neg (fun hall => absurd (hall {v[0]}) {r[0][len('(if_neg '):-1]}))", ("num", "0")
+            return None
         if p[0] != "rel" or len(p[1]) != 1:
             return None
         if p[1] == ("=",):
@@ -18713,7 +20517,10 @@ def tie_rewrite(target, ties, kinds, conds):
 # a certificate of one line: linear_combination with its coefficients, after the rewriting of the goal by the ties
 # (tie_rewrite), or that over Q with exact_mod_cast for a relation of natural numbers
 EXACT_LINE = re.compile(r"(?:rw \[.*\] <;> )?linear_combination( .*)?|"
-                        r"exact_mod_cast \(by (?:rw \[.*\] <;> )?linear_combination .*\)")
+                        r"exact_mod_cast \(by (?:rw \[.*\] <;> )?linear_combination .*\)|"
+                        r"exact \(Nat\.cast_l[et] \(\u03b1 := \u211a\)\)\.mp \(by push_cast; .*linear_combination .*\)|"
+                        r"exact Nat\.cast_injective \(R := \u211a\) \(by push_cast; .*linear_combination .*\)|"
+                        r"exact absurd \(show .* by .*linear_combination .*\) \(Nat\.lt_irrefl 0\)")
 
 
 def find_by_defs(target, pool, positive, strict, exact, ties, tie_term=None, finder=None, rewrite=False):
@@ -21655,8 +23462,14 @@ def generate_all(doc, module="Qpp.Gen", source="", known=None, known_cits=None, 
                     forms = [[m, f"{m} (by assumption)", f"{m} _"] for m in names_]
                     alts = [f"exact \u27e8{w}{', '.join(c)}\u27e9" for w in ("_, ", "")
                             for c in itertools.product(*forms)]
-                    b.add("  intros", row.line)
-                    b.add("  first | " + " | ".join(alts), row.line)
+                    if RULES[0] and all(m in LEMMA_AT for m in names_):
+                        b.add(f"  intro {' '.join(st.intro_names())}", row.line)
+                        takes = {"point": st.binders[0][0], "premise": st.intro_names()[-1]}
+                        parts = [f"{m} {takes[LEMMA_AT[m]]}" for m in names_]
+                        b.add(f"  exact \u27e8_, {', '.join(parts)}\u27e9", row.line)
+                    else:
+                        b.add("  intros", row.line)
+                        b.add("  first | " + " | ".join(alts), row.line)
                     b.add("", row.line)
                 elif ml and st.name in CITE_READINGS:
                     # a cited fact stated on families whose Mathlib lemma is stated on polynomials: its reading
@@ -21900,6 +23713,10 @@ def range_bound(c):
     if not (pr[0] == "rel" and pr[1] == ("<=",) and pr[2][0] == ("var", c[1][0][1])):
         return None
     return m.group(1)
+
+
+# what a lemma of Mathlib that a cited fact names among others takes: the point of the statement or its premise
+LEMMA_AT = {"Nat.floor_le": "premise", "Nat.lt_floor_add_one": "point"}
 
 
 def cit_named(n, st):
@@ -22455,7 +24272,7 @@ def paper_uses(src, doc, module):
     PREFIX.Name beside its own module PREFIX.Self, and opens the namespaces of the closure. The papers of the closure
     are generated first, each from the closure of its own uses (their files are not written), with their proved rows
     kept as qpp/modlean.py keeps those of a module; no label and no name of the vocabulary is defined in two of them"""
-    from . import modlean
+    from . import closers, modlean
     import hashlib
     if "." not in module:
         raise S.SourceError(doc.path, 1, "a paper that uses others is generated with --module PREFIX.NAME, the Lean "
@@ -22527,6 +24344,7 @@ def paper_uses(src, doc, module):
         cname = "paper." + re.sub(r"[^A-Za-z0-9]+", ".", rel)
         kept = modlean.cached_proved(cname, key) if cache else None
         ki = {it.label: (it, u) for u in closure(name) for it in docs[u].items()} if uses[name] else None
+        RULES[0] = closers.by_rules(prefix + "." + paper_ns(name).split(".", 1)[1])
         g = generate_all(docs[name], prefix + "." + paper_ns(name).split(".", 1)[1], source=rel, known=known,
                          known_cits=kc, known_aliases=ka, known_vocab=kv, proved=kept, known_items=ki)
         if cache and kept is None:
@@ -22569,8 +24387,11 @@ def main(argv):
         KERNEL_TARGET[0] = "lenient"
         doc.lean_ns = MATHLIB_NS
     rel_src = src.resolve().relative_to(ROOT) if src.resolve().is_relative_to(ROOT) else src
+    from . import closers
     # a paper that uses other papers (`uses A, B` after `paper NAME`) reads their vocabulary and their proved rows
     read = paper_uses(src, doc, module) if doc.uses and not getattr(doc, "is_module", False) else {}
+    RULES[0] = closers.by_rules(module)
+    OPEN.clear()
     g = generate_all(doc, module, source=str(rel_src), allowed=allowed, refused="--refused" in argv, **read)
     from . import modlean
     written = modlean.write_parts(out, module, g.main)

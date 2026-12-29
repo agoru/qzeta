@@ -192,14 +192,10 @@ where
 /-- One hypothesis of `farkas`, with an optional coefficient: `h` or `c • h`. -/
 syntax farkasArg := (atomic(term:max " • "))? term
 
-/-- The most equations whose orientations `qeq [...]` tries. -/
-meta def orientMax : Nat := 6
-
 /-- Close `L = R` from equations `hⱼ : aⱼ = bⱼ` with coefficients `cⱼ` (default `1`): with `A = Σ cⱼ aⱼ` and
 `B = Σ cⱼ bⱼ`, the identity `L + B = R + A` is checked as by `qeq`, and `A = B` cancels (`Count.eq_of_comb`): `L - R`
-is `Σ cⱼ (aⱼ - bⱼ)`, with no subtraction. Each equation is read either way round (`bⱼ = aⱼ`): with at most
-`orientMax` equations every orientation is tried in the elaborator, and the kernel checks the one that closes the
-goal. A name in `aⱼ` or `bⱼ` stays an atom: an alias is used through its defining equation and never unfolded. -/
+is `Σ cⱼ (aⱼ - bⱼ)`, with no subtraction. Each equation is read as it is given: the other way round it is `hⱼ.symm`.
+A name in `aⱼ` or `bⱼ` stays an atom: an alias is used through its defining equation and never unfolded. -/
 meta def qeqComb (g : MVarId) (args : Array (Option Term × Term)) : TacticM Unit := g.withContext do
   let t := (← instantiateMVars (← g.getType)).consumeMData
   let some (T, L, R) := t.eq? | throwError "qeq: the goal is not an equation{indentExpr t}"
@@ -218,31 +214,18 @@ meta def qeqComb (g : MVarId) (args : Array (Option Term × Term)) : TacticM Uni
         let c ← instantiateMVars (← elabTerm c (some T))
         pure (← mkAppM ``HMul.hMul #[c, a], ← mkAppM ``HMul.hMul #[c, b], ← mkAppM ``mul_eq_mul #[c, p])
     hs := hs.push (a, b, p)
-  if hs.isEmpty then throwError "qeq: no equation given"
-  -- the combination with the equations flipped where `mask` has a bit set
-  let close (mask : Nat) : TacticM Unit := do
-    let mut acc : Option (Expr × Expr × Expr) := none
-    for h : j in [:hs.size] do
-      let (a, b, p) := hs[j]
-      let (a, b, p) ← if mask >>> j % 2 == 1 then pure (b, a, ← mkEqSymm p) else pure (a, b, p)
-      acc ← match acc with
-        | none => pure (some (a, b, p))
-        | some (A, B, q) => pure (some (← mkAppM ``HAdd.hAdd #[A, a], ← mkAppM ``HAdd.hAdd #[B, b],
-            ← mkAppM ``add_eq_add #[q, p]))
-    let some (A, B, hAB) := acc | throwError "qeq: no equation given"
-    let lhs ← mkAppM ``HAdd.hAdd #[L, B]
-    let rhs ← mkAppM ``HAdd.hAdd #[R, A]
-    let g' ← mkFreshExprSyntheticOpaqueMVar (← mkEq lhs rhs)
-    if mass then qeqMass none g'.mvarId! lhs rhs else qeq none g'.mvarId!
-    g.assign (← mkAppM (if mass then ``Mass.eq_of_comb else ``Count.eq_of_comb) #[hAB, g'])
-  if hs.size ≤ orientMax then
-    for mask in [0:2 ^ hs.size] do
-      let s ← saveState
-      try
-        close mask
-        return
-      catch _ => s.restore
-  close 0
+  let mut acc : Option (Expr × Expr × Expr) := none
+  for (a, b, p) in hs do
+    acc ← match acc with
+      | none => pure (some (a, b, p))
+      | some (A, B, q) => pure (some (← mkAppM ``HAdd.hAdd #[A, a], ← mkAppM ``HAdd.hAdd #[B, b],
+          ← mkAppM ``add_eq_add #[q, p]))
+  let some (A, B, hAB) := acc | throwError "qeq: no equation given"
+  let lhs ← mkAppM ``HAdd.hAdd #[L, B]
+  let rhs ← mkAppM ``HAdd.hAdd #[R, A]
+  let g' ← mkFreshExprSyntheticOpaqueMVar (← mkEq lhs rhs)
+  if mass then qeqMass none g'.mvarId! lhs rhs else qeq none g'.mvarId!
+  g.assign (← mkAppM (if mass then ``Mass.eq_of_comb else ``Count.eq_of_comb) #[hAB, g'])
 
 /-- `farkas [h₁, c₂ • h₂, ...]` closes `L < R` or `L ≤ R` (counts or masses) by the positive combination of the
 hypotheses and a slack with no negative monomial. -/

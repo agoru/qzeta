@@ -46,18 +46,18 @@ theorem lem_euclid_detached : lem_euclid_detached.statement := by
   have hw2 : e * (b * x + a * y) < e * (a * z) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) + (e : ℚ) * ((b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ)) = (e : ℚ) * ((a : ℚ) * (z : ℚ))) + (by exact_mod_cast hp_x : (1 : ℚ) ≤ (x : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (e : ℚ) * ((b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ)) < (e : ℚ) * ((a : ℚ) * (z : ℚ)))
   have hw3 : b * x + a * y < a * z := by
-    have hdv1 : (0 : ℕ) < e := by first | exact (Nat.cast_pos.2 hp_e) 
+    have hdv1 : (0 : ℕ) < e := by (exact (Nat.cast_pos.2 hp_e))
     refine lt_of_mul_lt_mul_left ?_ hdv1.le
-    first | (exact_mod_cast hw2) 
+    exact_mod_cast hw2
   have hw4 : (1 : ℕ) ≤ b * x + a * y := by
     exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast hp_b : (1 : ℚ) ≤ (b : ℚ)) (Nat.cast_pos.2 hp_x).le + (by exact_mod_cast hp_x : (1 : ℚ) ≤ (x : ℚ)) + mul_le_mul_of_nonneg_left (by exact_mod_cast hp_y : (1 : ℚ) ≤ (y : ℚ)) (Nat.cast_pos.2 hp_a).le + (by exact_mod_cast hp_a : (1 : ℚ) ≤ (a : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (1 : ℚ) ≤ (b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ))
   have hw5 : (1 : ℕ) ≤ a * z := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ) < (a : ℚ) * (z : ℚ)) + (by exact_mod_cast hw4 : (1 : ℚ) ≤ (b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ)) : (1 : ℚ) ≤ (a : ℚ) * (z : ℚ))
   have hw6 : ∃ k : ℕ, (1 ≤ k) ∧ b * x + a * y + k = a * z := by
-    first | exact fact_gap_core.holds (b * x + a * y) (a * z) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw3 ) 
+    exact fact_gap_core.holds (b * x + a * y) (a * z) (by (exact_mod_cast hw4)) (by (exact_mod_cast hw5)) (by (exact_mod_cast hw3))
   obtain ⟨k, hp_k, hx⟩ := hw6
   have hw7 : b * x + a * y + k = a * z := by
-    first | (exact hx) 
+    exact hx
   refine ⟨k, ?_, ?_⟩
   · exact_mod_cast hp_k
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) + (e : ℚ) * ((b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ)) = (e : ℚ) * ((a : ℚ) * (z : ℚ))) + (-((e : ℚ))) * (by exact_mod_cast hw7 : (b : ℚ) * (x : ℚ) + (a : ℚ) * (y : ℚ) + (k : ℚ) = (a : ℚ) * (z : ℚ)) : (x : ℚ) = (e : ℚ) * (k : ℚ))
@@ -74,18 +74,18 @@ theorem lem_euclid_attached : lem_euclid_attached.statement := by
   have hw2 : c * (b * z) < c * (a * x + b * y) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) + (c : ℚ) * ((b : ℚ) * (z : ℚ)) = (c : ℚ) * ((a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ))) + (by exact_mod_cast hp_x : (1 : ℚ) ≤ (x : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (c : ℚ) * ((b : ℚ) * (z : ℚ)) < (c : ℚ) * ((a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ)))
   have hw3 : b * z < a * x + b * y := by
-    have hdv1 : (0 : ℕ) < c := by first | exact (Nat.cast_pos.2 hp_c) 
+    have hdv1 : (0 : ℕ) < c := by (exact (Nat.cast_pos.2 hp_c))
     refine lt_of_mul_lt_mul_left ?_ hdv1.le
-    first | (exact_mod_cast hw2) 
+    exact_mod_cast hw2
   have hw4 : (1 : ℕ) ≤ b * z := by
     exact_mod_cast (by linear_combination mul_le_mul_of_nonneg_left (by exact_mod_cast hp_b : (1 : ℚ) ≤ (b : ℚ)) (Nat.cast_pos.2 hp_z).le + (by exact_mod_cast hp_z : (1 : ℚ) ≤ (z : ℚ)) : (1 : ℚ) ≤ (b : ℚ) * (z : ℚ))
   have hw5 : (1 : ℕ) ≤ a * x + b * y := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (b : ℚ) * (z : ℚ) < (a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ)) + (by exact_mod_cast hw4 : (1 : ℚ) ≤ (b : ℚ) * (z : ℚ)) : (1 : ℚ) ≤ (a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ))
   have hw6 : ∃ k : ℕ, (1 ≤ k) ∧ b * z + k = a * x + b * y := by
-    first | exact fact_gap_core.holds (b * z) (a * x + b * y) (by first | exact_mod_cast hw4 ) (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw3 ) 
+    exact fact_gap_core.holds (b * z) (a * x + b * y) (by (exact_mod_cast hw4)) (by (exact_mod_cast hw5)) (by (exact_mod_cast hw3))
   obtain ⟨k, hp_k, hx⟩ := hw6
   have hw7 : b * z + k = a * x + b * y := by
-    first | (exact hx) 
+    exact hx
   refine ⟨k, ?_, ?_⟩
   · exact_mod_cast hp_k
   exact_mod_cast (by linear_combination (by exact_mod_cast hw1 : (x : ℚ) + (c : ℚ) * ((b : ℚ) * (z : ℚ)) = (c : ℚ) * ((a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ))) + (-((c : ℚ))) * (by exact_mod_cast hw7 : (b : ℚ) * (z : ℚ) + (k : ℚ) = (a : ℚ) * (x : ℚ) + (b : ℚ) * (y : ℚ)) : (x : ℚ) = (c : ℚ) * (k : ℚ))
@@ -129,10 +129,10 @@ theorem lem_frame_whole : lem_frame_whole.statement := by
   have hw2 : ∃ w : ℕ, (1 ≤ w) ∧ N = e * w := by
     have side_1 : c * N + e * (1 : ℕ) = e * (m + (1 : ℕ)) := by
       exact_mod_cast (by linear_combination ((e : ℚ)) * h_3 + (-((N : ℚ))) * h_1 : (c : ℚ) * (N : ℚ) + (e : ℚ) * (1 : ℚ) = (e : ℚ) * ((m : ℚ) + (1 : ℚ)))
-    first | exact lem_euclid_detached c e u v N (1 : ℕ) (m + (1 : ℕ)) (by first | exact_mod_cast hp_c ) (by first | exact_mod_cast hp_e ) (by first | exact_mod_cast hp_u ) (by first | exact_mod_cast hp_v ) (by first | exact_mod_cast hp_N ) (by first | norm_num ) (by first | exact_mod_cast hw1 ) (by first | exact_mod_cast h_2 ) side_1 
+    exact lem_euclid_detached c e u v N (1 : ℕ) (m + (1 : ℕ)) (by (exact_mod_cast hp_c)) (by (exact_mod_cast hp_e)) (by (exact_mod_cast hp_u)) (by (exact_mod_cast hp_v)) (by (exact_mod_cast hp_N)) (by (exact (le_refl _))) (by (exact_mod_cast hw1)) (by (exact_mod_cast h_2)) side_1
   obtain ⟨w, hp_w, hx⟩ := hw2
   have hw3 : N = e * w := by
-    first | (exact hx) 
+    exact hx
   refine ⟨w, ?_, ?_⟩
   · exact_mod_cast hp_w
   exact_mod_cast (by linear_combination (by exact_mod_cast hw3 : (N : ℚ) = (e : ℚ) * (w : ℚ)) : (N : ℚ) = (w : ℚ) * (e : ℚ))

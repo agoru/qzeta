@@ -127,9 +127,9 @@ theorem thm_pencil_half : thm_pencil_half.statement := by
   have hw1 : e * g = e * ((2 : ℕ) * r) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast h_1 : (e : ℚ) * (g : ℚ) = (2 : ℚ) * (k : ℚ)) + (-(2 : ℚ)) * (by exact_mod_cast h_2 : (e : ℚ) * (r : ℚ) = (k : ℚ)) : (e : ℚ) * (g : ℚ) = (e : ℚ) * ((2 : ℚ) * (r : ℚ)))
   have hw2 : g = (2 : ℕ) * r := by
-    have hdv1 : (0 : ℕ) < e := by first | exact (Nat.cast_pos.2 hp_e) 
+    have hdv1 : (0 : ℕ) < e := by (exact (Nat.cast_pos.2 hp_e))
     refine mul_left_cancel₀ hdv1.ne' ?_
-    first | (exact_mod_cast hw1) 
+    exact_mod_cast hw1
   exact_mod_cast (by linear_combination (by exact_mod_cast hw2 : (g : ℚ) = (2 : ℚ) * (r : ℚ)) : (g : ℚ) = (2 : ℚ) * (r : ℚ))
 
 end QppMathlib

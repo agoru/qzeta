@@ -57,9 +57,9 @@ theorem Within.symm {c C : Mass} {f g : ι → Mass} (h : Within c C f g) : With
   obtain ⟨a, b⟩ := h i
   constructor
   · have := Mass.mul_le_mul_left (1 / C) b
-    rwa [show 1 / C * (C * g i) = g i by qeq] at this
+    rw [show 1 / C * (C * g i) = g i by qeq] at this; exact this
   · have := Mass.mul_le_mul_left (1 / c) a
-    rwa [show 1 / c * (c * g i) = g i by qeq] at this
+    rw [show 1 / c * (c * g i) = g i by qeq] at this; exact this
 
 theorem Asymp.refl (f : ι → Mass) : Asymp f f := ⟨1, 1, Within.refl f⟩
 

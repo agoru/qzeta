@@ -52,8 +52,8 @@ theorem map_tri : ((haar1 p).prod ((haar1 p).prod (haar1 p))).map tri = IgusaCor
   have : tri ⁻¹' Set.univ.pi s = s 1 ×ˢ (s 0 ×ˢ s 2) := by
     ext q
     simp only [tri, Set.mem_preimage, Set.mem_univ_pi, Fin.forall_fin_succ, Set.mem_prod]
-    simp
-    tauto
+    simp only [Fin.isValue, Matrix.cons_val_zero, Fin.succ_zero_eq_one, Matrix.cons_val_one, Fin.succ_one_eq_two, Matrix.cons_val, Matrix.cons_val_succ, Matrix.cons_val_fin_one, IsEmpty.forall_iff, and_true]
+    exact and_left_comm
   rw [this, Measure.prod_prod, Measure.prod_prod, Fin.prod_univ_three]
   ring
 
@@ -144,7 +144,7 @@ theorem map_pmul (r : ℕ) :
     (IgusaCorner.haar p r).map (fun x i => aff p 1 0 (x i)) =
       ((p : ENNReal) ^ r) • (IgusaCorner.haar p r).restrict {x : Fin r → ℤ_[p] | ∀ i, ‖x i‖ < 1} := by
   have hball : {x : Fin r → ℤ_[p] | ∀ i, ‖x i‖ < 1} = Set.univ.pi fun _ => cls p 1 0 := by
-    ext x; simp [norm_lt_one_iff_mem_cls]
+    ext x; simp only [norm_lt_one_iff_mem_cls, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, forall_const]
   change (Measure.pi fun _ => haar1 p).map _ = _ • (Measure.pi fun _ => haar1 p).restrict _
   rw [Measure.pi_map_pi (fun _ => (measurable_aff 1 0).aemeasurable), hball, Measure.restrict_pi_pi]
   simp_rw [map_aff, pow_one]
@@ -167,7 +167,7 @@ theorem zeta0_eq_of_homogeneous {r d : ℕ} (g : MvPolynomial (Fin r) ℤ_[p])
     (fun x => qc ω s (eval x g))
   rw [map_pmul, integral_smul_measure] at h
   have hP : ∀ x : Fin r → ℤ_[p], (fun i => aff p 1 0 (x i)) = smulPi r (p : ℤ_[p]) x := by
-    intro x; funext i; simp [aff, smulPi]
+    intro x; funext i; simp only [aff, pow_one, zero_add, smulPi]
   simp only [hP, hg, qc_mul, qc_pow_eq, qc_p, integral_const_mul] at h
   rw [zeta0_eq_integral_qc, zeta_eq_integral_qc]
   have hp0 := pow_ne_zero r (p_ne_zero_complex (p := p))
@@ -176,17 +176,17 @@ theorem zeta0_eq_of_homogeneous {r d : ℕ} (g : MvPolynomial (Fin r) ℤ_[p])
   rw [mul_assoc, eq_inv_mul_iff_mul_eq₀ hp0, h]
 
 theorem eval_member (m : ℕ) (x : Fin 3 → ℤ_[p]) : eval x (member p m) = x 1 ^ (m - 1) * x 2 - x 0 ^ m := by
-  simp [member]
+  simp only [member, Fin.isValue, map_sub, map_mul, map_pow, eval_X]
 
 theorem eval_pencil (m k : ℕ) (c : Fin k → ℤ_[p]) (x : Fin 3 → ℤ_[p]) :
     eval x (pencil p m k c) = ∏ i, (eval x (member p m) + c i * x 1 ^ m) := by
-  simp [pencil, map_prod]
+  simp only [pencil, Fin.isValue, map_prod, map_add, map_mul, eval_C, map_pow, eval_X]
 
 theorem eval_member_smul {m : ℕ} (hm : 1 ≤ m) (t : ℤ_[p]) (x : Fin 3 → ℤ_[p]) :
     eval (smulPi 3 t x) (member p m) = t ^ m * eval x (member p m) := by
   rw [eval_member, eval_member]
   simp only [smulPi]
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel hm).symm⟩
   simp only [Nat.add_sub_cancel]
   ring
 

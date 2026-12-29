@@ -2,6 +2,7 @@ module
 
 public import QppBridge.Box
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The bridge of two tuples joined
@@ -29,27 +30,27 @@ theorem join_ofFin {β : Type} [Inhabited β] {n n' : Count0} (x : Idx n → β)
       Fin.append (fun i => x (ofFin i)) (fun i => y (ofFin i)) (Fin.cast (Count0.toNat_add n n') j) := by
   by_cases hj : j.1 < n.toNat
   · have h : Count0.of (ofFin j).1 ≤ n := by
-      rw [Count0.toNat_le, Count0.toNat_of, toNat_ofFin]; omega
+      rw [Count0.toNat_le, Count0.toNat_of, toNat_ofFin]; (exact_mod_cast (show (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑n.toNat : ℚ) by linear_combination (by exact_mod_cast hj : (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑n.toNat : ℚ))))
     rw [Idx.join_left x y _ h]
     have e : Fin.cast (Count0.toNat_add n n') j = Fin.castAdd n'.toNat ⟨j.1, hj⟩ := Fin.ext rfl
     rw [e, Fin.append_left]
     rfl
   · have h : ¬ Count0.of (ofFin j).1 ≤ n := by
-      rw [Count0.toNat_le, Count0.toNat_of, toNat_ofFin]; omega
-    have hlt : j.1 - n.toNat < n'.toNat := by have := j.2; have := Count0.toNat_add n n'; omega
+      rw [Count0.toNat_le, Count0.toNat_of, toNat_ofFin]; (apply not_le.mpr; exact_mod_cast (show (↑n.toNat : ℚ) < (↑(↑j : ℕ) : ℚ) + (1 : ℚ) by linear_combination (by exact_mod_cast (not_lt.mp hj) : (↑n.toNat : ℚ) ≤ (↑(↑j : ℕ) : ℚ))))
+    have hlt : j.1 - n.toNat < n'.toNat := by have := j.2; have := Count0.toNat_add n n'; (exact_mod_cast (show (↑((↑j : ℕ) - n.toNat) : ℚ) < (↑n'.toNat : ℚ) by rcases le_total (n.toNat) ((↑j : ℕ)) with hk1 | hk1; (linear_combination (by exact_mod_cast this : (↑(n + n').toNat : ℚ) = (↑n.toNat : ℚ) + (↑n'.toNat : ℚ)) + (by exact_mod_cast (j).isLt : (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑(n + n').toNat : ℚ)) + (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (↑(↑j : ℕ) : ℚ) - (↑n.toNat : ℚ))); (linear_combination (by exact_mod_cast (not_lt.mp hj) : (↑n.toNat : ℚ) ≤ (↑(↑j : ℕ) : ℚ)) + (by exact_mod_cast this : (↑(n + n').toNat : ℚ) = (↑n.toNat : ℚ) + (↑n'.toNat : ℚ)) + (by exact_mod_cast (j).isLt : (↑(↑j : ℕ) : ℚ) + (1 : ℚ) ≤ (↑(n + n').toNat : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (0 : ℚ)))))
     have ex : ∃ k : Idx n', Count0.of (ofFin j).1 = n + Count0.of k.1 := by
       refine ⟨ofFin ⟨j.1 - n.toNat, hlt⟩, ?_⟩
       rw [Count0.toNat_eq, Count0.toNat_add, Count0.toNat_of, Count0.toNat_of, toNat_ofFin, toNat_ofFin]
-      dsimp only; omega
+      dsimp only; (exact_mod_cast (show (↑(↑j : ℕ) : ℚ) + (1 : ℚ) = (↑n.toNat : ℚ) + ((↑((↑j : ℕ) - n.toNat) : ℚ) + (1 : ℚ)) by refine le_antisymm ?_ ?_; (rcases le_total (n.toNat) ((↑j : ℕ)) with hk1 | hk1; (linear_combination -(by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (↑(↑j : ℕ) : ℚ) - (↑n.toNat : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑((↑j : ℕ) - n.toNat) : ℚ)) + (by exact_mod_cast hk1 : (↑(↑j : ℕ) : ℚ) ≤ (↑n.toNat : ℚ)))); (rcases le_total (n.toNat) ((↑j : ℕ)) with hk1 | hk1; (linear_combination (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (↑(↑j : ℕ) : ℚ) - (↑n.toNat : ℚ))); (linear_combination (by exact_mod_cast (not_lt.mp hj) : (↑n.toNat : ℚ) ≤ (↑(↑j : ℕ) : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (0 : ℚ))))))
     rw [Idx.join_right x y _ h ex]
     have hc := Classical.choose_spec ex
     have hk : Classical.choose ex = ofFin ⟨j.1 - n.toNat, hlt⟩ := by
       rw [← ofFin_toFin (Classical.choose ex), ofFin_eq]
       apply Fin.ext
       rw [Count0.toNat_eq, Count0.toNat_add, Count0.toNat_of, Count0.toNat_of, toNat_ofFin] at hc
-      simp only [toFin]; omega
+      simp only [toFin]; exact congrArg (· - 1) (Nat.eq_sub_of_add_eq' (show n.toNat + (Classical.choose ex).1.toNat = j.1 + 1 from hc.symm)) |>.trans (Nat.sub_right_comm _ _ _) |>.trans (by rw [Nat.add_sub_cancel])
     have e : Fin.cast (Count0.toNat_add n n') j = Fin.natAdd n.toNat ⟨j.1 - n.toNat, hlt⟩ := by
-      apply Fin.ext; simp only [Fin.val_cast, Fin.val_natAdd]; omega
+      apply Fin.ext; simp only [Fin.val_cast, Fin.val_natAdd]; (exact_mod_cast (show (↑(↑j : ℕ) : ℚ) = (↑n.toNat : ℚ) + (↑((↑j : ℕ) - n.toNat) : ℚ) by refine le_antisymm ?_ ?_; (rcases le_total (n.toNat) ((↑j : ℕ)) with hk1 | hk1; (linear_combination -(by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (↑(↑j : ℕ) : ℚ) - (↑n.toNat : ℚ))); (linear_combination (Nat.cast_nonneg _ : (0 : ℚ) ≤ (↑((↑j : ℕ) - n.toNat) : ℚ)) + (by exact_mod_cast hk1 : (↑(↑j : ℕ) : ℚ) ≤ (↑n.toNat : ℚ)))); (rcases le_total (n.toNat) ((↑j : ℕ)) with hk1 | hk1; (linear_combination (by simp only [Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (↑(↑j : ℕ) : ℚ) - (↑n.toNat : ℚ))); (linear_combination (by exact_mod_cast (not_lt.mp hj) : (↑n.toNat : ℚ) ≤ (↑(↑j : ℕ) : ℚ)) + (by simp only [Nat.sub_eq_zero_of_le hk1, Nat.cast_zero] : (↑((↑j : ℕ) - n.toNat) : ℚ) = (0 : ℚ))))))
     rw [hk, e, Fin.append_right]
 
 /-- The first half of a join is its first tuple. -/
@@ -57,7 +58,7 @@ theorem join_ofFin {β : Type} [Inhabited β] {n n' : Count0} (x : Idx n → β)
     Idx.fst (Idx.join x y) = x := by
   funext i
   have h : Count0.of i.1 ≤ n + n' := by
-    have := Count0.toNat_le.mp i.2; rw [Count0.toNat_le, Count0.toNat_add]; omega
+    have := Count0.toNat_le.mp i.2; rw [Count0.toNat_le, Count0.toNat_add]; exact Nat.le_add_right_of_le this
   unfold Idx.fst Idx.extend
   simp only [h, ↓reduceDIte]
   exact Idx.join_left x y ⟨i.1, h⟩ i.2
@@ -68,18 +69,18 @@ theorem join_ofFin {β : Type} [Inhabited β] {n n' : Count0} (x : Idx n → β)
   funext j
   have hj := Count0.toNat_le.mp j.2
   have h : Count0.of (n + j.1) ≤ n + n' := by
-    rw [Count0.toNat_le, Count0.toNat_add, Count0.toNat_of, Count.toNat_add0']; rw [Count0.toNat_of] at hj; omega
+    rw [Count0.toNat_le, Count0.toNat_add, Count0.toNat_of, Count.toNat_add0']; rw [Count0.toNat_of] at hj; exact Nat.add_le_add_left hj _
   unfold Idx.snd Idx.extend
   simp only [h, ↓reduceDIte]
   have hn : ¬ Count0.of (n + j.1) ≤ n := by
-    rw [Count0.toNat_le, Count0.toNat_of, Count.toNat_add0']; have := Count.toNat_pos j.1; omega
+    rw [Count0.toNat_le, Count0.toNat_of, Count.toNat_add0']; exact not_le.mpr (Nat.lt_add_of_pos_right (Count.toNat_pos j.1))
   have ex : ∃ k : Idx n', Count0.of (n + j.1) = n + Count0.of k.1 := ⟨j, by
     rw [Count0.toNat_eq, Count0.toNat_add, Count0.toNat_of, Count0.toNat_of, Count.toNat_add0']⟩
   refine (Idx.join_right x y ⟨n + j.1, h⟩ hn ex).trans (congrArg y ?_)
   have hc := Classical.choose_spec ex
   apply Subtype.ext; apply Count.toNat_inj
   rw [Count0.toNat_eq, Count0.toNat_add, Count0.toNat_of, Count0.toNat_of, Count.toNat_add0'] at hc
-  omega
+  exact (Nat.add_left_cancel hc).symm
 
 /-! ## The readings at a size `n + n'`
 
@@ -120,7 +121,7 @@ def unmapAdd {n n' : Count0} {X Y : Type} (ψ : Y → X) (v : Fin (n.toNat + n'.
 
 @[qpp_bridge_add high] theorem exists_add_iff {n n' : Count0} {P : Idx (n + n') → Prop} :
     (∃ i, P i) ↔ ∃ j : Fin (n.toNat + n'.toNat), P (ofFinAdd j) :=
-  ⟨fun ⟨i, h⟩ => ⟨toFinAdd i, by rwa [ofFinAdd_toFinAdd]⟩, fun ⟨j, h⟩ => ⟨_, h⟩⟩
+  ⟨fun ⟨i, h⟩ => ⟨toFinAdd i, by rw [ofFinAdd_toFinAdd]; exact h⟩, fun ⟨j, h⟩ => ⟨_, h⟩⟩
 
 @[qpp_bridge] theorem toNat_ofFinAdd {n n' : Count0} (j : Fin (n.toNat + n'.toNat)) :
     (ofFinAdd j).1.toNat = j.1 + 1 := by
@@ -133,12 +134,12 @@ def unmapAdd {n n' : Count0} {X Y : Type} (ψ : Y → X) (v : Fin (n.toNat + n'.
 @[qpp_bridge] theorem ofFinAdd_lt {n n' : Count0} {j j' : Fin (n.toNat + n'.toNat)} :
     ofFinAdd j < ofFinAdd j' ↔ j < j' := by
   show (ofFinAdd j).1 < (ofFinAdd j').1 ↔ _
-  rw [Count.toNat_lt, toNat_ofFinAdd, toNat_ofFinAdd, Fin.lt_def]; omega
+  rw [Count.toNat_lt, toNat_ofFinAdd, toNat_ofFinAdd, Fin.lt_def]; exact Nat.add_lt_add_iff_right
 
 @[qpp_bridge] theorem ofFinAdd_le {n n' : Count0} {j j' : Fin (n.toNat + n'.toNat)} :
     ofFinAdd j ≤ ofFinAdd j' ↔ j ≤ j' := by
   show (ofFinAdd j).1 ≤ (ofFinAdd j').1 ↔ _
-  rw [Count.toNat_le, toNat_ofFinAdd, toNat_ofFinAdd, Fin.le_iff_val_le_val]; omega
+  rw [Count.toNat_le, toNat_ofFinAdd, toNat_ofFinAdd, Fin.le_iff_val_le_val]; exact Nat.add_le_add_iff_right
 
 @[qpp_bridge] theorem mapAdd_apply {n n' : Count0} {X Y : Type} (φ : X → Y) (u : Idx (n + n') → X)
     (j : Fin (n.toNat + n'.toNat)) : mapAdd φ u j = φ (u (ofFinAdd j)) := rfl
@@ -160,7 +161,7 @@ theorem forall_readAdd {n n' : Count0} {X Y : Type} (φ : X → Y) (ψ : Y → X
 
 theorem exists_readAdd {n n' : Count0} {X Y : Type} (φ : X → Y) (ψ : Y → X) (h : ∀ x, ψ (φ x) = x)
     {P : (Idx (n + n') → X) → Prop} : (∃ x, P x) ↔ ∃ y : Fin (n.toNat + n'.toNat) → Y, P (unmapAdd ψ y) :=
-  ⟨fun ⟨x, hx⟩ => ⟨mapAdd φ x, by rwa [unmapAdd_mapAdd φ ψ h x]⟩, fun ⟨_, hy⟩ => ⟨_, hy⟩⟩
+  ⟨fun ⟨x, hx⟩ => ⟨mapAdd φ x, by rw [unmapAdd_mapAdd φ ψ h x]; exact hx⟩, fun ⟨_, hy⟩ => ⟨_, hy⟩⟩
 
 @[qpp_bridge_add high] theorem forall_count0_add {n n' : Count0} {P : (Idx (n + n') → Count0) → Prop} :
     (∀ x, P x) ↔ ∀ y : Fin (n.toNat + n'.toNat) → ℕ, P (unmapAdd Count0.ofNat y) :=
@@ -290,11 +291,12 @@ theorem fin_append_le_iff {n n' : ℕ} (u b : Fin n → ℕ) (w c : Fin n' → �
     Fin.append u w ≤ Fin.append b c ↔ u ≤ b ∧ w ≤ c := by
   constructor
   · intro h
-    exact ⟨fun i => by simpa using h (Fin.castAdd n' i), fun j => by simpa using h (Fin.natAdd n j)⟩
+    exact ⟨fun i => by have h' := h (Fin.castAdd n' i); rw [Fin.append_left, Fin.append_left] at h'; exact h',
+      fun j => by have h' := h (Fin.natAdd n j); rw [Fin.append_right, Fin.append_right] at h'; exact h'⟩
   · rintro ⟨hu, hw⟩ k
     refine Fin.addCases (fun i => ?_) (fun j => ?_) k
-    · simpa using hu i
-    · simpa using hw j
+    · rw [Fin.append_left, Fin.append_left]; exact hu i
+    · rw [Fin.append_right, Fin.append_right]; exact hw j
 
 /-- The box of a join is the product of its two boxes (`fact:boxsplit`): Mathlib `Finset.sum_product`, at the
 bijection `Fin.append` of the pairs of points of the two boxes onto the box of the join (`Finset.sum_nbij'`). -/
@@ -318,14 +320,14 @@ theorem fact_boxsplit_core :
     simp only [Finset.mem_Icc] at hz
     simp only [Finset.mem_product, Finset.mem_Icc]
     have e : z = Fin.append (fun i => z (Fin.castAdd n' i)) (fun j => z (Fin.natAdd n j)) := by
-      funext k; refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp
+      funext k; refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp only [Fin.append_left, Fin.append_right]
     rw [e] at hz
     have := (fin_append_le_iff _ b _ c).1 hz.2
     exact ⟨⟨(fun _ => Nat.zero_le _), this.1⟩, ⟨(fun _ => Nat.zero_le _), this.2⟩⟩
   · rintro ⟨u, w⟩ _
-    simp
+    simp only [Fin.append_left, Fin.append_right]
   · intro z _
-    funext k; refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp
+    funext k; refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp only [Fin.append_left, Fin.append_right]
   · intro x _; rfl
 
 end Qpp.Cite

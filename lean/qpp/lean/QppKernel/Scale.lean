@@ -69,7 +69,7 @@ theorem arch (d R : Mass) : ∃ N : Count, R < ofCount N * d := by
   have hq := Count.toNat_pos q
   have h1 : 1 ≤ r.toNat * q.toNat := Nat.mul_pos hr hq
   calc p.toNat * (1 * s.toNat) = p.toNat * s.toNat := by rw [Nat.one_mul]
-    _ < (p.toNat * s.toNat + 1) * 1 := by omega
+    _ < (p.toNat * s.toNat + 1) * 1 := by rw [Nat.mul_one]; exact Nat.lt_succ_self _
     _ ≤ (p.toNat * s.toNat + 1) * (r.toNat * q.toNat) := Nat.mul_le_mul_left _ h1
     _ = (p.toNat * s.toNat + 1) * r.toNat * q.toNat := by rw [Nat.mul_assoc]
 
@@ -101,7 +101,7 @@ theorem floor (t : Mass) : t < 1 ∨ ∃ n : Count, ofCount n ≤ t ∧ t < ofCo
   · left
     rw [one_def, mk_lt_mk_nat]
     have := Count.toNat_lt.mp h
-    simpa [show (1 : Count).toNat = 1 from rfl] using this
+    rw [show (1 : Count).toNat = 1 from rfl, Nat.mul_one, Nat.one_mul]; exact this
   · right
     refine ⟨n, ?_, ?_⟩
     · rw [show ofCount n = mk n 1 from rfl, mk_le_mk_nat]
@@ -173,12 +173,12 @@ theorem scale (x : Mass) : ∃ d, Dyadic d ∧ d < 2 * x ∧ x ≤ d := by
       have hp := Count.toNat_pos p
       simp only [Nat.pow_zero, Nat.one_mul]
       calc q.toNat < 2 ^ q.toNat := this
-        _ ≤ 2 * p.toNat * 2 ^ q.toNat := Nat.le_mul_of_pos_left _ (by omega)
+        _ ≤ 2 * p.toNat * 2 ^ q.toNat := Nat.le_mul_of_pos_left _ (Nat.mul_pos Nat.two_pos hp)
     | succ a =>
       have h := Nat.lt_of_not_le (hmin a (Nat.lt_succ_self a))
       rw [Nat.pow_succ]
       calc 2 ^ a * 2 * q.toNat = 2 * (2 ^ a * q.toNat) := by rw [Nat.mul_comm (2 ^ a) 2, Nat.mul_assoc]
-        _ < 2 * (p.toNat * 2 ^ q.toNat) := by omega
+        _ < 2 * (p.toNat * 2 ^ q.toNat) := (Nat.mul_lt_mul_left Nat.two_pos).mpr h
         _ = 2 * p.toNat * 2 ^ q.toNat := by rw [Nat.mul_assoc]
   · rw [mk_le_mk_nat, toNat_two_pow, toNat_two_pow]; exact ha
 
@@ -212,7 +212,7 @@ theorem scale_unique {x d e : Mass} (hd : Dyadic d) (he : Dyadic e) (h1 : d < 2 
   have h5 := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hde
   have h6 := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hed
   congr 1
-  omega
+  exact Nat.le_antisymm (Nat.le_of_lt_succ h5) (Nat.le_of_lt_succ h6)
 
 end Mass
 

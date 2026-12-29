@@ -35,7 +35,7 @@ theorem denZ_order (hp : 1 < p) {n k0 d δ : ℕ} (hN : 1 ≤ k0 * δ) (hNS : 1 
     (h3 : meromorphicOrderAt (factor p (k0 * δ) n) s0 = (a3 : WithTop ℤ))
     (h4 : meromorphicOrderAt (factor p (NS k0 d δ) (nuS n k0 d)) s0 = (a4 : WithTop ℤ)) :
     meromorphicOrderAt (fun s => denZ p n k0 d δ (expS p s)) s0 = ((a2 + a3 + a4 : ℕ) : WithTop ℤ) := by
-  have hp0 : (p : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast (by omega : p ≠ 0))
+  have hp0 : (p : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast (Nat.ne_zero_of_lt hp : p ≠ 0))
   have hf : (fun s => denZ p n k0 d δ (expS p s)) =
       (fun _ => (p : ℂ) ^ n) * (factor p 1 1 * factor p (k0 * δ) n * factor p (NS k0 d δ) (nuS n k0 d)) := by
     funext s; rw [denZ_expS]; simp only [Pi.mul_apply]; ring
@@ -82,7 +82,7 @@ theorem U1_eq_pairs (k0 d : ℕ) (h g : MvPolynomial (Fin n) ℤ) :
   · intro xv hxv
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hxv ⊢
     refine ⟨hxv.1, ?_⟩
-    simp
+    simp only [neg_add_rev, Units.val_mk0, add_add_neg_add_cancel, add_neg_cancel]
   · rintro ⟨x, v, w⟩ hy
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
     simp only [Prod.mk.injEq, true_and]
@@ -95,7 +95,7 @@ theorem card_zero_unit_pairs (h : MvPolynomial (Fin n) ℤ) :
     (Finset.univ.filter fun xv : (Fin n → ZMod p) × (ZMod p)ˣ => aeval xv.1 h = 0).card = S1 p n h * (p - 1) := by
   have e : (Finset.univ.filter fun xv : (Fin n → ZMod p) × (ZMod p)ˣ => aeval xv.1 h = 0) =
       (Finset.univ.filter fun x : Fin n → ZMod p => aeval x h = 0) ×ˢ Finset.univ := by
-    ext xv; simp
+    ext xv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product, and_true]
   rw [e, Finset.card_product, Finset.card_univ, ZMod.card_units, S1, Nat.card_eq_fintype_card,
     Fintype.card_subtype]
 
@@ -104,9 +104,9 @@ theorem count_identity (k0 d : ℕ) (hd : 1 ≤ d) (h g : MvPolynomial (Fin n) �
     (hg : constantCoeff g = 0) :
     (p - 1) * S1 p n h + C1 p n h g = U1 p n k0 d h g + 1 + Vcount p n (Nat.gcd k0 d) h g := by
   set γ := Nat.gcd k0 d
-  have hγ : γ ≠ 0 := (Nat.gcd_pos_of_pos_right _ (by omega)).ne'
-  have h0 : aeval (0 : Fin n → ZMod p) h = 0 := by simp [aeval_zero, hh]
-  have g0 : aeval (0 : Fin n → ZMod p) g = 0 := by simp [aeval_zero, hg]
+  have hγ : γ ≠ 0 := (Nat.gcd_pos_of_pos_right _ hd).ne'
+  have h0 : aeval (0 : Fin n → ZMod p) h = 0 := by simp only [aeval_zero, algebraMap_int_eq, hh, eq_intCast, Int.cast_zero]
+  have g0 : aeval (0 : Fin n → ZMod p) g = 0 := by simp only [aeval_zero, algebraMap_int_eq, hg, eq_intCast, Int.cast_zero]
   -- the pairs of a zero and a unit, split by `g(x) + v ^ γ = 0`
   set A := Finset.univ.filter fun xv : (Fin n → ZMod p) × (ZMod p)ˣ => aeval xv.1 h = 0
   have hA := Finset.card_filter_add_card_filter_not (s := A)
@@ -121,13 +121,13 @@ theorem count_identity (k0 d : ℕ) (hd : 1 ≤ d) (h g : MvPolynomial (Fin n) �
     rw [Finset.filter_filter, Finset.filter_filter] at this
     have e1 : (Finset.univ.filter fun x : Fin n → ZMod p => (aeval x h = 0 ∧ aeval x g = 0) ∧ x = 0) = {0} := by
       ext x; constructor
-      · intro hx; simp only [Finset.mem_filter] at hx; simp [hx.2.2]
-      · intro hx; rw [Finset.mem_singleton] at hx; subst hx; simp [h0, g0]
+      · intro hx; simp only [Finset.mem_filter] at hx; simp only [hx.2.2, Finset.mem_singleton]
+      · intro hx; rw [Finset.mem_singleton] at hx; subst hx; simp only [Finset.mem_filter, Finset.mem_univ, h0, g0, and_self]
     have e2 : (Finset.univ.filter fun x : Fin n → ZMod p => (aeval x h = 0 ∧ aeval x g = 0) ∧ ¬x = 0) =
         Finset.univ.filter fun x : Fin n → ZMod p => x ≠ 0 ∧ aeval x h = 0 ∧ aeval x g = 0 := by
-      ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; tauto
+      ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact and_comm
     rw [e1, e2, Finset.card_singleton] at this
-    omega
+    exact this.symm
   -- `V` split by `v = 0`
   have hV := Finset.card_filter_add_card_filter_not
     (s := Finset.univ.filter fun xv : (Fin n → ZMod p) × ZMod p =>
@@ -144,7 +144,7 @@ theorem count_identity (k0 d : ℕ) (hd : 1 ≤ d) (h g : MvPolynomial (Fin n) �
       exact ⟨hx, hhx, hv⟩
     · intro x hx
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-      exact ⟨⟨hx.1, hx.2.1, by rw [zero_pow hγ, zero_add]; exact hx.2.2⟩, by simp⟩
+      exact ⟨⟨hx.1, hx.2.1, by rw [zero_pow hγ, zero_add]; exact hx.2.2⟩, by simp only⟩
     · intro xv hxv
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hxv
       exact Prod.ext rfl hxv.2.symm
@@ -173,7 +173,7 @@ theorem count_identity (k0 d : ℕ) (hd : 1 ≤ d) (h g : MvPolynomial (Fin n) �
       aeval xv.1 h = 0 ∧ ¬aeval xv.1 g + (xv.2 : ZMod p) ^ γ ≠ 0).card + U1 p n k0 d h g =
       S1 p n h * (p - 1) := by rw [← hA]; ring
   rw [Nat.mul_comm (p - 1)]
-  omega
+  rw [← this]; ring
 
 end Count
 
@@ -205,24 +205,24 @@ theorem wall_of_values (hrat : Qpp.Igusa.thm_igusa_rational.statement) (hc : For
   set s0 : ℂ := -1 / (k0 : ℂ)
   set T0 := expS p s0
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hT0k : T0 ^ k0 = p := expS_wall_pow (by omega)
+  have hT0k : T0 ^ k0 = p := expS_wall_pow (Nat.ne_zero_of_lt hk2)
   have hT0p : T0 ≠ p := by
     intro hT
     rw [hT] at hT0k
     have : p ^ k0 = p ^ 1 := by rw [pow_one]; exact_mod_cast hT0k
     have := Nat.pow_right_injective hp.two_le this
-    omega
+    exact absurd this (Nat.ne_of_gt hk2)
   -- the orders of the factors
-  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (by omega) hδ1
+  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (Nat.zero_lt_of_lt hk2) hδ1
   have z2 : factor p 1 1 s0 ≠ 0 := (factor_ne_zero_iff hp.one_lt 1 1 s0).mpr (by rw [pow_one, pow_one]; exact hT0p)
   have z3 : factor p (k0 * δ) n s0 = 0 := by unfold factor; rw [hXE, sub_self]
   have z4 : factor p (NS k0 d δ) (nuS n k0 d) s0 = 0 := by unfold factor; rw [hXS, sub_self]
   have o2 : meromorphicOrderAt (factor p 1 1) s0 = ((0 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt le_rfl]; simp [z2]
+    rw [order_factor hp.one_lt le_rfl]; simp only [z2, ↓reduceIte, CharP.cast_eq_zero]
   have o3 : meromorphicOrderAt (factor p (k0 * δ) n) s0 = ((1 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt hN1, z3]; simp
+    rw [order_factor hp.one_lt hN1, z3]; simp only [↓reduceIte, Nat.cast_one]
   have o4 : meromorphicOrderAt (factor p (NS k0 d δ) (nuS n k0 d)) s0 = ((1 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt hNS, z4]; simp
+    rw [order_factor hp.one_lt hNS, z4]; simp only [↓reduceIte, Nat.cast_one]
   have hDo := denZ_order hp.one_lt hN1 hNS s0 0 1 1 o2 o3 o4
   have hN : AnalyticAt ℂ (fun s => cornerNumerator p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g)
       (expS p s)) s0 :=
@@ -237,27 +237,27 @@ theorem wall_of_values (hrat : Qpp.Igusa.thm_igusa_rational.statement) (hc : For
     rw [hXE, hXS, hP1]
     ring
   have hS1 : 1 ≤ S1 p n h := by
-    have := (Qpp.Igusa.classes_mod_iff _ _ _).mp (classes_mod_S1 (p := p) ⟨0, by have := hc.two_le_n; omega⟩ h
-      (constantCoeff_of_homogeneous hc.h_homogeneous hδ1) (r := h.support.card + 1) (by omega) (by omega)
-      (pad := Finsupp.single ⟨0, by have := hc.two_le_n; omega⟩ 1) (Finsupp.single_ne_zero.mpr one_ne_zero)
-      (by have := hc.two_le_n; omega))
+    have := (Qpp.Igusa.classes_mod_iff _ _ _).mp (classes_mod_S1 (p := p) ⟨0, Nat.zero_lt_of_lt hc.two_le_n⟩ h
+      (constantCoeff_of_homogeneous hc.h_homogeneous hδ1) (r := h.support.card + 1) (Nat.le_add_left 1 _) (Nat.le_succ _)
+      (pad := Finsupp.single ⟨0, Nat.zero_lt_of_lt hc.two_le_n⟩ 1) (Finsupp.single_ne_zero.mpr one_ne_zero)
+      (Nat.le_of_succ_le hc.two_le_n))
     exact this.2.2.1
   have hNum_ne : cornerNumerator p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g) T0 ≠ 0 ↔
       2 ≤ S1 p n h := by
     rw [hNum]
     have h1 : (p : ℂ) - 1 ≠ 0 := by
       rw [sub_ne_zero]; exact_mod_cast hp.one_lt.ne'
-    have h2 : (rho k0 d : ℂ) ≠ 0 := by exact_mod_cast (by omega : rho k0 d ≠ 0)
+    have h2 : (rho k0 d : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_zero_of_lt hρ : rho k0 d ≠ 0)
     have h3 : 1 - T0 / p ≠ 0 := by
       rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq hp0]; exact hT0p
     constructor
     · intro hne
       by_contra hlt
-      have : S1 p n h = 1 := by omega
+      have : S1 p n h = 1 := Nat.le_antisymm (Nat.le_of_not_lt hlt) hS1
       apply hne; rw [this]; push_cast; ring
     · intro h2le
       refine mul_ne_zero (mul_ne_zero (mul_ne_zero h1 ?_) h2) h3
-      rw [sub_ne_zero]; exact_mod_cast (by omega : S1 p n h ≠ 1)
+      rw [sub_ne_zero]; exact_mod_cast (Nat.ne_of_gt h2le : S1 p n h ≠ 1)
   rw [← two_le_S1_iff (constantCoeff_of_homogeneous hc.h_homogeneous hδ1), order_eq_zetaExt hrat hc hF hFZ]
   have hz : zetaExt p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g) = fun s =>
       cornerNumerator p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g) (expS p s) /
@@ -293,23 +293,25 @@ theorem minusOne_of_values (hrat : Qpp.Igusa.thm_igusa_rational.statement) (hc :
     have hd' : d = k0 * rho k0 d := by
       have := hdγ; rw [← hkγ] at this; exact this
     have := Nat.mul_le_mul_right (rho k0 d) hk2
-    omega
+    refine Nat.lt_of_add_lt_add_right (n := rho k0 d) ?_
+    rw [hn]
+    exact Nat.add_lt_add_left ((lt_mul_of_one_lt_left hρ Nat.one_lt_two).trans_le (this.trans_eq hd'.symm)) _
   have hpow : (p : ℂ) ^ (k0 * δ) ≠ (p : ℂ) ^ n := by
     intro hh
     have : p ^ (k0 * δ) = p ^ n := by exact_mod_cast hh
-    exact absurd (Nat.pow_right_injective hp.two_le this) (by omega)
-  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (by omega) hδ1
+    exact absurd (Nat.pow_right_injective hp.two_le this) hNn.ne
+  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (Nat.zero_lt_of_lt hk2) hδ1
   have hT : expS p (-1) = p := expS_neg_one
-  have z2 : factor p 1 1 (-1) = 0 := by unfold factor; rw [hT]; simp [hp0]
+  have z2 : factor p 1 1 (-1) = 0 := by unfold factor; rw [hT]; simp only [pow_one, ne_eq, hp0, not_false_eq_true, div_self, sub_self]
   have z3 : factor p (k0 * δ) n (-1) ≠ 0 := by
     rw [factor_ne_zero_iff hp.one_lt, hT]; exact hpow
   have z4 : factor p (NS k0 d δ) (nuS n k0 d) (-1) = 0 := by unfold factor; rw [hT, hXS, sub_self]
   have o2 : meromorphicOrderAt (factor p 1 1) (-1) = ((1 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt le_rfl, z2]; simp
+    rw [order_factor hp.one_lt le_rfl, z2]; simp only [↓reduceIte, Nat.cast_one]
   have o3 : meromorphicOrderAt (factor p (k0 * δ) n) (-1) = ((0 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt hN1]; simp [z3]
+    rw [order_factor hp.one_lt hN1]; simp only [z3, ↓reduceIte, CharP.cast_eq_zero]
   have o4 : meromorphicOrderAt (factor p (NS k0 d δ) (nuS n k0 d)) (-1) = ((1 : ℕ) : WithTop ℤ) := by
-    rw [order_factor hp.one_lt hNS, z4]; simp
+    rw [order_factor hp.one_lt hNS, z4]; simp only [↓reduceIte, Nat.cast_one]
   have hDo := denZ_order hp.one_lt hN1 hNS (-1) 1 0 1 o2 o3 o4
   have hNa : AnalyticAt ℂ (fun s => cornerNumerator p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g)
       (expS p s)) (-1) :=
@@ -319,7 +321,7 @@ theorem minusOne_of_values (hrat : Qpp.Igusa.thm_igusa_rational.statement) (hc :
   have hdiv := order_div hNa hDa hDo
   -- the value of the numerator at `T = p`
   have hhom := constantCoeff_of_homogeneous hc.h_homogeneous hδ1
-  have hgom := constantCoeff_of_homogeneous hc.g_homogeneous (by omega : 1 ≤ k0 * δ + d)
+  have hgom := constantCoeff_of_homogeneous hc.g_homogeneous (Nat.le_add_left_of_le hd1)
   have hcount := count_identity (p := p) (n := n) k0 d hd1 h g hhom hgom
   have hcountC : ((p : ℂ) - 1) * (S1 p n h : ℂ) + (C1 p n h g : ℂ) =
       (U1 p n k0 d h g : ℂ) + 1 + (Vcount p n (Nat.gcd k0 d) h g : ℂ) := by
@@ -345,7 +347,7 @@ theorem minusOne_of_values (hrat : Qpp.Igusa.thm_igusa_rational.statement) (hc :
     have h2 : 1 - (p : ℂ) ^ (k0 * δ) / (p : ℂ) ^ n ≠ 0 := by
       rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq (pow_ne_zero _ hp0)]; exact hpow
     constructor
-    · intro hne hV; apply hne; rw [hV]; simp
+    · intro hne hV; apply hne; rw [hV]; simp only [CharP.cast_eq_zero, mul_zero]
     · intro hV; exact mul_ne_zero (mul_ne_zero h1 h2) (by exact_mod_cast hV)
   rw [← hNum_ne, order_eq_zetaExt hrat hc hF hFZ]
   have hz : zetaExt p n k0 d δ (S1 p n h) (C1 p n h g) (U1 p n k0 d h g) = fun s =>
@@ -364,7 +366,7 @@ section Values
 
 theorem map_gP1 {R S : Type*} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S] (φ : R →ₐ[ℚ] S)
     (p n k0 d δ : ℕ) (T : R) : φ (gP1 R p n k0 d δ T) = gP1 S p n k0 d δ (φ T) := by
-  simp [gP1, map_sum, AlgHom.commutes]
+  simp only [gP1, map_sum, map_mul, AlgHom.commutes, map_pow]
 
 theorem gP1_complex (p n k0 d δ : ℕ) (T : ℂ) : gP1 ℂ p n k0 d δ T = P1 p n k0 d δ T := by
   unfold gP1 P1
@@ -385,7 +387,7 @@ theorem root_value {p k E F : ℕ} (hp : 0 < p)
       Polynomial.C ((p : ℚ) ^ F) * (Polynomial.C ((p : ℚ)⁻¹) * Polynomial.X ^ k) ^ F := by
     refine poly_eq_of_Ioo fun T h0 _ => ?_
     simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_mul, Polynomial.eval_C]
-    refine H T _ h0 (by positivity) ?_
+    refine H T _ h0 (mul_pos (inv_pos.mpr (Nat.cast_pos.mpr hp)) (pow_pos h0 _)) ?_
     field_simp
   have := congrArg (Polynomial.aeval τ) hpoly
   simp only [map_pow, map_mul, Polynomial.aeval_X, Polynomial.aeval_C, eq_ratCast] at this
@@ -410,14 +412,14 @@ theorem wall_values (hW1 : Qpp.Walls.lem_walls_ecut.statement) (hW2 : Qpp.Walls.
   have hpq : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hpos : (0 : ℚ) < p := by exact_mod_cast hp.pos
   set τ := expS p (-1 / (k0 : ℂ))
-  have hτ : τ ^ k0 = p := expS_wall_pow (by omega)
+  have hτ : τ ^ k0 = p := expS_wall_pow (Nat.ne_zero_of_lt hk2)
   refine ⟨?_, ?_, ?_⟩
-  · rw [root_value hp.pos (fun T q hT hq hqp => hW1 k0 δ T p q (by omega) hn1 hT hpos hq hqp) hτ,
+  · rw [root_value hp.pos (fun T q hT hq hqp => hW1 k0 δ T p q (Nat.le_of_succ_le hk2) hn1 hT hpos hq hqp) hτ,
       div_self (pow_ne_zero _ hp0)]
   · have hNSe : NS k0 d δ = kappa k0 d * (k0 * δ + Nat.gcd k0 d * rho k0 d) := by
       unfold NS; rw [← hdγ]
     rw [hNSe, root_value hp.pos (fun T q hT hq hqp =>
-      hW2 (Nat.gcd k0 d) (kappa k0 d) (rho k0 d) δ k0 T p q hγ hκ hρ hn1 (by omega) hT hpos hq hkγ hqp) hτ]
+      hW2 (Nat.gcd k0 d) (kappa k0 d) (rho k0 d) δ k0 T p q hγ hκ hρ hn1 (Nat.le_of_succ_le hk2) hT hpos hq hkγ hqp) hτ]
     exact div_self (pow_ne_zero _ hp0)
   · -- the polynomial identity of (sum) at the letter `Q = X ^ k0 / p`
     set Q : Polynomial ℚ := Polynomial.C ((p : ℚ)⁻¹) * Polynomial.X ^ k0
@@ -425,14 +427,15 @@ theorem wall_values (hW1 : Qpp.Walls.lem_walls_ecut.statement) (hW2 : Qpp.Walls.
         (1 - Q) * ∑ b ∈ Finset.Icc 1 (rho k0 d), ∑ i ∈ Finset.Icc 1 (δ * (kappa k0 d * b / rho k0 d + 1) + b), Q ^ i =
         Polynomial.C ((rho k0 d : ℚ)) * Q := by
       refine poly_eq_of_Ioo fun T h0 h1 => ?_
-      have hq : 0 < (p : ℚ)⁻¹ * T ^ k0 := by positivity
+      have hq : 0 < (p : ℚ)⁻¹ * T ^ k0 := mul_pos (inv_pos.mpr hpos) (pow_pos h0 _)
       have hq1 : (p : ℚ)⁻¹ * T ^ k0 < 1 := by
-        have : T ^ k0 < 1 := pow_lt_one₀ h0.le h1 (by omega)
+        have hT1 : T ^ k0 < 1 := pow_lt_one₀ h0.le h1 (Nat.ne_zero_of_lt hk2)
         have : (1 : ℚ) ≤ p := by exact_mod_cast hp.one_lt.le
-        calc (p : ℚ)⁻¹ * T ^ k0 ≤ 1 * T ^ k0 := by gcongr; exact inv_le_one_of_one_le₀ this
-          _ < 1 := by linarith
+        calc (p : ℚ)⁻¹ * T ^ k0 ≤ 1 * T ^ k0 :=
+              mul_le_mul_of_nonneg_right (inv_le_one_of_one_le₀ this) (pow_nonneg h0.le _)
+          _ < 1 := by rw [one_mul]; exact hT1
       have hs := hW3 δ k0 (rho k0 d) (seqA (kappa k0 d) (rho k0 d)) T p ((p : ℚ)⁻¹ * T ^ k0)
-        (1 - (p : ℚ)⁻¹ * T ^ k0) hn1 (by omega) hρ h0 hpos hq (by linarith) (by field_simp) (by ring)
+        (1 - (p : ℚ)⁻¹ * T ^ k0) hn1 (Nat.le_of_succ_le hk2) hρ h0 hpos hq (sub_pos.mpr hq1) (by field_simp) (by ring)
       rw [native_P1] at hs
       have hsum2 : ∑ b ∈ ((Finset.Icc 1 (rho k0 d)).subtype (fun n => 1 ≤ n) : Finset ℕ+),
           ∑ i ∈ Finset.Icc 1 (δ * (seqA (kappa k0 d) (rho k0 d) b : ℕ) + (b : ℕ)), ((p : ℚ)⁻¹ * T ^ k0) ^ i =
@@ -466,17 +469,17 @@ theorem minusOne_values (hM1 : Qpp.Walls.lem_walls_mcut.statement) (hM2 : Qpp.Wa
   have hd1 := hc.one_le_d
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hpos : (0 : ℚ) < p := by exact_mod_cast hp.pos
-  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (by omega) hδ1
+  have hN1 : 1 ≤ k0 * δ := Nat.mul_pos (Nat.zero_lt_of_lt hk2) hδ1
   have hn2 := hc.two_le_n
-  have m1 := hM1 (k0 * δ) d n (rho k0 d) p p 1 hN1 hd1 (by omega) hρ hpos hpos one_pos hn (one_mul _)
-  have m2 := hM2 (k0 * δ) d n (rho k0 d) 1 (rho k0 d + 1) p p 1 hN1 hd1 (by omega) hρ le_rfl (by omega) hpos hpos
+  have m1 := hM1 (k0 * δ) d n (rho k0 d) p p 1 hN1 hd1 (Nat.le_of_succ_le hn2) hρ hpos hpos one_pos hn (one_mul _)
+  have m2 := hM2 (k0 * δ) d n (rho k0 d) 1 (rho k0 d + 1) p p 1 hN1 hd1 (Nat.le_of_succ_le hn2) hρ le_rfl (Nat.le_add_left 1 _) hpos hpos
     one_pos hn (one_mul _) rfl le_rfl
   simp only [one_pow, mul_one] at m1 m2
   have m1' : (p : ℂ) ^ (k0 * δ + d) = (p : ℂ) ^ (n + rho k0 d) := by exact_mod_cast m1
   have m2' : (p : ℂ) * (p : ℂ) ^ (k0 * δ + d) = (p : ℂ) ^ (n + (rho k0 d + 1)) := by exact_mod_cast m2
   refine ⟨?_, ?_⟩
-  · have e1 : NS k0 d δ = k0 * δ + d := by simp [NS, hκ]
-    have e2 : nuS n k0 d = n + rho k0 d := by simp [nuS, hκ]
+  · have e1 : NS k0 d δ = k0 * δ + d := by simp only [NS, hκ, one_mul, Nat.add_left_cancel_iff]
+    have e2 : nuS n k0 d = n + rho k0 d := by simp only [nuS, hκ, mul_one, Nat.add_left_cancel_iff]
     rw [e1, e2, m1', div_self (pow_ne_zero _ hp0)]
   · unfold P2
     rw [hκ, Finset.Icc_self, Finset.sum_singleton]

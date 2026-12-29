@@ -41,7 +41,7 @@ def lem_fpow_exp.statement : Prop :=
 /-- [qpp:lem:fpow] (exp) (generated) modules/frames/frames.qpp:57 -/
 theorem lem_fpow_exp : lem_fpow_exp.statement := by
   intro x y T hp_x hp_y hp_T h_1
-  (subst h_1)
+  ((subst h_1))
   ring1
 
 /-- The statement of lem:fpow(base), modules/frames/frames.qpp:51: Two equal exponents give two equal powers of one mass (exp), and two equal masses two equal powers (base). -/
@@ -51,7 +51,7 @@ def lem_fpow_base.statement : Prop :=
 /-- [qpp:lem:fpow] (base) (generated) modules/frames/frames.qpp:58 -/
 theorem lem_fpow_base : lem_fpow_base.statement := by
   intro r y z hp_r hp_y hp_z h_1
-  (subst h_1)
+  ((subst h_1))
   ring1
 
 /-- The statement of lem:monzeta(selfcopy), modules/frames/frames.qpp:71: The identities of a step of the Newton algorithm. An end carries the self copy: with \(x=1-1/p\), the free depth of its chamber sums to one class, \(x\sum_{i=1}^Kp^{-i}+p^{-K-1}=1/p\), the geometric sum of \cref{lem:qsum} at \(t=1/p\) (selfcopy). A piece of degree \(N\) and weight \(c\) has the weight \(cN\) at every multiple \(kN\) of its degree, with no condition of divisibility (layer): the truncated expansion of \(cNt^N/x\) with \(x=1-t^N\). The factor \(x=1-t^N\) of a ray of degree \(N\) is the factor \(u=1-t\) of the pair in the variable \(w\) times the q-integer \(S_N/t=[N]_t\) (frame), so a ray with \(r\) non-zero residual roots enters the product as \(x_N^r=\zeta(D_\gamma;\Psi(t))^r\), with \(\zeta(D_\gamma;t)=u\), that is, as \(r\) factors \(u\) read at \(\Psi(t)=t^N\) (ray). The same ray carries a candidate pole of the zeta function, at the variable \(T^N/p^\nu\) of the pair in the variable \(w\) at \(\Phi(s)\), and the factor of degree \(N\) of the zeta function of the monodromy, at the variable \(t^N\) of its chart. -/
@@ -62,7 +62,7 @@ def lem_monzeta_selfcopy.statement : Prop :=
 theorem lem_monzeta_selfcopy : lem_monzeta_selfcopy.statement := by
   intro K p x hp_K hp_p hp_x h_1
   have hw1 : (1 : ℚ) / (p : ℚ) + (1 : ℚ) / (p : ℚ) * (∑ i ∈ Finset.Icc (1 : ℕ) K, ((1 : ℚ) / (p : ℚ)) ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) K, ((1 : ℚ) / (p : ℚ)) ^ i) + ((1 : ℚ) / (p : ℚ)) ^ (K + (1 : ℕ)) := by
-    exact (lem_qsum_shift K ((1 : ℚ) / (p : ℚ)) (by first | exact_mod_cast hp_K ) (by first | exact (div_pos (by norm_num) (Nat.cast_pos.2 hp_p)) ))
+    exact (lem_qsum_shift K ((1 : ℚ) / (p : ℚ)) (by (exact_mod_cast hp_K)) (by (exact (div_pos (by norm_num) (Nat.cast_pos.2 hp_p)))))
   linear_combination ((∑ i ∈ Finset.Icc (1 : ℕ) K, ((1 : ℚ) / (p : ℚ)) ^ i)) * h_1 + (-(1 : ℚ)) * hw1
 
 /-- The statement of lem:monzeta(layer), modules/frames/frames.qpp:74: The identities of a step of the Newton algorithm. An end carries the self copy: with \(x=1-1/p\), the free depth of its chamber sums to one class, \(x\sum_{i=1}^Kp^{-i}+p^{-K-1}=1/p\), the geometric sum of \cref{lem:qsum} at \(t=1/p\) (selfcopy). A piece of degree \(N\) and weight \(c\) has the weight \(cN\) at every multiple \(kN\) of its degree, with no condition of divisibility (layer): the truncated expansion of \(cNt^N/x\) with \(x=1-t^N\). The factor \(x=1-t^N\) of a ray of degree \(N\) is the factor \(u=1-t\) of the pair in the variable \(w\) times the q-integer \(S_N/t=[N]_t\) (frame), so a ray with \(r\) non-zero residual roots enters the product as \(x_N^r=\zeta(D_\gamma;\Psi(t))^r\), with \(\zeta(D_\gamma;t)=u\), that is, as \(r\) factors \(u\) read at \(\Psi(t)=t^N\) (ray). The same ray carries a candidate pole of the zeta function, at the variable \(T^N/p^\nu\) of the pair in the variable \(w\) at \(\Phi(s)\), and the factor of degree \(N\) of the zeta function of the monodromy, at the variable \(t^N\) of its chart. -/
@@ -73,7 +73,7 @@ def lem_monzeta_layer.statement : Prop :=
 theorem lem_monzeta_layer : lem_monzeta_layer.statement := by
   intro K N c t x hp_K hp_N hp_c hp_t hp_x h_1
   have hw1 : t ^ N + t ^ N * (∑ i ∈ Finset.Icc (1 : ℕ) K, (t ^ N) ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) K, (t ^ N) ^ i) + (t ^ N) ^ (K + (1 : ℕ)) := by
-    exact (lem_qsum_shift K (t ^ N) (by first | exact_mod_cast hp_K ) (by first | exact (pow_pos hp_t _) ))
+    exact (lem_qsum_shift K (t ^ N) (by (exact_mod_cast hp_K)) (by (exact (pow_pos hp_t _))))
   have hw2 : (∑ i ∈ Finset.Icc (1 : ℕ) K, (c : ℚ) * (N : ℚ) * (t ^ N) ^ i) = (c : ℚ) * (N : ℚ) * (∑ i ∈ Finset.Icc (1 : ℕ) K, (t ^ N) ^ i) := by
     exact (Finset.mul_sum _ _ _).symm
   linear_combination (((N : ℚ)) * ((c : ℚ)) * ((∑ i ∈ Finset.Icc (1 : ℕ) K, (t ^ N) ^ i))) * h_1 + (-(((N : ℚ)) * ((c : ℚ)))) * hw1 + x * hw2
@@ -86,7 +86,7 @@ def lem_monzeta_frame.statement : Prop :=
 theorem lem_monzeta_frame : lem_monzeta_frame.statement := by
   intro N t u x hp_N hp_t hp_u hp_x h_1 h_2
   have hw1 : t + t * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i) + t ^ (N + (1 : ℕ)) := by
-    exact (lem_qsum_shift N t (by first | exact_mod_cast hp_N ) (by first | exact hp_t ))
+    exact (lem_qsum_shift N t (by (exact_mod_cast hp_N)) (by (exact hp_t)))
   linear_combination t * h_2 + (-((∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i))) * h_1 + hw1
 
 /-- The statement of lem:monzeta(ray), modules/frames/frames.qpp:81: The identities of a step of the Newton algorithm. An end carries the self copy: with \(x=1-1/p\), the free depth of its chamber sums to one class, \(x\sum_{i=1}^Kp^{-i}+p^{-K-1}=1/p\), the geometric sum of \cref{lem:qsum} at \(t=1/p\) (selfcopy). A piece of degree \(N\) and weight \(c\) has the weight \(cN\) at every multiple \(kN\) of its degree, with no condition of divisibility (layer): the truncated expansion of \(cNt^N/x\) with \(x=1-t^N\). The factor \(x=1-t^N\) of a ray of degree \(N\) is the factor \(u=1-t\) of the pair in the variable \(w\) times the q-integer \(S_N/t=[N]_t\) (frame), so a ray with \(r\) non-zero residual roots enters the product as \(x_N^r=\zeta(D_\gamma;\Psi(t))^r\), with \(\zeta(D_\gamma;t)=u\), that is, as \(r\) factors \(u\) read at \(\Psi(t)=t^N\) (ray). The same ray carries a candidate pole of the zeta function, at the variable \(T^N/p^\nu\) of the pair in the variable \(w\) at \(\Phi(s)\), and the factor of degree \(N\) of the zeta function of the monodromy, at the variable \(t^N\) of its chart. -/
@@ -97,14 +97,14 @@ def lem_monzeta_ray.statement : Prop :=
 theorem lem_monzeta_ray : lem_monzeta_ray.statement := by
   intro N r t u x Z E hp_N hp_r hp_t hp_u hp_x hp_Z hp_E h_1 h_2 h_3
   have hw1 : t * x = u * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i) := by
-    exact (lem_monzeta_frame N t u x (by first | exact_mod_cast hp_N ) (by first | exact hp_t ) (by first | exact hp_u ) (by first | exact hp_x ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ))
+    exact (lem_monzeta_frame N t u x (by (exact_mod_cast hp_N)) (by (exact hp_t)) (by (exact hp_u)) (by (exact hp_x)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)))
   have hw2 : (t * x) ^ r = (u * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i)) ^ r := by
     have side_1 : (0 : ℚ) < t * x := by
       linear_combination (mul_pos hp_t hp_x)
     have side_2 : (0 : ℚ) < u * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i) := by
       linear_combination (mul_pos ((Finset.sum_pos (fun i i_mem => (pow_pos hp_t _)) (Finset.nonempty_Icc.mpr (by exact_mod_cast hp_N))) : (0 : ℚ) < (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i)) hp_u)
-    exact (lem_fpow_base r (t * x) (u * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i)) (by first | exact_mod_cast hp_r ) side_1 side_2 (by first | exact_mod_cast hw1 ))
-  first | (linear_combination (norm := skip) t ^ r * h_3 + -(1 : ℚ) * Z * hw2; all_goals first | ring1 ) 
+    exact (lem_fpow_base r (t * x) (u * (∑ i ∈ Finset.Icc (1 : ℕ) N, t ^ i)) (by (exact_mod_cast hp_r)) side_1 side_2 (by (exact_mod_cast hw1)))
+  linear_combination (norm := skip) t ^ r * h_3 + -(1 : ℚ) * Z * hw2; all_goals (ring1)
 
 /-- The statement of lem:fgeo(one), modules/frames/frames.qpp:97: The geometric sum of \(X\) with \(x=1-X\): \(x\sum_{c=1}^aX^c+X^{a+1}=X\) (one), and \(x(1+\sum_{c=1}^aX^c)+X^{a+1}=1\), the q-number of \(X<1\) of \cref{lem:qnumber} (mass). -/
 def lem_fgeo_one.statement : Prop :=
@@ -114,7 +114,7 @@ def lem_fgeo_one.statement : Prop :=
 theorem lem_fgeo_one : lem_fgeo_one.statement := by
   intro a X x hp_a hp_X hp_x h_1
   have hw1 : X + X * (∑ c ∈ Finset.Icc (1 : ℕ) a, X ^ c) = (∑ c ∈ Finset.Icc (1 : ℕ) a, X ^ c) + X ^ (a + (1 : ℕ)) := by
-    exact (lem_qsum_shift a X (by first | exact_mod_cast hp_a ) (by first | exact hp_X ))
+    exact (lem_qsum_shift a X (by (exact_mod_cast hp_a)) (by (exact hp_X)))
   linear_combination ((∑ c ∈ Finset.Icc (1 : ℕ) a, X ^ c)) * h_1 + (-(1 : ℚ)) * hw1
 
 /-- The statement of lem:fgeo(mass), modules/frames/frames.qpp:100: The geometric sum of \(X\) with \(x=1-X\): \(x\sum_{c=1}^aX^c+X^{a+1}=X\) (one), and \(x(1+\sum_{c=1}^aX^c)+X^{a+1}=1\), the q-number of \(X<1\) of \cref{lem:qnumber} (mass). -/
@@ -125,7 +125,7 @@ def lem_fgeo_mass.statement : Prop :=
 theorem lem_fgeo_mass : lem_fgeo_mass.statement := by
   intro a X x hp_a hp_X hp_x h_1
   have hw1 : x * (∑ c ∈ Finset.Icc (1 : ℕ) a, X ^ c) + X ^ (a + (1 : ℕ)) = X := by
-    exact (lem_fgeo_one a X x (by first | exact_mod_cast hp_a ) (by first | exact hp_X ) (by first | exact hp_x ) (by first | exact_mod_cast h_1 ))
+    exact (lem_fgeo_one a X x (by (exact_mod_cast hp_a)) (by (exact hp_X)) (by (exact hp_x)) (by (exact_mod_cast h_1)))
   linear_combination h_1 + hw1
 
 /-- The statement of lem:fV(frame), modules/frames/frames.qpp:113: A face read on one ray, with the variable \(X=T^N/p^\nu\) of the ray and \(y=1-X\), indexed by its own count (frame), and in powers of \(T\) by the readout \(m+l=N(a+1)\) with \(1\le l\le N\), which names \(a\) (level): every term is positive. -/
@@ -136,7 +136,7 @@ def lem_fV_frame.statement : Prop :=
 theorem lem_fV_frame : lem_fV_frame.statement := by
   intro n p N nu a T y hp_n hp_p hp_N hp_nu hp_a hp_T hp_y h_1
   have hw1 : y * (∑ c ∈ Finset.Icc (1 : ℕ) a, (T ^ N / (p : ℚ) ^ nu) ^ c) + (T ^ N / (p : ℚ) ^ nu) ^ (a + (1 : ℕ)) = T ^ N / (p : ℚ) ^ nu := by
-    exact (lem_fgeo_one a (T ^ N / (p : ℚ) ^ nu) y (by first | exact_mod_cast hp_a ) (by first | exact (div_pos (pow_pos hp_T _) (pow_pos (Nat.cast_pos.2 hp_p) _)) ) (by first | exact hp_y ) (by first | exact_mod_cast h_1 ))
+    exact (lem_fgeo_one a (T ^ N / (p : ℚ) ^ nu) y (by (exact_mod_cast hp_a)) (by (exact (div_pos (pow_pos hp_T _) (pow_pos (Nat.cast_pos.2 hp_p) _)))) (by (exact hp_y)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ c2 ∈ Finset.Icc (1 : ℕ) a, (p : ℚ) / (p : ℚ) ^ n * (T ^ N / (p : ℚ) ^ nu) ^ c2) = (p : ℚ) / (p : ℚ) ^ n * (∑ c ∈ Finset.Icc (1 : ℕ) a, (T ^ N / (p : ℚ) ^ nu) ^ c) := by
     exact (Finset.mul_sum _ _ _).symm
   linear_combination (((p : ℚ)) / ((p : ℚ) ^ n)) * hw1 + y * hw2
@@ -149,11 +149,11 @@ def lem_fV_level.statement : Prop :=
 theorem lem_fV_level : lem_fV_level.statement := by
   intro n p N nu m a l T y hp_n hp_p hp_N hp_nu hp_m hp_a hp_l h_1 h_2 hp_T hp_y h_3
   have hw1 : y * (∑ c ∈ Finset.Icc (1 : ℕ) a, (T ^ N / (p : ℚ) ^ nu) ^ c) + (T ^ N / (p : ℚ) ^ nu) ^ (a + (1 : ℕ)) = T ^ N / (p : ℚ) ^ nu := by
-    exact (lem_fgeo_one a (T ^ N / (p : ℚ) ^ nu) y (by first | exact_mod_cast hp_a ) (by first | exact (div_pos (pow_pos hp_T _) (pow_pos (Nat.cast_pos.2 hp_p) _)) ) (by first | exact hp_y ) (by first | exact_mod_cast h_3 ))
+    exact (lem_fgeo_one a (T ^ N / (p : ℚ) ^ nu) y (by (exact_mod_cast hp_a)) (by (exact (div_pos (pow_pos hp_T _) (pow_pos (Nat.cast_pos.2 hp_p) _)))) (by (exact hp_y)) (by (exact_mod_cast h_3)))
   have hw2 : (∑ c2 ∈ Finset.Icc (1 : ℕ) a, (p : ℚ) / ((p : ℚ) ^ n * (p : ℚ) ^ (nu * c2)) * T ^ (N * c2)) = (∑ c2 ∈ Finset.Icc (1 : ℕ) a, (p : ℚ) / (p : ℚ) ^ n * (T ^ N / (p : ℚ) ^ nu) ^ c2) := by
     refine Finset.sum_congr rfl (fun c2 c2_mem => ?_)
     have c2_rng := Finset.mem_Icc.1 c2_mem
-    first | ring1 
+    ring1
   have hw3 : (∑ c2 ∈ Finset.Icc (1 : ℕ) a, (p : ℚ) / (p : ℚ) ^ n * (T ^ N / (p : ℚ) ^ nu) ^ c2) = (p : ℚ) / (p : ℚ) ^ n * (∑ c ∈ Finset.Icc (1 : ℕ) a, (T ^ N / (p : ℚ) ^ nu) ^ c) := by
     exact (Finset.mul_sum _ _ _).symm
   have hw4 : T ^ (m + l) = T ^ (N * (a + (1 : ℕ))) := by
@@ -161,9 +161,9 @@ theorem lem_fV_level : lem_fV_level.statement := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hp_m : (1 : ℚ) ≤ (m : ℚ)) + ((Nat.cast_pos.2 hp_l) : (0 : ℚ) < (l : ℚ)) : (1 : ℚ) ≤ (m : ℚ) + (l : ℚ))
     have hw6 : (1 : ℕ) ≤ N * (a + (1 : ℕ)) := by
       exact_mod_cast (by linear_combination (by exact_mod_cast hp_N : (1 : ℚ) ≤ (N : ℚ)) + (mul_pos ((Nat.cast_pos.2 hp_N) : (0 : ℚ) < (N : ℚ)) (Nat.cast_pos.2 hp_a)) : (1 : ℚ) ≤ (N : ℚ) * ((a : ℚ) + (1 : ℚ)))
-    first | exact lem_fpow_exp (m + l) (N * (a + (1 : ℕ))) T (by first | exact_mod_cast hw5 ) (by first | exact_mod_cast hw6 ) (by first | exact hp_T ) (by first | exact_mod_cast h_2 ) 
+    have h_ref := lem_fpow_exp (m + l) (N * (a + (1 : ℕ))) T (by (exact_mod_cast hw5)) (by (exact_mod_cast hw6)) (by (exact hp_T)) (by (exact_mod_cast h_2)); push_cast at h_ref ⊢; linear_combination h_ref
   have hw7 : T ^ m * ((p : ℚ) / ((p : ℚ) ^ n * (p : ℚ) ^ (nu * (a + (1 : ℕ)))) * T ^ l) = (p : ℚ) / (p : ℚ) ^ n * (T ^ N / (p : ℚ) ^ nu) ^ (a + (1 : ℕ)) := by
-    first | (linear_combination (norm := skip) ((p : ℚ) / ((p : ℚ) ^ n * (p : ℚ) ^ (nu * (a + (1 : ℕ))))) * hw4; all_goals first | ring1 ) 
+    linear_combination (norm := skip) ((p : ℚ) / ((p : ℚ) ^ n * (p : ℚ) ^ (nu * (a + (1 : ℕ))))) * hw4; all_goals (ring1)
   linear_combination (((p : ℚ)) / ((p : ℚ) ^ n)) * hw1 + y * hw2 + y * hw3 + hw7
 
 end QppMathlib

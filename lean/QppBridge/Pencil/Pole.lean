@@ -47,7 +47,7 @@ theorem order_div' {N D : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt ℂ N s0) (hD
   · have h0 : N s0 = 0 := hN.analyticOrderAt_ne_zero.mp (by rw [htop]; exact ENat.top_ne_zero)
     rw [htop]
     simp only [ENat.map_top, h0, ne_eq, not_true_eq_false, iff_false, forall_const]
-    refine ⟨fun h => ?_, le_top.trans_eq (by simp)⟩
+    refine ⟨fun h => ?_, le_top.trans_eq (by simp only [WithTop.LinearOrderedAddCommGroup.top_sub])⟩
     have hneg : (-(((m : ℕ) : ℤ) : WithTop ℤ)) = ((-(m : ℤ) : ℤ) : WithTop ℤ) := rfl
     exact WithTop.top_ne_coe (h.trans hneg)
   · obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hfin
@@ -61,11 +61,12 @@ theorem order_div' {N D : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt ℂ N s0) (hD
       constructor
       · intro h
         have : (k : ℤ) - m = -(m : ℤ) := by exact_mod_cast h
-        omega
-      · intro h; subst h; simp
+        exact Int.natCast_eq_zero.mp (by linear_combination this)
+      · intro h; subst h; simp only [CharP.cast_eq_zero, zero_sub, WithTop.LinearOrderedAddCommGroup.coe_neg, WithTop.coe_natCast]
     · intro h0
       have hk1 : k ≠ 0 := fun h => (hk0.mp h) h0
-      have : -(m : ℤ) + 1 ≤ (k : ℤ) - m := by omega
+      have : -(m : ℤ) + 1 ≤ (k : ℤ) - m := by
+        rw [neg_add_eq_sub]; exact sub_le_sub_right (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hk1)) _
       exact_mod_cast this
 
 theorem order_factor_one {a b : ℕ} (ha : 1 ≤ a) {s0 : ℂ} (h : factor p a b s0 = 0) :
@@ -79,7 +80,7 @@ theorem order_add_div_neg {N D H : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt ℂ 
     (hD : AnalyticAt ℂ D s0) (hD1 : meromorphicOrderAt D s0 = ((1 : ℕ) : WithTop ℤ)) (hH : AnalyticAt ℂ H s0) :
     meromorphicOrderAt (fun s => H s + N s / D s) s0 = -1 := by
   have h1 := (order_div' hN hD hD1).1.2 hN0
-  have e : (fun s => H s + N s / D s) = (fun s => N s / D s) + H := by funext s; simp [add_comm]
+  have e : (fun s => H s + N s / D s) = (fun s => N s / D s) + H := by funext s; simp only [Pi.add_apply, add_comm]
   rw [e, meromorphicOrderAt_add_eq_left_of_lt hH.meromorphicAt, h1]
   · rfl
   · rw [h1]
@@ -94,7 +95,7 @@ theorem order_add_div_nonneg {N D H : ℂ → ℂ} {s0 : ℂ} (hN : AnalyticAt �
   rw [e]
   refine le_trans ?_ (meromorphicOrderAt_add hH.meromorphicAt (hN.meromorphicAt.div hD.meromorphicAt))
   refine le_min hH.meromorphicOrderAt_nonneg (le_trans ?_ h1)
-  simp
+  simp only [Nat.cast_one, WithTop.coe_one, LinearOrderedAddCommGroupWithTop.isAddUnit_iff, ne_eq, WithTop.one_ne_top, not_false_eq_true, IsAddUnit.neg_add_cancel, Std.le_refl]
 
 /-- The bracket of `ext`: `Z_G(λ)(U) + M (A + B I - Z_{v ^ k})`. -/
 noncomputable def gpart (p n k : ℕ) (ω : MulChar (ZMod p) ℂ) (A B : ℂ → ℂ) (s : ℂ) : ℂ :=
@@ -102,12 +103,8 @@ noncomputable def gpart (p n k : ℕ) (ω : MulChar (ZMod p) ℂ) (A B : ℂ →
     (A s + B s * iForm p ω (expS p s) - vForm p (ω ^ k) (expS p s ^ k))
 
 theorem meromorphicAt_gpart (n k : ℕ) (ω : MulChar (ZMod p) ℂ) {A B : ℂ → ℂ} (hA : Differentiable ℂ A)
-    (hB : Differentiable ℂ B) (s : ℂ) : MeromorphicAt (gpart p n k ω A B) s := by
-  have hT : ∀ s, MeromorphicAt (expS p) s := fun s => (analyticAt_expS one_lt_p s).meromorphicAt
-  have hA' : MeromorphicAt A s := (hA.analyticAt s).meromorphicAt
-  have hB' : MeromorphicAt B s := (hB.analyticAt s).meromorphicAt
-  unfold gpart gForm iForm vForm gOne gChar bigM
-  split_ifs <;> fun_prop
+    (hB : Differentiable ℂ B) (s : ℂ) : MeromorphicAt (gpart p n k ω A B) s :=
+  meromorphicAt_bracket n k ω (hA.analyticAt s).meromorphicAt (hB.analyticAt s).meromorphicAt
 
 theorem order_ext (n k : ℕ) (ω : MulChar (ZMod p) ℂ) (A B : ℂ → ℂ) (s0 : ℂ) :
     meromorphicOrderAt (ext p n k ω A B) s0 = meromorphicOrderAt (gpart p n k ω A B) s0 := by
@@ -123,13 +120,13 @@ theorem analyticAt_bigM (n k : ℕ) {s0 : ℂ} (h : 1 - (p : ℂ) * (expS p s0 ^
     AnalyticAt ℂ (fun s => bigM p (n + 1) k (expS p s)) s0 := by
   have hT : ∀ s, AnalyticAt ℂ (expS p) s := analyticAt_expS one_lt_p
   unfold bigM
-  fun_prop (disch := assumption)
+  exact AnalyticAt.fun_div (AnalyticAt.fun_mul analyticAt_const (Finset.analyticAt_fun_sum (Finset.range (n + 1)) fun n_1 a => AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (hT s0) ((n + 1) * k))) n_1)) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (hT s0) ((n + 1) * k))) (n + 1)))) h
 
 section AtCandidate
 
 variable {n k : ℕ}
 
-theorem N_ne_zero (hk : 2 ≤ k) : (n + 1) * k ≠ 0 := Nat.mul_ne_zero (Nat.succ_ne_zero n) (by omega)
+theorem N_ne_zero (hk : 2 ≤ k) : (n + 1) * k ≠ 0 := Nat.mul_ne_zero (Nat.succ_ne_zero n) (Nat.ne_zero_of_lt hk)
 
 omit [Fact p.Prime] in
 theorem T0_pow (hk : 2 ≤ k) : expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ ((n + 1) * k) = (p : ℂ) ^ 3 :=
@@ -153,7 +150,7 @@ theorem one_sub_T0_ne (hn : 1 ≤ n) (hk : 2 ≤ k) : 1 - expS p (-3 / (((n + 1)
   have h2 := T0_pow (p := p) (n := n) hk
   rw [h1] at h2
   have := pow_inj h2
-  nlinarith
+  exact absurd this (Nat.ne_of_gt (Nat.mul_le_mul (Nat.succ_le_succ hn) hk))
 
 theorem one_sub_U0_eq_zero_iff (hk : 2 ≤ k) :
     1 - expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k / p = 0 ↔ n = 2 := by
@@ -163,14 +160,14 @@ theorem one_sub_U0_eq_zero_iff (hk : 2 ≤ k) :
     have h2 := U0_pow (p := p) (n := n) hk
     rw [h] at h2
     have := pow_inj h2
-    omega
+    exact Nat.succ.inj this
   · rintro rfl
     have e : (-3 / (((2 + 1) * k : ℕ) : ℂ)) = -1 / (k : ℂ) := by
-      have : (k : ℂ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
+      have : (k : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_zero_of_lt hk : k ≠ 0)
       push_cast; field_simp
     rw [e, expS, ← Complex.cpow_nat_mul]
     have : (k : ℂ) * -(-1 / (k : ℂ)) = 1 := by
-      have : (k : ℂ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
+      have : (k : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_zero_of_lt hk : k ≠ 0)
       field_simp
     rw [this, Complex.cpow_one]
 
@@ -178,7 +175,7 @@ theorem one_sub_U0m_ne (hk : 2 ≤ k) : 1 - (expS p (-3 / (((n + 1) * k : ℕ) :
   rw [U0_pow hk, sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq p_ne_zero_complex]
   intro h
   have := pow_inj (p := p) (a := 3) (b := 1) (by rw [h, pow_one])
-  omega
+  exact absurd this (by decide)
 
 theorem D0_eq_zero_iff (hk : 2 ≤ k) :
     1 - (p : ℂ) * ((expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k) ^ n / (p : ℂ) ^ 2) ^ (n + 1) = 0 ↔ n = 1 := by
@@ -189,7 +186,9 @@ theorem D0_eq_zero_iff (hk : 2 ≤ k) :
       pow_succ' _ (3 * n), mul_div_assoc]
   rw [e, sub_eq_zero, eq_comm, div_eq_one_iff_eq (pow_ne_zero _ hp)]
   constructor
-  · intro h; have := pow_inj h; omega
+  · intro h; have := pow_inj h;
+    exact Nat.add_left_cancel (n := 2 * n + 1)
+      ((by ring : 2 * n + 1 + n = 3 * n + 1).trans (this.trans (by ring)))
   · rintro rfl; norm_num
 
 theorem mulChar_neg_one_ne_zero (χ : MulChar (ZMod p) ℂ) : χ (-1) ≠ 0 := by
@@ -216,7 +215,7 @@ theorem num_two_ne {u : ℂ} (hu2 : u ^ 2 = (p : ℂ) ^ 3) (hu : 1 - u / p ≠ 0
     rw [sub_ne_zero, ne_comm]
     intro h
     have := pow_inj (p := p) (a := 2) (b := 0) (by rw [h, pow_zero])
-    omega
+    exact absurd this (by decide)
   rw [e1, e2]
   refine mul_ne_zero (pow_ne_zero _ hc) ?_
   intro h
@@ -228,7 +227,7 @@ theorem num_two_ne {u : ℂ} (hu2 : u ^ 2 = (p : ℂ) ^ 3) (hu : 1 - u / p ≠ 0
     have h6 : u = (p : ℂ) ^ 3 := by field_simp at h5; linear_combination h5
     rw [h6, ← pow_mul] at hu2
     have := pow_inj hu2
-    omega
+    exact absurd this (by decide)
 
 theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMod p) ℂ) (hω : ω ^ ((n + 1) * k) = 1)
     {A B : ℂ → ℂ} (hA : Differentiable ℂ A) (hB : Differentiable ℂ B) :
@@ -240,8 +239,8 @@ theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMo
   have hT0 := one_sub_T0_ne (p := p) hn hk
   have hI : AnalyticAt ℂ (fun s => iForm p ω (expS p s)) (-3 / (((n + 1) * k : ℕ) : ℂ)) := by
     unfold iForm; split_ifs
-    · fun_prop (disch := assumption)
-    · fun_prop
+    · exact AnalyticAt.fun_div analyticAt_const (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (hT (-3 / ↑((n + 1) * k))))) hT0
+    · exact analyticAt_const
   have hl : (ω ^ k) ^ (n + 1) = 1 := by rw [← pow_mul, mul_comm]; exact hω
   have hU0m := one_sub_U0m_ne (p := p) (n := n) hk
   have hp := p_ne_zero_complex (p := p)
@@ -250,10 +249,11 @@ theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMo
   · have e0 : gpart p n k ω A B = fun s => gOne p n (expS p s ^ k) + bigM p (n + 1) k (expS p s) *
         (A s + B s * iForm p ω (expS p s) - (1 - 1 / (p : ℂ)) / (1 - expS p s ^ k / p)) := by
       funext s; simp only [gpart, gForm, vForm, ite_eq_left hl, ite_eq_left hl1]
-    rcases (show n = 1 ∨ n = 2 ∨ 3 ≤ n by omega) with rfl | rfl | h3
+    rcases ((Nat.eq_or_lt_of_le hn).imp Eq.symm fun h => (Nat.eq_or_lt_of_le h).imp_left Eq.symm :
+        n = 1 ∨ n = 2 ∨ 3 ≤ n) with rfl | rfl | h3
     · simp only [iff_true]
       have hU : 1 - expS p (-3 / (((1 + 1) * k : ℕ) : ℂ)) ^ k / p ≠ 0 := fun h => by
-        have := (one_sub_U0_eq_zero_iff hk).1 h; omega
+        exact absurd ((one_sub_U0_eq_zero_iff hk).1 h) (by decide)
       have e : gpart p 1 k ω A B = fun s =>
           ((1 - 1 / (p : ℂ)) ^ 2 * (1 - 1 / (p : ℂ))⁻¹ / (1 - (expS p s ^ k) ^ (1 + 1) / p) +
             bigM p (1 + 1) k (expS p s) *
@@ -267,18 +267,18 @@ theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMo
         have hD : factor p ((1 + 1) * k) 3 s = 1 - p * ((expS p s ^ k) ^ 1 / (p : ℂ) ^ 2) ^ (1 + 1) := by
           unfold factor; rw [pow_one, div_pow, ← pow_mul, mul_comm k]; field_simp; ring
         rw [hD, gOne]; ring
-      rw [e, order_add_div_neg (by fun_prop (disch := assumption)) ?_ (analyticAt_factor one_lt_p _ _ _)
-        (order_factor_one (by omega) ?_) (by fun_prop (disch := assumption))]
+      rw [e, order_add_div_neg (by exact AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_add (AnalyticAt.fun_div (AnalyticAt.fun_neg (Finset.analyticAt_fun_sum (Finset.range (1 + 1)) fun n a => AnalyticAt.fun_pow (AnalyticAt.fun_mul (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k) 1)) (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k)) n)) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k) (1 + 1)))) hU0m) (AnalyticAt.fun_div (Finset.analyticAt_fun_sum (Finset.range (1 + 1)) fun n a => AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k) 1)) n) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k))) hU))) ?_ (analyticAt_factor one_lt_p _ _ _)
+        (order_factor_one (Nat.pos_of_ne_zero (N_ne_zero hk)) ?_) (by exact AnalyticAt.fun_add (AnalyticAt.fun_div analyticAt_const (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k) (1 + 1)))) hU0m) (AnalyticAt.fun_mul hM (AnalyticAt.fun_sub (AnalyticAt.fun_add hAa (AnalyticAt.fun_mul hBa hI)) (AnalyticAt.fun_div analyticAt_const (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k))) hU))))]
       · decide
       · simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one]
-        exact num_two_ne (by simpa using U0_pow (p := p) (n := 1) hk) (by simpa using hU)
+        exact num_two_ne (U0_pow (p := p) (n := 1) hk) hU
       · unfold factor; rw [T0_pow hk, div_self (pow_ne_zero _ hp), sub_self]
-    · simp only [show ¬ (2 = 1) by omega, iff_false, not_lt]
+    · simp only [show ¬ (2 = 1) by decide, iff_false, not_lt]
       have hU0p : expS p (-3 / (((2 + 1) * k : ℕ) : ℂ)) ^ k = p := by
         have h := (one_sub_U0_eq_zero_iff (p := p) (n := 2) hk).2 rfl
         rw [sub_eq_zero, eq_comm, div_eq_one_iff_eq hp] at h; exact h
       have hD0 : 1 - (p : ℂ) * ((expS p (-3 / (((2 + 1) * k : ℕ) : ℂ)) ^ k) ^ 2 / (p : ℂ) ^ 2) ^ (2 + 1) ≠ 0 :=
-        fun h => by have := (D0_eq_zero_iff hk).1 h; omega
+        fun h => absurd ((D0_eq_zero_iff hk).1 h) (by decide)
       have e : gpart p 2 k ω A B = fun s =>
           ((1 - 1 / (p : ℂ)) ^ 2 * (((1 - 1 / (p : ℂ))⁻¹ -
               (∑ b ∈ Finset.range (2 + 1), ((expS p s ^ k) ^ 2 / (p : ℂ) ^ 2 * expS p s ^ k) ^ b) /
@@ -290,23 +290,23 @@ theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMo
         rw [e0]; funext s
         rw [show factor p k 1 s = 1 - expS p s ^ k / p by unfold factor; rw [pow_one], gOne]; ring
       rw [e]
-      refine order_add_div_nonneg (by fun_prop (disch := assumption)) ?_ (analyticAt_factor one_lt_p _ _ _)
-        (order_factor_one (by omega) ?_) (by fun_prop (disch := assumption))
+      refine order_add_div_nonneg (by exact AnalyticAt.fun_sub (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_div (Finset.analyticAt_fun_sum (Finset.range (2 + 1)) fun n a => AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k) 2)) n) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k) 2)) (2 + 1)))) hD0)) (AnalyticAt.fun_mul hM analyticAt_const)) ?_ (analyticAt_factor one_lt_p _ _ _)
+        (order_factor_one (Nat.le_of_succ_le hk) ?_) (by exact AnalyticAt.fun_add (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_div (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_div (Finset.analyticAt_fun_sum (Finset.range (2 + 1)) fun n a => AnalyticAt.fun_pow (AnalyticAt.fun_mul (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k) 2)) (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k)) n) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k) 2)) (2 + 1)))) hD0)) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((2 + 1) * k))) k) (2 + 1)))) hU0m)) (AnalyticAt.fun_mul hM (AnalyticAt.fun_add hAa (AnalyticAt.fun_mul hBa hI))))
       · simp only [bigM, hU0p, T0_pow hk, div_self (pow_ne_zero 2 hp), div_self (pow_ne_zero 3 hp), one_pow,
           Finset.sum_const, Finset.card_range]
         ring
       · unfold factor; rw [pow_one, hU0p, div_self hp, sub_self]
-    · simp only [show ¬ (n = 1) by omega, iff_false, not_lt]
+    · simp only [show ¬ (n = 1) from Nat.ne_of_gt (Nat.lt_of_succ_lt h3), iff_false, not_lt]
       have hD0 : 1 - (p : ℂ) * ((expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k) ^ n / (p : ℂ) ^ 2) ^ (n + 1) ≠ 0 :=
-        fun h => by have := (D0_eq_zero_iff hk).1 h; omega
-      have hU : 1 - expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k / p ≠ 0 := fun h => by
-        have := (one_sub_U0_eq_zero_iff hk).1 h; omega
+        fun h => Nat.ne_of_gt (Nat.lt_of_succ_lt h3) ((D0_eq_zero_iff hk).1 h)
+      have hU : 1 - expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k / p ≠ 0 := fun h =>
+        Nat.ne_of_gt h3 ((one_sub_U0_eq_zero_iff hk).1 h)
       rw [e0]
-      exact AnalyticAt.meromorphicOrderAt_nonneg (by unfold gOne; fun_prop (disch := assumption))
+      exact AnalyticAt.meromorphicOrderAt_nonneg (by unfold gOne; exact AnalyticAt.fun_add (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_add (AnalyticAt.fun_div (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_div (Finset.analyticAt_fun_sum (Finset.range (n + 1)) fun n_1 a => AnalyticAt.fun_pow (AnalyticAt.fun_mul (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k)) n_1) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) (n + 1)))) hD0)) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) (n + 1)))) hU0m) (AnalyticAt.fun_div (AnalyticAt.fun_div (Finset.analyticAt_fun_sum (Finset.range (n + 1)) fun n_1 a => AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) n_1) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) (n + 1)))) hD0) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k))) hU))) (AnalyticAt.fun_mul hM (AnalyticAt.fun_sub (AnalyticAt.fun_add hAa (AnalyticAt.fun_mul hBa hI)) (AnalyticAt.fun_div analyticAt_const (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.div_const (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k))) hU))))
   · have e1 : gpart p n k ω A B = fun s => gChar p n (ω ^ k) (expS p s ^ k) + bigM p (n + 1) k (expS p s) *
         (A s + B s * iForm p ω (expS p s) - 0) := by
       funext s; simp only [gpart, gForm, vForm, ite_eq_left hl, ite_eq_right hl1]
-    rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | h2
+    rcases ((Nat.eq_or_lt_of_le hn).imp_left Eq.symm : n = 1 ∨ 2 ≤ n) with rfl | h2
     · simp only [iff_true]
       have e : gpart p 1 k ω A B = fun s =>
           bigM p (1 + 1) k (expS p s) * (A s + B s * iForm p ω (expS p s) - 0) +
@@ -317,17 +317,17 @@ theorem order_gpart {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMo
         have hD : factor p ((1 + 1) * k) 3 s = 1 - p * ((expS p s ^ k) ^ 1 / (p : ℂ) ^ 2) ^ (1 + 1) := by
           unfold factor; rw [pow_one, div_pow, ← pow_mul, mul_comm k]; field_simp; ring
         rw [hD, gChar]; ring
-      rw [e, order_add_div_neg (by fun_prop) ?_ (analyticAt_factor one_lt_p _ _ _)
-        (order_factor_one (by omega) ?_) (by fun_prop (disch := assumption))]
+      rw [e, order_add_div_neg (by exact AnalyticAt.fun_mul analyticAt_const (Finset.analyticAt_fun_sum (Finset.range 1) fun n a => AnalyticAt.fun_pow (AnalyticAt.fun_mul (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k) 1)) (AnalyticAt.fun_pow (hT (-3 / ↑((1 + 1) * k))) k)) n)) ?_ (analyticAt_factor one_lt_p _ _ _)
+        (order_factor_one (Nat.pos_of_ne_zero (N_ne_zero hk)) ?_) (by exact AnalyticAt.fun_mul hM (AnalyticAt.fun_sub (AnalyticAt.fun_add hAa (AnalyticAt.fun_mul hBa hI)) analyticAt_const))]
       · decide
       · simp only [Finset.sum_range_one, pow_zero, mul_one]
         exact mul_ne_zero (mul_ne_zero (mulChar_neg_one_ne_zero _) hc) (one_div_ne_zero hp)
       · unfold factor; rw [T0_pow hk, div_self (pow_ne_zero _ hp), sub_self]
-    · simp only [show ¬ (n = 1) by omega, iff_false, not_lt]
+    · simp only [show ¬ (n = 1) from Nat.ne_of_gt h2, iff_false, not_lt]
       have hD0 : 1 - (p : ℂ) * ((expS p (-3 / (((n + 1) * k : ℕ) : ℂ)) ^ k) ^ n / (p : ℂ) ^ 2) ^ (n + 1) ≠ 0 :=
-        fun h => by have := (D0_eq_zero_iff hk).1 h; omega
+        fun h => Nat.ne_of_gt h2 ((D0_eq_zero_iff hk).1 h)
       rw [e1]
-      exact AnalyticAt.meromorphicOrderAt_nonneg (by unfold gChar; fun_prop (disch := assumption))
+      exact AnalyticAt.meromorphicOrderAt_nonneg (by unfold gChar; exact AnalyticAt.fun_add (AnalyticAt.fun_div (AnalyticAt.fun_mul analyticAt_const (Finset.analyticAt_fun_sum (Finset.range n) fun n_1 a => AnalyticAt.fun_pow (AnalyticAt.fun_mul (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k)) n_1)) (AnalyticAt.fun_sub analyticAt_const (AnalyticAt.fun_mul analyticAt_const (AnalyticAt.fun_pow (AnalyticAt.div_const (AnalyticAt.fun_pow (AnalyticAt.fun_pow (hT (-3 / ↑((n + 1) * k))) k) n)) (n + 1)))) hD0) (AnalyticAt.fun_mul hM (AnalyticAt.fun_sub (AnalyticAt.fun_add hAa (AnalyticAt.fun_mul hBa hI)) analyticAt_const)))
 
 theorem order_extZ {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) (ω : MulChar (ZMod p) ℂ) {A B : ℂ → ℂ}
     (hA : Differentiable ℂ A) (hB : Differentiable ℂ B) :
@@ -350,9 +350,9 @@ theorem pencil_continuation {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k) (c : Fin k
     (hc : Function.Injective c) (ω : MulChar (ZMod p) ℂ) :
     ∃ F : ℂ → ℂ, MeromorphicOn F Set.univ ∧
       Set.EqOn F (zeta0 p 3 (pencil p m k c) ω) {s | 0 < s.re} := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
   obtain ⟨A, B, hA, hB, hAB⟩ := zeta_eta_entire c hc ω
-  exact ⟨extZ p n k ω A B, meromorphicOn_extZ n k ω hA hB, (eqOn_extZ n (by omega) c ω hAB).symm⟩
+  exact ⟨extZ p n k ω A B, meromorphicOn_extZ n k ω hA hB, (eqOn_extZ n (Nat.ne_zero_of_lt hk) c ω hAB).symm⟩
 
 /-- (iii), the pole: `-3 / (m k)` is a pole of every meromorphic extension of `Z_0(s, ω)` to `ℂ` exactly when
 `m = 2` and `ω ^ (2 k) = 1`. -/
@@ -360,15 +360,15 @@ theorem pencil_pole {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k) (c : Fin k → ℤ
     (ω : MulChar (ZMod p) ℂ) (F : ℂ → ℂ) (hF : MeromorphicOn F Set.univ)
     (hFZ : Set.EqOn F (zeta0 p 3 (pencil p m k c) ω) {s | 0 < s.re}) :
     meromorphicOrderAt F (-3 / ((m * k : ℕ) : ℂ)) < 0 ↔ m = 2 ∧ ω ^ (2 * k) = 1 := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
   obtain ⟨A, B, hA, hB, hAB⟩ := zeta_eta_entire c hc ω
   have hE := meromorphicOn_extZ (p := p) n k ω hA hB
   have hEq : Set.EqOn F (extZ p n k ω A B) {s | 0 < s.re} := fun s hs =>
-    (hFZ hs).trans (eqOn_extZ n (by omega) c ω hAB hs)
+    (hFZ hs).trans (eqOn_extZ n (Nat.ne_zero_of_lt hk) c ω hAB hs)
   rw [meromorphicOrderAt_eq_of_eqOn hF hE (isOpen_lt continuous_const Complex.continuous_re) (u := 1)
-    (by simp) hEq, order_extZ (by omega) hk ω hA hB]
+    (by simp only [Set.mem_ofPred_eq, Complex.one_re, zero_lt_one]) hEq, order_extZ (Nat.le_of_succ_le_succ hm) hk ω hA hB]
   constructor
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+  · rintro ⟨h1, h2⟩; exact ⟨congrArg Nat.succ h1, h2⟩
+  · rintro ⟨h1, h2⟩; exact ⟨Nat.succ.inj h1, h2⟩
 
 end IgusaPencil

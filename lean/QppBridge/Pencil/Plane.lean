@@ -61,7 +61,7 @@ theorem norm_wedge_le_one (m : ℕ) {α : ℂ} (hα : 0 ≤ α.re) (y : ℤ_[p])
   have h := norm_integral_le_of_norm_le_const (μ := haar1 p) (C := 1)
     (f := ({x : ℤ_[p] | ‖x‖ ^ m ≤ ‖y‖ ^ (m - 1)}).indicator (fun x : ℤ_[p] => ((‖x‖ : ℝ) : ℂ) ^ α))
     (Filter.Eventually.of_forall fun x => (norm_indicator_le_norm_self _ x).trans (norm_norm_cpow_le_one hα x))
-  simpa using h
+  rw [probReal_univ, mul_one] at h; exact h
 
 theorem integrable_plane (m : ℕ) {α β : ℂ} (hα : 0 ≤ α.re) (hβ : 0 ≤ β.re) :
     Integrable (fun y : ℤ_[p] => wedge p m α y * ((‖y‖ : ℝ) : ℂ) ^ β) (haar1 p) := by
@@ -100,14 +100,15 @@ theorem cond_iff {n b : ℕ} (hb : b ≤ n) (x : ℤ_[p]) :
     rw [zpow_neg_pow] at h
     have h3 : (p : ℝ) ^ (-((b * n : ℕ) : ℤ)) < (p : ℝ) ^ ((-(b : ℤ) + 1) * ((n + 1 : ℕ) : ℤ)) := by
       apply zpow_lt_zpow_right₀ hq
-      push_cast; nlinarith
-    linarith
+      rw [← sub_pos, show ((-(b : ℤ) + 1) * ((n + 1 : ℕ) : ℤ)) - -((b * n : ℕ) : ℤ) = ((n + 1 : ℕ) : ℤ) - b by push_cast; ring, sub_pos]
+      exact Int.ofNat_lt.mpr (Nat.lt_succ_of_le hb)
+    exact absurd (h3.trans_le h2) (not_lt.mpr h)
   · intro h
     have h1 : ‖x‖ ^ (n + 1) ≤ ((p : ℝ) ^ (-(b : ℤ))) ^ (n + 1) := pow_le_pow_left₀ (norm_nonneg _) h _
     refine h1.trans ?_
     rw [zpow_neg_pow, zpow_neg_pow]
     apply zpow_le_zpow_right₀ hq.le
-    push_cast; nlinarith
+    exact neg_le_neg (Int.ofNat_le.mpr (Nat.mul_le_mul_left b (Nat.le_succ n)))
 
 /-- `W(α, p ^ m z) = p ^ (-(m - 1)) (p ^ (-α)) ^ (m - 1) W(α, z)`. -/
 theorem wedge_pm (n : ℕ) (α : ℂ) (z : ℤ_[p]) :
@@ -121,7 +122,7 @@ theorem wedge_pm (n : ℕ) (α : ℂ) (z : ℤ_[p]) :
     have h1 : ‖z‖ ^ n ≤ 1 := pow_le_one₀ (norm_nonneg _) (PadicInt.norm_le_one z)
     have h2 : ‖x‖ ^ (n + 1) ≤ ((p : ℝ) ^ (-(n : ℤ))) ^ (n + 1) :=
       hx.trans (mul_le_of_le_one_right (pow_nonneg (zpow_pos p_pos_real _).le _) h1)
-    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (zpow_pos p_pos_real _).le (by omega)).1 h2
+    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (zpow_pos p_pos_real _).le (Nat.succ_ne_zero n)).1 h2
   have hS' : MeasurableSet S' := measurableSet_cond _ _
   have h1 : wedge p (n + 1) α ((p : ℤ_[p]) ^ (n + 1) * z) =
       ∫ x in cls p n 0, S'.indicator (fun x => ((‖x‖ : ℝ) : ℂ) ^ α) x ∂haar1 p := by
@@ -171,7 +172,7 @@ theorem setIntegral_shell_const (b : ℕ) (a : ℂ) :
   have hsub : cls p (b + 1) 0 ⊆ cls p b 0 := by
     intro y hy
     rw [mem_cls_zero_iff] at hy ⊢
-    exact hy.trans (zpow_le_zpow_right₀ one_lt_p_real.le (by push_cast; omega))
+    exact hy.trans (zpow_le_zpow_right₀ one_lt_p_real.le (neg_le_neg (Int.ofNat_le.mpr (Nat.le_succ b))))
   rw [shell, setIntegral_sdiff (measurableSet_cls _ _) (integrable_const a).integrableOn hsub,
     setIntegral_cls_const, setIntegral_cls_const]
   ring
@@ -187,11 +188,11 @@ theorem compl_cls_eq (m : ℕ) : (cls p m 0)ᶜ = ⋃ b : Fin m, shell p b := by
     have hv : y.valuation < m := by
       by_contra hv
       push Not at hv
-      exact absurd h (not_lt.2 (zpow_le_zpow_right₀ one_lt_p_real.le (by omega)))
+      exact absurd h (not_lt.2 (zpow_le_zpow_right₀ one_lt_p_real.le (neg_le_neg (Int.ofNat_le.mpr hv))))
     exact ⟨⟨y.valuation, hv⟩, rfl⟩
   · rintro ⟨b, hb⟩
     rw [hb]
-    exact zpow_lt_zpow_right₀ one_lt_p_real (by have := b.isLt; omega)
+    exact zpow_lt_zpow_right₀ one_lt_p_real (neg_lt_neg (Int.ofNat_lt.mpr b.isLt))
 
 theorem shell_disjoint {m : ℕ} : Pairwise (Function.onFun Disjoint fun b : Fin m => shell p (b : ℕ)) := by
   intro i j hij
@@ -199,7 +200,7 @@ theorem shell_disjoint {m : ℕ} : Pairwise (Function.onFun Disjoint fun b : Fin
   intro y hi hj
   rw [mem_shell_iff] at hi hj
   have h := zpow_right_injective₀ p_pos_real one_lt_p_real.ne' (hi.symm.trans hj)
-  exact hij (Fin.ext (by omega))
+  exact hij (Fin.ext (Int.ofNat_inj.mp (neg_inj.mp h)))
 
 /-- `Q(α, β) = p ^ (-m) p ^ (-(m - 1)) (p ^ (-α)) ^ (m - 1) (p ^ (-β)) ^ m Q(α, β)` plus the shells `b < m`. -/
 theorem plane_cut (n : ℕ) {α β : ℂ} (hα : 0 ≤ α.re) (hβ : 0 ≤ β.re) :
@@ -217,7 +218,7 @@ theorem plane_cut (n : ℕ) {α β : ℂ} (hα : 0 ≤ α.re) (hβ : 0 ≤ β.re
   · rw [compl_cls_eq, integral_iUnion_fintype (fun b => measurableSet_shell _) shell_disjoint
       (fun b => hint.integrableOn), ← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hb : (b : ℕ) ≤ n := by have := b.isLt; omega
+    have hb : (b : ℕ) ≤ n := Nat.le_of_lt_succ b.isLt
     rw [setIntegral_congr_fun (measurableSet_shell _) (g := fun _ => ((p : ℂ) ^ (b : ℕ))⁻¹ *
       ((p : ℂ) ^ (-α)) ^ (b : ℕ) * intNorm p α * ((p : ℂ) ^ (-β)) ^ (b : ℕ)), setIntegral_shell_const]
     intro y hy
@@ -234,7 +235,7 @@ theorem plane_eq (n : ℕ) {α β : ℂ} (hα : 0 ≤ α.re) (hβ : 0 ≤ β.re)
   have hnorm : ∀ {γ : ℂ}, 0 ≤ γ.re → ‖(p : ℂ) ^ (-γ)‖ ≤ 1 := by
     intro γ hγ
     rw [Complex.norm_natCast_cpow_of_pos (Fact.out : p.Prime).pos, Complex.neg_re]
-    exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (by linarith)
+    exact Real.rpow_le_one_of_one_le_of_nonpos one_lt_p_real.le (neg_nonpos.mpr hγ)
   have hden : 1 - ((p : ℂ) ^ (-α)) ^ n * ((p : ℂ) ^ (-β)) ^ (n + 1) / (p : ℂ) ^ (2 * n + 1) ≠ 0 := by
     apply one_sub_ne_zero_of_norm_lt
     rw [norm_div, norm_mul, norm_pow, norm_pow, norm_pow, Complex.norm_natCast]
@@ -245,7 +246,7 @@ theorem plane_eq (n : ℕ) {α β : ℂ} (hα : 0 ≤ α.re) (hβ : 0 ≤ β.re)
             mul_le_mul ha hb (pow_nonneg (norm_nonneg _) _) zero_le_one
         _ = 1 := one_mul 1
     rw [div_lt_one (pow_pos p_pos_real _)]
-    exact h1.trans_lt (one_lt_pow₀ one_lt_p_real (by omega))
+    exact h1.trans_lt (one_lt_pow₀ one_lt_p_real (Nat.succ_ne_zero _))
   rw [eq_div_iff hden]
   have h := plane_cut (p := p) n hα hβ
   have hsum : ∑ b ∈ Finset.range (n + 1), (((p : ℂ) ^ b)⁻¹ - ((p : ℂ) ^ (b + 1))⁻¹) *

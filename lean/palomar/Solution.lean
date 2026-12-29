@@ -114,12 +114,12 @@ variable {p : ℕ} [Fact p.Prime] {m k : ℕ}
 theorem pencilHomogeneous (hm : 2 ≤ m) (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ) (s : ℂ) :
     let T : ℂ := (p : ℂ) ^ (-s)
     zeta0 p 3 (pencil p m k c) ω s = ((p : ℂ) ^ 3)⁻¹ * T ^ (m * k) * zeta p 3 (pencil p m k c) ω s :=
-  zeta_pencil_homogeneous (by omega) c ω s
+  zeta_pencil_homogeneous (Nat.le_of_succ_le hm) c ω s
 
 /-- (i), the vanishing: `Z_f(ω) = 0` when `ω ^ (m k) ≠ 1`. -/
 theorem pencilVanish (hm : 2 ≤ m) (hk : 2 ≤ k) (c : Fin k → ℤ_[p]) (ω : MulChar (ZMod p) ℂ)
     (hω : ω ^ (m * k) ≠ 1) (s : ℂ) : zeta p 3 (pencil p m k c) ω s = 0 :=
-  zeta_pencil_vanish (by omega) c ω hω (Nat.mul_ne_zero (by omega) (by omega)) s
+  zeta_pencil_vanish (Nat.le_of_succ_le hm) c ω hω (Nat.mul_ne_zero (Nat.ne_zero_of_lt hm) (Nat.ne_zero_of_lt hk)) s
 
 /-- (i), the reduction to one member: for `ω ^ (m k) = 1`, `0 < re s` and `T = p ^ (-s)`,
 `Z_f(ω)(s) = Z_G(ω ^ k)(k s) + M (Z_η(ω)(s) - Z_{v ^ k}(ω)(s))`. -/
@@ -128,8 +128,8 @@ theorem pencilReduction (hm : 2 ≤ m) (hk : 2 ≤ k) (c : Fin k → ℤ_[p]) (�
     let T : ℂ := (p : ℂ) ^ (-s)
     zeta p 3 (pencil p m k c) ω s = zeta p 3 (member p m) (ω ^ k) (k * s) +
       bigM p m k T * (zeta p 1 (eta p k c) ω s - zeta p 1 (X 0 ^ k) ω s) := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-  exact zeta_pencil_reduction n (by omega) c ω hω hs.le
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
+  exact zeta_pencil_reduction n (Nat.ne_zero_of_lt hk) c ω hω hs.le
 
 /-- (i), the zeta function of `v ^ k`: with `U = T ^ k`, it is `(1 - 1/p) / (1 - U / p)` when `ω ^ k = 1`, and `0`
 otherwise. -/
@@ -139,8 +139,8 @@ theorem vpow (hk : 2 ≤ k) (ω : MulChar (ZMod p) ℂ) (s : ℂ) (hs : 0 < s.re
       (ω ^ k ≠ 1 → zeta p 1 (X 0 ^ k) ω s = 0) := by
   intro U
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · rw [zeta_vpow k (by omega) ω hs, ite_eq_left h]
-  · rw [zeta_vpow k (by omega) ω hs, ite_eq_right h]
+  · rw [zeta_vpow k (Nat.le_of_succ_le hk) ω hs, ite_eq_left h]
+  · rw [zeta_vpow k (Nat.le_of_succ_le hk) ω hs, ite_eq_right h]
 
 /-- (i), the zeta function of `η` at a nontrivial character, for the `c_i` distinct modulo `p`:
 `Z_η(ω) = p⁻¹ ∑ ω(η(v))`, the sum over the `v` of `𝔽_p` that are not roots of `η`. -/
@@ -159,7 +159,7 @@ theorem etaChar (c : Fin k → ℤ_[p]) (hc : Function.Injective fun i => PadicI
 /-- (ii), one member: `Z_G(λ) = 0` when `λ ^ m ≠ 1`. -/
 theorem memberVanish (hm : 2 ≤ m) (χ : MulChar (ZMod p) ℂ) (hχ : χ ^ m ≠ 1) (s : ℂ) :
     zeta p 3 (member p m) χ s = 0 := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
   exact zeta_member_vanish n χ hχ s
 
 /-- (ii), one member at a nontrivial character `λ` with `λ ^ m = 1`: in the variable `U = p ^ (-s)` and with
@@ -169,7 +169,7 @@ theorem memberChar (hm : 2 ≤ m) (χ : MulChar (ZMod p) ℂ) (hχ1 : χ ≠ 1) 
     let Y : ℂ := U ^ (m - 1) / (p : ℂ) ^ 2
     zeta p 3 (member p m) χ s = χ (-1) * (1 - 1 / (p : ℂ)) * (1 / (p : ℂ)) *
       (∑ b ∈ Finset.range (m - 1), (Y * U) ^ b) / (1 - p * Y ^ m) := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
   simp only [Nat.add_sub_cancel]
   exact zeta_member_char n χ hχ1 hχ hs
 
@@ -183,7 +183,7 @@ theorem memberOne (hm : 2 ≤ m) (s : ℂ) (hs : 0 < s.re) :
     let S2 : ℂ := (∑ b ∈ Finset.range m, Y ^ b) / (1 - p * Y ^ m)
     zeta p 3 (member p m) 1 s =
       (1 - 1 / (p : ℂ)) ^ 2 * (((1 - 1 / (p : ℂ))⁻¹ - S1) / (1 - U ^ m / p) + S2 / (1 - U / p)) := by
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, (Nat.sub_add_cancel (Nat.le_of_succ_le hm)).symm⟩
   simp only [Nat.add_sub_cancel]
   exact zeta_member_one n hs
 

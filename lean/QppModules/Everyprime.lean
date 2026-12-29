@@ -44,14 +44,14 @@ def lem_stair_block.statement : Prop :=
 theorem lem_stair_block : lem_stair_block.statement := by
   intro k c T x_T hp_k hp_c hp_T hp_x_T h_1
   have hw1 : x_T * (∑ c ∈ Finset.Icc (1 : ℕ) k, T ^ c) + T ^ (k + (1 : ℕ)) = T := by
-    exact (lem_fgeo_one k T x_T (by first | exact_mod_cast hp_k ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_1 ))
+    exact (lem_fgeo_one k T x_T (by (exact_mod_cast hp_k)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_1)))
   have hw2 : T ^ c * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (c + i)) := by
     have hw3 : T ^ c * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ c * T ^ i) := by
       exact (Finset.mul_sum _ _ _)
     have hw4 : (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ c * T ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (c + i)) := by
       refine Finset.sum_congr rfl (fun i i_mem => ?_)
       have i_rng := Finset.mem_Icc.1 i_mem
-      ring1
+      linear_combination
     exact (Trans.trans hw3 hw4)
   linear_combination (T ^ c) * hw1 + (-x_T) * hw2
 
@@ -64,7 +64,7 @@ theorem lem_stair_stair : lem_stair_stair.statement := by
   intro e k p pm u T x_T hp_e hp_k hp_p hp_pm hp_u hp_T hp_x_T h_1 h_2 h_3
   induction e, hp_e using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw1 : (1 : ℕ) ≤ k * (1 : ℕ) := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hp_k : (1 : ℚ) ≤ (k : ℚ)) : (1 : ℚ) ≤ (k : ℚ) * (1 : ℚ))
@@ -75,13 +75,13 @@ theorem lem_stair_stair : lem_stair_stair.statement := by
         rw [Finset.Icc_self, Finset.sum_singleton]
         all_goals rfl
       have hw4 : x_T * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * (1 : ℕ) + i)) + T ^ (k * (1 : ℕ) + k + (1 : ℕ)) = T ^ (k * (1 : ℕ) + (1 : ℕ)) := by
-        first | exact lem_stair_block k (k * (1 : ℕ)) T x_T (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast hw1 ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_3 ) 
-      first | (linear_combination (norm := skip) x_T * hw2 + pm * hw3 + u * hw4 + u ^ 2 * T ^ (k * ((1 : ℕ) + (1 : ℕ)) + (1 : ℕ)) * h_1 + u * T ^ (k * ((1 : ℕ) + (1 : ℕ)) + (1 : ℕ)) * h_2; all_goals first | ring1 ) 
+        have h_ref := lem_stair_block k (k * (1 : ℕ)) T x_T (by (exact_mod_cast hp_k)) (by (exact_mod_cast hw1)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_3)); push_cast at h_ref ⊢; linear_combination h_ref
+      linear_combination x_T * hw2 + pm * hw3 + u * hw4 + (T * (T ^ k) * (T ^ k) * u * u) * h_1 + (T * (T ^ k) * (T ^ k) * u) * h_2
   | succ e hp_e ih_e =>
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw5 : x_T * (∑ b ∈ Finset.Icc (1 : ℕ) e, u ^ b * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * b + i))) + u ^ (e + (1 : ℕ)) * T ^ (k * (e + (1 : ℕ)) + (1 : ℕ)) + pm * (∑ b ∈ Finset.Icc (1 : ℕ) e, u ^ (b + (1 : ℕ)) * T ^ (k * (b + (1 : ℕ)) + (1 : ℕ))) = u * T ^ (k + (1 : ℕ)) := by
-        first | (exact ih_e) 
+        exact ih_e
       have hw6 : (1 : ℕ) ≤ k * (e + (1 : ℕ)) := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hp_k : (1 : ℚ) ≤ (k : ℚ)) + (mul_pos ((Nat.cast_pos.2 hp_e) : (0 : ℚ) < (e : ℚ)) (Nat.cast_pos.2 hp_k)) : (1 : ℚ) ≤ (k : ℚ) * ((e : ℚ) + (1 : ℚ)))
       have hw7 : (∑ b ∈ Finset.Icc (1 : ℕ) (e + (1 : ℕ)), u ^ b * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * b + i))) = (∑ b ∈ Finset.Icc (1 : ℕ) e, u ^ b * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * b + i))) + u ^ (e + (1 : ℕ)) * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * (e + (1 : ℕ)) + i)) := by
@@ -91,8 +91,8 @@ theorem lem_stair_stair : lem_stair_stair.statement := by
         rw [Finset.sum_Icc_succ_top (Nat.le_add_left _ _)]
         all_goals rfl
       have hw9 : x_T * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * (e + (1 : ℕ)) + i)) + T ^ (k * (e + (1 : ℕ)) + k + (1 : ℕ)) = T ^ (k * (e + (1 : ℕ)) + (1 : ℕ)) := by
-        first | exact lem_stair_block k (k * (e + (1 : ℕ))) T x_T (by first | exact_mod_cast hp_k ) (by first | exact_mod_cast hw6 ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_3 ) 
-      first | (linear_combination (norm := skip) (1 : ℚ) * hw5 + x_T * hw7 + pm * hw8 + u ^ (e + (1 : ℕ)) * hw9 + u ^ (e + (1 : ℕ) + (1 : ℕ)) * T ^ (k * (e + (1 : ℕ) + (1 : ℕ)) + (1 : ℕ)) * h_1 + u ^ (e + (1 : ℕ)) * T ^ (k * (e + (1 : ℕ) + (1 : ℕ)) + (1 : ℕ)) * h_2; all_goals first | ring1 ) 
+        have h_ref := lem_stair_block k (k * (e + (1 : ℕ))) T x_T (by (exact_mod_cast hp_k)) (by (exact_mod_cast hw6)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_3)); push_cast at h_ref ⊢; linear_combination h_ref
+      linear_combination hw5 + x_T * hw7 + pm * hw8 + (u * (u ^ e)) * hw9 + (T * (T ^ (k * e)) * (T ^ k) * (T ^ k) * u * u * (u ^ e)) * h_1 + (T * (T ^ (k * e)) * (T ^ k) * (T ^ k) * u * (u ^ e)) * h_2
 
 /-- The statement of lem:stair(tel), modules/everyprime/everyprime.qpp:74: The staircase of the classes of \(h\). With \(x_T=1-T\), \(x_T\) times a block of \(k\) consecutive powers of \(T\) after \(T^c\), plus the next power, is \(T^{c+1}\) (block). Blocks of \(k\) powers whose weights fall by the factor \(u=1/p\) from one block to the next, each closed by \((p-1)+1=p\), telescope (stair), and a last block of \(l\) powers ends the staircase (tel). In the proof of \cref{thm:everyprime}, (tel) is the step at which the depth of the classes of \(h\) grows by one every \(k_0\) powers of \(T\). -/
 def lem_stair_tel.statement : Prop :=
@@ -102,11 +102,11 @@ def lem_stair_tel.statement : Prop :=
 theorem lem_stair_tel : lem_stair_tel.statement := by
   intro e k l p pm u T x_T hp_e hp_k hp_l hp_p hp_pm hp_u hp_T hp_x_T h_1 h_2 h_3
   have hw1 : x_T * (∑ b ∈ Finset.Icc (1 : ℕ) e, u ^ b * (∑ i ∈ Finset.Icc (1 : ℕ) k, T ^ (k * b + i))) + u ^ (e + (1 : ℕ)) * T ^ (k * (e + (1 : ℕ)) + (1 : ℕ)) + pm * (∑ b ∈ Finset.Icc (1 : ℕ) e, u ^ (b + (1 : ℕ)) * T ^ (k * (b + (1 : ℕ)) + (1 : ℕ))) = u * T ^ (k + (1 : ℕ)) := by
-    exact (lem_stair_stair e k p pm u T x_T (by first | exact_mod_cast hp_e ) (by first | exact_mod_cast hp_k ) (by first | exact hp_p ) (by first | exact hp_pm ) (by first | exact hp_u ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ) (by first | exact_mod_cast h_3 ))
+    exact (lem_stair_stair e k p pm u T x_T (by (exact_mod_cast hp_e)) (by (exact_mod_cast hp_k)) (by (exact hp_p)) (by (exact hp_pm)) (by (exact hp_u)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)) (by (exact_mod_cast h_3)))
   have hw2 : (1 : ℕ) ≤ k * (e + (1 : ℕ)) := by
     exact_mod_cast (by linear_combination (by exact_mod_cast hp_k : (1 : ℚ) ≤ (k : ℚ)) + (mul_pos ((Nat.cast_pos.2 hp_e) : (0 : ℚ) < (e : ℚ)) (Nat.cast_pos.2 hp_k)) : (1 : ℚ) ≤ (k : ℚ) * ((e : ℚ) + (1 : ℚ)))
   have hw3 : x_T * (∑ i ∈ Finset.Icc (1 : ℕ) l, T ^ (k * (e + (1 : ℕ)) + i)) + T ^ (k * (e + (1 : ℕ)) + l + (1 : ℕ)) = T ^ (k * (e + (1 : ℕ)) + (1 : ℕ)) := by
-    first | exact lem_stair_block l (k * (e + (1 : ℕ))) T x_T (by first | exact_mod_cast hp_l ) (by first | exact_mod_cast hw2 ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_3 ) 
+    have h_ref := lem_stair_block l (k * (e + (1 : ℕ))) T x_T (by (exact_mod_cast hp_l)) (by (exact_mod_cast hw2)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_3)); push_cast at h_ref ⊢; linear_combination h_ref
   linear_combination hw1 + (u * (u ^ e)) * hw3
 
 /-- The statement of thm:everyprime(good), modules/everyprime/everyprime.qpp:144: Let \(\alpha_j=(\alpha_j^+\,\|\,\alpha_j^-)\) and \(\theta(a,m)=(\theta^+(a,m)\,\|\,\theta^-(a,m))\) be the excess masses. Then:  (i) \emph{The identity at every prime.} For every prime \(p\) and every datum, as series in \(T\), \begin{multline*}DM+\sum_{j\ge1}(\alpha_j^+\Pi^-_j+\alpha_j^-\Pi^+_j)+p^nx_Tx_E\sum_{a,m\ge1}\theta^-(a,m)X(a,m)\\=R_0+\sum_{j\ge1}(\alpha_j^+\Pi^+_j+\alpha_j^-\Pi^-_j)+p^nx_Tx_E\sum_{a,m\ge1}\theta^+(a,m)X(a,m),\end{multline*} an identity of two series of positive terms.  (ii) \emph{Rationality.} Let \(\Sigma\) be smooth and \(Z\) a smooth complete intersection over \(\Q\), let \(c_h\) and \(c_Z\) be depths at \(p\), and assume \((H_p)\): \(f\) has no singular point in \((p\Zp)^n\) other than the origin, so that the shells \(a<a_0\) have depths \(B_a\); and put \(M_a=b_0(a)+2B_a+1\) for \(a<a_0\), \(M_a=m_*\) for \(a\ge a_0\), and \(\bar M=m_*+\sum_{a<a_0}M_a\). Then \(S_j+q=1+qS_{j-1}\) for \(j\ge2c_h+2\), \(\hat G(a,m)+q=1+q\hat G(a,m-1)\) for \(m\ge M_a+1\), and \(\hat G(a,m)+q_\rho=1+q_\rho\hat G(a-\kappa,m)\) for \(a\ge a_1+\kappa\) and \(m\ge1\); hence every excess mass outside \(j\le2c_h+1\) and the box \(a\le a_1+\kappa-1\), \(m\le\bar M\) is a tie, \(DM\) is a polynomial \(\mathrm{Num}\) in \(T\), and \[p^nx_cx_Ex_SZ_0+\mathrm{Num}/T=x_cx_Ex_S:\] \(Z_0\) is rational, with denominator dividing \(x_cx_Ex_S\), and with numerator a \(\Z[1/p]\)-combination of \(1\) and the class counts \(\sigma_j\), \(j\le2c_h+1\), and \(G(a,m)\) on the box, at depths at most \(2c_h+1+b_0(a_1+\kappa-1)+\bar M\). For \(r\ge a_0\), with \(M^{(r)}\) the series of the ball \((p^r\Zp)^n\) in the place of \(M\), \(DM^{(r)}\) is a polynomial at every prime, with no hypothesis \((H_p)\).  (iii) \emph{The formed corner at good primes.} Let \(p\nmid\gamma\), and let \(\Sigma\) be smooth and \(Z\) transversal at their points over \(\Fp\), that is, \(c_h=c_Z=0\) are depths; let \(S_1\) be the number of \(x\) in \(\Fp^n\) with \(h(x)=0\), \(C_1\) the number with \(h(x)=g(x)=0\), and \(U_1\) the number of \((x,v,w)\) in \(\Fp^n\times(\Fp^\times)^2\) with \(h(x)=0\) and \(g(x)+v^\gamma+w=0\). Then \((H_p)\) holds, the excess counts tie except \(\hat\alpha_1\) and \(\hat\theta(a,1)\), \(a\le\kappa\), the excess masses are \(\alpha_1=(S_1\,\|\,1)/p^n\), \(\theta(a,1)=(C_1\,\|\,1)/p^{n+b_0(a)-1}\) for \(a<\kappa\) and \(\theta(\kappa,1)=(C_1+(p-1)S_1\,\|\,1+U_1)/p^{n+\rho}\), and (i) is the closed formula \(DM+TL=TR\), with \[L=T^Nx_Sx_c+(p-1)S_1P_1x_c+S_1(pP_2+(p-1)X_S)x_Ex_c+U_1X_Sx_Tx_E+px_TP_2x_E\] and \[R=x_cx_Ex_S+S_1X_Ex_Sx_c+(p-1)P_1x_c+(pP_2+(p-1)X_S)x_Ex_c+(p-1)S_1X_Sx_Tx_E+pC_1x_TP_2x_E,\] which is \cref{thm:corner}(i) for \(Z_0\) at these primes. -/
@@ -117,7 +117,7 @@ def thm_everyprime_good.statement : Prop :=
 theorem thm_everyprime_good : thm_everyprime_good.statement := by
   intro N p pm S_1 C_1 U_1 T x_T x_c X_E x_E X_S x_S P_1 P_2 hp_N hp_p hp_pm hp_S_1 hp_C_1 hp_U_1 hp_T hp_x_T hp_x_c hp_X_E hp_x_E hp_X_S hp_x_S hp_P_1 hp_P_2 h_1 h_2
   have hw1 : x_T * (∑ c ∈ Finset.Icc (1 : ℕ) N, T ^ c) + T ^ (N + (1 : ℕ)) = T := by
-    exact (lem_fgeo_one N T x_T (by first | exact_mod_cast hp_N ) (by first | exact hp_T ) (by first | exact hp_x_T ) (by first | exact_mod_cast h_1 ))
+    exact (lem_fgeo_one N T x_T (by (exact_mod_cast hp_N)) (by (exact hp_T)) (by (exact hp_x_T)) (by (exact_mod_cast h_1)))
   linear_combination (-(T * x_S * x_c)) * h_2 + (x_S * x_c) * hw1
 
 end QppMathlib

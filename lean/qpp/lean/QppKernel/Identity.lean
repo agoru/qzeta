@@ -118,22 +118,22 @@ def mulL : List Fn → List Fn → List Fn
 theorem horner_addL (n : Nat) (σ : Nat → Nat) (cs ds : List Fn) :
     horner n σ (addL cs ds) = horner n σ cs + horner n σ ds := by
   induction cs generalizing ds with
-  | nil => simp [addL, horner]
+  | nil => simp only [addL, horner, Nat.zero_add]
   | cons c cs ih =>
     cases ds with
-    | nil => simp [addL, horner]
-    | cons d ds => simp only [addL, horner, ih, Nat.mul_add]; omega
+    | nil => simp only [addL, horner, Nat.add_zero]
+    | cons d ds => simp only [addL, horner, ih, Nat.mul_add]; exact Nat.add_add_add_comm _ _ _ _
 
 theorem horner_map_mul (n : Nat) (σ : Nat → Nat) (c : Fn) (ds : List Fn) :
     horner n σ (ds.map fun d σ => c σ * d σ) = c σ * horner n σ ds := by
   induction ds with
-  | nil => simp [horner]
+  | nil => simp only [List.map_nil, horner, Nat.mul_zero]
   | cons d ds ih => simp only [List.map, horner, ih, Nat.mul_add, Nat.mul_left_comm]
 
 theorem horner_mulL (n : Nat) (σ : Nat → Nat) (cs ds : List Fn) :
     horner n σ (mulL cs ds) = horner n σ cs * horner n σ ds := by
   induction cs with
-  | nil => simp [mulL, horner]
+  | nil => simp only [mulL, horner, Nat.zero_mul]
   | cons c cs ih =>
     simp only [mulL, horner_addL, horner_map_mul, horner, ih, Nat.zero_add, Nat.add_mul, Nat.mul_assoc]
 
@@ -181,7 +181,7 @@ theorem var {i n : Nat} (h : i < n) : IsPol n fun σ => σ i := by
         rcases hc with rfl | rfl
         · exact zero i
         · exact constant 1 i)
-      _ fun σ => by simp [_root_.Qpp.horner]
+      _ fun σ => by simp only [_root_.Qpp.horner, Nat.mul_zero, Nat.add_zero, Nat.mul_one, Nat.zero_add]
   induction n with
   | zero => exact absurd h (Nat.not_lt_zero i)
   | succ n ih =>
@@ -203,11 +203,11 @@ theorem add_mul : ∀ n, (∀ f g, IsPol n f → IsPol n g → IsPol n fun σ =>
         ∀ e ∈ addL cs ds, IsPol n e := by
       intro cs
       induction cs with
-      | nil => intro ds _ hds; simpa [addL] using hds
+      | nil => intro ds _ hds; rw [addL]; exact hds
       | cons c cs ih =>
         intro ds hcs hds
         cases ds with
-        | nil => simpa [addL] using hcs
+        | nil => rw [addL]; exact hcs
         | cons d ds =>
           intro e he
           simp only [addL, List.mem_cons] at he
@@ -219,7 +219,7 @@ theorem add_mul : ∀ n, (∀ f g, IsPol n f → IsPol n g → IsPol n fun σ =>
         ∀ e ∈ mulL cs ds, IsPol n e := by
       intro cs
       induction cs with
-      | nil => intro ds _ _ e he; simp [mulL] at he
+      | nil => intro ds _ _ e he; simp only [mulL, List.not_mem_nil] at he
       | cons c cs ih =>
         intro ds hcs hds
         apply haddL
@@ -273,11 +273,11 @@ theorem digits_eq_zero {R : Nat} (hR : 0 < R) :
   | [], _, _ => rfl
   | e :: es, h, j => by
     simp only [digits] at h
-    have h1 : R * digits R es = 0 := by omega
+    have h1 : R * digits R es = 0 := (Nat.add_eq_zero_iff.mp h).2
     have h2 := (Nat.mul_eq_zero.mp h1).resolve_left (Nat.pos_iff_ne_zero.mp hR)
     cases j with
-    | zero => simp; omega
-    | succ j => simpa using digits_eq_zero hR es h2 j
+    | zero => exact (Nat.add_eq_zero_iff.mp h).1
+    | succ j => exact digits_eq_zero hR es h2 j
 
 /-- Digits below the radix are determined by the number they write (up to zeros at the end). -/
 theorem digits_inj (R : Nat) (ds : List Nat) :
@@ -309,7 +309,7 @@ theorem digits_inj (R : Nat) (ds : List Nat) :
       cases j with
       | zero => rfl
       | succ j =>
-        simpa using ih es (fun x h => hd x (List.mem_cons_of_mem _ h))
+        exact ih es (fun x h => hd x (List.mem_cons_of_mem _ h))
           (fun x h => he x (List.mem_cons_of_mem _ h)) hrest j
 
 /-! ## The check -/
@@ -342,7 +342,7 @@ theorem horner_point_digits (n : Nat) (R : Nat → Nat) (cs : List Fn) (hcs : �
 theorem getD_le_horner (n : Nat) (σ : Nat → Nat) (hσ : σ n = 1) :
     ∀ (cs : List Fn) (j : Nat), (cs.getD j fun _ => 0) σ ≤ horner n σ cs
   | [], _ => Nat.zero_le _
-  | c :: cs, 0 => by simp [horner]
+  | c :: cs, 0 => Nat.le_add_right _ _
   | c :: cs, j + 1 => by
     simp only [List.getD_cons_succ, horner, hσ, Nat.one_mul]
     exact Nat.le_add_left_of_le (getD_le_horner n σ hσ cs j)
@@ -353,20 +353,20 @@ theorem horner_zero (n : Nat) (σ : Nat → Nat) :
   | d :: ds, h => by
     have h0 := h 0
     simp only [List.getD_cons_zero] at h0
-    simp only [horner, h0, horner_zero n σ ds fun j => by simpa using h (j + 1), Nat.mul_zero]
+    simp only [horner, h0, horner_zero n σ ds fun j => h (j + 1), Nat.mul_zero]
 
 theorem horner_congr (n : Nat) (σ : Nat → Nat) (cs : List Fn) :
     ∀ ds : List Fn, (∀ j, (cs.getD j fun _ => 0) σ = (ds.getD j fun _ => 0) σ) → horner n σ cs = horner n σ ds := by
   induction cs with
-  | nil => intro ds h; exact (horner_zero n σ ds fun j => by simpa using (h j).symm).symm
+  | nil => intro ds h; exact (horner_zero n σ ds fun j => (h j).symm).symm
   | cons c cs ih =>
     intro ds h
     cases ds with
-    | nil => exact horner_zero n σ (c :: cs) fun j => by simpa using h j
+    | nil => exact horner_zero n σ (c :: cs) fun j => h j
     | cons d ds =>
       have h0 := h 0
       simp only [List.getD_cons_zero] at h0
-      simp only [horner, h0, ih ds fun j => by simpa using h (j + 1)]
+      simp only [horner, h0, ih ds fun j => h (j + 1)]
 
 theorem point_lt (R : Nat → Nat) {i : Nat} {n : Nat} (h : i ≤ n) : point R i n = 1 := by
   simp only [point, blt_false (Nat.not_lt.mpr h), cond]
@@ -421,7 +421,9 @@ theorem IsPol.eq_of_points {n : Nat} {f g : Fn} (hf : IsPol n f) (hg : IsPol n g
         exact ⟨Nat.lt_of_le_of_lt h1 hb'.1, Nat.lt_of_le_of_lt h2 hb'.2⟩
       · have := hdig j
         simp only [List.getD_eq_getElem?_getD, List.getElem?_map] at this ⊢
-        cases h1 : cs[j]? <;> cases h2 : ds[j]? <;> simp_all
+        cases h1 : cs[j]? <;> cases h2 : ds[j]? <;>
+          simp only [h1, h2, Option.map_none, Option.map_some, Option.getD_none, Option.getD_some] at this ⊢ <;>
+          exact this
     intro σ
     rw [hc, hd]
     exact horner_congr n σ cs ds fun j => hcoef j σ

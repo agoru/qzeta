@@ -92,12 +92,12 @@ theorem lt_of_mul_lt_mul_right {a b c : Count} (h : a * c < b * c) : a < b := by
 theorem toNat_lt {a b : Count} : a < b ↔ a.toNat < b.toNat := by
   constructor
   · rintro ⟨c, rfl⟩
-    rw [toNat_add]; have := toNat_pos c; omega
+    rw [toNat_add]; exact Nat.lt_add_of_pos_right (toNat_pos c)
   · intro h
     rcases trichotomy a b with h' | rfl | ⟨c, rfl⟩
     · exact h'
     · exact absurd h (Nat.lt_irrefl _)
-    · rw [toNat_add] at h; omega
+    · rw [toNat_add] at h; exact absurd h (Nat.not_lt_of_le (Nat.le_add_right _ _))
 
 end Count
 

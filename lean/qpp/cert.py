@@ -10,14 +10,10 @@ The pool of facts: the hypotheses; the bounds of the words read by relation (`a 
 LP (`qpp.simplex.lp_min`): nonnegative `c_j` and slack coefficients `s_M` on the monomials of the masses, one equation
 per monomial, the least sum of the `c_j`.
 """
-import re
-import sys
 from fractions import Fraction as F
 from itertools import combinations_with_replacement
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-from .simplex import lp_min  # noqa: E402
+from .simplex import lp_min
 
 
 # ---------------------------------------------------------------------------------------------------- polynomials
@@ -158,42 +154,6 @@ def eliminate(p, ties):
     return p, out
 
 
-def derived_ties(facts, defs):
-    """the ties `P = 0` of two facts `0 <= P` and `0 <= -P`, named hd1, hd2, ...; defs[name]: the `have` that
-    proves it (`Bal.tie_of_le_le`), to put before the lines that use it"""
-    ineq = [f for f in facts if f.kind == "ge" and f.pair]
-    out, seen = [], set()
-    for i, f in enumerate(ineq):
-        for g in ineq[i + 1:]:
-            if (f.poly + g.poly).t:
-                continue
-            key = tuple(sorted(f.poly.t.items()))
-            if key in seen:
-                continue
-            seen.add(key)
-            # `P <= 0` from g (0 <= -P) and `0 <= P` from f: the tie of P and 0, as `Bal.Tie P level`
-            pl = poly_lean(f.poly)
-            name = f"hd{len(defs) + 1}"
-            le = f"(by have hw := {g.nonneg()}; pfarkas [hw] : {pl} \u2264 Bal.level)"
-            ge = f"(by have hw := {f.nonneg()}; pfarkas [hw] : Bal.level \u2264 {pl})"
-            defs[name] = f"have {name} := Bal.tie_of_le_le {le} {ge}"
-            out.append(Fact(-f.poly, "eq", name))
-    return out
-
-
-def with_defs(lines, defs):
-    """the `have`s of the derived facts that the lines use (and those they use), in their order, then the lines"""
-    need, text = set(), "\n".join(lines)
-    for n in reversed(list(defs)):
-        if re.search(rf"\b{n}\b", text) or any(re.search(rf"\b{n}\b", defs[m]) for m in need):
-            need.add(n)
-    out = []
-    for n, d in defs.items():
-        if n in need:
-            out += d.split("\n")  # a have may span lines (its proof below it, indented)
-    return out + lines
-
-
 def products(facts, atoms):
     """the products of two inequalities, the squares of the atoms, and the ties times one or two pair atoms"""
     ineq = [f for f in facts if f.kind in ("ge", "gt") and f.pair]
@@ -248,6 +208,9 @@ def scales(target, positive, facts=()):
     return sorted(out)
 
 
+CAP = [None]  # the largest size of the linear program of find, its multipliers times its rows, or None
+
+
 def find(target, facts, positive, strict, exact=False):
     """multipliers [(Mult, fact, flipped)] with target - sum c * fact.poly a polynomial with nonnegative coefficients
     in the positive atoms (and positive constant part, or a strict fact used, if strict; zero if exact); a
@@ -264,6 +227,8 @@ def find(target, facts, positive, strict, exact=False):
     slack = [] if exact else sorted(m for m in monos if all(a in positive for a, _ in m))
     monos = sorted(monos)
     n = len(cols) + len(slack)
+    if CAP[0] and n * (n + len(monos)) > CAP[0]:
+        raise ValueError(f"{n} multipliers on {len(monos)} monomials")
     eq_rows = []
     prods = [(f.poly * Poly({mu: 1})).t for f, _, mu in cols]
     for m in monos:
@@ -289,17 +254,3 @@ def mass_num(c):
     c = F(c)
     return f"({c.numerator} : Mass)" if c.denominator == 1 else f"({c.numerator} / {c.denominator} : Mass)"
 
-
-def farkas_args(cert, haves):
-    """the arguments of pfarkas for a certificate; the facts that are not hypotheses become `have`s"""
-    args = []
-    for c, f, flipped in cert:
-        name = f.lean
-        if not f.lean.isidentifier() or f.lean.startswith("("):
-            name = f"hv{len(haves) + 1}"
-            haves.append(f"have {name} := {f.lean}")
-        if flipped:
-            name = f"({name}).symm"
-        c = c if isinstance(c, Mult) else Mult(c)
-        args.append(name if c == 1 else f"{c.lean()} \u2022 {name}")
-    return args

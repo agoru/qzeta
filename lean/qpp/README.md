@@ -48,7 +48,7 @@ row `mathlib:`), or the theorems that use it take its statement as a hypothesis.
 | `modfix.py` | the fixtures of one module, checked on its rows by the checker of `tests/test_qpp.py` |
 | `ctxmodel.py` | the exact model of the contexts of the pair, on which the fixtures of the cited rules over a context are evaluated |
 | `enumeration.py` | the switch that keeps the fixture checkers from enumerating: a check that would visit the points of a set of candidates stops, and its fixture is reported as not evaluated (listed in `modules/enumerations.toml`) |
-| `closers.py` | the closer tables `closers/*.json`: for each chain `first \| a \| b \| ...` of a generated file, the alternative that closed it in a run of Lean, so that the generator writes that alternative alone |
+| `closers.py` | the cut of the chains `first \| a \| b \| ...` of a generated file: in a module of the library (QppModules, QppIgusa) each chain is written as its first alternative, the step that the rules of the generator give, and a hedge `try t` as `(t)` |
 | `cert.py`, `fieldcert.py`, `progcert.py`, `lp.py` | the certificates that the generator writes, in exact arithmetic: Farkas certificates of the word `V` over pairs, identities of rational functions for the field steps, the prices and points of `prog`, the LP certificates of `LP` and `at` |
 | `simplex.py`, `qpoly.py` | exact linear algebra and linear programming over Q (two-phase simplex, Farkas certificates), and exact polynomials over Q (resultants with their cofactors) |
 | `pin.py` | pins: the test of Krawczyk and Moore on a box, in exact rational arithmetic, the Python side of `QppKernel/Pin.lean` |
@@ -56,8 +56,7 @@ row `mathlib:`), or the theorems that use it take its statement as a hypothesis.
 | `latex2qpp.py`, `syntax.py` | the reader of that LaTeX back into Q++ (the round trip), and its lexer and parser of proof words |
 | `qpp2lean.py` | the reading of a statement that the fixture checker shares with the Lean side: free indices, family ranges, defined relations, and the clauses a statement leaves out |
 | `leanrefs.py`, `status.py` | the label map of a Lean library read from the tags of its docstrings, and the status page of a LaTeX source against it, per label |
-| `examples/` | small sources that exercise the language: `vocabulary.qpp` (every vocabulary row and proof word, over Mathlib and over the kernel), `means.qpp`, `programs.qpp` and `pairs.qpp`, with their LaTeX; `refused/` holds the forms that the generator refuses, each with its reason |
-| `closers/` | the closer tables, one per generated file, with the toolchain and the Mathlib revision of the run |
+| `examples/` | small sources that exercise the language: `vocabulary.qpp` (every vocabulary row and proof word, over Mathlib and over the kernel), `means.qpp`, `programs.qpp` and `pairs.qpp`, with their LaTeX; `refused/` holds the forms that the generator refuses |
 | `primitives_lean.toml` | the Lean constants of each primitive, which the audit of the statements reads |
 | `lean/QppKernel/` | the kernel, on Lean core alone (section "The kernel") |
 | `lean/QppTests/` | the checks of the kernel: identities replayed by `qeq` (`Smoke.lean`, `Resultant.lean`), certificates replayed by `farkas` (`FarkasSmoke.lean`, `Farkas.lean`; the large ones written by `resultant.py` and `farkas.py`), the sparse check (`Sparse.lean`), pairs (`PairSmoke.lean`), the pin of `y^2 = 2` (`Pin.lean`), the axiom audit (`Axioms.lean`) and the replay in three kernels (`kernels.sh`) |
@@ -73,12 +72,11 @@ From `lean/` (Python 3, standard library; pytest for the tests):
     python3 -m qpp.modlean --index             # QppModules.lean and the audit Axioms.lean
     python3 -m qpp.modfix NAME                 # the fixtures of ../tests/fixtures/NAME, on its rows
     python3 -m qpp.kernel SRC.qpp -o OUT.lean  # any source (the examples) over Mathlib; --check runs Lean on it
-    python3 -m qpp.closers refresh FILE MOD    # the closer table of a generated file, from a run of Lean
     python3 -m pytest qpp/tests -q             # the Python tests
 
 The Lean, in the Lake project (Mathlib from its cache) and in the kernel's project `qpp/lean/`:
 
-    lake exe cache get && lake build      # the bridge, the modules and the examples
+    lake exe cache get && lake build      # the bridge and the modules
     lake env lean Axioms.lean             # the axioms of every row over the kernel
     cd qpp/lean && lake build QppKernel QppTests     # the kernel and its checks, on Lean core alone
     cd qpp/lean && lake env lean QppTests/Axioms.lean
@@ -224,9 +222,8 @@ of both signs) is not generated, with its reason, and `qpp.modlean` fails on it.
 written over the kernel too, with its equation in `qpp_bridge`; a typed word with an argument in NN, values in
 tuples, or defined at a coordinate is written over Mathlib only, where the proofs read it: a module may define one and
 use it in its proofs, and a statement that names one is not generated over the kernel. The example
-`qpp/examples/vocabulary.qpp` is generated over the kernel too (`--kernel-target Examples`,
-`QppExamples/Kernel.lean`), its vocabulary that is not over the kernel left out
-with its reason.
+`qpp/examples/vocabulary.qpp` can be generated over the kernel too (`--kernel-target Examples`), its vocabulary that
+is not over the kernel left out with its reason.
 
 ### Over Mathlib
 
@@ -288,8 +285,7 @@ Over Mathlib (the examples and the Mathlib reading of the modules):
   `qpp.modules check` fails on a use outside them, in a given row too). The generated Lean of every module is in the
   one namespace `Qpp`, so a vocabulary name is global: the check fails on a name that two modules define (naming both
   lines), and on a variable named like a word of a module that is not used (rename it, or use the module).
-  `qpp/examples/vocabulary.qpp` uses each row and proof word once; its Lean is generated, built and audited
-  (QppExamples):
+  `qpp/examples/vocabulary.qpp` uses each row and proof word once:
   * Constructs only from the primitives of Q++: no row names Lean or Mathlib, and the
     generator and `qpp.modules check` refuse the word `lean` in a row. The primitives are every construct the
     generator writes in a statement; they and their Mathlib counterparts are one list, `PRIMITIVES` in
@@ -712,7 +708,11 @@ consumer extends a family past its range by a value of that sign. The range is n
 statement, so a statement that reads `u_(j)` outside the range (a hypothesis over every `j in NN`) reads that
 extension.
 
-Proof words:
+Proof words. In a module of the library each step is the first of the alternatives that a word lists below: the
+step that the rules give from the word and its data, with no tactic that searches (no `linarith`, `nlinarith`,
+`omega`, `positivity`, `tauto`, `assumption`, `simpa`, `first` among several). The later alternatives, the closers of
+arithmetic among them, are written only for a source outside the library, as the language examples, which exercise
+every alternative; their Lean is not kept here.
 
 * `eq` on an equation of terms with sums: the two sides are walked together, and each place where they differ
   is given by one law, either way round: two sums exchanged (`Finset.sum_comm`), a product of powers with one
@@ -936,7 +936,7 @@ Proof words:
   P` over the type `X` of its points at the point (`lem:zsumfac(boxfact, boxwith)`), the point's place in the box
   as the fact `forall i : u_(i) <= b_(i)`, and the term by any word of a goal (`with`, `cases`, `take`); `ind` on sums over the coordinates of tuples of
   length `n` (`n` a name) is the induction on `n`, the tuples and the hypotheses over every coordinate generalized:
-  the case 0 by `simp`, the step with the last coordinate split off (`Fin.sum_univ_castSucc`) and the relation at the
+  the case 0 by `simp only`, the step with the last coordinate split off (`Fin.sum_univ_castSucc`) and the relation at the
   first `n` coordinates (`Fin.init`); a tuple of tuples `(NN^m)^n` moves with the coordinates as a tuple does;
   `ind[ONE; LAW; EACH_1, ..., EACH_k]` proves a relation row of products (or sums) over the coordinates the same way,
   by three references applied by unification: `ONE` the relation at the empty products (sums), `LAW` the relation at
@@ -1222,7 +1222,7 @@ Proof words:
 * over Mathlib, `unfold[W]`: the relations of the goal read by their fields, wherever they stand, inside a
   bracket too: `simp only [R_iff]`, then `W` on that goal. Two sides that read the same once unfolded are equal,
   and `W` (`V` or `eq`) is then not run. A relation is a structure, decided classically inside a bracket
-  (`iverson((s #feasible Pr #level L))`); as a hypothesis it is read by its fields as before (`h_k.h1`), and
+  (`iverson((s #feasible Pr #level L))`); as a hypothesis it is read by its fields too (`h_k.h1`), and
   `unfold` also reads the relations that stand as fields of a given one (`h_k_1.h1`, the prices inside a
   certificate). A goal that is a relation is proved field by field; with `logic`, the relation is first tried as
   the instance of a rule of the step at its arguments (a hypothesis over every point, by name), then as a whole, as
@@ -1386,8 +1386,8 @@ names its headline results (`--kernel-target NS`, as for `qpp/examples/means.qpp
 A statement that names a word of its source (a type row, a relation, a define) stops this generator: those come with
 their readings over Mathlib, and are not in a statements module. Every definition a statement over the kernel uses is
 in `QppKernel/Base.lean` and `QppKernel/Words.lean`, so that the Challenge's copy of them compiles to the same
-constants as the library. This repository keeps the statements of `means`, `QppExamples/Means/Statements.lean`; its
-Palomar entry is `palomar/`, written by hand, whose Challenge states its theorems over Mathlib.
+constants as the library. The Palomar entry of this repository, `palomar/`, is written by hand: its Challenge states its
+theorems over Mathlib.
 
 ## The LaTeX form
 
@@ -1566,7 +1566,7 @@ positivity on a box with three splits replay in Lean's kernel in 1.6 s, in NanoD
 ## Checking the generated Lean
 
 A generated file is never edited: `python3 -m qpp.modlean NAME` writes `QppModules/Name.lean` again from the
-module, the modules it uses and its closer table, byte for byte. `lake build` in `lean/` compiles every module, each
+module and the modules it uses, byte for byte. `lake build` in `lean/` compiles every module, each
 part of a module in a Lean process of its own, and fails on an error or a `sorry`; only the Challenge of
 `palomar/` states its theorems with `sorry`, by design.
 

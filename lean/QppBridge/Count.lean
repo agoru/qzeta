@@ -62,19 +62,19 @@ theorem toNat_succ' (a : Count) : (succ a).toNat = a.toNat + 1 := rfl
 def ofNat (n : ℕ) : Count := ofNatSucc (n - 1)
 
 theorem toNat_ofNat_of_pos {n : ℕ} (h : 0 < n) : (ofNat n).toNat = n := by
-  rw [ofNat, toNat_ofNatSucc]; omega
+  rw [ofNat, toNat_ofNatSucc]; exact Nat.sub_add_cancel h
 
 @[qpp_bridge] theorem toNat_lt {a b : Count} : a < b ↔ a.toNat < b.toNat := by
   constructor
   · rintro ⟨c, rfl⟩
-    rw [toNat_add]; have := toNat_pos c; omega
+    rw [toNat_add]; exact Nat.lt_add_of_pos_right (toNat_pos c)
   · intro h
     refine ⟨ofNat (b.toNat - a.toNat), toNat_inj ?_⟩
-    rw [toNat_add, toNat_ofNat_of_pos (by omega)]; omega
+    rw [toNat_add, toNat_ofNat_of_pos (Nat.sub_pos_of_lt h)]; exact (Nat.add_sub_cancel' h.le).symm
 
 @[qpp_bridge] theorem toNat_le {a b : Count} : a ≤ b ↔ a.toNat ≤ b.toNat := by
   show a = b ∨ a < b ↔ _
-  rw [toNat_lt, toNat_eq]; omega
+  rw [toNat_lt, toNat_eq]; exact or_comm.trans Nat.le_iff_lt_or_eq.symm
 
 @[qpp_bridge] theorem toNat_powCount (a e : Count) : (a ^ e).toNat = a.toNat ^ e.toNat := by
   show (powCount a e).toNat = _
@@ -88,13 +88,13 @@ theorem le_iff (a b : Count) : a ≤ b ↔ a.toNat ≤ b.toNat := toNat_le
   show (if a ≤ b then a else b).toNat = _
   split_ifs with h
   · rw [toNat_le] at h; exact (min_eq_left h).symm
-  · rw [toNat_le] at h; exact (min_eq_right (by omega)).symm
+  · rw [toNat_le] at h; exact (min_eq_right (not_le.mp h).le).symm
 
 @[qpp_bridge] theorem toNat_max (a b : Count) : (max a b).toNat = max a.toNat b.toNat := by
   show (if a ≤ b then b else a).toNat = _
   split_ifs with h
   · rw [toNat_le] at h; exact (max_eq_right h).symm
-  · rw [toNat_le] at h; exact (max_eq_left (by omega)).symm
+  · rw [toNat_le] at h; exact (max_eq_left (not_le.mp h).le).symm
 
 end Count
 
@@ -122,7 +122,7 @@ theorem ofNat_toNat (x : Count0) : ofNat x.toNat = x := by
   | none => rfl
   | some c =>
     show ofNat c.toNat = some c
-    obtain ⟨n, hn⟩ : ∃ n, c.toNat = n + 1 := ⟨c.toNat - 1, by have := Count.toNat_pos c; omega⟩
+    obtain ⟨n, hn⟩ : ∃ n, c.toNat = n + 1 := ⟨c.toNat - 1, (Nat.sub_add_cancel (Count.toNat_pos c)).symm⟩
     rw [hn]; show some (Count.ofNatSucc n) = some c
     congr 1; exact Count.toNat_inj (by rw [Count.toNat_ofNatSucc, hn])
 
@@ -151,7 +151,7 @@ naturals `i ↦ a (ofNat i)`; at the reading of an index of the kernel the membe
 attribute [qpp_bridge] ofNat_toNat
 
 @[qpp_bridge] theorem ofNat_toNat_count (c : Count) : ofNat c.toNat = of c := by
-  have h := ofNat_toNat (of c); rwa [toNat_of] at h
+  have h := ofNat_toNat (of c); rw [toNat_of] at h; exact h
 
 @[qpp_bridge] theorem ofNat_zero : ofNat 0 = 0 := rfl
 @[qpp_bridge] theorem ofNat_one : ofNat 1 = 1 := rfl
@@ -179,14 +179,14 @@ attribute [qpp_bridge] ofNat_toNat
 @[qpp_bridge] theorem toNat_lt {a b : Count0} : a < b ↔ a.toNat < b.toNat := by
   constructor
   · rintro ⟨c, rfl⟩
-    rw [toNat_add, toNat_of]; have := Count.toNat_pos c; omega
+    rw [toNat_add, toNat_of]; exact Nat.lt_add_of_pos_right (Count.toNat_pos c)
   · intro h
     refine ⟨Count.ofNat (b.toNat - a.toNat), toNat_injective ?_⟩
-    rw [toNat_add, toNat_of, Count.toNat_ofNat_of_pos (by omega)]; omega
+    rw [toNat_add, toNat_of, Count.toNat_ofNat_of_pos (Nat.sub_pos_of_lt h)]; exact (Nat.add_sub_cancel' h.le).symm
 
 @[qpp_bridge] theorem toNat_le {a b : Count0} : a ≤ b ↔ a.toNat ≤ b.toNat := by
   show a = b ∨ a < b ↔ _
-  rw [toNat_lt, toNat_eq]; omega
+  rw [toNat_lt, toNat_eq]; exact or_comm.trans Nat.le_iff_lt_or_eq.symm
 
 theorem toNat_powNat (a : Count0) (k : ℕ) : (powNat a k).toNat = a.toNat ^ k := by
   induction k with
@@ -212,13 +212,13 @@ theorem toNat_powCount (a : Count0) (e : Count) : (powCount a e).toNat = a.toNat
   show (if a ≤ b then a else b).toNat = _
   split_ifs with h
   · rw [toNat_le] at h; exact (min_eq_left h).symm
-  · rw [toNat_le] at h; exact (min_eq_right (by omega)).symm
+  · rw [toNat_le] at h; exact (min_eq_right (not_le.mp h).le).symm
 
 @[qpp_bridge] theorem toNat_max (a b : Count0) : (max a b).toNat = max a.toNat b.toNat := by
   show (if a ≤ b then b else a).toNat = _
   split_ifs with h
   · rw [toNat_le] at h; exact (max_eq_right h).symm
-  · rw [toNat_le] at h; exact (max_eq_left (by omega)).symm
+  · rw [toNat_le] at h; exact (max_eq_left (not_le.mp h).le).symm
 
 /-- The deficit of counts is the truncated difference, which is also `max (a - b) 0`. -/
 @[qpp_bridge] theorem toNat_deficit (a b : Count0) : (Count0.deficit a b).toNat = max (a.toNat - b.toNat) 0 := by
@@ -228,8 +228,8 @@ theorem toNat_powCount (a : Count0) (e : Count) : (powCount a e).toNat = a.toNat
   · have hc := Classical.choose_spec h
     have e := congrArg toNat hc
     rw [toNat_add, toNat_of] at e
-    rw [toNat_of]; omega
-  · rw [toNat_lt] at h; show 0 = _; omega
+    rw [toNat_of]; exact Nat.eq_sub_of_add_eq' e.symm
+  · rw [toNat_lt] at h; show 0 = _; exact (Nat.sub_eq_zero_of_le (not_lt.mp h)).symm
 
 /-- A deficit read as a count (a line at `max(x - k, 0)`) is the count of the truncated difference. -/
 @[qpp_bridge] theorem deficit_eq_ofNat (a b : Count0) : Count0.deficit a b = ofNat (max (a.toNat - b.toNat) 0) := by
@@ -262,7 +262,7 @@ end Count0
 theorem Count.toNat_pred0 (k : Count) : (Count.pred0 k).toNat = k.toNat - 1 := by
   cases k with
   | one => rfl
-  | succ c => show c.toNat = c.toNat + 1 - 1; omega
+  | succ c => show c.toNat = c.toNat + 1 - 1; exact (Nat.add_sub_cancel c.toNat 1).symm
 
 theorem Count.toNat_binom (c : Count) (k : Count0) : (Count.binom c k).toNat = Nat.choose c.toNat k.toNat := by
   induction c generalizing k with
@@ -274,7 +274,7 @@ theorem Count.toNat_binom (c : Count) (k : Count0) : (Count.binom c k).toNat = N
       | succ k =>
         show 0 = Nat.choose 1 (k.toNat + 1)
         have := Count.toNat_pos k
-        rw [Nat.choose_eq_zero_of_lt (by omega)]
+        rw [Nat.choose_eq_zero_of_lt (Nat.succ_lt_succ this)]
   | succ c ih =>
     rcases k with _ | k
     · show 1 = Nat.choose _ 0; rw [Nat.choose_zero_right]
@@ -283,7 +283,7 @@ theorem Count.toNat_binom (c : Count) (k : Count0) : (Count.binom c k).toNat = N
         unfold Count0.of; rw [Count.binom]
       show (Count.binom (Count.succ c) (Count0.of k)).toNat = Nat.choose (c.toNat + 1) k.toNat
       rw [e, Count0.toNat_add, ih (Count.pred0 k), ih (Count0.of k), Count.toNat_pred0]
-      obtain ⟨j, hj⟩ : ∃ j, k.toNat = j + 1 := ⟨k.toNat - 1, by have := Count.toNat_pos k; omega⟩
+      obtain ⟨j, hj⟩ : ∃ j, k.toNat = j + 1 := ⟨k.toNat - 1, (Nat.sub_add_cancel (Count.toNat_pos k)).symm⟩
       show Nat.choose c.toNat (k.toNat - 1) + Nat.choose c.toNat k.toNat = _
       rw [hj, Nat.choose_succ_succ, Nat.add_sub_cancel]
 

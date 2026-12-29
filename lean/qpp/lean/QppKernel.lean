@@ -6,7 +6,6 @@ public import QppKernel.Tactic
 public import QppKernel.Mass
 public import QppKernel.MassTactic
 public import QppKernel.Laws
-public import QppKernel.Instance
 public import QppKernel.Order
 public import QppKernel.Sum
 public import QppKernel.Scale

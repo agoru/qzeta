@@ -669,8 +669,6 @@ def typed_functions(src, types=None):
     return out
 
 
-# the vocabulary lines, printed by qpp2latex (vocab_display) as rows of a stmt display keyed by their kind
-VOCAB_KEYS = ("word", "define", "type", "relation", "given relation", "alias")
 PAIR_TEX = "(\\Q_{\\ge0}\\times\\N_{\\ge1})\\cup\\{\\top\\}"
 
 

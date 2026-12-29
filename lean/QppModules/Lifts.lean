@@ -41,7 +41,7 @@ def lem_selfcopy_tie.statement : Prop :=
 /-- [qpp:lem:selfcopy] (tie) (generated) modules/lifts/lifts.qpp:34 -/
 theorem lem_selfcopy_tie : lem_selfcopy_tie.statement := by
   intro pm p hp_pm hp_p h_1
-  (subst h_1)
+  ((subst h_1))
   ring1
 
 /-- The statement of lem:selfcopy(two), modules/lifts/lifts.qpp:26: The counts of a fibre class with the self copy, \(p=(p-1)+1\). For \(g\) monic of degree \(k\) over \(\mathbb F_p\), the roots of \(x^kg(z/x)\) in \(\mathbb F_p^2\) are \(1+(p-1)\,\mathrm{fix}(\lambda)\) points, with \(\mathrm{fix}(\lambda)\) the number of distinct \(\mathbb F_p\)-roots of \(g\) and \(\lambda\) the type of its factorization: a line of \(p-1\) points for each distinct root, and the self copy \(1\). For \(k=2\): two distinct roots give \(1+2(p-1)\), no root gives \(1\), a double root gives \(1+(p-1)=p\), and the first two together are twice the third (tie, two). The mean of \(1+(p-1)\,\mathrm{fix}\) over the classes of \(S_k\), weighted by their sizes, is \(p\) (Burnside), with the sizes \(1:3:2\) for \(S_3\) (three) and \(1:6:3:8:6\) for \(S_4\) (four). -/
@@ -51,7 +51,7 @@ def lem_selfcopy_two.statement : Prop :=
 /-- [qpp:lem:selfcopy] (two) (generated) modules/lifts/lifts.qpp:35 -/
 theorem lem_selfcopy_two : lem_selfcopy_two.statement := by
   intro pm hp_pm
-  ring1
+  exact_mod_cast (by linear_combination : (1 : ℚ) + (2 : ℚ) * (pm : ℚ) + (1 : ℚ) = (2 : ℚ) * ((1 : ℚ) + (pm : ℚ)))
 
 /-- The statement of lem:selfcopy(three), modules/lifts/lifts.qpp:28: The counts of a fibre class with the self copy, \(p=(p-1)+1\). For \(g\) monic of degree \(k\) over \(\mathbb F_p\), the roots of \(x^kg(z/x)\) in \(\mathbb F_p^2\) are \(1+(p-1)\,\mathrm{fix}(\lambda)\) points, with \(\mathrm{fix}(\lambda)\) the number of distinct \(\mathbb F_p\)-roots of \(g\) and \(\lambda\) the type of its factorization: a line of \(p-1\) points for each distinct root, and the self copy \(1\). For \(k=2\): two distinct roots give \(1+2(p-1)\), no root gives \(1\), a double root gives \(1+(p-1)=p\), and the first two together are twice the third (tie, two). The mean of \(1+(p-1)\,\mathrm{fix}\) over the classes of \(S_k\), weighted by their sizes, is \(p\) (Burnside), with the sizes \(1:3:2\) for \(S_3\) (three) and \(1:6:3:8:6\) for \(S_4\) (four). -/
 def lem_selfcopy_three.statement : Prop :=
@@ -60,7 +60,7 @@ def lem_selfcopy_three.statement : Prop :=
 /-- [qpp:lem:selfcopy] (three) (generated) modules/lifts/lifts.qpp:36 -/
 theorem lem_selfcopy_three : lem_selfcopy_three.statement := by
   intro pm hp_pm
-  ring1
+  exact_mod_cast (by linear_combination : (1 : ℚ) + (3 : ℚ) * (pm : ℚ) + (3 : ℚ) * ((1 : ℚ) + (pm : ℚ)) + (2 : ℚ) = (6 : ℚ) * ((1 : ℚ) + (pm : ℚ)))
 
 /-- The statement of lem:selfcopy(four), modules/lifts/lifts.qpp:30: The counts of a fibre class with the self copy, \(p=(p-1)+1\). For \(g\) monic of degree \(k\) over \(\mathbb F_p\), the roots of \(x^kg(z/x)\) in \(\mathbb F_p^2\) are \(1+(p-1)\,\mathrm{fix}(\lambda)\) points, with \(\mathrm{fix}(\lambda)\) the number of distinct \(\mathbb F_p\)-roots of \(g\) and \(\lambda\) the type of its factorization: a line of \(p-1\) points for each distinct root, and the self copy \(1\). For \(k=2\): two distinct roots give \(1+2(p-1)\), no root gives \(1\), a double root gives \(1+(p-1)=p\), and the first two together are twice the third (tie, two). The mean of \(1+(p-1)\,\mathrm{fix}\) over the classes of \(S_k\), weighted by their sizes, is \(p\) (Burnside), with the sizes \(1:3:2\) for \(S_3\) (three) and \(1:6:3:8:6\) for \(S_4\) (four). -/
 def lem_selfcopy_four.statement : Prop :=
@@ -69,7 +69,7 @@ def lem_selfcopy_four.statement : Prop :=
 /-- [qpp:lem:selfcopy] (four) (generated) modules/lifts/lifts.qpp:37 -/
 theorem lem_selfcopy_four : lem_selfcopy_four.statement := by
   intro pm hp_pm
-  ring1
+  exact_mod_cast (by linear_combination : (1 : ℚ) + (4 : ℚ) * (pm : ℚ) + (6 : ℚ) * ((1 : ℚ) + (2 : ℚ) * (pm : ℚ)) + (3 : ℚ) + (8 : ℚ) * ((1 : ℚ) + (pm : ℚ)) + (6 : ℚ) = (24 : ℚ) * ((1 : ℚ) + (pm : ℚ)))
 
 /-- The statement of lem:nest(step), modules/lifts/lifts.qpp:45: A nest of transient balls at the ratio \(X\) (\(X=T^m/p\) for a cluster of \(m\) roots in the domain, counted with multiplicity): each ball below the top has one child, its own term \((p-1)/p\) and the rest \(X\) times its child, \(p\Psi_j=(p-1)+pX\Psi_{j+1}\). The closed form \((p-1)\sum_{i=1}^{K}X^i+pX^{K+1}\Phi\) of a nest of length \(K+1\) over a bottom \(\Phi\) satisfies that step (step), and the step, \(n\le K\) times, gives it at depth \(n\) (chain); divided by \(p\), it is \(((p-1)/p)\sum_{i=1}^{K}X^i+X^{K+1}\Phi\). -/
 def lem_nest_step.statement : Prop :=
@@ -79,7 +79,7 @@ def lem_nest_step.statement : Prop :=
 theorem lem_nest_step : lem_nest_step.statement := by
   intro K pm p X Phi hp_K hp_pm hp_p hp_X hp_Phi
   have hw1 : X + X * (∑ i ∈ Finset.Icc (1 : ℕ) K, X ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) K, X ^ i) + X ^ (K + (1 : ℕ)) := by
-    exact (lem_qsum_shift K X (by first | exact_mod_cast hp_K ) (by first | exact hp_X ))
+    exact (lem_qsum_shift K X (by (exact_mod_cast hp_K)) (by (exact hp_X)))
   have hw2 : (∑ i ∈ Finset.Icc (1 : ℕ) (K + (1 : ℕ)), X ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) K, X ^ i) + X ^ (K + (1 : ℕ)) := by
     rw [Finset.sum_Icc_succ_top (Nat.le_add_left _ _)]
     all_goals rfl
@@ -94,35 +94,35 @@ theorem lem_nest_chain : lem_nest_chain.statement := by
   intro K n pm p X Psi hp_K hp_n hp_pm hp_p hp_X hp_Psi h_1
   induction n, hp_n using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : (∑ i ∈ Finset.Icc (1 : ℕ) (1 : ℕ), X ^ i) = X ^ 1 := by
         rw [Finset.Icc_self, Finset.sum_singleton]
         all_goals rfl
       have hw2 : (p : ℚ) * Psi (1 : ℕ) = (pm : ℚ) + (p : ℚ) * X * Psi ((1 : ℕ) + (1 : ℕ)) := by
-        (have hr := h_1 (1 : ℕ) (by first | (exact (le_refl _)) ) hi1)
+        ((have hr := h_1 (1 : ℕ) (by (exact (le_refl _))) hi1))
         ((have hrc := hr; push_cast at hrc))
-        first | (exact hr) 
+        exact hr
       linear_combination X * hw2 + (-((pm : ℚ))) * hw1
   | succ n hp_n ih_n =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw3 : n ≤ K := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (n : ℚ) + (1 : ℚ) ≤ (K : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (n : ℚ) ≤ (K : ℚ))
       have hw4 : (p : ℚ) * X * Psi (1 : ℕ) = (pm : ℚ) * (∑ i ∈ Finset.Icc (1 : ℕ) n, X ^ i) + (p : ℚ) * X ^ (n + (1 : ℕ)) * Psi (n + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw3)
-        (have hr_3 := ih_n hw3)
-        first | (exact hr_3) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw3))
+        ((have hr_3 := ih_n hw3))
+        exact hr_3
       have hw5 : (p : ℚ) * Psi (n + (1 : ℕ)) = (pm : ℚ) + (p : ℚ) * X * Psi (n + (1 : ℕ) + (1 : ℕ)) := by
-        (have hr := h_1 (n + (1 : ℕ)) (by first | (exact (Nat.le_add_left _ _)) ) hi2)
+        ((have hr := h_1 (n + (1 : ℕ)) (by (exact (Nat.le_add_left _ _))) hi2))
         ((have hrc := hr; push_cast at hrc))
-        (have hr_2 := h_1 n (by first | (exact_mod_cast hp_n) ) hw3)
-        (have hr_3 := ih_n hw3)
-        first | (exact hr) 
+        ((have hr_2 := h_1 n (by (exact_mod_cast hp_n)) hw3))
+        ((have hr_3 := ih_n hw3))
+        exact hr
       have hw6 : (∑ i ∈ Finset.Icc (1 : ℕ) (n + (1 : ℕ)), X ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) n, X ^ i) + X ^ (n + (1 : ℕ)) := by
         rw [Finset.sum_Icc_succ_top (Nat.le_add_left _ _)]
         all_goals rfl
@@ -136,7 +136,7 @@ def lem_return_frame.statement : Prop :=
 theorem lem_return_frame : lem_return_frame.statement := by
   intro M X x hp_M hp_X hp_x h_1
   have hw1 : X + X * (∑ i ∈ Finset.Icc (1 : ℕ) M, X ^ i) = (∑ i ∈ Finset.Icc (1 : ℕ) M, X ^ i) + X ^ (M + (1 : ℕ)) := by
-    exact (lem_qsum_shift M X (by first | exact_mod_cast hp_M ) (by first | exact hp_X ))
+    exact (lem_qsum_shift M X (by (exact_mod_cast hp_M)) (by (exact hp_X)))
   linear_combination ((∑ i ∈ Finset.Icc (1 : ℕ) M, X ^ i)) * h_1 + (-(1 : ℚ)) * hw1
 
 /-- The statement of lem:return(fixed), modules/lifts/lifts.qpp:63: A return: the nest below a root of multiplicity \(m\) in the domain \(\mathbb Z_p\) never stops. With \(x=1-X\) the geometric sum has its closed form \(X/x\) up to every degree, with the rest \(X^{M+1}\) (frame). The return \(R\) is the fixed point of the step of a nest, its own child (fixed): \(pxR=(p-1)X\), that is \(R=(p-1)X/(px)\), with \(x\) as its denominator; and the first \(M\) balls of the return are \(R\) up to the rest \((p-1)X^{M+1}\) (tail). -/
@@ -156,9 +156,9 @@ def lem_return_tail.statement : Prop :=
 theorem lem_return_tail : lem_return_tail.statement := by
   intro M pm p X x R hp_M hp_pm hp_p hp_X hp_x hp_R h_1 h_2
   have hw1 : x * (∑ i ∈ Finset.Icc (1 : ℕ) M, X ^ i) + X ^ (M + (1 : ℕ)) = X := by
-    exact (lem_return_frame M X x (by first | exact_mod_cast hp_M ) (by first | exact hp_X ) (by first | exact hp_x ) (by first | exact_mod_cast h_1 ))
+    exact (lem_return_frame M X x (by (exact_mod_cast hp_M)) (by (exact hp_X)) (by (exact hp_x)) (by (exact_mod_cast h_1)))
   have hw2 : (p : ℚ) * x * R = (pm : ℚ) * X := by
-    exact (lem_return_fixed pm p X x R (by first | exact_mod_cast hp_pm ) (by first | exact_mod_cast hp_p ) (by first | exact hp_X ) (by first | exact hp_x ) (by first | exact hp_R ) (by first | exact_mod_cast h_1 ) (by first | exact_mod_cast h_2 ))
+    exact (lem_return_fixed pm p X x R (by (exact_mod_cast hp_pm)) (by (exact_mod_cast hp_p)) (by (exact hp_X)) (by (exact hp_x)) (by (exact hp_R)) (by (exact_mod_cast h_1)) (by (exact_mod_cast h_2)))
   linear_combination ((pm : ℚ)) * hw1 + (-(1 : ℚ)) * hw2
 
 /-- The statement of lem:mroot(first), modules/lifts/lifts.qpp:85: The series of \(z^m\), a root of multiplicity \(m\) in the domain \(\mathbb Z_p\): \(\mu(k)=p^{-k}\#\{z\bmod p^k:p^k\mid z^m\}\), known up to the degree \(m+L\). Its first \(m\) terms are \(1/p\), and the ball \(p\mathbb Z_p\) is a copy of the whole at the scale \(T^m/p\): \(p\,\mu(m+k)=\mu(k)\). From these two facts alone: the sum of the first \(m\) terms (first); the series to depth \(M+1\) is that sum plus \(X\) times the series to depth \(M\), \(pX=T^m\) (block); and with \(x=1-X\) its closed form at every depth \(M\) with \(mM\le m+L\), \(px\sum_k\mu(k)T^k=S_m(T)\) with the rest \(S_m(T)X^M\) (rational): \(x\) is its denominator, and its pole is at \(T^m=p\), that is \(s=-1/m\) at \(T=p^{-s}\). The zeta function of \(z^m\) on \(\mathbb Z_p\) is the fixed point \(Z\) of the step of its balls, \(pxZ=p-1\), and with the series \(F\), \(pxF=S_m(T)\), it satisfies Denef's relation \cite[(1.2.1)]{Denef1991} \(TZ+(1-T)F=T\) (denef). -/
@@ -176,7 +176,7 @@ theorem lem_mroot_first : lem_mroot_first.statement := by
     have hp_mu_k := hp_mu k
     have h_1_k := h_1 k k_rng.1 k_rng.2
     have hw3 : (p : ℚ) * mu k = (1 : ℚ) := by
-      first | (exact h_1_k) 
+      exact h_1_k
     linear_combination (T ^ k) * hw3
   exact (Trans.trans hw1 hw2)
 
@@ -194,7 +194,7 @@ theorem lem_mroot_block : lem_mroot_block.statement := by
     rw [show Finset.Icc (m + (1 : ℕ)) (m + m * M) = (Finset.Icc (1 : ℕ) (m * M)).map (addLeftEmbedding m) from (Finset.map_add_left_Icc (1 : ℕ) (m * M) m).symm, Finset.sum_map]
     all_goals rfl
   have hw3 : (p : ℚ) * (∑ k ∈ Finset.Icc (1 : ℕ) m, mu k * T ^ k) = (∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k) := by
-    exact (lem_mroot_first m p T mu (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast hp_p ) (by first | exact hp_T ) (by first | exact hp_mu ) (by first | exact_mod_cast h_2 ))
+    exact (lem_mroot_first m p T mu (by (exact_mod_cast hp_m)) (by (exact_mod_cast hp_p)) (by (exact hp_T)) (by (exact hp_mu)) (by (exact_mod_cast h_2)))
   have hw4 : (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), (p : ℚ) * (mu (m + k) * T ^ (m + k))) = (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), (p : ℚ) * X * (mu k * T ^ k)) := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have k_rng := Finset.mem_Icc.1 k_mem
@@ -206,8 +206,8 @@ theorem lem_mroot_block : lem_mroot_block.statement := by
         exact (by exact_mod_cast h_4)
       exact (Trans.trans hw6 hw7)
     have hw8 : (p : ℚ) * mu (m + k) = mu k := by
-      (have hr := h_3 k (by first | (exact_mod_cast (k_rng).1) ) hw5)
-      first | (exact hr) 
+      ((have hr := h_3 k (by (exact_mod_cast (k_rng).1)) hw5))
+      exact hr
     linear_combination ((T ^ k) * (T ^ m)) * hw8 + (-((T ^ k) * (mu k))) * h_1
   have hw9 : (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), (p : ℚ) * (mu (m + k) * T ^ (m + k))) = (p : ℚ) * (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), mu (m + k) * T ^ (m + k)) := by
     exact (Finset.mul_sum _ _ _).symm
@@ -224,29 +224,29 @@ theorem lem_mroot_rational : lem_mroot_rational.statement := by
   intro m M L p T X x mu hp_m hp_M hp_L hp_p hp_T hp_X hp_x h_1 h_2 hp_mu h_3 h_4
   induction M, hp_M using Nat.le_induction with
   | base =>
-    (push_cast)
+    ((push_cast))
     all_goals
       intro hi1
       have hw1 : (∑ k ∈ Finset.Icc (1 : ℕ) (m * (1 : ℕ)), mu k * T ^ k) = (∑ k ∈ Finset.Icc (1 : ℕ) m, mu k * T ^ k) := by
         exact Finset.sum_congr (congrArg₂ Finset.Icc rfl (by ring1)) (fun _ _ => rfl)
       have hw2 : (p : ℚ) * (∑ k ∈ Finset.Icc (1 : ℕ) m, mu k * T ^ k) = (∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k) := by
-        exact (lem_mroot_first m p T mu (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast hp_p ) (by first | exact hp_T ) (by first | exact hp_mu ) (by first | exact_mod_cast h_3 ))
+        exact (lem_mroot_first m p T mu (by (exact_mod_cast hp_m)) (by (exact_mod_cast hp_p)) (by (exact hp_T)) (by (exact hp_mu)) (by (exact_mod_cast h_3)))
       linear_combination (((p : ℚ)) * x) * hw1 + x * hw2 + ((∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k)) * h_2
   | succ M hp_M ih_M =>
     intro hi2
-    (push_cast)
+    ((push_cast))
     all_goals
       have hw3 : m * M ≤ m + L := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (m : ℚ) * ((M : ℚ) + (1 : ℚ)) ≤ (m : ℚ) + (L : ℚ)) + (by exact_mod_cast hp_m : (1 : ℚ) ≤ (m : ℚ)) + (by norm_num : (0 : ℚ) < 1) : (m : ℚ) * (M : ℚ) ≤ (m : ℚ) + (L : ℚ))
       have hw4 : (p : ℚ) * x * (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), mu k * T ^ k) + (∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k) * X ^ M = (∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k) := by
-        (have hr := ih_M hw3)
-        first | (exact hr) 
+        ((have hr := ih_M hw3))
+        exact hr
       have hw5 : m * M ≤ L := by
         exact_mod_cast (by linear_combination (by exact_mod_cast hi2 : (m : ℚ) * ((M : ℚ) + (1 : ℚ)) ≤ (m : ℚ) + (L : ℚ)) : (m : ℚ) * (M : ℚ) ≤ (L : ℚ))
       have hw6 : (∑ k ∈ Finset.Icc (1 : ℕ) (m * (M + (1 : ℕ))), mu k * T ^ k) = (∑ k ∈ Finset.Icc (1 : ℕ) (m + m * M), mu k * T ^ k) := by
         exact Finset.sum_congr (congrArg₂ Finset.Icc rfl (by ring1)) (fun _ _ => rfl)
       have hw7 : (p : ℚ) * (∑ k ∈ Finset.Icc (1 : ℕ) (m + m * M), mu k * T ^ k) = (∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k) + (p : ℚ) * X * (∑ k ∈ Finset.Icc (1 : ℕ) (m * M), mu k * T ^ k) := by
-        exact (lem_mroot_block m M L p T X mu (by first | exact_mod_cast hp_m ) (by first | exact_mod_cast hp_M ) (by first | exact_mod_cast hp_L ) (by first | exact_mod_cast hp_p ) (by first | exact hp_T ) (by first | exact hp_X ) (by first | exact_mod_cast h_1 ) (by first | exact hp_mu ) (by first | exact_mod_cast h_3 ) (by first | exact_mod_cast h_4 ) (by first | exact_mod_cast hw5 ))
+        exact (lem_mroot_block m M L p T X mu (by (exact_mod_cast hp_m)) (by (exact_mod_cast hp_M)) (by (exact_mod_cast hp_L)) (by (exact_mod_cast hp_p)) (by (exact hp_T)) (by (exact hp_X)) (by (exact_mod_cast h_1)) (by (exact hp_mu)) (by (exact_mod_cast h_3)) (by (exact_mod_cast h_4)) (by (exact_mod_cast hw5)))
       linear_combination (((p : ℚ)) * x) * hw6 + x * hw7 + X * hw4 + ((∑ k ∈ Finset.Icc (1 : ℕ) m, T ^ k)) * h_2
 
 /-- The statement of lem:mroot(denef), modules/lifts/lifts.qpp:94: The series of \(z^m\), a root of multiplicity \(m\) in the domain \(\mathbb Z_p\): \(\mu(k)=p^{-k}\#\{z\bmod p^k:p^k\mid z^m\}\), known up to the degree \(m+L\). Its first \(m\) terms are \(1/p\), and the ball \(p\mathbb Z_p\) is a copy of the whole at the scale \(T^m/p\): \(p\,\mu(m+k)=\mu(k)\). From these two facts alone: the sum of the first \(m\) terms (first); the series to depth \(M+1\) is that sum plus \(X\) times the series to depth \(M\), \(pX=T^m\) (block); and with \(x=1-X\) its closed form at every depth \(M\) with \(mM\le m+L\), \(px\sum_k\mu(k)T^k=S_m(T)\) with the rest \(S_m(T)X^M\) (rational): \(x\) is its denominator, and its pole is at \(T^m=p\), that is \(s=-1/m\) at \(T=p^{-s}\). The zeta function of \(z^m\) on \(\mathbb Z_p\) is the fixed point \(Z\) of the step of its balls, \(pxZ=p-1\), and with the series \(F\), \(pxF=S_m(T)\), it satisfies Denef's relation \cite[(1.2.1)]{Denef1991} \(TZ+(1-T)F=T\) (denef). -/
@@ -257,12 +257,12 @@ def lem_mroot_denef.statement : Prop :=
 theorem lem_mroot_denef : lem_mroot_denef.statement := by
   intro m pm p T xT X x Z F hp_m hp_pm hp_p h_1 hp_T hp_xT hp_X hp_x hp_Z hp_F h_2 h_3 h_4 h_5 h_6
   have hw1 : xT * (∑ i ∈ Finset.Icc (1 : ℕ) m, T ^ i) + T ^ (m + (1 : ℕ)) = T := by
-    exact (lem_return_frame m T xT (by first | exact_mod_cast hp_m ) (by first | exact hp_T ) (by first | exact hp_xT ) (by first | exact_mod_cast h_2 ))
+    exact (lem_return_frame m T xT (by (exact_mod_cast hp_m)) (by (exact hp_T)) (by (exact hp_xT)) (by (exact_mod_cast h_2)))
   have hw2 : (p : ℚ) * x * (T * Z + xT * F) = (p : ℚ) * x * T := by
     linear_combination T * h_5 + xT * h_6 + T * (by exact_mod_cast h_1 : (pm : ℚ) + (1 : ℚ) = (p : ℚ)) + hw1 + (-(((p : ℚ)) * T)) * h_4 + T * h_3
-  have hdv1 : (0 : ℚ) < ((p : ℚ) * x) := by first | exact (mul_pos (Nat.cast_pos.2 hp_p) hp_x) 
+  have hdv1 : (0 : ℚ) < ((p : ℚ) * x) := by (exact (mul_pos (Nat.cast_pos.2 hp_p) hp_x))
   refine mul_left_cancel₀ hdv1.ne' ?_
-  first | (exact_mod_cast hw2) 
+  exact_mod_cast hw2
 
 end QppMathlib
 

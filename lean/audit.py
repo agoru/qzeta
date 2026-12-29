@@ -4,9 +4,8 @@
 
 Two kinds of audit:
 - a file of `#print axioms` commands, each report read here: Axioms.lean (every theorem of the modules, written by the
-  generator), the audits of the examples (QppExamples/*Axioms.lean), and one written in WORK for every theorem of the
-  Lean of modules/igusa (QppIgusa), of the bridges of the entry (QppBridge/Igusa, QppBridge/Pencil) and of the
-  Palomar entry (palomar/comparator.json);
+  generator), and one written in WORK for every theorem of the Lean of modules/igusa (QppIgusa), of the bridges of the
+  entry (QppBridge/Igusa, QppBridge/Pencil) and of the Palomar entry (palomar/comparator.json);
 - a file that walks every declaration of a library and fails on another axiom: QppBridge/Axioms.lean (the bridge) and
   qpp/lean/QppTests/Axioms.lean (the kernel of Q++ and its checks).
 Prints one line per audit; exit status 1 if an audit fails.
@@ -83,7 +82,6 @@ def main(argv):
         print(__doc__)
         return 2
     audits = [(LEAN, LEAN / f) for f in ("Axioms.lean", "QppBridge/Axioms.lean")]
-    audits += [(LEAN, f) for f in sorted((LEAN / "QppExamples").glob("*Axioms.lean"))]
     audits.append((LEAN / "qpp" / "lean", LEAN / "qpp" / "lean" / "QppTests" / "Axioms.lean"))
     audits.append((LEAN, igusa_audit(argv[0])))
     bad = 0

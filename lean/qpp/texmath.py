@@ -2507,10 +2507,6 @@ def parse_tex(s, functions=()):
     return TexParser(normalize(s), functions).whole()
 
 
-def parse_tex_items(s, functions=()):
-    return TexParser(normalize(s), functions).items()
-
-
 # ---------------------------------------------------------------------------------------------------------
 # Q++ ASCII printer and parser
 

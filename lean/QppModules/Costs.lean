@@ -55,7 +55,7 @@ theorem lem_costs_core_swap : lem_costs_core_swap.statement := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
-    first | (linear_combination) 
+    linear_combination
   exact (Trans.trans (Trans.trans hw1 hw2) hw3)
 
 /-- The statement of lem:costs(core pairing), modules/costs/costs.qpp:10: For \(p=\sum_kc_kz_k\) of total weight \(t=\sum_kc_k\) and a ray \(w\) with \(\langle w,z_k\rangle=M+e_k\), the cost is the prices times the excesses: \(\langle w,p\rangle=tM+\sum_kc_ke_k\) (gap). Prices of both signs are a balance of two positive combinations (balance). On the ray of the face every point is at the level (tie), and above it \(tM\le\langle w,p\rangle\) (weak): least action and largest dilation share one certificate. A box point and its dual add to \(\sum_kz_k\) (box). -/
@@ -70,7 +70,7 @@ theorem lem_costs_core_pairing : lem_costs_core_pairing.statement := by
     have h_1_i := h_1 i
     linear_combination ((w i : ℚ)) * (h_1 i)
   have hw2 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_swap n r z c w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ))
+    exact (lem_costs_core_swap n r z c w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)))
   linear_combination hw1 + hw2
 
 /-- The statement of lem:costs(core below), modules/costs/costs.qpp:11: For \(p=\sum_kc_kz_k\) of total weight \(t=\sum_kc_k\) and a ray \(w\) with \(\langle w,z_k\rangle=M+e_k\), the cost is the prices times the excesses: \(\langle w,p\rangle=tM+\sum_kc_ke_k\) (gap). Prices of both signs are a balance of two positive combinations (balance). On the ray of the face every point is at the level (tie), and above it \(tM\le\langle w,p\rangle\) (weak): least action and largest dilation share one certificate. A box point and its dual add to \(\sum_kz_k\) (box). -/
@@ -81,7 +81,7 @@ def lem_costs_core_below.statement : Prop :=
 theorem lem_costs_core_below : lem_costs_core_below.statement := by
   intro n r z c p w hp_n hp_r h_1
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_swap n r z c w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ))
+    exact (lem_costs_core_swap n r z c w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)))
   have hw2 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) ≤ (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) := by
     refine Finset.sum_le_sum (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -96,14 +96,14 @@ def lem_costs_core_balance.statement : Prop :=
 theorem lem_costs_core_balance : lem_costs_core_balance.statement := by
   intro n r s z y c g p w hp_n hp_r hp_s h_1
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ))) = (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) := by
-    exact (lem_costs_core_swap n s y g w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_s ))
+    exact (lem_costs_core_swap n s y g w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_s)))
   have hw2 : (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_swap n r z c w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ))
+    exact (lem_costs_core_swap n r z c w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)))
   have hw3 : (∑ i : Fin n, (w i : ℚ) * ((p i : ℚ) + (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ)))) = (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) + (∑ i : Fin n, (w i : ℚ) * (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ))) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (∑ i : Fin n, (w i : ℚ) * ((p i : ℚ) + (∑ l : Fin s, (g l : ℚ) * (y l i : ℚ)))) = (∑ i : Fin n, (w i : ℚ) * (∑ k : Fin r, (c k : ℚ) * (z k i : ℚ))) := by
     refine Finset.sum_congr rfl (fun i i_mem => ?_)
     have h_1_i := h_1 i
@@ -123,7 +123,7 @@ theorem lem_costs_core_level : lem_costs_core_level.statement := by
   have hw2 : (∑ k : Fin r, (c k : ℚ) * (M + (e k : ℚ))) = (∑ k : Fin r, (c k : ℚ) * M) + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ)) := by
     conv_rhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
-    first | (linear_combination) 
+    linear_combination
   have hw3 : (∑ k : Fin r, (c k : ℚ) * M) + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ)) = (∑ k : Fin r, (c k : ℚ)) * M + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ)) := by
     linear_combination hw1
   exact (Trans.trans hw2 hw3)
@@ -136,13 +136,13 @@ def lem_costs_gap.statement : Prop :=
 theorem lem_costs_gap : lem_costs_gap.statement := by
   intro n r z c e p w M t hp_n hp_r hp_M hp_t h_1 h_2 h_3
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_pairing n r z c p w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast h_1 ))
+    exact (lem_costs_core_pairing n r z c p w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (M + (e k : ℚ))) := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have h_3_k := h_3 k
     linear_combination ((c k : ℚ)) * (h_3 k)
   have hw3 : (∑ k : Fin r, (c k : ℚ) * (M + (e k : ℚ))) = (∑ k : Fin r, (c k : ℚ)) * M + (∑ k : Fin r, (c k : ℚ) * (e k : ℚ)) := by
-    exact (lem_costs_core_level r c e M (by first | exact_mod_cast hp_r ) (by first | exact hp_M ))
+    exact (lem_costs_core_level r c e M (by (exact_mod_cast hp_r)) (by (exact hp_M)))
   linear_combination hw1 + hw2 + hw3 + (-M) * h_2
 
 /-- The statement of lem:costs(balance), modules/costs/costs.qpp:19: For \(p=\sum_kc_kz_k\) of total weight \(t=\sum_kc_k\) and a ray \(w\) with \(\langle w,z_k\rangle=M+e_k\), the cost is the prices times the excesses: \(\langle w,p\rangle=tM+\sum_kc_ke_k\) (gap). Prices of both signs are a balance of two positive combinations (balance). On the ray of the face every point is at the level (tie), and above it \(tM\le\langle w,p\rangle\) (weak): least action and largest dilation share one certificate. A box point and its dual add to \(\sum_kz_k\) (box). -/
@@ -153,7 +153,7 @@ def lem_costs_balance.statement : Prop :=
 theorem lem_costs_balance : lem_costs_balance.statement := by
   intro n r s z y c g ez ey p w M t hp_n hp_r hp_s hp_M hp_t h_1 h_2 h_3 h_4
   have hw1 : (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) + (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_balance n r s z y c g p w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast hp_s ) (by first | exact_mod_cast h_1 ))
+    exact (lem_costs_core_balance n r s z y c g p w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast hp_s)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ l : Fin s, (g l : ℚ) * (∑ i : Fin n, (w i : ℚ) * (y l i : ℚ))) = (∑ l : Fin s, (g l : ℚ) * (M + (ey l : ℚ))) := by
     refine Finset.sum_congr rfl (fun l l_mem => ?_)
     have h_4_l := h_4 l
@@ -163,9 +163,9 @@ theorem lem_costs_balance : lem_costs_balance.statement := by
     have h_3_k := h_3 k
     linear_combination ((c k : ℚ)) * (h_3 k)
   have hw4 : (∑ l : Fin s, (g l : ℚ) * (M + (ey l : ℚ))) = (∑ l : Fin s, (g l : ℚ)) * M + (∑ l : Fin s, (g l : ℚ) * (ey l : ℚ)) := by
-    exact (lem_costs_core_level s g ey M (by first | exact_mod_cast hp_s ) (by first | exact hp_M ))
+    exact (lem_costs_core_level s g ey M (by (exact_mod_cast hp_s)) (by (exact hp_M)))
   have hw5 : (∑ k : Fin r, (c k : ℚ) * (M + (ez k : ℚ))) = (∑ k : Fin r, (c k : ℚ)) * M + (∑ k : Fin r, (c k : ℚ) * (ez k : ℚ)) := by
-    exact (lem_costs_core_level r c ez M (by first | exact_mod_cast hp_r ) (by first | exact hp_M ))
+    exact (lem_costs_core_level r c ez M (by (exact_mod_cast hp_r)) (by (exact hp_M)))
   linear_combination hw1 + (-(1 : ℚ)) * hw2 + hw3 + (-(1 : ℚ)) * hw4 + hw5 + (-M) * h_2
 
 /-- The statement of lem:costs(tie), modules/costs/costs.qpp:25: For \(p=\sum_kc_kz_k\) of total weight \(t=\sum_kc_k\) and a ray \(w\) with \(\langle w,z_k\rangle=M+e_k\), the cost is the prices times the excesses: \(\langle w,p\rangle=tM+\sum_kc_ke_k\) (gap). Prices of both signs are a balance of two positive combinations (balance). On the ray of the face every point is at the level (tie), and above it \(tM\le\langle w,p\rangle\) (weak): least action and largest dilation share one certificate. A box point and its dual add to \(\sum_kz_k\) (box). -/
@@ -176,7 +176,7 @@ def lem_costs_tie.statement : Prop :=
 theorem lem_costs_tie : lem_costs_tie.statement := by
   intro n r z c p u N t hp_n hp_r hp_N hp_t h_1 h_2 h_3
   have hw1 : (∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_pairing n r z c p u (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast h_1 ))
+    exact (lem_costs_core_pairing n r z c p u (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, (c k : ℚ) * N) := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have h_3_k := h_3 k
@@ -194,7 +194,7 @@ def lem_costs_weak.statement : Prop :=
 theorem lem_costs_weak : lem_costs_weak.statement := by
   intro n r z c p w M t hp_n hp_r hp_M hp_t h_1 h_2 h_3
   have hw1 : (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) ≤ (∑ i : Fin n, (w i : ℚ) * (p i : ℚ)) := by
-    exact (lem_costs_core_below n r z c p w (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast h_1 ))
+    exact (lem_costs_core_below n r z c p w (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ k : Fin r, (c k : ℚ) * M) ≤ (∑ k : Fin r, (c k : ℚ) * (∑ i : Fin n, (w i : ℚ) * (z k i : ℚ))) := by
     refine Finset.sum_le_sum (fun k k_mem => ?_)
     have h_3_k := h_3 k
@@ -212,15 +212,15 @@ def lem_costs_box.statement : Prop :=
 theorem lem_costs_box : lem_costs_box.statement := by
   intro n r z f g p q u N hp_n hp_r hp_N h_1 h_2 h_3 h_4
   have hw1 : (∑ i : Fin n, (u i : ℚ) * (p i : ℚ)) = (∑ k : Fin r, (f k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_pairing n r z f p u (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast h_1 ))
+    exact (lem_costs_core_pairing n r z f p u (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast h_1)))
   have hw2 : (∑ i : Fin n, (u i : ℚ) * (q i : ℚ)) = (∑ k : Fin r, (g k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
-    exact (lem_costs_core_pairing n r z g q u (by first | exact_mod_cast hp_n ) (by first | exact_mod_cast hp_r ) (by first | exact_mod_cast h_2 ))
+    exact (lem_costs_core_pairing n r z g q u (by (exact_mod_cast hp_n)) (by (exact_mod_cast hp_r)) (by (exact_mod_cast h_2)))
   have hw3 : (∑ k : Fin r, (f k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) + (∑ k : Fin r, (g k : ℚ) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, ((f k : ℚ) + (g k : ℚ)) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) := by
     conv_lhs => rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have h_3_k := h_3 k
     have h_4_k := h_4 k
-    first | (linear_combination) 
+    linear_combination
   have hw4 : (∑ k : Fin r, ((f k : ℚ) + (g k : ℚ)) * (∑ i : Fin n, (u i : ℚ) * (z k i : ℚ))) = (∑ k : Fin r, N) := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have h_3_k := h_3 k
@@ -231,7 +231,7 @@ theorem lem_costs_box : lem_costs_box.statement := by
     refine Finset.sum_congr rfl (fun k k_mem => ?_)
     have h_3_k := h_3 k
     have h_4_k := h_4 k
-    first | (linear_combination) 
+    rfl
   refine ⟨?_, ?_⟩
   · intro i
     have h_1_i := h_1 i
@@ -241,7 +241,7 @@ theorem lem_costs_box : lem_costs_box.statement := by
       refine Finset.sum_congr rfl (fun k k_mem => ?_)
       have h_3_k := h_3 k
       have h_4_k := h_4 k
-      first | (linear_combination) 
+      linear_combination
     have hw7 : (∑ k : Fin r, ((f k : ℚ) + (g k : ℚ)) * (z k i : ℚ)) = (∑ k : Fin r, (z k i : ℚ)) := by
       refine Finset.sum_congr rfl (fun k k_mem => ?_)
       have h_3_k := h_3 k
